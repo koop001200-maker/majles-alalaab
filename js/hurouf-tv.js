@@ -258,42 +258,43 @@
   }
   function timerHtml(s) {
     var tot = (s.decider && M.settings.final7 ? 7 : M.settings.time) * 1000, p = s.timeLeft / tot, c = s.cur && s.cur.buzz ? settings.teams[s.cur.buzz.team].color : "#22c55e";
-    return '<div class="timer' + (s.timeLeft <= 3000 ? " warn" : "") + '" id="timer" style="--p:' + Math.max(0, p).toFixed(3) + ";--c:" + c + '"><b id="tnum">' + Math.ceil(s.timeLeft / 1000) + "</b></div>";
+    return '<div class="dbar' + (s.timeLeft <= 3000 ? " warn" : "") + '" id="timer" style="--p:' + Math.max(0, p).toFixed(3) + ";--c:" + c + '"><i></i><b id="tnum">' + Math.ceil(s.timeLeft / 1000) + "</b></div>";
   }
   function bellButtons(s) {
     var T = settings.teams, tried = s.cur ? s.cur.tried : [];
     return '<div class="bells">' + [0, 1].map(function (i) { return '<button class="bell-btn" style="' + cs(T[i].color) + '" data-a="bell" data-t="' + i + '"' + (tried.indexOf(i) >= 0 ? " disabled" : "") + '>🔔 ' + esc(T[i].name) + "</button>"; }).join("") + "</div>";
   }
-  function questionHtml(s) {
+  /* عرض السؤال: اللوحة تبقى ظاهرة فوق، والسؤال في شريط سفلي مريح: الحرف + السؤال + شريط وقت رفيع + أجراس كبيرة ملوّنة */
+  function dockHtml(s) {
     var c = s.cur, T = settings.teams, cell = c.idx >= 0 ? s.board[c.idx] : null, letter = cell ? cell.l : (c.letter || "؟"), buzz = c.buzz, ph = s.phase, host = settings.judge === "host";
-    var body = '<span class="cat">' + esc(CATS[c.q.c] || "") + (s.decider ? " · 🔥 الحسم" : "") + (c.tiebreak ? " · سؤال فاصل ⚖️" : "") + '</span><div class="qt">' + esc(c.q.q) + '</div><div class="hint">الإجابة تبدأ بحرف «<b>' + letter + "</b>»</div>";
-    var side = "", ctl = "";
-    if (ph === "ready") { side = '<div class="waiting">جاهزين… 🔔</div>'; body += '<div class="hint">الأجراس تفتح بعد لحظة — الضغط المبكر يقفل صاحبه ثانية ونصف</div>'; }
-    else if (ph === "open") {
-      var left = Math.max(0, Math.ceil(s.openLeft / 1000));
-      side = '<div class="waiting">الجرس مفتوح! <span id="openleft">' + left + "</span></div>";
-      body += bellButtons(s) + (c.tried.length ? '<div class="hint">المنافس لديه فرصة الجرس الآن</div>' : "");
-      ctl = '<div class="qctl"><button class="btn sm" data-a="skip">⏭ سؤال بديل</button><button class="btn sm" data-a="pause">' + (s.paused ? "▶" : "⏸") + "</button></div>";
+    var cat = '<span class="dcat">' + esc(CATS[c.q.c] || "") + (s.decider ? " · 🔥 الحسم" : "") + (c.tiebreak ? " · سؤال فاصل ⚖️" : "") + "</span>";
+    var q = '<p class="dq"><span class="dl">' + letter + "</span>" + esc(c.q.q) + "</p>", h = "", ctl = "";
+    if (ph === "ready") {
+      h = cat + '<p class="dmsg">🔔 جاهزين… الإجابة تبدأ بحرف <span class="dl">' + letter + '</span></p><p class="dq" style="font-size:.8em">' + esc(c.q.q) + '</p><p class="dhint">الأجراس تفتح بعد لحظة — الضغط المبكر يقفل صاحبه ثانية ونصف</p>';
+    } else if (ph === "open") {
+      var tot = M.constants.OPEN_MS, p = Math.max(0, s.openLeft / tot);
+      h = cat + q + '<div class="dbar' + (p < .25 ? " warn" : "") + '" id="openbar" style="--p:' + p.toFixed(3) + '"><i></i><b id="openleft">' + Math.max(0, Math.ceil(s.openLeft / 1000)) + "</b></div>" + bellButtons(s) +
+        (c.tried.length ? '<p class="dhint">المنافس لديه فرصة الجرس الآن</p>' : "") +
+        '<div class="qctl"><button class="btn sm" data-a="skip">⏭ سؤال بديل</button><button class="btn sm" data-a="pause">' + (s.paused ? "▶ استئناف" : "⏸ إيقاف") + "</button></div>";
     } else if (ph === "answering" || ph === "judge") {
-      var tm = settings.teams[buzz.team];
-      body += '<div class="buzzed" style="' + cs(tm.color) + '"><span class="bell">🔔</span><span>' + (buzz.name ? esc(buzz.name) + " — " : "") + esc(tm.name) + "</span></div>" + (c.note ? '<div class="waiting">' + esc(c.note) + "</div>" : "");
-      if (c.typed) body += '<div class="hint">⌨️ كتب: «' + esc(c.typed.text) + '» ' + (c.typed.ok ? "✅ مطابقة للإجابة" : "❌ لا تطابق الإجابة المعتمدة") + "</div>";
-      if (ph === "answering") { side = timerHtml(s); ctl = '<div class="qctl"><button class="btn gold big" data-a="reveal">✔ انتهت إجابتنا — حكّموا</button><button class="btn sm" data-a="skip">⏭ تخطي</button><button class="btn sm" data-a="pause">' + (s.paused ? "▶ استئناف" : "⏸ إيقاف") + "</button></div>"; }
+      var tm = T[buzz.team];
+      h = cat + q + (ph === "answering" ? timerHtml(s) : "") + '<div class="buzzed" style="' + cs(tm.color) + '"><span class="bell">🔔</span><span>' + (buzz.name ? esc(buzz.name) + " — " : "") + esc(tm.name) + "</span></div>" + (c.note ? '<p class="dhint">' + esc(c.note) + "</p>" : "");
+      if (c.typed) h += '<p class="dhint">⌨️ كتب: «' + esc(c.typed.text) + '» ' + (c.typed.ok ? "✅ مطابقة للإجابة" : "❌ لا تطابق الإجابة المعتمدة") + "</p>";
+      if (ph === "answering") ctl = '<div class="qctl"><button class="btn gold big" data-a="reveal">✔ انتهت إجابتنا — حكّموا</button><button class="btn sm" data-a="skip">⏭ تخطي</button><button class="btn sm" data-a="pause">' + (s.paused ? "▶ استئناف" : "⏸ إيقاف") + "</button></div>";
       else {
         // الإجابة لا تظهر على الشاشة هنا (المنافس قد يكون له دور بعدها): المقدم يراها على جواله، أو اللاعب على جواله، أو «اضغط مطولاً» للحكم
         var phones = settings.mode === "phones";
-        body += '<div class="ans peek" id="peekans" hidden><small>الإجابة (للحكم فقط)</small>•••</div><div class="hint">🔒 الإجابة مخفية عن الفريق الآخر' + (host ? " — عند المقدم فقط" : phones ? " — يكشفها اللاعب على جواله فقط" : " — للحكم فقط: اضغط مطولاً على زر الاطلاع") + "</div>";
-        ctl = host ? '<p class="waiting">🎤 بانتظار قرار المقدم…</p>' : '<div class="qctl"><button class="btn good huge" data-a="ok">✔ صحيحة</button><button class="btn bad huge" data-a="no">✘ خاطئة</button>' + (phones ? "" : '<button class="btn big" data-peek="1">👁 اطّلع (اضغط مطولاً)</button>') + "</div>";
+        h += '<div class="ans peek" id="peekans" hidden><small>الإجابة (للحكم فقط)</small>•••</div><p class="dhint">🔒 الإجابة مخفية عن الفريق الآخر' + (host ? " — عند المقدم فقط" : phones ? " — يكشفها اللاعب على جواله فقط" : " — للحكم فقط: اضغط مطولاً على زر الاطلاع") + "</p>";
+        ctl = host ? '<p class="dmsg">🎤 بانتظار قرار المقدم…</p>' : '<div class="qctl"><button class="btn good big" data-a="ok">✔ صحيحة</button><button class="btn bad big" data-a="no">✘ خاطئة</button>' + (phones ? "" : '<button class="btn sm" data-peek="1">👁 اطّلع (اضغط مطولاً)</button>') + "</div>";
       }
     } else if (ph === "result") {
       var r = c.result;
-      body += '<div class="ans"><small>الإجابة</small>' + esc(c.q.a) + "</div>";
-      if (r.ok) body += '<div class="result-msg ok">✔ صحيحة! ' + (c.tiebreak ? "" : "الخلية لـ " + esc(T[r.team].name)) + "</div>";
-      else body += '<div class="result-msg no">' + (r.why === "nobody" ? "ما أحد ضغط الجرس" : r.why === "revealed" ? "تم كشف الإجابة" : "ما أحد أجاب صح") + " — الخلية تبقى مفتوحة</div>";
+      h = q + '<div class="ans"><small>الإجابة</small>' + esc(c.q.a) + "</div>";
+      if (r.ok) h += '<p class="dres ok">✔ صحيحة! ' + (c.tiebreak ? "" : "الخلية لـ " + esc(T[r.team].name)) + "</p>";
+      else h += '<p class="dres no">' + (r.why === "nobody" ? "ما أحد ضغط الجرس" : r.why === "revealed" ? "تم كشف الإجابة" : "ما أحد أجاب صح") + " — الخلية تبقى مفتوحة</p>";
       ctl = '<div class="qctl"><button class="btn go big" data-a="next">التالي ▶</button></div>';
     }
-    return '<div class="q-back"><div class="q" style="--c:' + (buzz ? T[buzz.team].color : "var(--line)") + '"><div class="bigl"><b>' + letter + '</b></div><div class="body">' + body + '</div><div class="side">' + side + "</div></div>" +
-      "<div>" + ctl + "</div></div>";
+    return '<div class="dock" id="dock" style="--c:' + (buzz ? T[buzz.team].color : "#22c55e") + '">' + h + ctl + "</div>";
   }
   function winHtml(s) {
     var T = settings.teams, t = s.winTeam, match = s.phase === "matchwin", color = T[t].color;
@@ -305,12 +306,13 @@
   function vPlay() {
     var s = M.state, T = settings.teams, turnTeam = T[s.turn], winning = s.phase === "roundwin" || s.phase === "matchwin";
     var status = s.phase === "board" ? '<span class="turntext" style="' + cs(turnTeam.color) + '">الدور على <b>' + esc(turnTeam.name) + "</b> — اختاروا حرفاً من اللوحة" + (s.decider ? " 🔥 (حسم — أسئلة أصعب)" : "") + "</span>" : '<span class="turntext">&nbsp;</span>';
+    var qOn = !!s.cur && ["ready", "open", "answering", "judge", "result"].indexOf(s.phase) >= 0;
     var join = settings.mode === "phones" ? '<button class="btn sm" data-a="qr">📱 رمز الانضمام</button>' : "";
-    return '<section class="screen"><div class="topbar"><div class="grp"><button class="btn sm" data-a="back">→ رجوع</button><span class="badge">الجولة ' + s.round + (s.decider ? '</span><span class="badge hot">الحسم 🔥</span>' : "</span>") + '<span class="badge">' + M.settings.n + "×" + M.settings.n + '</span></div>' +
+    return '<section class="screen' + (qOn ? " q-on" : "") + '"><div class="topbar"><div class="grp"><button class="btn sm" data-a="back">→ رجوع</button><span class="badge">الجولة ' + s.round + (s.decider ? '</span><span class="badge hot">الحسم 🔥</span>' : "</span>") + '<span class="badge">' + M.settings.n + "×" + M.settings.n + '</span></div>' +
       '<div class="grp">' + join + '<button class="btn sm" data-a="sound">' + (settings.sound ? "🔊 الصوت" : "🔇 الصوت") + '</button><button class="btn sm" data-a="fs">⛶ ملء الشاشة</button><button class="btn sm" data-a="end">✕ إنهاء</button></div></div>' +
       '<div class="teams-row">' + teamCard(0, s) + teamCard(1, s) + "</div>" +
-      '<div class="stage' + (winning ? " winning" : "") + '">' + boardHtml(s) + (s.cur && ["ready", "open", "answering", "judge", "result"].indexOf(s.phase) >= 0 ? questionHtml(s) : "") + (winning ? winHtml(s) : "") + "</div>" +
-      '<div class="actions">' + status + "</div></section>";
+      '<div class="stage' + (winning ? " winning" : "") + '">' + boardHtml(s) + (winning ? winHtml(s) : "") + "</div>" +
+      (qOn ? dockHtml(s) : '<div class="actions">' + status + "</div>") + "</section>";
   }
   function vHowto() {
     return '<section class="screen"><div class="head"><h2>طريقة اللعب</h2><button class="btn" data-a="home">→ رجوع</button></div><div class="panel how"><ol>' +
@@ -339,7 +341,7 @@
   function updateTime() {
     if (!M) return; var s = M.state;
     if (s.phase === "answering") { var t = $("#timer"), tn = $("#tnum"); if (t) { var tot = (s.decider && M.settings.final7 ? 7 : M.settings.time) * 1000; t.style.setProperty("--p", Math.max(0, s.timeLeft / tot).toFixed(3)); t.classList.toggle("warn", s.timeLeft <= 3000); } if (tn) tn.textContent = Math.ceil(s.timeLeft / 1000); }
-    else if (s.phase === "open") { var o = $("#openleft"); if (o) o.textContent = Math.max(0, Math.ceil(s.openLeft / 1000)); }
+    else if (s.phase === "open") { var o = $("#openleft"), ob = $("#openbar"); if (o) o.textContent = Math.max(0, Math.ceil(s.openLeft / 1000)); if (ob) { var pp = Math.max(0, s.openLeft / M.constants.OPEN_MS); ob.style.setProperty("--p", pp.toFixed(3)); ob.classList.toggle("warn", pp < .25); } }
   }
   window.addEventListener("resize", function () { if (view === "play") layoutBoard(); });
 
