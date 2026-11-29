@@ -7,7 +7,7 @@ body.lab { --c0: #3b82f6; --c1: #f97316; --c2: #16a34a; --c3: #a855f7; }
 /* ---------- الإعداد ---------- */
 .lab-setup { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; display: grid; gap: calc(var(--u) * 1.4); align-content: start; padding-bottom: 6px; }
 .lab-setup h2 { font-family: var(--display); font-weight: 400; font-size: clamp(26px, 4.4vh, 60px); }
-.modes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: calc(var(--u) * 1.2); }
+.modes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: calc(var(--u) * 1.2); }
 .mode { display: grid; gap: 4px; align-content: start; justify-items: center; text-align: center; background: var(--paper); border: var(--line); border-radius: 22px; box-shadow: var(--shadow); padding: clamp(8px, 1.4vh, 18px) 10px; min-height: 0; }
 .mode .ic { font-size: clamp(28px, 5.4vh, 64px); line-height: 1; }
 .mode b { font-family: var(--display); font-weight: 400; font-size: clamp(18px, 2.8vh, 34px); line-height: 1.1; }
@@ -16,6 +16,7 @@ body.lab { --c0: #3b82f6; --c1: #f97316; --c2: #16a34a; --c3: #a855f7; }
 .mode[aria-pressed="true"] { background: #fef3c7; transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--ink); outline: 4px solid var(--yellow); }
 .lab-cols { display: grid; grid-template-columns: 1.1fr 1fr; gap: calc(var(--u) * 1.4); }
 .lab-names { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.mode small { }
 .lab-names label { display: flex; align-items: center; gap: 8px; }
 .lab-names .dot { flex: none; width: 1.2em; height: 1.2em; border-radius: 50%; border: 3px solid var(--ink); background: var(--c); }
 .lab-names input { flex: 1; min-width: 0; background: var(--paper); border: 3px solid var(--ink); border-radius: 14px; padding: .2em .7em; min-height: 44px; font-weight: 800; }
@@ -66,13 +67,13 @@ body.lab { --c0: #3b82f6; --c1: #f97316; --c2: #16a34a; --c3: #a855f7; }
 
 @media (max-width: 900px) {
   .modes { grid-template-columns: repeat(2, minmax(0, 1fr)); } .lab-cols { grid-template-columns: 1fr; }
-  .mode small { display: none; } .mode:last-child { grid-column: 1 / -1; }
+  .mode small { display: none; } 
   .lab-top { padding-inline-start: 0; padding-top: 40px; }
   .dock { min-height: 0; }
 }
 @media (max-height: 520px) {
   .lab-top { padding-top: 0; padding-inline-start: 128px; } .tchip { padding: 0 .5em; border-top-width: 6px; } .tchip small { display: none; }
-  .dock { min-height: 0; padding: 4px 10px; } .dock .hint { display: none; } .bell { min-height: 38px; } .modes { grid-template-columns: repeat(5, 1fr); } .mode small, .mode .tg { display: none; }
+  .dock { min-height: 0; padding: 4px 10px; } .dock .hint { display: none; } .bell { min-height: 38px; } .modes { grid-template-columns: repeat(6, 1fr); } .mode small, .mode .tg { display: none; }
   .lab-game { gap: 4px; }
 }
 

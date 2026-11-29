@@ -6,20 +6,22 @@
   var E = window.HU_ENGINE, D = window.HU_DATA;
   var $ = function (s) { return document.querySelector(s); };
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  var COL = ["#3b82f6", "#f97316", "#16a34a", "#a855f7"];
-  var DEFN = ["فريق الصقور", "فريق النخيل", "فريق الدلّة", "فريق الكبسة"];
-  var R3 = 0.8660254;
+  var COL = ["#3b82f6", "#f97316", "#16a34a", "#a855f7", "#ec4899", "#0d9488"];
+  var DEFN = ["فريق الصقور", "فريق النخيل", "فريق الدلّة", "فريق الكبسة", "فريق الهيل", "فريق السنافر"];
+  var R3 = 0.8660254, COLN = ["الأزرق", "البرتقالي", "الأخضر"];
   var SP_BLOCKS = 3, SP_CAP = 24, HEXR = 3, OPEN_MS = 20000, ANS_MS = 10000, READY_MS = 1200, RES_MS = 2600;
 
   var MODES = [
-    { id: "race", icon: "🏁", name: "سباق", T: [2, 4], tag: "٢–٤ فرق", desc: "كل فريق له لوحته… ما فيه سد، أول من يكمل مساره يفوز",
+    { id: "race", icon: "🏁", name: "سباق", T: [2, 6], tag: "٢–٦ فرق", desc: "كل فريق له لوحته… ما فيه سد، أول من يكمل مساره يفوز",
       rules: ["كل فريق يبني مساره على لوحته هو (نفس الحروف للكل)، من اليمين لليسار.", "اللي يجاوب أول ياخذ الخلية في لوحته بس.", "ما فيه سد ولا انسداد: أي عدد فرق، والأسئلة تحسم.", "اختياري: كل فريق مرة وحدة يشيل خلية من المتصدر 🥊."] },
     { id: "alliance", icon: "🤝", name: "تحالفين", T: [4, 4], tag: "٤ فرق", desc: "٢ ضد ٢: كل فريقين تحالف يبنون مسار واحد",
       rules: ["٤ فرق: الأول والثاني تحالف (يربطون اليمين باليسار)، والثالث والرابع تحالف (الأعلى بالأسفل).", "أي فريق في التحالف يجاوب، الخلية للتحالف كله.", "الأدوار تتناوب على الفرق الأربعة، وهذا يخلّي الكل يشارك."] },
-    { id: "king", icon: "👑", name: "ملك الحلبة", T: [3, 4], tag: "٣–٤ فرق", desc: "الفايز يبقى والتالي يتحداه، ومن يفوز مرتين ورا بعض ملك",
+    { id: "king", icon: "👑", name: "ملك الحلبة", T: [3, 6], tag: "٣–٦ فرق", desc: "الفايز يبقى والتالي يتحداه، ومن يفوز مرتين ورا بعض ملك",
       rules: ["مباراة بين فريقين فقط على اللوحة الكلاسيكية، والباقين ينتظرون في الطابور.", "الفايز يبقى (الملك) والخاسر يروح آخر الطابور، والمتحدي يبدأ أول.", "من يفوز مرتين ورا بعض يتوّج. وبعد ٢×عدد الفرق مباريات الأكثر فوزاً يتوّج."] },
-    { id: "tri", icon: "⬡", name: "ثلاث جهات", T: [3, 3], tag: "٣ فرق", desc: "٣ فرق على لوحة سداسية، كل فريق يربط ضلعين متقابلين، ومن ينسد طريقه يطلع",
-      rules: ["اللوحة سداسية، وكل فريق يربط ضلعين متقابلين (أزرق/برتقالي/أخضر).", "المسارات تتقاطع، فأول فريق يربط يسد على الباقين.", "الفريق اللي ينسد طريقه بالكامل يطلع (خلاياه تبقى جدران).", "آخر فريق يبقى يفوز، وإذا انسدت اللوحة فالأقرب للفوز. البداية بقرعة."] },
+    { id: "tri", icon: "⬡", name: "ثلاث جهات", T: [3, 6], only: [3, 6], tag: "٣ أو ٦ فرق", desc: "٣ فرق (أو ٦ بتحالفات ثنائية) على لوحة سداسية، كل جهة تربط ضلعين متقابلين",
+      rules: ["اللوحة سداسية، وكل فريق يربط ضلعين متقابلين (أزرق/برتقالي/أخضر).", "المسارات تتقاطع، فأول فريق يربط يسد على الباقين.", "الفريق اللي ينسد طريقه بالكامل يطلع (خلاياه تبقى جدران).", "آخر فريق يبقى يفوز، وإذا انسدت اللوحة فالأقرب للفوز. البداية بقرعة.", "٦ فرق: كل ضلعين متقابلين لفريقين متحالفين (٢+٢+٢)."] },
+    { id: "colony", icon: "🧫", name: "مستعمرات", T: [3, 6], tag: "٣–٦ فرق", desc: "لوحة مشتركة: كل فريق يكبّر كتلته المتصلة، والأول يوصل ٥ خلايا يفوز",
+      rules: ["لوحة سداسية مشتركة (٣٧ خلية)، واللي يجاوب أول ياخذ الخلية لنفسه.", "الهدف: كتلة متصلة من ٥ خلايا (٤ فرق أو أقل) أو ٦ خلايا (٥–٦ فرق).", "الخلايا تسد على بعض طبيعياً: اختاروا خلية تكبّركم أو تقفل على المتصدر.", "لو امتلأت اللوحة: الأكبر كتلة يفوز، وإذا تعادلوا فالأكثر خلايا."] },
     { id: "spoiler", icon: "😈", name: "المشاغب", T: [3, 3], tag: "٣ فرق", desc: "فريقين يتنافسون وثالث ما يفوز… بس يسد خلايا",
       rules: ["فريقين عاديين يلعبون كلاسيكي، والثالث «المشاغب» ما يقدر يربط.", "المشاغب لما يجاوب صح يسد خلية (تصير ميتة للكل)، وله ٣ سدّات بس.", "المشاغب يفوز لو خلصت ٢٤ سؤال وما ربط أحد، أو انسدت اللوحة على الكل.", "لو ربط أحد الفريقين يخسر المشاغب."] }
   ];
@@ -31,7 +33,12 @@
   (function () { var W = window.MAJLIS_WHO && MAJLIS_WHO(); if (W && W.kind === "teams" && W.names.length >= 2 && !localStorage.getItem("hulab_cfg")) { cfg.names = W.names.concat(DEFN).slice(0, 4); cfg.T = Math.max(2, Math.min(4, W.names.length)); } })();
   function save() { try { localStorage.setItem("hulab_cfg", JSON.stringify(cfg)); } catch (e) {} }
   function modeOf(id) { return MODES.filter(function (m) { return m.id === id; })[0]; }
-  function teamCount() { var m = modeOf(cfg.mode); return Math.max(m.T[0], Math.min(m.T[1], cfg.T)); }
+  function teamCount() {
+    var m = modeOf(cfg.mode), n = Math.max(m.T[0], Math.min(m.T[1], cfg.T));
+    if (m.only && m.only.indexOf(n) < 0) n = m.only.filter(function (x) { return x >= n; })[0] || m.only[m.only.length - 1];
+    return n;
+  }
+  function fixedT(id) { return id === "alliance" ? 4 : id === "spoiler" ? 3 : null; }
 
   /* ---------- اللوحات ---------- */
   function buildBoard(kind) {
@@ -59,14 +66,15 @@
   var PAIRS = { lr: ["L", "R"], tb: ["T", "B"], x: ["xp", "xn"], y: ["yp", "yn"], z: ["zp", "zn"] };
 
   function newGame() {
-    var m = cfg.mode, T = m === "alliance" ? 4 : m === "tri" || m === "spoiler" ? 3 : teamCount();
-    var kind = m === "tri" ? "tri" : "sq", B = buildBoard(kind);
+    var m = cfg.mode, T = fixedT(m) || teamCount();
+    var kind = m === "tri" || m === "colony" ? "tri" : "sq", B = buildBoard(kind);
     var g = { mode: m, T: T, names: cfg.names.slice(0, T), B: B, letters: E.makeLetters(B.N), used: {}, dead: [], out: [], log: [], knocked: [], phase: "pick", turn: 0, cur: null, msg: "", win: null, matchNo: 1, shared: m !== "race", spoil: m === "spoiler" ? 2 : -1, blocks: 0, asked: 0 };
     for (var k = 0; k < B.N; k++) g.dead.push(false);
     for (var t = 0; t < T; t++) g.out.push(false);
     if (m === "race") { g.groups = []; g.teamGroup = []; for (t = 0; t < T; t++) { g.groups.push(grp(PAIRS.lr, COL[t], B.N)); g.teamGroup.push(t); } }
     else if (m === "alliance") { g.groups = [grp(PAIRS.lr, COL[0], B.N), grp(PAIRS.tb, COL[1], B.N)]; g.teamGroup = [0, 0, 1, 1]; g.turn = 0; }
-    else if (m === "tri") { g.groups = [grp(PAIRS.x, COL[0], B.N), grp(PAIRS.y, COL[1], B.N), grp(PAIRS.z, COL[2], B.N)]; g.teamGroup = [0, 1, 2]; g.turn = Math.floor(Math.random() * 3); }
+    else if (m === "tri") { g.groups = [grp(PAIRS.x, COL[0], B.N), grp(PAIRS.y, COL[1], B.N), grp(PAIRS.z, COL[2], B.N)]; g.teamGroup = []; for (t = 0; t < T; t++) g.teamGroup.push(t % 3); g.turn = Math.floor(Math.random() * T); }
+    else if (m === "colony") { g.groups = []; g.teamGroup = []; for (t = 0; t < T; t++) { g.groups.push(grp(PAIRS.x, COL[t], B.N)); g.teamGroup.push(t); } g.target = T <= 4 ? 5 : 6; g.turn = Math.floor(Math.random() * T); }
     else if (m === "spoiler") { g.groups = [grp(PAIRS.lr, COL[0], B.N), grp(PAIRS.tb, COL[1], B.N)]; g.teamGroup = [0, 1, -1]; g.turn = 0; }
     else if (m === "king") { g.king = { queue: [], champ: -1, streak: 0, wins: [], crowned: -1, matches: 0 }; for (t = 0; t < T; t++) g.king.wins.push(0); startKingMatch(g, [0, 1], T); }
     g.msg = "";
@@ -84,7 +92,8 @@
   }
   function gColor(gi) { return G.groups[gi].col; }
   function teamColor(t) {
-    if (G.mode === "king" || G.mode === "spoiler" || G.mode === "alliance") { var gi = G.teamGroup[t]; if (gi >= 0 && G.mode !== "king") return G.groups[gi].col; }
+    if (G.mode === "colony") return COL[t];
+    if (G.mode === "king" || G.mode === "spoiler" || G.mode === "alliance" || (G.mode === "tri" && G.T > 3)) { var gi = G.teamGroup[t]; if (gi >= 0 && G.mode !== "king") return G.groups[gi].col; }
     return COL[t];
   }
   function ownerGroup(i) { for (var g = 0; g < G.groups.length; g++) if (G.groups[g].own[i]) return g; return -1; }
@@ -110,6 +119,16 @@
       for (k = 0; k < B.nb[best].length; k++) { var y = B.nb[best][k], c = cst(y); if (c < Infinity && d[best] + c < d[y]) d[y] = d[best] + c; }
     }
     var m = Infinity; B.side[pair[1]].forEach(function (s) { if (d[s] < m) m = d[s]; }); return m;
+  }
+  function biggest(gi) {
+    var own = G.groups[gi].own, seen = {}, best = 0, cnt = 0;
+    for (var i = 0; i < G.B.N; i++) {
+      if (!own[i]) continue; cnt++;
+      if (seen[i]) continue; var sz = 0, st = [i]; seen[i] = 1;
+      while (st.length) { var x = st.pop(); sz++; G.B.nb[x].forEach(function (y) { if (own[y] && !seen[y]) { seen[y] = 1; st.push(y); } }); }
+      if (sz > best) best = sz;
+    }
+    return { best: best, count: cnt };
   }
   function pathOf(gi) {
     var B = G.B, own = G.groups[gi].own, pair = G.groups[gi].pair, prev = {}, q = [];
@@ -187,14 +206,15 @@
   function afterResult() {
     if (G.phase !== "result") return;
     var r = G.cur.result, t = r.team;
-    if (r.ok && !r.block) {
+    if (r.ok && !r.block && G.mode === "colony") { if (biggest(G.teamGroup[t]).best >= G.target) return finish([t], null, "كتلة من " + G.target + " خلايا متصلة!"); }
+    else if (r.ok && !r.block) {
       var gi = G.teamGroup[t], p = pathOf(gi);
       if (p) return finish([t], p, "ربط مساره!");
     }
     if (G.mode === "tri") {
-      for (var k = 0; k < G.T; k++) if (!G.out[k] && remaining(G.teamGroup[k]) === Infinity) { G.out[k] = true; G.msg = "💥 " + G.names[k] + " انسد طريقه وطلع"; }
-      var alive = []; for (k = 0; k < G.T; k++) if (!G.out[k]) alive.push(k);
-      if (alive.length === 1) return finish(alive, null, "آخر فريق يبقى");
+      for (var k = 0; k < G.T; k++) if (!G.out[k] && remaining(G.teamGroup[k]) === Infinity) { G.out[k] = true; G.msg = "💥 " + (G.T > 3 ? "تحالف " + G.names[k] : G.names[k]) + " انسد طريقه وطلع"; }
+      var alive = [], galive = {}; for (k = 0; k < G.T; k++) if (!G.out[k]) { alive.push(k); galive[G.teamGroup[k]] = 1; }
+      if (Object.keys(galive).length === 1) return finish([alive[0]], null, "آخر " + (G.T > 3 ? "تحالف" : "فريق") + " يبقى");
     }
     G.cur = null; G.phase = "pick"; nextTurn();
     if (G.mode === "spoiler" && G.asked >= SP_CAP) return finish([G.spoil], null, "ما ربط أحد قبل نهاية الأسئلة — المشاغب فاز 😈");
@@ -202,13 +222,18 @@
     render();
   }
   function stuck() {
+    if (G.mode === "colony") {
+      var bb = null, tie = [];
+      for (var t0 = 0; t0 < G.T; t0++) { var b0 = biggest(G.teamGroup[t0]), key = b0.best * 100 + b0.count; if (bb === null || key > bb) { bb = key; tie = [t0]; } else if (key === bb) tie.push(t0); }
+      return finish(tie, null, "امتلأت اللوحة — الأكبر كتلة (" + Math.floor(bb / 100) + ")" + (tie.length > 1 ? " تعادل" : ""));
+    }
     if (G.mode === "spoiler") { var a = remaining(0), b = remaining(1); if (a === Infinity && b === Infinity) return finish([G.spoil], null, "انسدت اللوحة على الكل — المشاغب فاز 😈"); }
     var best = Infinity, w = [];
     for (var gi = 0; gi < G.groups.length; gi++) {
       var m = remaining(gi); if (m < best) { best = m; w = [gi]; } else if (m === best) w.push(gi);
     }
     var teams = []; for (var t = 0; t < G.T; t++) if (w.indexOf(G.teamGroup[t]) >= 0 && canPlay(t)) teams.push(t);
-    if (G.mode === "alliance" || G.mode === "king") teams = teams.slice(0, G.mode === "alliance" ? 2 : 1);
+    if (G.mode === "alliance" || G.mode === "king" || G.mode === "tri") teams = teams.slice(0, 1);
     finish(teams.length ? teams : [0], null, "انسدت اللوحة — الأقرب للفوز (ناقص " + best + ")");
   }
   function finish(teams, path, why) {
@@ -258,7 +283,7 @@
     var R = 0.5 / Math.cos(Math.PI / 6) * 0.95, pts = []; for (var a = 0; a < 6; a++) { var ang = Math.PI / 180 * (30 + 60 * a); pts.push((R * Math.cos(ang)).toFixed(3) + "," + (R * Math.sin(ang)).toFixed(3)); }
     var poly = pts.join(" "), h = "";
     // أشرطة الأضلاع بألوان المجموعات (لو أكثر من اثنين على نفس الضلع نخليه محايد: وضع السباق)
-    var marks = {}; G.groups.forEach(function (g, gi) { g.pair.forEach(function (s) { (marks[s] = marks[s] || []).push(gi); }); });
+    var marks = {}; if (G.mode !== "colony") G.groups.forEach(function (g, gi) { g.pair.forEach(function (s) { (marks[s] = marks[s] || []).push(gi); }); });
     Object.keys(marks).forEach(function (s) {
       var o = B.out[s], perp = [-o[1], o[0]], cells = B.side[s].slice().sort(function (a, b) { return (B.pos[a][0] * perp[0] + B.pos[a][1] * perp[1]) - (B.pos[b][0] * perp[0] + B.pos[b][1] * perp[1]); });
       var list = marks[s].length > 2 ? [-1] : marks[s];
@@ -274,10 +299,10 @@
       if (G.shared) { if (G.dead[i]) cls += " dead"; else if (og >= 0) { cls += " owned"; fill = ' style="fill:' + gColor(og) + '"'; } }
       else {
         var owners = []; G.groups.forEach(function (g, gi) { if (g.own[i]) owners.push(gi); });
-        if (owners.length) { dots = owners.map(function (gi, k) { var n = owners.length, x = (k - (n - 1) / 2) * .26; return '<circle cx="' + x.toFixed(2) + '" cy=".3" r=".11" fill="' + gColor(gi) + '" stroke="#111827" stroke-width=".03"/>'; }).join(""); }
+        if (owners.length) { dots = owners.map(function (gi) { var big = G.groups.length > 4, x = big ? ((gi % 3) - 1) * .27 : (gi - 1.5) * .26, y = big ? .2 + Math.floor(gi / 3) * .21 : .3; return '<circle cx="' + x.toFixed(2) + '" cy="' + y.toFixed(2) + '" r="' + (big ? ".095" : ".11") + '" fill="' + gColor(gi) + '" stroke="#111827" stroke-width=".03"/>'; }).join(""); }
       }
       if (free) cls += " free"; if (i === curI) cls += " cur"; if (wonSet.indexOf(i) >= 0) cls += " won";
-      h += '<g class="' + cls + '" data-i="' + i + '" transform="translate(' + p[0].toFixed(3) + "," + p[1].toFixed(3) + ')"><polygon points="' + poly + '"' + fill + '/><text class="lt" y="' + (dots ? "-.08" : "0") + '">' + G.letters[i] + "</text>" + dots + "</g>";
+      h += '<g class="' + cls + '" data-i="' + i + '" transform="translate(' + p[0].toFixed(3) + "," + p[1].toFixed(3) + ')"><polygon points="' + poly + '"' + fill + '/><text class="lt" y="' + (dots ? (G.groups.length > 4 ? "-.16" : "-.08") : "0") + '">' + G.letters[i] + "</text>" + dots + "</g>";
     }
     if (G.win && G.win.path && G.win.path.length > 1) h += '<polyline class="winpath" points="' + G.win.path.map(function (ci) { return B.pos[ci][0].toFixed(2) + "," + B.pos[ci][1].toFixed(2); }).join(" ") + '"/>';
     return '<svg viewBox="' + vb.map(function (x) { return x.toFixed(2); }).join(" ") + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="اللوحة">' + h + "</svg>";
@@ -286,13 +311,14 @@
   function chipsHTML() {
     var h = "";
     for (var t = 0; t < G.T; t++) {
-      var gi = G.teamGroup[t], rem = gi >= 0 ? remaining(gi) : null, sm = "", cl = "tchip", col = teamColor(t);
+      var gi = G.teamGroup[t], rem = gi >= 0 && G.mode !== "colony" ? remaining(gi) : null, sm = "", cl = "tchip", col = teamColor(t);
       if (G.mode === "race") sm = rem === 0 ? "كمّل!" : "ناقص " + rem + (G.knocked.indexOf(t) >= 0 ? " · 🥊 استخدم" : cfg.knock ? " · 🥊 باقي" : "");
       else if (G.mode === "alliance") sm = "تحالف " + (gi + 1) + " · ناقص " + (isFinite(rem) ? rem : "—");
       else if (G.mode === "king") {
         var K = G.king; if (G.playing.indexOf(t) >= 0) sm = (K.champ === t ? "👑 الملك" : "⚔️ يلعب") + " · فوز " + K.wins[t]; else sm = "⏳ ينتظر" + (K.queue[0] === t ? " (التالي)" : "") + " · فوز " + K.wins[t];
         if (K.champ === t) cl += " king";
-      } else if (G.mode === "tri") sm = G.out[t] ? "❌ طلع" : "ناقص " + (isFinite(rem) ? rem : "—");
+      } else if (G.mode === "tri") sm = G.out[t] ? "❌ طلع" : (G.T > 3 ? "تحالف " + COLN[gi] + " · " : "") + "ناقص " + (isFinite(rem) ? rem : "—");
+      else if (G.mode === "colony") { var bg = biggest(gi); sm = "أكبر كتلة " + bg.best + "/" + G.target + " · " + bg.count + " خلية"; }
       else if (G.mode === "spoiler") sm = t === G.spoil ? "😈 مشاغب · سدّ " + G.blocks + "/" + SP_BLOCKS + " · سؤال " + G.asked + "/" + SP_CAP : "ناقص " + (isFinite(rem) ? rem : "—");
       if (G.out[t]) cl += " out"; if (G.phase === "pick" && !G.win && G.turn === t) cl += " turn";
       h += '<div class="' + cl + '" style="--c:' + col + '"><b>' + esc(G.names[t]) + "</b><small>" + sm + "</small></div>";
@@ -330,12 +356,12 @@
     return h;
   }
   function modeHint() {
-    return { race: "اللي يجاوب أول ياخذ الخلية في لوحته هو 🏁", alliance: "الخلية للتحالف كله 🤝", king: "مباراة بين الملك والمتحدي 👑", tri: "كل فريق يربط ضلعين، ومن ينسد يطلع 🔺", spoiler: "المشاغب يسد، والباقين يربطون 😈" }[G.mode];
+    return { race: "اللي يجاوب أول ياخذ الخلية في لوحته هو 🏁", alliance: "الخلية للتحالف كله 🤝", king: "مباراة بين الملك والمتحدي 👑", tri: "كل جهة تربط ضلعين متقابلين، ومن ينسد يطلع ⬡", colony: "اللي يجاوب أول ياخذ الخلية — كبّروا كتلتكم وسدّوا على المتصدر 🧫", spoiler: "المشاغب يسد، والباقين يربطون 😈" }[G.mode];
   }
   function winHTML() {
     var w = G.win, names = w.teams.map(function (t) { return esc(G.names[t]); }), h = '<div class="winbox">';
     var title;
-    if (G.mode === "alliance") { var gi = G.teamGroup[w.teams[0]]; title = "🏆 فاز تحالف " + (gi + 1) + ": " + G.names.filter(function (n, t) { return G.teamGroup[t] === gi; }).map(esc).join(" و "); }
+    if (G.mode === "alliance" || (G.mode === "tri" && G.T > 3)) { var gi = G.teamGroup[w.teams[0]]; title = "🏆 فاز تحالف " + (gi + 1) + ": " + G.names.filter(function (n, t) { return G.teamGroup[t] === gi; }).map(esc).join(" و "); }
     else if (G.mode === "king" && G.king.crowned >= 0) title = "👑 الملك: " + esc(G.names[G.king.crowned]);
     else title = "🏆 " + names.join(" و ");
     h += '<p class="big">' + title + '</p><p class="hint">' + esc(w.why) + "</p>";
@@ -354,10 +380,10 @@
   }
 
   function vSetup() {
-    var m = modeOf(cfg.mode), T = m.id === "alliance" ? 4 : m.id === "tri" || m.id === "spoiler" ? 3 : teamCount();
+    var m = modeOf(cfg.mode), T = fixedT(m.id) || teamCount();
     var cards = MODES.map(function (x) { return '<button class="mode" data-a="mode" data-v="' + x.id + '" aria-pressed="' + (x.id === cfg.mode) + '"><span class="ic">' + x.icon + "</span><b>" + x.name + '</b><span class="tg">' + x.tag + "</span><small>" + x.desc + "</small></button>"; }).join("");
     var names = ""; for (var i = 0; i < T; i++) names += '<label style="--c:' + (m.id === "spoiler" && i === 2 ? "#6b7280" : COL[i]) + '"><span class="dot"></span><input data-n="' + i + '" maxlength="18" value="' + esc(cfg.names[i] || DEFN[i]) + '" aria-label="اسم الفريق ' + (i + 1) + '"></label>';
-    var stepper = m.T[0] !== m.T[1] ? '<div class="field"><span class="lbl">عدد الفرق</span><div class="chips">' + [2, 3, 4].filter(function (n) { return n >= m.T[0] && n <= m.T[1]; }).map(function (n) { return '<button class="chip" data-a="T" data-v="' + n + '" aria-pressed="' + (T === n) + '">' + n + "</button>"; }).join("") + "</div></div>" : "";
+    var stepper = m.T[0] !== m.T[1] && !fixedT(m.id) ? '<div class="field"><span class="lbl">عدد الفرق</span><div class="chips">' + [2, 3, 4, 5, 6].filter(function (n) { return n >= m.T[0] && n <= m.T[1] && (!m.only || m.only.indexOf(n) >= 0); }).map(function (n) { return '<button class="chip" data-a="T" data-v="' + n + '" aria-pressed="' + (T === n) + '">' + n + "</button>"; }).join("") + "</div></div>" : "";
     var knock = m.id === "race" ? '<button class="toggle" data-a="knock-opt" aria-pressed="' + cfg.knock + '"><i>' + (cfg.knock ? "✓" : "") + "</i><span><b>🥊 شيل خلية</b><small>كل فريق مرة وحدة يشيل خلية من المتصدر</small></span></button>" : "";
     var lv = '<div class="field"><span class="lbl">مستوى الأسئلة</span><div class="chips">' + [["mixed", "مختلط"], ["medium", "متوسط"], ["hard", "صعب"]].map(function (l) { return '<button class="chip" data-a="level" data-v="' + l[0] + '" aria-pressed="' + (cfg.level === l[0]) + '">' + l[1] + "</button>"; }).join("") + "</div></div>";
     return '<section class="screen"><div class="lab-top"><div class="grp"><a class="btn sm" href="hurouf.html">→ حروف وألوف</a><span class="modechip">🧪 مختبر الأوضاع</span></div></div>' +
