@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>موسوعة الأسئلة — حروف وألوف</title>
+<meta name="description" content="موسوعة أسئلة حروف وألوف: تصفّح حسب الحرف أو الموضوع، ابحث، وجرّب سؤال عشوائي. كل معلومة راجعناها ثلاث مرات.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Changa:wght@500;600;700;800&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/encyclopedia.css">
+<script src="js/majlis.js"></script><script src="js/majlis-nav.js"></script>
+<script src="js/majlis-pass.js"></script>
+</head>
+<body class="enc" data-home-label="الرئيسية">
+<main id="app" data-free-scroll>
+  <header class="hero">
+    <p class="kicker">📚 حروف وألوف</p>
+    <h1>موسوعة الأسئلة</h1>
+    <p class="sub" id="count"></p>
+    <details class="how"><summary>✔ راجعنا كل معلومة ٣ مرات — كيف؟</summary>
+      <ol>
+        <li><b>فحص آلي:</b> كل جواب يبدأ بحرفه، بدون تكرار ولا تسريب للجواب داخل السؤال ولا أسئلة متشابهة.</li>
+        <li><b>مراجعة كاملة:</b> قراءة كل سؤال وجوابه سؤالاً سؤالاً، وتعديل اللي فيه صياغة ملتبسة أو جواب يحتمل أكثر من وجه.</li>
+        <li><b>مطابقة بمراجع:</b> ترتيب السور والحروف والأشهر ورموز العناصر قورنت بقوائم ثابتة، وتحققنا من التواريخ والألقاب المختلف عليها بالبحث في المصادر.</li>
+      </ol>
+    </details>
+  </header>
+
+  <section class="bar" aria-label="البحث والتصفية">
+    <div class="search"><span aria-hidden="true">⌕</span><input id="q" type="search" placeholder="ابحث في الأسئلة والأجوبة…" autocomplete="off" aria-label="بحث"><button type="button" id="clear" aria-label="مسح" hidden>✕</button></div>
+    <div class="row"><button type="button" class="pill gold" id="rand">🎲 سؤال عشوائي</button><button type="button" class="pill" id="revall" aria-pressed="false">👁 إظهار كل الأجوبة</button></div>
+  </section>
+
+  <section class="filters">
+    <div class="letters" id="letters" role="group" aria-label="الحروف"></div>
+    <div class="chips" id="cats" role="group" aria-label="المواضيع"></div>
+    <div class="chips" id="lvls" role="group" aria-label="الصعوبة"></div>
+  </section>
+
+  <section id="rbox" class="rbox" hidden aria-live="polite"></section>
+  <p class="meta" id="meta" aria-live="polite"></p>
+  <section id="list" class="list" aria-label="الأسئلة"></section>
+  <div class="more"><button type="button" class="pill big" id="more" hidden>عرض المزيد ▾</button></div>
+  <p class="foot">الأسئلة نفسها اللي تلعبون بها في <a href="hurouf.html">حروف وألوف</a>. تلاحظون خطأ؟ قولوا لنا.</p>
+</main>
+<script src="js/hurouf-data.js"></script>
+<script src="js/hurouf-engine.js"></script>
+<script src="js/encyclopedia.js"></script>
+</body>
+</html>

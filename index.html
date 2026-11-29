@@ -324,6 +324,7 @@ button, input, select, textarea, summary { font-family: var(--body); }
   <form id="dvform" autocomplete="off"><input id="dvcode" type="password" inputmode="numeric" maxlength="12" placeholder="الرمز" aria-label="رمز المطورين"><button type="submit" class="done">فتح</button></form>
   <p class="dv-err" id="dverr" role="alert" hidden>الرمز غير صحيح</p>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
+    <li><b>نسخة 0.36:</b> 📚 «موسوعة الأسئلة» (من حروف وألوف أو ⚙): تصفّح الـ٧٧٦ سؤال بالحرف والموضوع والصعوبة والبحث وسؤال عشوائي. وراجعنا كل المعلومات ٣ مرات (فحص آلي، مراجعة كاملة، مطابقة بمراجع وتحقق من التواريخ) وصححنا ١٩ سؤال.</li>
     <li><b>نسخة 0.35:</b> مختبر حروف وألوف: السباق والملك يدعمون لين ٦ فرق، «ثلاث جهات» تدعم ٦ فرق بتحالفات ثنائية، ونموذج جديد 🧫 «مستعمرات» لـ٣–٦ فرق على لوحة مشتركة.</li>
     <li><b>نسخة 0.34:</b> 🧪 مختبر حروف وألوف (من لعبة حروف وألوف أو من ⚙): خمسة نماذج تجريبية لأكثر من فريقين — سباق 🏁، تحالفين 🤝، ملك الحلبة 👑، مثلث ٣ فرق 🔺، والمشاغب 😈. تلعبونها على جهاز واحد والمقدّم يحكّم.</li>
     <li><b>نسخة 0.33:</b> «مين بيلعب؟»: صار فيها تبويبين أفقيين واضحين (👥 فرق | 🙋 كل واحد لحاله) مع سطر يشرح كل واحد، وتنتقلون بينهم بالأسهم، وعلى الجوال بالعرض قائمة الأسماء هي اللي تتمرر وزر «يلا» دايماً ظاهر.</li>
@@ -360,7 +361,7 @@ button, input, select, textarea, summary { font-family: var(--body); }
     <li><b>نسخة 0.2:</b> «ابدأ» يفتح الفرق أولاً · سعر الاشتراك الشهري باليوم · برا السالفة: 8 خيارات للتخمين.</li>
     <li><b>نسخة 0.1:</b> زر الرئيسية · اختيار طريقة اللعب · سجل الأسماء ينعكس على الألعاب.</li>
   </ul></details>
-  <div class="dv-row"><a class="dv-lock" id="dvlab" href="hurouf-lab.html" hidden style="text-decoration:none;display:inline-block">🧪 مختبر حروف وألوف (٣ فرق أو أكثر)</a><button type="button" class="dv-lock" id="dvlock" hidden>🔒 قفل الألعاب الجديدة</button><button type="button" class="dv-lock dv-reset" id="dvreset" hidden>🧹 تصفير الجلسة بالكامل</button><button type="button" class="done" id="dvclose">إغلاق</button></div>
+  <div class="dv-row"><a class="dv-lock" id="dvlab" href="hurouf-lab.html" hidden style="text-decoration:none;display:inline-block">🧪 مختبر حروف وألوف (٣ فرق أو أكثر)</a><a class="dv-lock" id="dvenc" href="encyclopedia.html" hidden style="text-decoration:none;display:inline-block">📚 موسوعة الأسئلة</a><button type="button" class="dv-lock" id="dvlock" hidden>🔒 قفل الألعاب الجديدة</button><button type="button" class="dv-lock dv-reset" id="dvreset" hidden>🧹 تصفير الجلسة بالكامل</button><button type="button" class="done" id="dvclose">إغلاق</button></div>
 </div></div>
 <div class="splash" id="splash" role="dialog" aria-label="ابدأ">
   <span class="sp-float" style="top:10%;right:8%" aria-hidden="true">🎲</span><span class="sp-float" style="top:18%;left:9%;animation-delay:-1s" aria-hidden="true">🐪</span>
@@ -598,7 +599,7 @@ button, input, select, textarea, summary { font-family: var(--body); }
   function devOn() { try { return localStorage.getItem("majlis_dev") === "1"; } catch (e) { return false; } }
   function paintDev() {
     var on = devOn();
-    var dl = document.getElementById("dvlab"); if (dl) dl.hidden = !on;
+    var dl = document.getElementById("dvlab"); if (dl) dl.hidden = !on; var de = document.getElementById("dvenc"); if (de) de.hidden = !on;
     [].forEach.call(document.querySelectorAll("a.game[data-dev]"), function (a) {
       a.classList.toggle("locked", !on);
       if (on) a.removeAttribute("aria-disabled"); else a.setAttribute("aria-disabled", "true");
