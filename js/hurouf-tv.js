@@ -179,6 +179,7 @@
       '<button class="btn ' + (can ? "" : "go ") + 'huge" data-a="start">ابدأ اللعب 🎮</button>' +
       '<div class="row"><button class="btn big ghost" data-a="trial">تجربة سريعة</button><button class="btn big ghost" data-a="howto">طريقة اللعب</button></div>' +
       '<button class="btn big" data-a="setup">الإعدادات</button>' +
+      '<a class="btn big gold" href="hurouf-lab.html">🧪 مختبر الأوضاع: ٣ فرق أو أكثر (تجريبي)</a>' +
       (lr ? '<p class="sub">آخر مباراة: <b>' + esc(lr.a) + "</b> " + lr.sa + " – " + lr.sb + " <b>" + esc(lr.b) + "</b></p>" : "") + "</div></section>";
   }
 
