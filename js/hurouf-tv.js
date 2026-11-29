@@ -231,7 +231,7 @@
     function frame(r, c, team) { return '<span class="hx frame" data-r="' + r + '" data-c="' + c + '" style="' + cs(T[team].color) + '" aria-hidden="true"><span class="edge"></span><span class="face"></span></span>'; }
     for (i = 0; i < n; i++) { h += frame(i, -1, 0) + frame(i, n, 0) + frame(-1, i, 1) + frame(n, i, 1); }
     s.board.forEach(function (c, i) {
-      var cls = "hx" + (c.o === -1 ? (c.dead || !E.hasQuestion(D, c.l, M.used) ? " dead" : " free") : " o" + c.o) + (s.cur && s.cur.idx === i && s.phase !== "roundwin" && s.phase !== "matchwin" ? " cur" : "") + (selCell === i && c.o === -1 ? " sel" : "") + (s.winPath && s.winPath.indexOf(i) >= 0 ? " won" : "");
+      var cls = "hx" + (c.o === -1 ? (c.dead || !E.hasQuestion(D, c.l, M.used) ? " dead" : " free") : " o" + c.o) + (s.cur && s.cur.idx === i && s.phase !== "roundwin" && s.phase !== "matchwin" ? " cur" : "") + (selCell === i && c.o === -1 ? " sel" : "") + (s.winPath && s.winPath.indexOf(i) >= 0 ? " won" : "") + (s.phase === "result" && s.cur && s.cur.idx === i && s.cur.result && s.cur.result.ok ? " fresh" : "");
       var style = c.o >= 0 ? cs(T[c.o].color) : "";
       var free = c.o === -1 && !c.dead && E.hasQuestion(D, c.l, M.used);
       h += '<button class="' + cls + '" data-i="' + i + '" data-r="' + Math.floor(i / n) + '" data-c="' + (i % n) + '" style="' + style + '" ' + (free && s.phase === "board" ? "" : "tabindex=-1 ") + 'aria-label="حرف ' + c.l + '"><span class="edge"></span><span class="face"><span class="ch">' + c.l + "</span></span></button>";
@@ -268,31 +268,31 @@
   function dockHtml(s) {
     var c = s.cur, T = settings.teams, cell = c.idx >= 0 ? s.board[c.idx] : null, letter = cell ? cell.l : (c.letter || "؟"), buzz = c.buzz, ph = s.phase, host = settings.judge === "host";
     var cat = '<span class="dcat">' + esc(CATS[c.q.c] || "") + (s.decider ? " · 🔥 الحسم" : "") + (c.tiebreak ? " · سؤال فاصل ⚖️" : "") + "</span>";
-    var q = '<p class="dq"><span class="dl">' + letter + "</span>" + esc(c.q.q) + "</p>", h = "", ctl = "";
+    var q = '<p class="dq"><span class="dl">' + letter + "</span> " + esc(c.q.q) + "</p>", h = "", ctl = "";
     if (ph === "ready") {
-      h = cat + '<p class="dmsg">🔔 جاهزين… الإجابة تبدأ بحرف <span class="dl">' + letter + '</span></p><p class="dq" style="font-size:.8em">' + esc(c.q.q) + '</p><p class="dhint">الأجراس تفتح بعد لحظة — الضغط المبكر يقفل صاحبه ثانية ونصف</p>';
+      // مثل المختبر: رسالة «جاهزين» بس مع الحرف، والسؤال يظهر لما تفتح الأجراس (ما أحد يقرأه قبل غيره)
+      h = '<p class="dmsg" title="الأجراس تفتح بعد لحظة — الضغط المبكر يقفل صاحبه ثانية ونصف">🔔 جاهزين… حرف <span class="dl">' + letter + "</span></p>";
     } else if (ph === "open") {
-      var tot = M.constants.OPEN_MS, p = Math.max(0, s.openLeft / tot);
-      h = cat + q + '<div class="dbar' + (p < .25 ? " warn" : "") + '" id="openbar" style="--p:' + p.toFixed(3) + '"><i></i><b id="openleft">' + Math.max(0, Math.ceil(s.openLeft / 1000)) + "</b></div>" + bellButtons(s) +
-        (c.tried.length ? '<p class="dhint">المنافس لديه فرصة الجرس الآن</p>' : "") +
-        '<div class="qctl"><button class="btn sm" data-a="skip">⏭ سؤال بديل</button><button class="btn sm" data-a="pause">' + (s.paused ? "▶ استئناف" : "⏸ إيقاف") + "</button></div>";
+      var p = Math.max(0, s.openLeft / M.constants.OPEN_MS);
+      h = q + '<div class="dbar' + (p < .25 ? " warn" : "") + '" id="openbar" style="--p:' + p.toFixed(3) + '"><i></i><b id="openleft">' + Math.max(0, Math.ceil(s.openLeft / 1000)) + "</b></div>" + bellButtons(s) +
+        '<div class="row"><button class="btn sm" data-a="skip">⏭ سؤال ثاني</button><button class="btn sm" data-a="pause">' + (s.paused ? "▶ استئناف" : "⏸ إيقاف") + "</button>" + cat + (c.tried.length ? '<span class="dhint">المنافس لديه فرصة الجرس الآن</span>' : "") + "</div>";
     } else if (ph === "answering" || ph === "judge") {
       var tm = T[buzz.team];
-      h = cat + q + (ph === "answering" ? timerHtml(s) : "") + '<div class="buzzed" style="' + cs(tm.color) + '"><span class="bell">🔔</span><span>' + (buzz.name ? esc(buzz.name) + " — " : "") + esc(tm.name) + "</span></div>" + (c.note ? '<p class="dhint">' + esc(c.note) + "</p>" : "");
+      h = q + (ph === "answering" ? timerHtml(s) : "") + '<p class="dmsg">🎤 <b style="color:' + tm.color + '">' + (buzz.name ? esc(buzz.name) + " — " : "") + esc(tm.name) + "</b> يجاوب</p>" + (c.note ? '<p class="dhint">' + esc(c.note) + "</p>" : "");
       if (c.typed) h += '<p class="dhint">⌨️ كتب: «' + esc(c.typed.text) + '» ' + (c.typed.ok ? "✅ مطابقة للإجابة" : "❌ لا تطابق الإجابة المعتمدة") + "</p>";
-      if (ph === "answering") ctl = '<div class="qctl"><button class="btn gold big" data-a="reveal">✔ انتهت إجابتنا — حكّموا</button><button class="btn sm" data-a="skip">⏭ تخطي</button><button class="btn sm" data-a="pause">' + (s.paused ? "▶ استئناف" : "⏸ إيقاف") + "</button></div>";
+      if (ph === "answering") ctl = '<div class="qctl row"><button class="btn gold big" data-a="reveal">✔ انتهت إجابتنا — حكّموا</button><button class="btn sm" data-a="skip">⏭ تخطي</button><button class="btn sm" data-a="pause">' + (s.paused ? "▶ استئناف" : "⏸ إيقاف") + "</button></div>";
       else {
         // الإجابة لا تظهر على الشاشة هنا (المنافس قد يكون له دور بعدها): المقدم يراها على جواله، أو اللاعب على جواله، أو «اضغط مطولاً» للحكم
         var phones = settings.mode === "phones";
         h += '<div class="ans peek" id="peekans" hidden><small>الإجابة (للحكم فقط)</small>•••</div><p class="dhint">🔒 الإجابة مخفية عن الفريق الآخر' + (host ? " — عند المقدم فقط" : phones ? " — يكشفها اللاعب على جواله فقط" : " — للحكم فقط: اضغط مطولاً على زر الاطلاع") + "</p>";
-        ctl = host ? '<p class="dmsg">🎤 بانتظار قرار المقدم…</p>' : '<div class="qctl"><button class="btn good big" data-a="ok">✔ صحيحة</button><button class="btn bad big" data-a="no">✘ خاطئة</button>' + (phones ? "" : '<button class="btn sm" data-peek="1">👁 اطّلع (اضغط مطولاً)</button>') + "</div>";
+        ctl = host ? '<p class="dmsg">🎤 بانتظار قرار المقدم…</p>' : '<div class="qctl row"><button class="btn good big" data-a="ok">✔ صحيحة</button><button class="btn bad big" data-a="no">✘ خاطئة</button>' + (phones ? "" : '<button class="btn sm" data-peek="1">👁 اطّلع (اضغط مطولاً)</button>') + "</div>";
       }
     } else if (ph === "result") {
       var r = c.result;
-      h = q + '<div class="ans"><small>الإجابة</small>' + esc(c.q.a) + "</div>";
-      if (r.ok) h += '<p class="dres ok">✔ صحيحة! ' + (c.tiebreak ? "" : "الخلية لـ " + esc(T[r.team].name)) + "</p>";
-      else h += '<p class="dres no">' + (r.why === "nobody" ? "ما أحد ضغط الجرس" : r.why === "revealed" ? "تم كشف الإجابة" : "ما أحد أجاب صح") + " — الخلية تبقى مفتوحة</p>";
-      ctl = '<div class="qctl"><button class="btn go big" data-a="next">التالي ▶</button></div>';
+      if (r.ok) h = '<p class="dres ok">✔ ' + (c.tiebreak ? "صحيحة!" : esc(T[r.team].name) + " — الخلية صارت له") + "</p>";
+      else h = '<p class="dres no">' + (r.why === "nobody" ? "ما أحد ضغط الجرس" : r.why === "revealed" ? "تم كشف الإجابة" : "ما أحد أجاب صح") + " 😅 — الخلية تبقى مفتوحة</p>";
+      h += '<p class="dhint" style="display:block">الجواب: <b>' + esc(c.q.a) + "</b> · " + esc(CATS[c.q.c] || "") + "</p>";
+      ctl = '<div class="qctl row"><button class="btn go big" data-a="next">التالي ▶</button></div>';
     }
     return '<div class="dock" id="dock" style="--c:' + (buzz ? T[buzz.team].color : "#22c55e") + '">' + h + ctl + "</div>";
   }
