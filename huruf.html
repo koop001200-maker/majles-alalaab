@@ -78,6 +78,7 @@ button{cursor:pointer}
 .d-body.full{grid-template-columns:minmax(0,1fr)}
 .d-body.full .board{display:none}
 .stage{min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,3vh,36px);text-align:center;position:relative}
+.round-tag{margin:0;font-family:var(--display);font-size:clamp(1.4rem,4.6vmin,3.4rem);line-height:1.1;background:var(--yellow);color:var(--ink);border:3px solid var(--ink);border-radius:999px;padding:.05em .9em;box-shadow:3px 3px 0 var(--ink)}
 .stage .kicker{font-family:var(--display);font-size:clamp(1.3rem,4vmin,3rem);color:var(--muted);margin:0;line-height:1.2}
 .stage .meta{display:flex;gap:.6em;flex-wrap:wrap;justify-content:center;color:var(--muted);font-size:clamp(.95rem,2.2vmin,1.5rem)}
 .namepick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.namepick .chip{cursor:pointer;font:inherit;color:inherit;padding:.1em .8em}.chip[aria-pressed=true]{background:var(--saffron);color:#111827;border-color:var(--saffron)}
@@ -823,20 +824,22 @@ textarea{width:100%;min-height:90px;resize:vertical}
       stageKey = key;
       const st = $('#stage'), lvl = (S.words.find((w) => w.id === g.wordId) || {}).level;
       const nWords = g.tiles.filter((c) => c === ' ').length + 1, nLetters = g.tiles.filter((c) => c !== ' ').length;
+      const ORD = ['', 'الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة', 'الثامنة', 'التاسعة', 'العاشرة', 'الحادية عشرة', 'الثانية عشرة', 'الثالثة عشرة', 'الرابعة عشرة', 'الخامسة عشرة', 'السادسة عشرة', 'السابعة عشرة', 'الثامنة عشرة', 'التاسعة عشرة', 'العشرون'];
+      const roundTag = g.round > 0 ? `<p class="round-tag">الجولة ${ORD[g.round] || g.round}</p>` : '';
       const meta = `<div class="meta">${nWords > 1 ? `<span class="chip">كلمتان</span>` : ''}<span class="chip">${nLetters} حروف</span>${lvl ? `<span class="chip ${lvl}">${LEVELS[lvl]} · ${g.pts || 1} ${ptsWord(g.pts || 1)}</span>` : ''}</div>`;
       if (g.status === 'idle') {
         st.innerHTML = `${tilesHTML(['ت', 'ح', 'د', 'ي'], 'plain', true)}
           <p class="big-msg rise">استعدّوا!</p>
           <p class="kicker rise">${S.players.length ? `${S.players.length} متسابقين بانتظار الجولة الأولى` : 'أضيفوا أسماءكم في لوحة الترتيب ✍️'}</p>`;
       } else if (g.status === 'playing' || g.status === 'paused') {
-        st.innerHTML = `<p class="kicker">رتّبوا الحروف… من يعرفها يقولها بصوت عالٍ!</p>
+        st.innerHTML = `${roundTag}<p class="kicker">رتّبوا الحروف… من يعرفها يقولها بصوت عالٍ!</p>
           <div style="position:relative;width:100%">${tilesHTML(g.tiles, '', true)}${g.status === 'paused' ? '<div class="paused-veil"><p class="big-msg">متوقف مؤقتًا</p></div>' : ''}</div>${meta}<button type="button" class="peek-btn" data-peek aria-label="للمقدّم: اضغط مطوّلاً لرؤية الكلمة">👁 للمقدّم: اضغط مطوّلاً</button>`;
       } else if (g.status === 'won') {
-        st.innerHTML = `<p class="big-msg ok pop">إجابة صحيحة!</p>
+        st.innerHTML = `${roundTag}<p class="big-msg ok pop">إجابة صحيحة!</p>
           <p class="winner-name pop" style="animation-delay:.12s">${esc(win ? win.name : '')}</p>
           <p class="answer-word ok pop" style="animation-delay:.2s">${esc(g.word)}</p><span class="plus rise" style="animation-delay:.5s">+${g.pts || 1} ${ptsWord(g.pts || 1)}</span>${altHtml(g.word)}`;
       } else if (g.status === 'timeout' || g.status === 'revealed') {
-        st.innerHTML = `<p class="big-msg bad pop">${g.status === 'timeout' ? 'انتهى الوقت!' : 'لم يعرفها أحد'}</p>
+        st.innerHTML = `${roundTag}<p class="big-msg bad pop">${g.status === 'timeout' ? 'انتهى الوقت!' : 'لم يعرفها أحد'}</p>
           <p class="kicker">الكلمة الصحيحة</p><p class="answer-word pop">${esc(g.word)}</p>${altHtml(g.word)}
           <p class="kicker" style="font-size:clamp(1rem,2.6vmin,1.8rem)">لا نقاط في هذه الجولة</p>`;
       } else if (g.status === 'finished') {
