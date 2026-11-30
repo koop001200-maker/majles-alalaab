@@ -848,7 +848,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
           const f = H.top(st2, (x) => x.name, (x) => x.fast, null, true), b = H.top(st2, (x) => x.name, (x) => x.best, 1), c = H.top(st2, (x) => x.name, (x) => x.n, 0);
           const aw = [f && { icon: '⚡', title: 'أسرع كلمة', who: f.who, note: (f.v / 1000).toFixed(1) + ' ث' }, b && { icon: '🔥', title: 'سلسلة فوز', who: b.who, note: b.v + ' جولات ورا بعض' }, c && { icon: '⭐', title: 'أكثر جولات', who: c.who, note: c.v + ' جولة' }].filter(Boolean);
           if (!g.trial) H.record({ game: 'hf', uid: g.uid ? 'hf' + g.uid : undefined, standings: S.players.map((p) => ({ name: p.name, score: p.score })), awards: aw });
-          awardsHtml = H.awardsHTML(aw);
+          awardsHtml = H.awardsHTML(aw, !!g.trial);
         }
         st.innerHTML = `<div class="results">
           <p class="kicker rise">النتائج النهائية</p>

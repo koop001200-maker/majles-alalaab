@@ -602,7 +602,7 @@
     }
     return '<canvas id="confetti" aria-hidden="true"></canvas><section class="final">' +
       '<div class="trophy" aria-hidden="true">🏆</div>' + head + star +
-      '<div class="board panel">' + boardHTML(false) + "</div>" + (window.MAJLIS_HONOR ? MAJLIS_HONOR.awardsHTML(aw) : "") +
+      '<div class="board panel">' + boardHTML(false) + "</div>" + (window.MAJLIS_HONOR ? MAJLIS_HONOR.awardsHTML(aw, game.trial) : "") +
       (game.trial ? '<p class="banner surprise">خلصت التجربة 👌 جاهزين للعب الجد؟</p>' : "") +
       '<div class="row"><button class="btn go big" data-ui="replay">' + (game.trial ? "نلعب جد! 🎮" : "نلعب مرة ثانية 🔁") + "</button>" + '<button class="btn big" data-ui="setup">تعديل الإعدادات</button><button class="btn big ghost" data-ui="home-clear">الصفحة الأولى</button></div></section>';
   }

@@ -626,7 +626,7 @@
       '<div class="crown" aria-hidden="true">🏆</div><div class="muted" style="font-size:1.2em">' + (winners.length > 1 ? "تعادل!" : "الفائز") + "</div>" +
       '<div class="winner-name">' + winners.map(function (w) { return esc(w.t.name); }).join(" و ") + "</div>" +
       '<div class="gold" style="font-size:1.3em;font-family:var(--font-display)">' + top + " " + pointsWord(top) + "</div>" +
-      standingsHTML(game.teams) + (window.MAJLIS_HONOR ? MAJLIS_HONOR.awardsHTML(aw) : "") +
+      standingsHTML(game.teams) + (window.MAJLIS_HONOR ? MAJLIS_HONOR.awardsHTML(aw, game.trial) : "") +
       '<p class="muted">عدد الجولات: ' + game.plan.length + " — عُرفت الإجابة في " + correct + " منها. أحسنتم!</p>" +
       (game.trial ? '<p class="gold" style="font-size:1.2em">خلصت التجربة 👌 جاهزين للمباراة الحقيقية؟</p>' : "") +
       (winners.length > 1 && !game.trial && (game.tb || 0) < 3 ? '<div class="home-actions"><button class="btn primary big" data-act="tiebreak">⚡ سؤال فاصل (الأسرع يجاوب)</button></div>' : "") +

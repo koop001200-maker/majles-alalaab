@@ -382,21 +382,22 @@
   }
   /* جوائز: [{icon, title, who, note}] → شريط شارات يُضاف في شاشة النتيجة */
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  function awardsHTML(list) {
+  function awardsHTML(list, trial) {
     list = (list || []).filter(function (a) { return a && a.who; });
-    if (!list.length) return "";
+    if (!list.length) return trial ? "" : '<p class="mj-note" style="margin:.3em 0;font-weight:800;text-align:center">🏅 انحفظت النتيجة في لوحة الشرف</p>';
     if (!document.getElementById("mj-aw-css")) {
       var st = document.createElement("style"); st.id = "mj-aw-css";
       st.textContent = ".mj-awards{display:flex;flex-wrap:wrap;gap:.5em;justify-content:center;margin:.4em auto 0;max-width:min(96vw,1100px)}.mj-aw{display:grid;grid-template-columns:auto 1fr;gap:0 .5em;align-items:center;background:#fff;color:#111827;border:3px solid #111827;border-radius:16px;box-shadow:3px 3px 0 #111827;padding:.25em .8em;font:800 clamp(13px,min(1.5vw,2.6vh),22px)/1.25 Changa,'Segoe UI',Tahoma,sans-serif;text-align:start}.mj-aw .ic{grid-row:1/3;font-size:1.7em}.mj-aw b{font-weight:800}.mj-aw i{font-style:normal;color:#047857}.mj-aw small{grid-column:2;color:#4b5563;font-weight:700;font-size:.8em}";
       (document.head || document.documentElement).appendChild(st);
     }
-    return '<div class="mj-awards" role="list" aria-label="جوائز اللعبة">' + list.map(function (a) { return '<div class="mj-aw" role="listitem"><span class="ic" aria-hidden="true">' + esc(a.icon || "🏅") + "</span><b>" + esc(a.title) + "</b><i>" + esc(a.who) + "</i>" + (a.note ? "<small>" + esc(a.note) + "</small>" : "") + "</div>"; }).join("") + "</div>";
+    return '<div class="mj-awards" role="list" aria-label="جوائز اللعبة">' + list.map(function (a) { return '<div class="mj-aw" role="listitem"><span class="ic" aria-hidden="true">' + esc(a.icon || "🏅") + "</span><b>" + esc(a.title) + "</b><i>" + esc(a.who) + "</i>" + (a.note ? "<small>" + esc(a.note) + "</small>" : "") + "</div>"; }).join("") + "</div>" + (trial ? "" : '<p class="mj-note" style="margin:.3em 0 0;font-weight:800;text-align:center;font-size:clamp(12px,1.6vh,18px)">🏅 انحفظت النتيجة في لوحة الشرف</p>');
   }
   /* أكبر قيمة في قائمة: pick(items, fn, min) → {who: "أ و ب", v} أو null (لو القيمة ≤ min) */
   function top(items, nameOf, valOf, min, lowest) {
     var best = null, who = [];
     items.forEach(function (x) { var v = valOf(x); if (v == null || isNaN(v)) return; if (best === null || (lowest ? v < best : v > best)) { best = v; who = [nameOf(x)]; } else if (v === best) who.push(nameOf(x)); });
     if (best === null || (min != null && (lowest ? best >= min : best <= min))) return null;
+    if (items.length > 1 && who.length === items.length) return null; // الكل متعادل = ما فيه جائزة
     return { who: who.join(" و "), v: best };
   }
   window.MAJLIS_HONOR = { KEY: KEY, NAMES: NAMES, load: load, record: record, ranked: ranked, awardsHTML: awardsHTML, top: top };
