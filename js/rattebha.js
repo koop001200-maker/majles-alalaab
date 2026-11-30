@@ -480,12 +480,13 @@
   }
 
   function vScores() {
-    var c = game.cur, last = !c.tiebreak && game.turn + 1 >= game.total;
-    var nextTeam = !last && !c.tiebreak ? game.teams[teamOfTurn(game.turn + 1)] : null;
+    var c = game.cur, step = c.special === "all" ? 0 : 1; // «الكل يشارك» ما تاكل دور
+    var last = !c.tiebreak && game.turn + step >= game.total;
+    var nextTeam = !last && !c.tiebreak ? game.teams[teamOfTurn(game.turn + step)] : null;
     return '<section class="screen">' + topbar("<span>" + turnLabel() + "</span>") +
       '<div class="page-head" style="justify-content:center"><h2>لوحة النتائج 📊</h2></div>' + barsHTML() +
       '<div class="actionbar"><button class="btn go huge" data-ui="next">' + (nextTeam ? "الدور التالي: " + esc(nextTeam.name) + " ▶" : "النتيجة النهائية 🏆") + (c.autoLeft ? ' <span class="muted" style="font-size:.5em">(<span id="auto-left">' + c.autoLeft + "</span>)</span>" : "") + "</button>" +
-      '<span class="muted">باقي ' + Math.max(0, game.total - game.turn - 1) + " دور</span></div></section>";
+      '<span class="muted">باقي ' + Math.max(0, game.total - game.turn - step) + " دور</span></div></section>";
   }
 
   function overAwards() {

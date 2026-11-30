@@ -379,6 +379,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
         <span id="d-timer-n">60</span>
       </div>
       <button class="btn primary" id="d-next" type="button" hidden>الجولة التالية</button>
+      <button class="btn" id="d-reveal" type="button" hidden>👁 اكشفوا الكلمة</button>
       <button class="btn" id="d-pause" type="button" hidden>إيقاف مؤقت</button>
       <button class="btn ghost" id="d-undo" type="button" hidden>تراجع عن الفائز</button>
       <button class="btn" id="d-fs" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>ملء الشاشة</button>
@@ -821,6 +822,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
     $('#d-next').textContent = g.status === 'idle' ? 'بدء المسابقة' : 'الجولة التالية';
     const held = g.status === 'paused' || !!g.hold;
     $('#d-pause').hidden = !(live(g.status) || INTER.includes(g.status));
+    $('#d-reveal').hidden = !(live(g.status) && !cdNow(g)); // ما أحد عرفها: نكشف الكلمة بدون ما ننتظر آخر الوقت
     $('#d-pause').textContent = held ? '▶ استئناف' : '⏸ إيقاف مؤقت';
     $('#d-pause').classList.toggle('primary', held);
     $('#d-undo').hidden = g.status !== 'won';
@@ -1001,6 +1003,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
   /* ---------- ربط الأزرار ---------- */
   $('#a-start').onclick = A.start; $('#a-next').onclick = A.next; $('#a-redo').onclick = A.redo;
   $('#a-pause').onclick = A.pause; $('#a-reveal').onclick = A.reveal; $('#a-end').onclick = A.end; $('#a-zero').onclick = A.zero;
+  $('#d-reveal').onclick = A.reveal;
   $('#d-next').onclick = A.next; $('#d-fs').onclick = fullscreen;
   $('#d-pause').onclick = A.pause; $('#d-undo').onclick = A.undo;
   $('#d-sound').onclick = () => { ac(); setTimeout(updateSoundBtn, 100); };

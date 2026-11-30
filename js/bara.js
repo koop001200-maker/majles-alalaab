@@ -294,7 +294,7 @@
 
   function vScores() {
     var out = game.players[game.out], w = wordOf(game.word) || { w: "؟" };
-    var msg = game.guess === "free" ? "ما انكشف وعرف الموضوع! 😎 +3 نقاط لـ" + esc(out.name) : game.guess === "free-miss" ? "ما انكشف بس ما عرف الموضوع! +1 نقطة لـ" + esc(out.name) : game.guess === "ok" ? "انكشف وخمّن الموضوع! 🧠 +2 لـ" + esc(out.name) + "، ونقطة لكل الباقين" : "انكشف وما عرف! 🎉 نقطة لكل الباقين";
+    var msg = game.guess === "free" ? "ما انكشف وعرف الموضوع! 😎 +3 نقاط لـ " + esc(out.name) : game.guess === "free-miss" ? "ما انكشف بس ما عرف الموضوع! +1 نقطة لـ" + esc(out.name) : game.guess === "ok" ? "انكشف وخمّن الموضوع! 🧠 +2 لـ" + esc(out.name) + "، ونقطة لكل الباقين" : "انكشف وما عرف! 🎉 نقطة لكل الباقين";
     return '<section class="screen">' + topbar() + '<h2 class="verdict">' + msg + '</h2><p class="sub">الموضوع: <b>' + esc(w.w) + "</b> · اللي برا السالفة: <b>" + esc(out.name) + "</b>" + (game.pick && wordOf(game.pick) ? " · اختار: <b>" + esc(wordOf(game.pick).w) + "</b>" : "") + "</p>" + board(true) +
       '<button class="btn go huge" data-a="next">' + (game.round >= game.total ? "النتيجة النهائية 🏆" : "الجولة التالية ▶") + "</button></section>";
   }

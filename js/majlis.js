@@ -50,7 +50,7 @@
       }
       function back() {
         if (done) return; done = true;
-        var left = 6, box = document.createElement("div");
+        var left = 15, box = document.createElement("div");
         box.setAttribute("role", "status");
         box.style.cssText = "position:fixed;z-index:2147483001;left:50%;bottom:18px;transform:translateX(-50%);background:#fbbf24;color:#111827;border:3px solid #111827;border-radius:999px;box-shadow:4px 4px 0 #111827;padding:.4em 1em;font:800 18px/1.3 Changa,sans-serif;display:flex;gap:10px;align-items:center;direction:rtl";
         var txt = document.createElement("span"), go = document.createElement("button"), stay = document.createElement("button");
@@ -61,6 +61,8 @@
         tick();
         var iv = setInterval(function () { left--; if (left <= 0) { clearInterval(iv); send("home"); } else tick(); }, 1000);
         go.onclick = function () { clearInterval(iv); send("home"); };
+        var halt = function (ev) { if (box.contains(ev.target)) return; clearInterval(iv); txt.textContent = "🏆 جولة العائلة: اضغطوا «ارجعوا الحين» لما تخلصون"; document.removeEventListener("pointerdown", halt, true); document.removeEventListener("keydown", halt, true); };
+        document.addEventListener("pointerdown", halt, true); document.addEventListener("keydown", halt, true);
         stay.onclick = function () { clearInterval(iv); box.remove(); };
       }
       /* نقترح الفايز على المجلس من نتيجة اللعبة المحفوظة: أي قائمة فيها أسماء فرق الجولة ونقاطها */
@@ -361,7 +363,9 @@
     s.forEach(function (x, i) { if (prev === null || x.s !== prev) { r = i + 1; prev = x.s; } out.push({ n: x.n, s: x.s, r: r }); });
     return out;
   }
+  var lastSaved = false;
   function record(o) {
+    lastSaved = false;
     try {
       if (!o || !o.game || !Array.isArray(o.standings)) return null;
       var rows = o.standings.map(function (x) { return { n: String(x && x.name != null ? x.name : "").trim().slice(0, 24), s: Math.round(+(x && x.score) || 0) }; }).filter(function (x) { return x.n; });
@@ -371,26 +375,26 @@
       var sig = o.game + "|" + rk.map(function (x) { return x.n + ":" + x.s; }).join(",");
       for (var i = h.length - 1; i >= 0 && i >= h.length - 30; i--) {
         var e = h[i]; if (!e || e.game !== o.game) continue;
-        if (uid && e.uid === uid) { if (e.sig !== sig) { var w0 = rk.filter(function (x) { return x.r === 1; }).map(function (x) { return x.n; }); e.rows = rk; e.sig = sig; e.winner = w0.join(" و "); e.awards = (o.awards || []).slice(0, 6); try { localStorage.setItem(KEY, JSON.stringify(h)); } catch (er) {} } return e; }
-        if (!uid && e.sig === sig && Date.now() - new Date(e.date).getTime() < 180000) return e;
+        if (uid && e.uid === uid) { lastSaved = true; if (e.sig !== sig) { var w0 = rk.filter(function (x) { return x.r === 1; }).map(function (x) { return x.n; }); e.rows = rk; e.sig = sig; e.winner = w0.join(" و "); e.awards = (o.awards || []).slice(0, 6); try { localStorage.setItem(KEY, JSON.stringify(h)); } catch (er) {} } return e; }
+        if (!uid && e.sig === sig && Date.now() - new Date(e.date).getTime() < 180000) { lastSaved = true; return e; }
       }
       var win = rk.filter(function (x) { return x.r === 1; }).map(function (x) { return x.n; });
       var rec = { date: new Date().toISOString(), kind: "game", game: o.game, gname: NAMES[o.game] || o.game, uid: uid, sig: sig, winner: win.join(" و "), rows: rk, awards: (o.awards || []).slice(0, 6) };
       h.push(rec); localStorage.setItem(KEY, JSON.stringify(h.slice(-400)));
-      return rec;
+      lastSaved = true; return rec;
     } catch (e) { return null; }
   }
   /* جوائز: [{icon, title, who, note}] → شريط شارات يُضاف في شاشة النتيجة */
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function awardsHTML(list, trial) {
     list = (list || []).filter(function (a) { return a && a.who; });
-    if (!list.length) return trial ? "" : '<p class="mj-note" style="margin:.3em 0;font-weight:800;text-align:center">🏅 انحفظت النتيجة في لوحة الشرف</p>';
+    if (!list.length) return trial || !lastSaved ? "" : '<p class="mj-note" style="margin:.3em 0;font-weight:800;text-align:center">🏅 انحفظت النتيجة في لوحة الشرف</p>';
     if (!document.getElementById("mj-aw-css")) {
       var st = document.createElement("style"); st.id = "mj-aw-css";
       st.textContent = ".mj-awards{display:flex;flex-wrap:wrap;gap:.5em;justify-content:center;margin:.4em auto 0;max-width:min(96vw,1100px)}.mj-aw{display:grid;grid-template-columns:auto 1fr;gap:0 .5em;align-items:center;background:#fff;color:#111827;border:3px solid #111827;border-radius:16px;box-shadow:3px 3px 0 #111827;padding:.25em .8em;font:800 clamp(13px,min(1.5vw,2.6vh),22px)/1.25 Changa,'Segoe UI',Tahoma,sans-serif;text-align:start}.mj-aw .ic{grid-row:1/3;font-size:1.7em}.mj-aw b{font-weight:800}.mj-aw i{font-style:normal;color:#047857}.mj-aw small{grid-column:2;color:#4b5563;font-weight:700;font-size:.8em}";
       (document.head || document.documentElement).appendChild(st);
     }
-    return '<div class="mj-awards" role="list" aria-label="جوائز اللعبة">' + list.map(function (a) { return '<div class="mj-aw" role="listitem"><span class="ic" aria-hidden="true">' + esc(a.icon || "🏅") + "</span><b>" + esc(a.title) + "</b><i>" + esc(a.who) + "</i>" + (a.note ? "<small>" + esc(a.note) + "</small>" : "") + "</div>"; }).join("") + "</div>" + (trial ? "" : '<p class="mj-note" style="margin:.3em 0 0;font-weight:800;text-align:center;font-size:clamp(12px,1.6vh,18px)">🏅 انحفظت النتيجة في لوحة الشرف</p>');
+    return '<div class="mj-awards" role="list" aria-label="جوائز اللعبة">' + list.map(function (a) { return '<div class="mj-aw" role="listitem"><span class="ic" aria-hidden="true">' + esc(a.icon || "🏅") + "</span><b>" + esc(a.title) + "</b><i>" + esc(a.who) + "</i>" + (a.note ? "<small>" + esc(a.note) + "</small>" : "") + "</div>"; }).join("") + "</div>" + (trial || !lastSaved ? "" : '<p class="mj-note" style="margin:.3em 0 0;font-weight:800;text-align:center;font-size:clamp(12px,1.6vh,18px)">🏅 انحفظت النتيجة في لوحة الشرف</p>');
   }
   /* أكبر قيمة في قائمة: pick(items, fn, min) → {who: "أ و ب", v} أو null (لو القيمة ≤ min) */
   function top(items, nameOf, valOf, min, lowest) {
