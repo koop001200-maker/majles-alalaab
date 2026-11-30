@@ -191,7 +191,7 @@ body.phone #app { height: auto; min-height: 100dvh; padding: 10px; max-width: 56
 
 @media (max-height: 800px) { .hint { display: none; } .panel { padding: 8px 12px; } .chip { min-height: 34px; } }
 @media (max-width: 900px) {
-  .topbar, .head { padding-inline-start: 0; margin-top: 40px; }
+  .topbar, .head { padding-inline-start: 0; margin-top: 56px; }
   .setup { grid-template-columns: 1fr; } .howto { grid-template-columns: 1fr; }
   .win { grid-template-columns: 1fr; } .win .trophy { display: none; }
   .edform, .edrow { grid-template-columns: 1fr 1fr; }
@@ -256,7 +256,8 @@ kbd, .kbd { letter-spacing: 0; word-spacing: 0; }
 @media (prefers-reduced-motion: reduce) { .tc .plus { display: none; } }
 
 /* تعديل النقاط يدوياً */
-.tc .adj { position: absolute; inset-inline-start: 8px; bottom: 5px; display: flex; gap: 4px; opacity: .85; }
+.tc { padding-inline-end: 46px; }
+.tc .adj { position: absolute; inset-inline-end: 8px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 4px; opacity: .9; }
 .tc .adj button { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--ink); background: #fff; font: 800 16px/1 var(--font); cursor: pointer; padding: 0; box-shadow: 1px 1px 0 var(--ink); }
 .tc .adj button:hover { background: var(--yellow); opacity: 1; }
 @media (max-width: 900px), (max-height: 520px) { .tc .adj button { width: 22px; height: 22px; font-size: 14px; } }

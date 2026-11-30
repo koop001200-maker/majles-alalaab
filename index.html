@@ -335,7 +335,7 @@ button, input, select, textarea, summary { font-family: var(--body); }
 
 /* تصنيف البطاقات: صف «شاشة وحدة» فوق وصف «بالجوالات» تحت، لكل صف عنوان صغير */
 .grp-t { grid-column: 1 / -1; margin: 0; text-align: start; font: 800 clamp(13px, min(1.2vw, 2.2vh), 22px)/1.2 var(--body); color: #fff; text-shadow: 2px 2px 0 var(--ink); }
-.grp-t small { font-size: .8em; opacity: .9; font-weight: 700; }
+.grp-t small { font-size: max(12px, .8em); opacity: .9; font-weight: 700; }
 .games { grid-template-rows: auto minmax(0, 1fr) auto minmax(0, 1fr) !important; row-gap: clamp(4px, 1vh, 14px) !important; }
 /* بدون كلمات «محفوظة/جارية» ولا وسم «شاشة» على صور الألعاب */
 .game .live, .game .dev-tag { display: none !important; }

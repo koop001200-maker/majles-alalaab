@@ -36,3 +36,77 @@ html[data-theme="sadu"] .splash { background: var(--sd-sand) !important; }
 html[data-theme="sadu"] .sp-float { opacity: .5; filter: sepia(.5); }
 /* صور الألعاب في الرئيسية تبقى بألوانها الأصلية */
 html[data-theme="sadu"] .game .art { --ink: #111827; --violet: #6366f1; --violet-2: #818cf8; --green: #047857; --mint: #6ee7b7; --yellow: #fbbf24; --purple: #8b5cf6; --blue: #3b82f6; --peri: #a5b4fc; --paper: #fff; --soft: #eef0ff; --soft2: #e0e7ff; --red: #ef4444; --pink: #ec4899; }
+/* سين جيم: عناوين الفئات كانت بيضاء على رمل */
+html[data-theme="sadu"] .board .ch, html[data-theme="sadu"] .pc .pboard .ch { background: var(--sd-red) !important; color: var(--sd-cream) !important; }
+
+/* أهداف اللمس: على شاشات اللمس أقل ارتفاع للأزرار الصغيرة */
+@media (pointer: coarse) { html[data-theme="sadu"] .btn.ghost, html[data-theme="sadu"] .btn.small, html[data-theme="sadu"] .btn.sm, html[data-theme="sadu"] .icon-btn, html[data-theme="sadu"] .home-pill, html[data-theme="sadu"] .subbtn, html[data-theme="sadu"] .chip { min-height: 40px; } }
+
+/* ===== جوال أفقي صغير (ارتفاع ≤ 420px) ===== */
+@media (max-height: 420px) and (max-width: 1000px) {
+  /* من أنا؟: بطاقات الفرق في صف واحد وصغيرة، والمعلومات تاخذ المساحة */
+  html[data-theme="sadu"] .scoreboard { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px !important; }
+  html[data-theme="sadu"] .scoreboard .team-card { padding: 3px 6px !important; min-height: 0 !important; display: grid; grid-template-columns: 1fr auto; gap: 2px 4px; align-items: center; }
+  html[data-theme="sadu"] .scoreboard .team-card .name { font-size: 12px; }
+  html[data-theme="sadu"] .scoreboard .team-card .score { font-size: 16px; }
+  html[data-theme="sadu"] .scoreboard .team-card .adj { display: none; }
+  html[data-theme="sadu"] .scoreboard .team-card .btns { grid-column: 1 / -1; }
+  html[data-theme="sadu"] .clues { min-height: 150px; }
+  html[data-theme="sadu"] .clue .text { font-size: 13px; }
+}
+/* الرئيسية على جوال أفقي صغير: ٤ أعمدة، اسم اللعبة بس */
+@media (max-height: 480px) and (max-width: 1000px) {
+  html[data-theme="sadu"] .games { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; grid-template-rows: repeat(2, minmax(0, 1fr)) !important; height: clamp(110px, 44vh, 200px) !important; flex: 0 0 auto !important; gap: 8px !important; }
+  html[data-theme="sadu"] .grp-t, .free-line { display: none !important; }
+  html[data-theme="sadu"] .game, .g5, .g7 { grid-column: auto !important; flex-direction: column !important; justify-content: center; padding: 6px !important; }
+  html[data-theme="sadu"] .game .art { display: none !important; }
+  html[data-theme="sadu"] .game h2 { flex: 0 0 auto !important; font-size: clamp(14px, 4.4vh, 22px) !important; white-space: normal !important; text-align: center; line-height: 1.15; }
+  html[data-theme="sadu"] .game p, .subonly { display: none !important; }
+  html[data-theme="sadu"] main > h1 { font-size: clamp(26px, 9vh, 44px) !important; margin-top: 8px; }
+}
+/* ===== إصلاحات مقترحة (أضيفها في آخر css/majlis-sadu.css) ===== */
+/* 1) رتّب وفوز: اسم الفريق بلون نيون ثابت من JS (#3ee6b5…) فوق الرمل */
+html[data-theme="sadu"] .g-rt .spot .who { color: color-mix(in srgb, var(--c, var(--sd-green)) 45%, var(--sd-ink)); text-shadow: none; }
+/* 3) نصوص كانت نيلي #1e1b4b (muted/summary) */
+html[data-theme="sadu"] body.g-mak, html[data-theme="sadu"] body.g-kh, html[data-theme="sadu"] body.g-rt { --muted: var(--sd-brown); }
+html[data-theme="sadu"] .g-rt .round-no, html[data-theme="sadu"] .g-rt .cover .muted, html[data-theme="sadu"] .g-rt .spot .muted,
+html[data-theme="sadu"] body .home .summary, html[data-theme="sadu"] body .home .stats, html[data-theme="sadu"] body .home-stats, html[data-theme="sadu"] body .home-stats span,
+html[data-theme="sadu"] body .start .summary, html[data-theme="sadu"] body .start .stats, html[data-theme="sadu"] .lfoot .summary { color: var(--sd-brown) !important; }
+/* 4) رابط «✏️ تغيير» أزرق */
+html[data-theme="sadu"] .who-note a { color: var(--sd-red) !important; }
+html[data-theme="sadu"] .who-note { border-color: var(--sd-ink) !important; color: var(--sd-ink) !important; }
+/* 5) ذهبي فوق ذهبي: نص بني muted داخل العناصر المحددة */
+html[data-theme="sadu"] .mode.on small, html[data-theme="sadu"] .lt[aria-pressed="true"] small, html[data-theme="sadu"] .lt.all small,
+html[data-theme="sadu"] .chip[aria-pressed="true"] small, html[data-theme="sadu"] .on small { color: var(--sd-ink); }
+/* 6) التركيز بلوحة المفاتيح: حلقة مزدوجة تظهر على الرمل والذهبي والأخضر */
+html[data-theme="sadu"] :focus-visible { outline: 4px solid var(--sd-ink) !important; outline-offset: 3px; }
+/* 7) شريط السدو يقص صف الأزرار العلوي في الجوال الأفقي */
+@media (max-height: 520px) { html[data-theme="sadu"]::before { height: 6px; background-size: 36px 6px; } }
+html[data-theme="sadu"] .home-pill.fixed { top: max(16px, clamp(8px, 1.6vh, 18px)); }
+/* 8) نقطة بنفسجية/زرقاء في ألوان الفرق (نصوص فقط) */
+html[data-theme="sadu"] .tchip b, html[data-theme="sadu"] #turnline b { color: color-mix(in srgb, var(--c, var(--sd-green)) 55%, var(--sd-ink)); }
+/* 9) رتّب وفوز: الرقم 2 البرتقالي */
+html[data-theme="sadu"] .logo span:nth-child(2) { color: #b45309; }
+
+/* 10) نافذة الاشتراك .mp-back (ألوانها من js/majlis-pass.js ثابتة: #111827 / #6366f1 / #f3f4f6 / #ef4444) */
+html[data-theme="sadu"] .mp-back { background: rgba(42,29,20,.72); color: var(--sd-ink); }
+html[data-theme="sadu"] .mp { background: var(--sd-cream); border-color: var(--sd-ink); box-shadow: 6px 6px 0 var(--sd-ink); }
+html[data-theme="sadu"] .mp .b, html[data-theme="sadu"] .mp input, html[data-theme="sadu"] .mp .plan, html[data-theme="sadu"] .mp .plan .chk { border-color: var(--sd-ink); color: var(--sd-ink); }
+html[data-theme="sadu"] .mp .b { background: var(--sd-cream); box-shadow: 4px 4px 0 var(--sd-ink); }
+html[data-theme="sadu"] .mp .b.go, html[data-theme="sadu"] .mp .plan .pd, html[data-theme="sadu"] .mp .plan.on .chk { background: var(--sd-green); color: var(--sd-cream); }
+html[data-theme="sadu"] .mp .b.hot, html[data-theme="sadu"] .mp .pg button { background: var(--sd-gold); color: var(--sd-ink); border-color: var(--sd-ink); }
+html[data-theme="sadu"] .mp .plan { background: var(--sd-sand); color: var(--sd-brown); }
+html[data-theme="sadu"] .mp .plan.on { background: var(--sd-cream); color: var(--sd-ink); box-shadow: 6px 6px 0 var(--sd-ink); }
+html[data-theme="sadu"] .mp .plan .tag { background: var(--sd-red); color: var(--sd-cream); border-color: var(--sd-ink); }
+html[data-theme="sadu"] .mp .vcard { background: linear-gradient(135deg, var(--sd-ink), var(--sd-green) 60%, var(--sd-brown)); border-color: var(--sd-ink); color: var(--sd-cream); }
+html[data-theme="sadu"] .mp .spin { border-color: var(--sd-sand-3); border-top-color: var(--sd-red); }
+html[data-theme="sadu"] .mp .dua { color: var(--sd-green); }
+html[data-theme="sadu"] .mp .fine { color: var(--sd-brown); }
+html[data-theme="sadu"] .mp .err { color: var(--sd-red); }
+html[data-theme="sadu"] .mp input { background: var(--sd-cream); }
+/* 11) بوابة «للمشتركين فقط» (سين جيم / حروف وألوف مباشرة بدون اشتراك): خلفية بنفسجية */
+html[data-theme="sadu"] body > [role="dialog"][aria-label="للمشتركين فقط"] { background: var(--sd-sand) !important; }
+html[data-theme="sadu"] [aria-label="للمشتركين فقط"] > div { background: var(--sd-cream) !important; color: var(--sd-ink) !important; border-color: var(--sd-ink) !important; box-shadow: 8px 8px 0 var(--sd-ink) !important; }
+html[data-theme="sadu"] #mpg-sub { background: var(--sd-gold) !important; border-color: var(--sd-ink) !important; box-shadow: 3px 3px 0 var(--sd-ink) !important; }
+html[data-theme="sadu"] #mpg-back { background: var(--sd-cream) !important; border-color: var(--sd-ink) !important; color: var(--sd-ink) !important; }
+html[data-theme="sadu"] .mp .b.link { background: none; box-shadow: none; border: 0; }
