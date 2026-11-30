@@ -146,6 +146,9 @@ h1 span { display: inline-block; color: #fff; background: var(--green); border: 
 .sp-names-in { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
 .sp-box { gap: clamp(8px, 2.2vh, 30px) !important; }
 .sp-box h1 { font-size: clamp(40px, min(9vw, 14vh), 190px) !important; }
+.sp-who { font: 800 clamp(15px, min(1.8vw, 3vh), 30px)/1.2 var(--body); color: var(--ink); background: #fff; border: var(--line); border-radius: 999px; padding: .4em 1.4em; box-shadow: 4px 4px 0 var(--ink); cursor: pointer; max-width: min(92vw, 760px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-who:hover, .sp-who:focus-visible { background: var(--yellow); }
+main > h1 { margin-top: clamp(12px, 3vh, 36px); }
 .sp-go { font-size: clamp(32px, min(5vw, 8.5vh), 116px) !important; margin-block: clamp(2px, 1vh, 14px) !important; }
 @media (min-width: 760px) { .sp-set { grid-template-columns: 1fr 1fr; } .sp-set .sp-r:first-child { grid-column: 1 / -1; } }
 @media (max-height: 520px) { .sp-box > p, .sp-float, .sp-mode .sp-q { display: none !important; } .sp-box h1 { font-size: clamp(30px, 11vh, 60px) !important; } .sp-go { font-size: 28px !important; } .sp-set { padding: 6px 10px; gap: 4px; } .sp-r b { min-width: 0; } .sp-r .opts button { padding: .2em .6em !important; } }
@@ -335,7 +338,7 @@ button, input, select, textarea, summary { font-family: var(--body); }
 .game h2 { font-size: clamp(22px, min(2.4vw, 4.6vh), 54px); white-space: nowrap; }
 h1 { font-size: clamp(34px, min(5.2vw, 8vh), 96px); }
 main { gap: clamp(8px, 1.8vh, 24px); }
-.games { height: clamp(380px, 68vh, 860px); }
+.games { height: clamp(360px, 64vh, 840px); }
 .game p { display: none; }
 .game .art { flex: 1 1 auto; min-height: 56%; }
 @media (min-width: 641px) { .hexes { font-size: clamp(20px, min(2.1vw, 5vh), 60px); } .tiles { font-size: clamp(18px, min(1.9vw, 4.6vh), 54px); } .emo { font-size: clamp(20px, min(2.1vw, 5vh), 62px); } .qmark { font-size: clamp(50px, min(5.4vw, 11vh), 150px); } .game { flex-direction: row; align-items: center; gap: .5em; } .game .art { flex: 0 0 50%; height: 100%; min-height: 0; } .game h2 { flex: 1; white-space: normal; text-align: center; font-size: clamp(20px, min(1.9vw, 4.2vh), 46px); } }
@@ -361,7 +364,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   <form id="dvform" autocomplete="off"><input id="dvcode" type="password" inputmode="numeric" maxlength="12" placeholder="الرمز" aria-label="رمز المطورين"><button type="submit" class="done">فتح</button></form>
   <p class="dv-err" id="dverr" role="alert" hidden>الرمز غير صحيح</p>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
-    <li><b>نسخة 0.40:</b> 🏅 لوحة الشرف تشتغل مع كل الألعاب: أول ما تخلص أي لعبة ينسجل الفايز والمراكز تلقائياً (اللاعب · اللعبة · المركز) مع إحصائية لكل لاعب، وفي نهاية كل لعبة جوائز مثل «الأسرع» و«الأدق» و«أمهر متنكّر». جولة العائلة صارت نفس أسماء «مين بيلعب؟» (فرق أو أفراد) وأي تعديل ينعكس بالاتجاهين. حروف وألوف وسين جيم للمشتركين فقط، وشلنا زر «العب آخر لعبة». وحروف وألوف وسين جيم مقفلة (🔒) لين يشترك المستخدم، حتى لو فتحوا الرابط مباشرة، وفي الجوال صفحات الإعداد تتمرر عادي.</li>
+    <li><b>نسخة 0.40:</b> 🏅 لوحة الشرف تشتغل مع كل الألعاب: أول ما تخلص أي لعبة ينسجل الفايز والمراكز تلقائياً (اللاعب · اللعبة · المركز) مع إحصائية لكل لاعب، وفي نهاية كل لعبة جوائز مثل «الأسرع» و«الأدق» و«أمهر متنكّر». جولة العائلة صارت نفس أسماء «مين بيلعب؟» (فرق أو أفراد) وأي تعديل ينعكس بالاتجاهين. حروف وألوف وسين جيم للمشتركين فقط، وشلنا زر «العب آخر لعبة». وحروف وألوف وسين جيم مقفلة (🔒) لين يشترك المستخدم، حتى لو فتحوا الرابط مباشرة، وفي الجوال صفحات الإعداد تتمرر عادي. وزر الأسماء انتقل تحت «يلا نلعب» باسم «سجّلوا أسماءكم»، وعنوان «مجلس الألعاب» نزل شوي عن حافة الشاشة.</li>
     <li><b>نسخة 0.39:</b> مراجعة شاملة للمعلومات بأربعة مراجعين (دين وتاريخ، علوم وجغرافيا، ملاءمة للعائلة، رتّب وفوز): صححنا علم قبرص وسؤال أول مسجد وجبل أحد وبعض الصياغات، واستبدلنا أسئلة أنمي وفيلم ما تناسب الصغار، وحذفنا من «خمّن» عناصر محرجة (مايوه، سروال، الكعبة، مرحاض…) وصلحنا إيموجي «كاسة» وكلمات متشابهة بين العناصر. وشلنا أسئلة ظلال القرآن وفيروز والسامبا والطبل من حروف وألوف، وفي لخبطة الحروف تظهر الكلمات اللي تنقبل بترتيب ثاني بعد كشف الجواب. وحروف وألوف وسين جيم انتقلتا لصف «على شاشة وحدة»، وفتحنا حروف وألوف وسين جيم وبرا السالفة للجميع (أول ٣ مباريات مجاناً وبعدها للمشتركين) بدون «قريباً» ولا «للمطورين»، وبرا السالفة «ابدأ اللعب» تبدأ على طول بأسماء المجلس (حتى لو كانت فرق، من ٣ أسماء)، وشلنا خانة «موسوعة الأسئلة».</li>
     <li><b>نسخة 0.38:</b> حروف وألوف: طبّقنا حركة وظهور السؤال من المختبر بالضبط — «جاهزين» برسالة بس والسؤال يظهر لما تفتح الأجراس، الشريط بنفس المقاسات وبدون «بوب»، والخلية الجديدة بس هي اللي تتلوّن (قبل كانت كل الخلايا تلمع عند كل مرحلة).</li>
     <li><b>نسخة 0.37:</b> حروف وألوف: صار السؤال يظهر في شريط سفلي مريح (الحرف + السؤال + شريط وقت رفيع + أجراس كبيرة ملوّنة) واللوحة تبقى ظاهرة فوق، بدل ما يغطيها. وعلى الجوال بالعرض اللوحة جنب السؤال.</li>
@@ -411,7 +414,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     <h1>مجلس<span>الألعاب!</span></h1>
     <p>ألعاب جماعية للعائلة… جاهزين؟</p>
     <button class="sp-go" id="go" type="button">يلا نلعب! 🎉</button>
-    
+    <button class="sp-who" id="whobtn" type="button">✍️ سجّلوا أسماءكم</button>
   </div>
 </div>
 <main>
@@ -472,7 +475,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     </a>
   </nav>
   <div class="subrow"><button class="subbtn" id="sub" type="button"></button></div>
-  <div class="subrow"><button class="subbtn alt fambtn" id="fambtn" type="button">🏆 جولة العائلة</button><button class="subbtn alt" id="whobtn" type="button">👥 مين بيلعب؟</button><button class="subbtn alt" id="honorbtn" type="button">🏅 لوحة الشرف</button></div>
+  <div class="subrow"><button class="subbtn alt fambtn" id="fambtn" type="button">🏆 جولة العائلة</button><button class="subbtn alt" id="honorbtn" type="button">🏅 لوحة الشرف</button></div>
 </main>
 <div class="sp-names fam" id="famdlg" hidden role="dialog" aria-label="جولة العائلة"><div class="box" id="fambox"></div></div>
 <div class="sp-names fam" id="honordlg" hidden role="dialog" aria-label="لوحة الشرف"><div class="box" id="honorbox"></div></div>
@@ -604,7 +607,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     var last = null; try { last = localStorage.getItem("majlis_last"); } catch (e) {}
   }
   window.__paintFit = paintFit;
-  function paintWhoBtn() { paintFit(); var w = whoGet(), b = document.getElementById("whobtn"); b.textContent = w ? "👥 " + w.names.join("، ") : "👥 مين بيلعب؟"; b.title = "غيّر الفرق أو اللاعبين"; }
+  function paintWhoBtn() { paintFit(); var w = whoGet(), b = document.getElementById("whobtn"); b.textContent = w ? "✍️ " + w.names.join("، ") : "✍️ سجّلوا أسماءكم"; b.title = "غيّروا الفرق أو اللاعبين"; }
   nmBox.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return; whoRead();
     if (b.hasAttribute("data-kind")) { whoDraft.kind = b.getAttribute("data-kind"); whoPaint(); }
