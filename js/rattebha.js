@@ -274,7 +274,7 @@
     c.results.forEach(function (r) {
       var t = game.teams[r.team];
       if (r.errors === 0) { t.streak = (t.streak || 0) + 1; t.perfect++; } else t.streak = 0;
-      if (r.errors === 0 && t.streak >= 2 && !c.tiebreak) { r.streakBonus = Math.min(3, t.streak - 1); r.points += r.streakBonus; toast("🔥 " + esc(t.name) + " — " + t.streak + " ترتيب كامل ورا بعض! +" + r.streakBonus); }
+      if (r.errors === 0 && t.streak >= 2 && !c.tiebreak) { r.streakBonus = Math.min(3, t.streak - 1); r.points += r.streakBonus; toast("🔥 " + t.name + " — " + t.streak + " ترتيب كامل ورا بعض! +" + r.streakBonus); }
       t.score += r.points;
       game.log.push({ team: r.team, qid: c.qid, points: r.points, errors: r.errors, turn: game.turn, tiebreak: c.tiebreak, el: r.el || 0 });
     });
