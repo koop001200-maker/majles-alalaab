@@ -60,6 +60,7 @@
   }
   function saveMatch() { if (!M) return; saveUsed(); Store.set(K.match, { state: M.state, settings: ctxSettings(), teams: settings.teams, mode: settings.mode, judge: settings.judge, room: room }); }
   function startMatch(resume) {
+    if (!resume && window.MAJLIS_PASS && !MAJLIS_PASS.gate("hu")) return; // أول ٣ مباريات مجاناً، وبعدها للمشتركين
     var saved = resume ? Store.get(K.match, null) : null;
     var data = D;
     // لو الأسئلة المتاحة قاربت على الانتهاء ابدأ دورة جديدة
@@ -426,6 +427,6 @@
   window.__hu = { get M() { return M; }, settings: settings, get roster() { return roster; }, get room() { return room; }, startMatch: startMatch, act: act };
 
   // العودة: لو فيه مباراة محفوظة نعرض زر «كمّل»
-  if (window.MAJLIS_PASS && window.MAJLIS_PASS.sets) try { window.MAJLIS_PASS.sets("hu", 692, 692); } catch (e) {}
+  if (window.MAJLIS_PASS && window.MAJLIS_PASS.sets) try { window.MAJLIS_PASS.sets("hu", 772, 772); } catch (e) {}
   render();
 })();

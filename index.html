@@ -327,11 +327,11 @@ button, input, select, textarea, summary { font-family: var(--body); }
 <button class="fs gear" id="gear" type="button" aria-label="إعدادات المطورين" title="إعدادات المطورين">⚙</button>
 <div class="sp-names devbox" id="devbox" hidden role="dialog" aria-label="للمطورين"><div class="box">
   <h2>🛠️ للمطورين</h2>
-  <p class="dv-note" id="dvnote">الألعاب الجديدة (برا السالفة، حروف وألوف، سين جيم) مقفلة حالياً. اكتب الرمز لفتحها.</p>
+  <p class="dv-note" id="dvnote">الألعاب الجديدة (برا السالفة) مقفلة حالياً. اكتب الرمز لفتحها.</p>
   <form id="dvform" autocomplete="off"><input id="dvcode" type="password" inputmode="numeric" maxlength="12" placeholder="الرمز" aria-label="رمز المطورين"><button type="submit" class="done">فتح</button></form>
   <p class="dv-err" id="dverr" role="alert" hidden>الرمز غير صحيح</p>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
-    <li><b>نسخة 0.39:</b> مراجعة شاملة للمعلومات بأربعة مراجعين (دين وتاريخ، علوم وجغرافيا، ملاءمة للعائلة، رتّب وفوز): صححنا علم قبرص وسؤال أول مسجد وجبل أحد وبعض الصياغات، واستبدلنا أسئلة أنمي وفيلم ما تناسب الصغار، وحذفنا من «خمّن» عناصر محرجة (مايوه، سروال، الكعبة، مرحاض…) وصلحنا إيموجي «كاسة» وكلمات متشابهة بين العناصر. وشلنا أسئلة ظلال القرآن وفيروز والسامبا والطبل من حروف وألوف، وفي لخبطة الحروف تظهر الكلمات اللي تنقبل بترتيب ثاني بعد كشف الجواب. وحروف وألوف وسين جيم انتقلتا لصف «على شاشة وحدة»، وبرا السالفة «ابدأ اللعب» تبدأ على طول بأسماء المجلس (حتى لو كانت فرق، من ٣ أسماء)، وشلنا خانة «موسوعة الأسئلة».</li>
+    <li><b>نسخة 0.39:</b> مراجعة شاملة للمعلومات بأربعة مراجعين (دين وتاريخ، علوم وجغرافيا، ملاءمة للعائلة، رتّب وفوز): صححنا علم قبرص وسؤال أول مسجد وجبل أحد وبعض الصياغات، واستبدلنا أسئلة أنمي وفيلم ما تناسب الصغار، وحذفنا من «خمّن» عناصر محرجة (مايوه، سروال، الكعبة، مرحاض…) وصلحنا إيموجي «كاسة» وكلمات متشابهة بين العناصر. وشلنا أسئلة ظلال القرآن وفيروز والسامبا والطبل من حروف وألوف، وفي لخبطة الحروف تظهر الكلمات اللي تنقبل بترتيب ثاني بعد كشف الجواب. وحروف وألوف وسين جيم انتقلتا لصف «على شاشة وحدة»، وفتحنا حروف وألوف وسين جيم للجميع (أول ٣ مباريات مجاناً وبعدها للمشتركين) بدون «قريباً» ولا «للمطورين»، وبرا السالفة «ابدأ اللعب» تبدأ على طول بأسماء المجلس (حتى لو كانت فرق، من ٣ أسماء)، وشلنا خانة «موسوعة الأسئلة».</li>
     <li><b>نسخة 0.38:</b> حروف وألوف: طبّقنا حركة وظهور السؤال من المختبر بالضبط — «جاهزين» برسالة بس والسؤال يظهر لما تفتح الأجراس، الشريط بنفس المقاسات وبدون «بوب»، والخلية الجديدة بس هي اللي تتلوّن (قبل كانت كل الخلايا تلمع عند كل مرحلة).</li>
     <li><b>نسخة 0.37:</b> حروف وألوف: صار السؤال يظهر في شريط سفلي مريح (الحرف + السؤال + شريط وقت رفيع + أجراس كبيرة ملوّنة) واللوحة تبقى ظاهرة فوق، بدل ما يغطيها. وعلى الجوال بالعرض اللوحة جنب السؤال.</li>
     <li><b>نسخة 0.36:</b> 📚 «موسوعة الأسئلة» (من حروف وألوف أو ⚙): تصفّح الـ٧٧٦ سؤال بالحرف والموضوع والصعوبة والبحث وسؤال عشوائي. وراجعنا كل المعلومات ٣ مرات (فحص آلي، مراجعة كاملة، مطابقة بمراجع وتحقق من التواريخ) وصححنا ١٩ سؤال.</li>
@@ -412,15 +412,15 @@ button, input, select, textarea, summary { font-family: var(--body); }
       <h2>رتّب وفوز</h2>
       <p>رتّب البطاقات قبل الفرق الثانية</p>
     </a>
-    <a class="game g7 locked" href="hurouf.html" data-g="hu" data-dev="1" aria-disabled="true">
-      <div class="art"><div class="tiles letters" aria-hidden="true"><i>ح</i><i>ر</i><i>و</i></div><span class="soonbadge">🔜 قريباً</span><span class="dev-tag">📺 شاشة + جوال اختياري</span></div>
-      
+    <a class="game g7" href="hurouf.html" data-g="hu">
+      <div class="art"><div class="tiles letters" aria-hidden="true"><i>ح</i><i>ر</i><i>و</i></div><span class="dev-tag">📺 شاشة + جوال اختياري</span></div>
+      <span class="chip sets"></span>
       <h2>حروف وألوف</h2>
       <p>فريقان وأجراس ولوحة حروف سداسية</p>
     </a>
-    <a class="game g8 locked" href="seenjeem.html" data-g="sj" data-dev="1" aria-disabled="true">
-      <div class="art"><span class="emo" aria-hidden="true">❓🏆⏱️</span><span class="soonbadge">🔜 قريباً</span><span class="dev-tag">📺 شاشة + جوال اختياري</span></div>
-      
+    <a class="game g8" href="seenjeem.html" data-g="sj">
+      <div class="art"><span class="emo" aria-hidden="true">❓🏆⏱️</span><span class="dev-tag">📺 شاشة + جوال اختياري</span></div>
+      <span class="chip sets"></span>
       <h2>سين جيم</h2>
       <p>مسابقة عائلية بفئات وأسئلة وأجراس</p>
     </a>
@@ -616,7 +616,7 @@ button, input, select, textarea, summary { font-family: var(--body); }
       var b = a.querySelector(".soonbadge"); if (b) b.textContent = on ? "🛠️ للمطورين" : "🔜 قريباً";
     });
     document.getElementById("dvlock").hidden = !on; document.getElementById("dvreset").hidden = !on; document.getElementById("dvreset").textContent = "🧹 تصفير الجلسة بالكامل";
-    document.getElementById("dvnote").textContent = on ? "الألعاب الجديدة مفتوحة للمطورين على هذا الجهاز." : "الألعاب الجديدة (برا السالفة، حروف وألوف، سين جيم) مقفلة حالياً. اكتب الرمز لفتحها.";
+    document.getElementById("dvnote").textContent = on ? "الألعاب الجديدة مفتوحة للمطورين على هذا الجهاز." : "الألعاب الجديدة (برا السالفة) مقفلة حالياً. اكتب الرمز لفتحها.";
     document.getElementById("dvform").hidden = on;
   }
   function closeDev() { devBox.hidden = true; syncInert(); var g = document.getElementById("gear"); if (g) g.focus(); }

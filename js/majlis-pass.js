@@ -11,11 +11,11 @@
   "use strict";
   var SUB_KEY = "majlis_sub_v1", FREE_KEY = "majlis_free_v1", SETS_KEY = "majlis_sets_v1", PICK_KEY = "majlis_pick_v1";
   var HUB_HIDDEN = { br: 1 }; // ألعاب غير معروضة في الهاب بعد
-  var FILES = { mak: "min-akoon.html", kh: "khammen.html", hf: "huruf.html", rt: "rattebha.html", wsh: "wsh.html", br: "bara.html" };
+  var FILES = { mak: "min-akoon.html", kh: "khammen.html", hf: "huruf.html", rt: "rattebha.html", wsh: "wsh.html", br: "bara.html", hu: "hurouf.html", sj: "seenjeem.html" };
   var FREE_SETS = 3; // sets that open before subscribing; after subscribing every set in the bank is open
-  var SIZE = { mak: 8, kh: 12, rt: 8, hf: 15, wsh: 8, br: 5 };
-  var NAMES = { mak: "من أنا؟", kh: "خمّن وش هو؟", rt: "رتّب وفوز", hf: "لخبطة حروف", wsh: "وش الصح؟", br: "برا السالفة" };
-  var DEFAULT_TOTAL = { mak: 128, kh: 411, rt: 192, hf: 582, wsh: 152, br: 192 }; // shown on the hub before a game has ever been opened
+  var SIZE = { mak: 8, kh: 12, rt: 8, hf: 15, wsh: 8, br: 5, hu: 1, sj: 1 }; // حروف وألوف وسين جيم: «المجموعة» = مباراة كاملة
+  var NAMES = { mak: "من أنا؟", kh: "خمّن وش هو؟", rt: "رتّب وفوز", hf: "لخبطة حروف", wsh: "وش الصح؟", br: "برا السالفة", hu: "حروف وألوف", sj: "سين جيم" };
+  var DEFAULT_TOTAL = { mak: 128, kh: 411, rt: 192, hf: 582, wsh: 152, br: 192, hu: 772, sj: 354 }; // shown on the hub before a game has ever been opened
   var PLANS = {
     day: { id: "day", name: "اشتراك يوم واحد", price: "9.99", unit: "لليوم", ms: 864e5 },
     month: { id: "month", name: "اشتراك شهر", price: "19.99", unit: "للشهر", ms: 30 * 864e5 }

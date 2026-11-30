@@ -71,6 +71,7 @@
     var bad = settings.cats.filter(function (c) { return missing(c).length; });
     if (settings.cats.length !== 6) { setupErr = "اختر 6 فئات بالضبط (المختار " + settings.cats.length + ")."; render(); return; }
     if (bad.length) { setupErr = "الفئة «" + catOf(bad[0]).name + "» ينقصها أسئلة: " + missing(bad[0]).join("، "); render(); return; }
+    if (window.MAJLIS_PASS && !MAJLIS_PASS.gate("sj")) { render(); return; } // أول ٣ ألعاب مجاناً، وبعدها للمشتركين
     setupErr = "";
     var used = Store.get(K.used, {}) || {};
     var st = E.newState({ names: settings.names, cats: settings.cats, time: settings.time, diff: settings.diff }, D, used, custom.q);
@@ -462,6 +463,7 @@
   try { if (Store.get(K.room, null) && Net) startNet(); } catch (e) {}
   // فتح رابط حزمة أسئلة: نعرض نافذة الإضافة مباشرة
   if (/^#pack=/.test(location.hash)) { pendingPack = location.hash; packMsg = ""; view = "editor"; modal = "import"; try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
+  if (window.MAJLIS_PASS && window.MAJLIS_PASS.sets) try { window.MAJLIS_PASS.sets("sj", 354, 354); } catch (e) {}
   if (qs.get("start") === "1") { startNew(); } else render();
   window.SJ_TV = { get G() { return G; }, startNew: startNew, T: function () { return T; } };
 })();
