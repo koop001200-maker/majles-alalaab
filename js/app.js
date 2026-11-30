@@ -188,6 +188,7 @@
       if (fq) finalQ = fq.id;
     }
     return {
+      uid: Date.now(),
       settings: clone(settings),
       teams: teams,
       plan: plan,
@@ -610,7 +611,14 @@
       '<div class="hostbar"><button class="btn primary big" data-act="final-apply"' + (allMarked ? "" : " disabled") + ">اعتماد النتائج وإعلان الفائز</button></div></section>";
   }
 
+  function overAwards() {
+    var H = window.MAJLIS_HONOR; if (!H) return [];
+    var st = game.teams.map(function (t, i) { var l = game.log.filter(function (e) { return e.team === i && e.points != null && !e.manual; }); return { name: t.name, n: l.length, early: l.filter(function (e) { return e.clue <= 2; }).length, big: l.reduce(function (m, e) { return Math.max(m, e.points || 0); }, 0) }; });
+    var a = H.top(st, function (x) { return x.name; }, function (x) { return x.early; }, 0), b = H.top(st, function (x) { return x.name; }, function (x) { return x.n; }, 0), c = H.top(st, function (x) { return x.name; }, function (x) { return x.big; }, 0);
+    return [a && { icon: "🧠", title: "قنّاص المعلومات", who: a.who, note: "عرف من أول معلومتين " + a.v + (a.v === 1 ? " مرة" : " مرات") }, b && { icon: "⭐", title: "أكثر إجابات", who: b.who, note: b.v + " صح" }, c && { icon: "💰", title: "أكبر ضربة", who: c.who, note: c.v + " نقطة بسؤال واحد" }].filter(Boolean);
+  }
   function vOver() {
+    var aw = overAwards(); if (window.MAJLIS_HONOR && !game.trial) MAJLIS_HONOR.record({ game: "mak", uid: "mak" + game.uid, standings: game.teams.map(function (t) { return { name: t.name, score: t.score }; }), awards: aw });
     var list = ranked(game.teams), top = list[0].t.score;
     var winners = list.filter(function (r) { return r.t.score === top; });
     var correct = game.log.filter(function (l) { return l.team != null; }).length;
@@ -618,7 +626,7 @@
       '<div class="crown" aria-hidden="true">🏆</div><div class="muted" style="font-size:1.2em">' + (winners.length > 1 ? "تعادل!" : "الفائز") + "</div>" +
       '<div class="winner-name">' + winners.map(function (w) { return esc(w.t.name); }).join(" و ") + "</div>" +
       '<div class="gold" style="font-size:1.3em;font-family:var(--font-display)">' + top + " " + pointsWord(top) + "</div>" +
-      standingsHTML(game.teams) +
+      standingsHTML(game.teams) + (window.MAJLIS_HONOR ? MAJLIS_HONOR.awardsHTML(aw) : "") +
       '<p class="muted">عدد الجولات: ' + game.plan.length + " — عُرفت الإجابة في " + correct + " منها. أحسنتم!</p>" +
       (game.trial ? '<p class="gold" style="font-size:1.2em">خلصت التجربة 👌 جاهزين للمباراة الحقيقية؟</p>' : "") +
       (winners.length > 1 && !game.trial && (game.tb || 0) < 3 ? '<div class="home-actions"><button class="btn primary big" data-act="tiebreak">⚡ سؤال فاصل (الأسرع يجاوب)</button></div>' : "") +

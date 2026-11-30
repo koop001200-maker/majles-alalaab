@@ -150,7 +150,7 @@
     var total = settings.perTeam * teams.length;
     var tilesN = Math.min(30, total + Math.max(3, Math.ceil(total * .25)));
     var tiles = []; for (var i = 1; i <= tilesN; i++) tiles.push({ n: i, opened: false, team: -1 });
-    game = { settings: clone(settings), teams: teams, turn: 0, total: total, tiles: tiles, used: [], phase: "pick", cur: null, specialsSeen: 0, lastSpecial: null, tiebreaks: 0, log: [] };
+    game = { uid: Date.now(), settings: clone(settings), teams: teams, turn: 0, total: total, tiles: tiles, used: [], phase: "pick", cur: null, specialsSeen: 0, lastSpecial: null, tiebreaks: 0, log: [] };
     focusTile = 0;
   }
   function teamOfTurn(t) { return t % game.teams.length; }
@@ -258,7 +258,7 @@
     var mult = c.special === "decider" ? 2 : 1;
     // ما تحسّن عن الخلطة الأصلية (أو تركها مثل ما هي) = صفر، عشان «اعتماد» بدون ترتيب ما يجيب نقاط
     var still = base > 0 && err > 0 && err >= inversions(c.start); if (still) base = 0;
-    c.results.push({ team: team, order: c.order.slice(), errors: err, base: base, bonus: bonus, mult: mult, points: (base + bonus) * mult, timedOut: !!auto, still: still });
+    c.results.push({ team: team, order: c.order.slice(), errors: err, base: base, bonus: bonus, mult: mult, points: (base + bonus) * mult, timedOut: !!auto, still: still, el: c.elapsed || 0 });
     grabbed = false;
     if (c.qi + 1 < c.queue.length) { c.qi++; game.phase = "cover"; SFX.drop(); commit(); return; }
     game.phase = "reveal"; c.revealed = false;
@@ -276,7 +276,7 @@
       if (r.errors === 0) { t.streak = (t.streak || 0) + 1; t.perfect++; } else t.streak = 0;
       if (r.errors === 0 && t.streak >= 2 && !c.tiebreak) { r.streakBonus = Math.min(3, t.streak - 1); r.points += r.streakBonus; toast("🔥 " + esc(t.name) + " — " + t.streak + " ترتيب كامل ورا بعض! +" + r.streakBonus); }
       t.score += r.points;
-      game.log.push({ team: r.team, qid: c.qid, points: r.points, errors: r.errors, turn: game.turn, tiebreak: c.tiebreak });
+      game.log.push({ team: r.team, qid: c.qid, points: r.points, errors: r.errors, turn: game.turn, tiebreak: c.tiebreak, el: r.el || 0 });
     });
     var best = Math.min.apply(null, c.results.map(function (r) { return r.errors; }));
     if (best === 0) { SFX.win(); confettiBurst = true; } else if (best === 1) SFX.mid(); else SFX.wah();
@@ -488,12 +488,24 @@
       '<span class="muted">باقي ' + Math.max(0, game.total - game.turn - 1) + " دور</span></div></section>";
   }
 
+  function overAwards() {
+    var H = window.MAJLIS_HONOR; if (!H) return [];
+    var lg = (game.log || []).filter(function (e) { return !e.tiebreak; });
+    var st = game.teams.map(function (t, i) {
+      var run = 0, best = 0, fast = null;
+      lg.filter(function (e) { return e.team === i; }).forEach(function (e) { if (e.errors === 0) { run++; if (run > best) best = run; if (e.el > 0 && (fast === null || e.el < fast)) fast = e.el; } else run = 0; });
+      return { name: t.name, perfect: t.perfect || 0, streak: best, fast: fast };
+    });
+    var a = H.top(st, function (x) { return x.name; }, function (x) { return x.perfect; }, 0), b = H.top(st, function (x) { return x.name; }, function (x) { return x.streak; }, 1), c = H.top(st, function (x) { return x.name; }, function (x) { return x.fast; }, null, true);
+    return [a && { icon: "🎯", title: "الأدق", who: a.who, note: a.v + " ترتيب كامل" }, c && { icon: "⚡", title: "الأسرع", who: c.who, note: "ترتيب كامل في " + c.v + " ث" }, b && { icon: "🔥", title: "أطول سلسلة", who: b.who, note: b.v + " ورا بعض" }].filter(Boolean);
+  }
   function vOver() {
+    var aw = overAwards(); if (window.MAJLIS_HONOR && !game.trial) MAJLIS_HONOR.record({ game: "rt", uid: "rt" + game.uid, standings: game.teams.map(function (t) { return { name: t.name, score: t.score }; }), awards: aw });
     var L = leaders(), top = game.teams[L[0]].score;
     return '<canvas id="confetti" aria-hidden="true"></canvas><section class="final"><div class="trophy" aria-hidden="true">🏆</div>' +
       '<div class="muted" style="font-size:1.3em">' + (L.length > 1 ? "تعادل بعد الجولات الفاصلة — الفوز مشترك" : "الفريق الفائز") + "</div>" +
       '<div class="champ">' + L.map(function (i) { return esc(game.teams[i].name); }).join(" و ") + "</div>" +
-      '<div class="pts"><span class="tot">' + top + " " + ptsWord(top) + "</span><span>🎯 " + Math.max.apply(null, L.map(function (i) { return game.teams[i].perfect; })) + " ترتيب كامل</span></div>" + barsHTML() +
+      '<div class="pts"><span class="tot">' + top + " " + ptsWord(top) + "</span><span>🎯 " + Math.max.apply(null, L.map(function (i) { return game.teams[i].perfect; })) + " ترتيب كامل</span></div>" + barsHTML() + (window.MAJLIS_HONOR ? MAJLIS_HONOR.awardsHTML(aw) : "") +
       (game.trial ? '<p class="special"><b>خلصت التجربة 👌</b><span>جاهزين للمباراة الحقيقية؟</span></p>' : "") +
       '<div class="row">' + (game.trial ? '<button class="btn go big" data-ui="quick">ابدأ المباراة الحقيقية ▶</button>' : '<button class="btn go big" data-ui="rematch">مباراة جديدة بنفس الفرق 🔁</button>') + '<button class="btn big" data-ui="setup">تعديل الإعدادات</button><button class="btn big ghost" data-ui="home-clear">الصفحة الأولى</button></div></section>';
   }

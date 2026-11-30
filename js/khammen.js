@@ -208,7 +208,7 @@
     var players = [];
     names.forEach(function (n, i) { if (n) players.push({ name: n, team: settings.mode === "teams" ? (settings.teamOf[i] || 0) % settings.teamCount : -1, score: 0, wins: 0, turns: 0 }); });
     game = {
-      settings: clone(settings), players: players,
+      uid: Date.now(), settings: clone(settings), players: players,
       teams: settings.mode === "teams" ? TEAM_NAMES.slice(0, settings.teamCount).map(function (n, i) { return { name: n, color: TEAM_COLORS[i], turns: 0 }; }) : [],
       round: 1, k: 0, order: [], used: [], phase: "handoff", cur: null, log: [], lastPerformer: -1
     };
@@ -405,7 +405,7 @@
     var mult = c.double ? 2 : 1;
     var total = (base + bonus) * mult;
     p.score += total; p.wins++;
-    game.log.push({ player: c.player, item: c.itemId, points: total, round: game.round });
+    game.log.push({ player: c.player, item: c.itemId, points: total, round: game.round, secs: c.itemElapsed, a: attemptNo });
     var breakdown = { base: base, bonus: bonus, mult: mult, total: total, attemptNo: attemptNo, secs: c.itemElapsed };
     SFX.correct();
     if (game.settings.mode === "duel") { c.duelCount++; c.duelPts += total; duelNext("correct", breakdown); return; }
@@ -577,7 +577,15 @@
       '<div class="actionbar">' + actions + "</div></section>";
   }
 
+  function overAwards() {
+    var H = window.MAJLIS_HONOR; if (!H) return [];
+    var st = game.players.map(function (p, i) { var l = game.log.filter(function (e) { return e.player === i; }); return { name: p.name, first: l.filter(function (e) { return e.a === 1; }).length, fast: l.reduce(function (m, e) { return e.secs > 0 && (m === null || e.secs < m) ? e.secs : m; }, null), wins: p.wins }; });
+    var f = H.top(st, function (x) { return x.name; }, function (x) { return x.fast; }, null, true), o = H.top(st, function (x) { return x.name; }, function (x) { return x.first; }, 0), w = H.top(st, function (x) { return x.name; }, function (x) { return x.wins; }, 0);
+    return [f && { icon: "⚡", title: "أسرع تخمين", who: f.who, note: f.v + " ث" }, o && { icon: "🎯", title: "من أول محاولة", who: o.who, note: o.v + (o.v === 1 ? " مرة" : " مرات") }, w && { icon: "⭐", title: "أكثر تخمينات", who: w.who, note: w.v + " صح" }].filter(Boolean);
+  }
   function vOver() {
+    var aw = overAwards();
+    if (window.MAJLIS_HONOR && !game.trial) MAJLIS_HONOR.record({ game: "kh", uid: "kh" + game.uid, standings: game.settings.mode === "teams" ? rankedTeams().map(function (x) { return { name: x.t.name, score: x.score }; }) : game.players.map(function (p) { return { name: p.name, score: p.score }; }), awards: aw });
     var rp = withRanks(rankedPlayers(), function (x) { return x.p.score; });
     var top = rp[0].p.score, champs = rp.filter(function (x) { return x.p.score === top; });
     var head, star = "";
@@ -594,7 +602,7 @@
     }
     return '<canvas id="confetti" aria-hidden="true"></canvas><section class="final">' +
       '<div class="trophy" aria-hidden="true">🏆</div>' + head + star +
-      '<div class="board panel">' + boardHTML(false) + "</div>" +
+      '<div class="board panel">' + boardHTML(false) + "</div>" + (window.MAJLIS_HONOR ? MAJLIS_HONOR.awardsHTML(aw) : "") +
       (game.trial ? '<p class="banner surprise">خلصت التجربة 👌 جاهزين للعب الجد؟</p>' : "") +
       '<div class="row"><button class="btn go big" data-ui="replay">' + (game.trial ? "نلعب جد! 🎮" : "نلعب مرة ثانية 🔁") + "</button>" + '<button class="btn big" data-ui="setup">تعديل الإعدادات</button><button class="btn big ghost" data-ui="home-clear">الصفحة الأولى</button></div></section>';
   }

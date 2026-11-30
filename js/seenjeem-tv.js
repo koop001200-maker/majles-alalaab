@@ -243,10 +243,17 @@
     var hl = best.concat(ids.map(function (t) { return st.streak[t] > 1 ? tn(t) + ": أطول سلسلة إجابات صحيحة متتالية " + st.streak[t] : null; }).filter(Boolean),
       ids.map(function (t) { return st.dblWins[t] ? tn(t) + ": كسب الدبل " + st.dblWins[t] + " مرة" : null; }).filter(Boolean),
       [ids.map(function (t) { return tn(t) + " استخدم " + st.lifeUsed[t] + " من وسيلتين"; }).join("، ")]);
+    var H = window.MAJLIS_HONOR, aw = [];
+    if (H) {
+      var rows = ids.map(function (t) { return { name: S.teams[t].name, c: st.correct[t], streak: st.streak[t] || 0, dbl: st.dblWins[t] || 0, big: st.best[t] ? st.best[t].pts : 0 }; });
+      var a1 = H.top(rows, function (x) { return x.name; }, function (x) { return x.c; }, 0), a2 = H.top(rows, function (x) { return x.name; }, function (x) { return x.streak; }, 1), a3 = H.top(rows, function (x) { return x.name; }, function (x) { return x.big; }, 0), a4 = H.top(rows, function (x) { return x.name; }, function (x) { return x.dbl; }, 0);
+      aw = [a1 && { icon: "⭐", title: "أكثر إجابات", who: a1.who, note: a1.v + " صح" }, a2 && { icon: "🔥", title: "أطول سلسلة", who: a2.who, note: a2.v + " ورا بعض" }, a3 && { icon: "💰", title: "أعلى سؤال", who: a3.who, note: a3.v + " نقطة" }, a4 && { icon: "🎰", title: "ملك الدبل", who: a4.who, note: a4.v + (a4.v === 1 ? " مرة" : " مرات") }].filter(Boolean);
+      H.record({ game: "sj", uid: S.startedAt ? "sj" + S.startedAt : undefined, standings: ids.map(function (t) { return { name: S.teams[t].name, score: st.scores[t] }; }), awards: aw });
+    }
     var title = w < 0 ? "تعادل! 🤝 " + G.leaders().map(tn).join(" و ") : "الفائز: " + tn(w) + " 🏆";
     return '<div class="win"><div class="trophy" aria-hidden="true">' + (w < 0 ? "🤝" : "🏆") + '</div><div class="txt"><h2 style="' + (w >= 0 ? "color:" + TCOL[w] + ";text-shadow:2px 2px 0 var(--ink)" : "") + '">' + title + "</h2>" +
       '<div class="stat"><span class="h">الفريق</span><span class="h">النقاط</span><span class="h">إجابات صحيحة</span>' + ids.map(function (t) { return "<span>" + tn(t) + "</span><b>" + st.scores[t] + "</b><b>" + st.correct[t] + "</b>"; }).join("") + "</div>" +
-      '<p style="font-weight:800">أسئلة لم يُجب عنها أحد: ' + st.unanswered + ' من 36</p><div class="hl"><b>أبرز لحظات المباراة</b>' + hl.map(function (x) { return "<span>" + x + "</span>"; }).join("") + "</div>" +
+      '<p style="font-weight:800">أسئلة لم يُجب عنها أحد: ' + st.unanswered + ' من 36</p><div class="hl"><b>أبرز لحظات المباراة</b>' + hl.map(function (x) { return "<span>" + x + "</span>"; }).join("") + "</div>" + (H ? H.awardsHTML(aw) : "") +
       '<div class="btns"><button class="btn huge go" data-a="rematch">إعادة المباراة بأسئلة جديدة</button><button class="btn big" data-a="home">القائمة الرئيسية</button></div></div></div>';
   }
   function vPlay() {

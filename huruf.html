@@ -639,7 +639,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
   const ptsWord = (n) => n === 2 ? 'نقطتان' : n >= 3 && n <= 10 ? 'نقاط' : 'نقطة';
   function remainingNow(g) { if (!g.timed) return 0; if (g.status === 'playing') return Math.max(0, g.endsAt - Date.now()); return g.remaining; }
   function beginRound(g, text) {
-    g.word = text; g.tiles = scramble(text); g.winnerId = null; g.seq++; g.status = 'playing';
+    g.word = text; g.tiles = scramble(text); g.winnerId = null; g.seq++; g.status = 'playing'; g.t0 = Date.now(); g.pMs = 0; g.pAt = 0;
     const T = +S.settings.timer || 0; g.timed = T > 0; g.remaining = T * 1000; g.endsAt = g.timed ? Date.now() + g.remaining : 0;
   }
   function advance(s) {
@@ -654,7 +654,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
     start(after, trial) {
       const lv = S.settings.level;
       if (!S.words.some((w) => lv === 'all' || w.level === lv)) return toast('لا توجد كلمات في المستوى المختار');
-      const go = () => { if (window.MAJLIS_PASS && !MAJLIS_PASS.gate('hf')) return; commit((s) => { s.players.forEach((p) => (p.score = 0)); Object.assign(s.game, { used: [], round: 0, reason: '', maxRounds: trial ? 3 : 0 }); advance(s); }); if (typeof after === 'function') after(); };
+      const go = () => { if (window.MAJLIS_PASS && !MAJLIS_PASS.gate('hf')) return; commit((s) => { s.players.forEach((p) => (p.score = 0)); Object.assign(s.game, { used: [], round: 0, reason: '', maxRounds: trial ? 3 : 0, log: [], uid: Date.now(), trial: !!trial }); advance(s); }); if (typeof after === 'function') after(); };
       if (inRound(G().status)) ask('بدء مسابقة جديدة؟ ستُصفَّر النقاط وتبدأ من الجولة الأولى.', go); else go();
     },
     next() {
@@ -667,13 +667,13 @@ textarea{width:100%;min-height:90px;resize:vertical}
     },
     redo() {
       if (!inRound(G().status)) return;
-      commit((s) => { const g = s.game, p = player(g.winnerId); if (p) p.score = Math.max(0, p.score - (g.pts || 1)); beginRound(g, g.word); });
+      commit((s) => { const g = s.game, p = player(g.winnerId); if (p) p.score = Math.max(0, p.score - (g.pts || 1)); if (g.winnerId && g.log && g.log.length) g.log.pop(); beginRound(g, g.word); });
       toast('أُعيدت الجولة بخلطة جديدة');
     },
     pause() {
       const g = G();
-      if (g.status === 'playing') commit(() => { g.remaining = remainingNow(g); g.status = 'paused'; });
-      else if (g.status === 'paused') commit(() => { g.status = 'playing'; g.endsAt = g.timed ? Date.now() + g.remaining : 0; });
+      if (g.status === 'playing') commit(() => { g.remaining = remainingNow(g); g.status = 'paused'; g.pAt = Date.now(); });
+      else if (g.status === 'paused') commit(() => { if (g.pAt) { g.pMs = (g.pMs || 0) + Date.now() - g.pAt; g.pAt = 0; } g.status = 'playing'; g.endsAt = g.timed ? Date.now() + g.remaining : 0; });
     },
     reveal() { if (live(G().status)) commit(() => { G().remaining = remainingNow(G()); G().status = 'revealed'; }); },
     award(id) {
@@ -681,11 +681,11 @@ textarea{width:100%;min-height:90px;resize:vertical}
       if (g.winnerId) return toast('سُجّل فائز لهذه الجولة بالفعل');
       if (!['playing', 'paused', 'timeout'].includes(g.status)) return toast('لا توجد جولة جارية');
       const p = player(id); if (!p) return;
-      commit(() => { g.remaining = remainingNow(g); p.score = (p.score || 0) + (g.pts || 1); g.winnerId = id; g.status = 'won'; });
+      commit(() => { g.remaining = remainingNow(g); p.score = (p.score || 0) + (g.pts || 1); g.winnerId = id; g.status = 'won'; const ms = g.t0 ? Math.max(0, Date.now() - g.t0 - (g.pMs || 0) - (g.pAt ? Date.now() - g.pAt : 0)) : 0; (g.log = g.log || []).push({ id, ms, r: g.round, pts: g.pts || 1 }); });
     },
     undo() {
       const g = G(); if (g.status !== 'won') return;
-      commit(() => { const p = player(g.winnerId); if (p) p.score = Math.max(0, p.score - (g.pts || 1)); g.winnerId = null; g.status = 'paused'; });
+      commit(() => { const p = player(g.winnerId); if (p) p.score = Math.max(0, p.score - (g.pts || 1)); g.winnerId = null; g.status = 'paused'; if (g.log && g.log.length) g.log.pop(); });
       toast('أُلغي تسجيل الفائز. الجولة متوقفة، اضغط «استئناف».');
     },
     end() {
@@ -841,6 +841,15 @@ textarea{width:100%;min-height:90px;resize:vertical}
           <p class="kicker" style="font-size:clamp(1rem,2.6vmin,1.8rem)">لا نقاط في هذه الجولة</p>`;
       } else if (g.status === 'finished') {
         const champs = board.filter((p) => p.rank === 1 && p.score > 0);
+        const H = window.MAJLIS_HONOR; let awardsHtml = '';
+        if (H && S.players.length > 1) {
+          const lg = g.log || [], by = (id) => (S.players.find((x) => x.id === id) || {}).name;
+          const st2 = S.players.map((p) => { const l = lg.filter((e) => e.id === p.id); let run = 0, best = 0; lg.forEach((e) => { if (e.id === p.id) { run++; best = Math.max(best, run); } else run = 0; }); return { name: p.name, fast: l.reduce((m, e) => (e.ms > 0 && (m === null || e.ms < m) ? e.ms : m), null), best, n: l.length }; });
+          const f = H.top(st2, (x) => x.name, (x) => x.fast, null, true), b = H.top(st2, (x) => x.name, (x) => x.best, 1), c = H.top(st2, (x) => x.name, (x) => x.n, 0);
+          const aw = [f && { icon: '⚡', title: 'أسرع كلمة', who: f.who, note: (f.v / 1000).toFixed(1) + ' ث' }, b && { icon: '🔥', title: 'سلسلة فوز', who: b.who, note: b.v + ' جولات ورا بعض' }, c && { icon: '⭐', title: 'أكثر جولات', who: c.who, note: c.v + ' جولة' }].filter(Boolean);
+          if (!g.trial) H.record({ game: 'hf', uid: g.uid ? 'hf' + g.uid : undefined, standings: S.players.map((p) => ({ name: p.name, score: p.score })), awards: aw });
+          awardsHtml = H.awardsHTML(aw);
+        }
         st.innerHTML = `<div class="results">
           <p class="kicker rise">النتائج النهائية</p>
           ${champs.length ? `<div class="champ pop">${ICON.crown.replace('<svg', '<svg class="crown"')}
@@ -848,6 +857,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
             <p class="names">${champs.map((c) => esc(c.name)).join(' و')}</p>
             <span class="pts">${champs[0].score} ${ptsWord(champs[0].score)}</span></div>` : '<p class="big-msg">لم يسجّل أحد نقاطًا</p>'}
           <ol class="rank">${board.map((p, k) => (k && p.score !== board[k - 1].score ? '<li class="tie-sep" aria-hidden="true"></li>' : '') + `<li class="${p.rank === 1 && p.score > 0 ? 'first' : ''} rise"><span class="rk">${p.rank}</span><span class="nm">${esc(p.name)}</span><span class="sc">${p.score}</span></li>`).join('')}</ol>
+          ${awardsHtml}
           <button class="btn primary" type="button" data-act="start" style="font-size:clamp(1rem,2.4vmin,1.5rem)">إعادة المسابقة من البداية</button>
         </div>`;
       }

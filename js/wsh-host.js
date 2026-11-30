@@ -305,6 +305,8 @@
     var board = ranked();
     var res = { at: Date.now(), mode: S.settings.mode, players: board.map(function (p) { return { name: p.name, av: p.av, score: p.score }; }) };
     var all = Store.get("wsh_results_v1", []); if (!Array.isArray(all)) all = []; all.unshift(res); Store.set("wsh_results_v1", all.slice(0, 10));
+    if (window.MAJLIS_HONOR) { var H = MAJLIS_HONOR, liar = H.top(S.players, function (p) { return p.name; }, function (p) { return p.fooled; }, 0), sharp = H.top(S.players, function (p) { return p.name; }, function (p) { return p.truths; }, 0);
+      H.record({ game: "wsh", uid: "wsh" + res.at, standings: S.players.map(function (p) { return { name: p.name, score: p.score }; }), awards: [liar && { icon: "😈", title: "ملك الخداع", who: liar.who, note: liar.v + " مخدوع" }, sharp && { icon: "🧠", title: "صقر الحقيقة", who: sharp.who, note: sharp.v + " إجابة صحيحة" }].filter(Boolean) }); }
     sfx.win(); confetti(true);
   }
   function ranked() {

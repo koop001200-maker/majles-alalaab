@@ -296,11 +296,19 @@
     }
     return '<div class="dock" id="dock" style="--c:' + (buzz ? T[buzz.team].color : "#22c55e") + '">' + h + ctl + "</div>";
   }
+  function matchAwards(s) {
+    var H = window.MAJLIS_HONOR, T = settings.teams; if (!H) return [];
+    var lg = s.mlog || [], who = function (e) { return e.name || T[e.team].name; };
+    var cells = T.map(function (x, i) { return { name: x.name, n: lg.filter(function (e) { return e.team === i; }).length }; });
+    var fast = H.top(lg.filter(function (e) { return e.ms > 0; }), who, function (e) { return e.ms; }, null, true), most = H.top(cells, function (x) { return x.name; }, function (x) { return x.n; }, 0);
+    return [fast && { icon: "⚡", title: "أسرع جرس", who: fast.who, note: (fast.v / 1000).toFixed(1) + " ث" }, most && { icon: "🔷", title: "أكثر خلايا", who: most.who, note: most.v + " خلية" }].filter(Boolean);
+  }
   function winHtml(s) {
-    var T = settings.teams, t = s.winTeam, match = s.phase === "matchwin", color = T[t].color;
+    var T = settings.teams, t = s.winTeam, match = s.phase === "matchwin", color = T[t].color, aw = [];
+    if (match && window.MAJLIS_HONOR && !s.trial) { aw = matchAwards(s); MAJLIS_HONOR.record({ game: "hu", uid: "hu" + s.mid, standings: T.map(function (x, i) { return { name: x.name, score: s.wins[i] }; }), awards: aw }); }
     var how = s.winPath ? "ربطوا جانبي اللوحة بمسار متصل!" : "حُسمت الجولة بالأقرب للفوز";
     var c0 = s.board.filter(function (c) { return c.o === 0; }).length, c1 = s.board.filter(function (c) { return c.o === 1; }).length;
-    return '<div class="win-back"><div class="win" style="' + cs(color) + '"><div class="trophy">' + (match ? "🏆" : "🎉") + '</div><div class="txt"><h2>' + (match ? "الفائز بالمباراة: " : "فاز بالجولة: ") + "<b>" + esc(T[t].name) + '</b></h2><p class="smallnote">' + how + " · الخلايا: " + esc(T[0].name) + " " + c0 + " — " + esc(T[1].name) + " " + c1 + '</p></div><div class="btns"><div class="score"><span style="--c:' + T[0].color + '">' + s.wins[0] + "</span><b>:</b><span style=\"--c:" + T[1].color + '">' + s.wins[1] + "</span></div>" +
+    return '<div class="win-back"><div class="win" style="' + cs(color) + '"><div class="trophy">' + (match ? "🏆" : "🎉") + '</div><div class="txt"><h2>' + (match ? "الفائز بالمباراة: " : "فاز بالجولة: ") + "<b>" + esc(T[t].name) + '</b></h2><p class="smallnote">' + how + " · الخلايا: " + esc(T[0].name) + " " + c0 + " — " + esc(T[1].name) + " " + c1 + '</p>' + (aw.length ? MAJLIS_HONOR.awardsHTML(aw) : "") + '</div><div class="btns"><div class="score"><span style="--c:' + T[0].color + '">' + s.wins[0] + "</span><b>:</b><span style=\"--c:" + T[1].color + '">' + s.wins[1] + "</span></div>" +
       (match ? '<button class="btn go huge" data-a="rematch">🔁 إعادة المباراة (لوحة جديدة)</button><button class="btn big" data-a="setup">الإعدادات</button><button class="btn big ghost" data-a="home">الرئيسية</button>' : '<button class="btn go huge" data-a="next">الجولة التالية ▶</button>') + "</div></div></div>";
   }
   function vPlay() {
@@ -370,7 +378,7 @@
       case "start": act("play"); break;
       case "trial":
         var keep = JSON.stringify(settings); settings.n = 4; settings.target = 1; settings.mode = "device"; settings.judge = "auto"; Store.set(K.match, null);
-        startNet(); startMatch(false); Object.assign(settings, JSON.parse(keep)); break;
+        startNet(); startMatch(false); if (M && M.state) M.state.trial = true; Object.assign(settings, JSON.parse(keep)); break;
       case "resume": var sv = Store.get(K.match, null); if (sv) { settings.mode = sv.mode || settings.mode; settings.judge = sv.judge || settings.judge; startNet(); startMatch(true); } break;
       case "mode": settings.mode = el.getAttribute("data-v"); try { localStorage.setItem("majlis_mode", settings.mode === "phones" ? "phones" : "tv"); } catch (e) {} saveSettings(); render(); break;
       case "judge": settings.judge = el.getAttribute("data-v"); saveSettings(); render(); break;

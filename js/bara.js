@@ -109,7 +109,7 @@
 
   function newGame() {
     var names = settings.players.map(function (n, i) { n = n.trim(); return n || "لاعب " + (i + 1); });
-    game = { players: names.map(function (n) { return { name: n, score: 0 }; }), round: 0, total: settings.rounds, phase: "pass", lastOut: -1, history: [] };
+    game = { uid: Date.now(), players: names.map(function (n) { return { name: n, score: 0 }; }), round: 0, total: settings.rounds, phase: "pass", lastOut: -1, history: [] };
     nextRound();
   }
   function nextRound() {
@@ -299,9 +299,16 @@
       '<button class="btn go huge" data-a="next">' + (game.round >= game.total ? "النتيجة النهائية 🏆" : "الجولة التالية ▶") + "</button></section>";
   }
 
+  function overAwards() {
+    var H = window.MAJLIS_HONOR; if (!H) return [];
+    var st = game.players.map(function (p, i) { var o = game.history.filter(function (h) { return h.out === i; }); return { name: p.name, esc: o.filter(function (h) { return h.accused !== i; }).length, gotTopic: o.filter(function (h) { return h.guess === "ok" || h.guess === "free"; }).length, outs: o.length }; });
+    var a = H.top(st, function (x) { return x.name; }, function (x) { return x.esc; }, 0), g = H.top(st, function (x) { return x.name; }, function (x) { return x.gotTopic; }, 0);
+    return [a && { icon: "🥷", title: "أمهر متنكّر", who: a.who, note: "ما انكشف " + a.v + (a.v === 1 ? " مرة" : " مرات") }, g && { icon: "🧠", title: "خمّن الموضوع", who: g.who, note: g.v + (g.v === 1 ? " مرة" : " مرات") }].filter(Boolean);
+  }
   function vOver() {
+    var aw = overAwards(); if (window.MAJLIS_HONOR) MAJLIS_HONOR.record({ game: "br", uid: "br" + game.uid, standings: game.players.map(function (p) { return { name: p.name, score: p.score }; }), awards: aw });
     var top = Math.max.apply(null, game.players.map(function (p) { return p.score; })), win = game.players.filter(function (p) { return p.score === top; }).map(function (p) { return esc(p.name); });
-    return '<section class="screen"><h2 class="verdict">🏆 ' + (win.length > 1 ? "تعادل بين " : "الفائز: ") + win.join(" و ") + "</h2>" + board(false) +
+    return '<section class="screen"><h2 class="verdict">🏆 ' + (win.length > 1 ? "تعادل بين " : "الفائز: ") + win.join(" و ") + "</h2>" + board(false) + (window.MAJLIS_HONOR ? MAJLIS_HONOR.awardsHTML(aw) : "") +
       '<div class="row"><button class="btn go huge" data-a="again">🔁 لعبة جديدة</button><button class="btn big" data-a="quit">الصفحة الأولى</button></div></section>';
   }
 

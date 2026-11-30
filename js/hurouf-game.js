@@ -30,8 +30,8 @@
     }
     function answerSecs() { return st.decider && S.final7 ? 7 : S.time; }
 
-    function fresh(roundNo, roundWins, points, firstTurn) {
-      return { phase: "board", board: newBoard(), turn: firstTurn, round: roundNo, wins: roundWins || [0, 0], points: points || [0, 0], cur: null, winPath: null, winTeam: -1, decider: false, paused: false, timeLeft: 0, readyLeft: 0, openLeft: 0, resultLeft: 0, log: [] };
+    function fresh(roundNo, roundWins, points, firstTurn, mlog, mid) {
+      return { phase: "board", board: newBoard(), turn: firstTurn, round: roundNo, wins: roundWins || [0, 0], points: points || [0, 0], cur: null, winPath: null, winTeam: -1, decider: false, paused: false, timeLeft: 0, readyLeft: 0, openLeft: 0, resultLeft: 0, log: [], mlog: mlog || [], mid: mid || Date.now() };
     }
     if (!st) { st = fresh(1, [0, 0], [0, 0], 0); }
     else if (st.phase === "answering" || st.phase === "open") st.paused = true;
@@ -69,7 +69,7 @@
       if (st.phase !== "open") return "late";
       if (locks[pid] && locks[pid] > t) return "early";
       if (st.cur.tried.indexOf(team) >= 0) return "late";
-      st.cur.buzz = { team: team, pid: pid, name: name || "", t: t, rival: false };
+      st.cur.buzz = { team: team, pid: pid, name: name || "", t: t, rival: false, ms: st.cur.openAt ? t - st.cur.openAt : 0 };
       st.phase = "answering"; st.timeLeft = answerSecs() * 1000; st.paused = false;
       say("bell"); changed(); return "ok";
     }
@@ -92,7 +92,7 @@
       if (c.tiebreak) { st.phase = "result"; st.resultLeft = RESULT_OK_MS; say("correct"); changed(); return; }
       var cell = st.board[c.idx]; cell.o = team; st.points[team] += st.decider ? 2 : 1;
       st.phase = "result"; st.resultLeft = RESULT_OK_MS; say("correct"); say("paint");
-      st.log.push({ idx: c.idx, team: team, q: c.q.id });
+      st.log.push({ idx: c.idx, team: team, q: c.q.id }); if (st.mlog) st.mlog.push({ team: team, name: c.buzz ? c.buzz.name : "", ms: c.buzz && !c.buzz.rival ? c.buzz.ms || 0 : 0, rd: st.round });
       changed();
     }
     function fail(team, why) {
@@ -155,7 +155,7 @@
       if (st.phase === "result") { st.resultLeft = 0; afterResult(); return; }
       if (st.phase === "roundwin") {
         var firstTurn = (st.round % 2) === 0 ? 0 : 1;
-        st = fresh(st.round + 1, st.wins, st.points, firstTurn); say("start"); changed(); return;
+        st = fresh(st.round + 1, st.wins, st.points, firstTurn, st.mlog, st.mid); say("start"); changed(); return;
       }
     }
     function rematch() {
@@ -165,7 +165,7 @@
     /* ---------- الوقت ---------- */
     function tick(dt) {
       if (st.paused) return;
-      if (st.phase === "ready") { st.readyLeft -= dt; if (st.readyLeft <= 0) { st.phase = "open"; st.openLeft = OPEN_MS; say("open"); changed(); } }
+      if (st.phase === "ready") { st.readyLeft -= dt; if (st.readyLeft <= 0) { st.phase = "open"; st.openLeft = OPEN_MS; if (st.cur) st.cur.openAt = now(); say("open"); changed(); } }
       else if (st.phase === "open") { st.openLeft -= dt; if (st.openLeft <= 0) giveUp("nobody"); else hooks.emitTime && hooks.emitTime(); }
       else if (st.phase === "answering") {
         st.timeLeft -= dt;
