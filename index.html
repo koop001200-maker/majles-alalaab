@@ -304,11 +304,15 @@ button, input, select, textarea, summary { font-family: var(--body); }
 .games { grid-template-rows: auto minmax(0, 1fr) auto minmax(0, 1fr) !important; row-gap: clamp(4px, 1vh, 14px) !important; }
 /* بدون كلمات «محفوظة/جارية» ولا وسم «شاشة» على صور الألعاب */
 .game .live, .game .dev-tag { display: none !important; }
-/* ٦ ألعاب بصف الشاشة الوحدة و٢ بصف الجوالات: شبكة ١٢ عمود، كل بطاقة عمودين، واللعبتان الأخيرتان بالنص */
-.games { grid-template-columns: repeat(12, minmax(0, 1fr)) !important; }
+/* صف شاشة وحدة: ٤ ألعاب ثم لعبتين تحت بالنص، وبعدها صف الجوالات (لعبتين بالنص): شبكة ٨ أعمدة، كل بطاقة عمودين */
+.games { grid-template-columns: repeat(8, minmax(0, 1fr)) !important; grid-template-rows: auto repeat(2, minmax(0, 1fr)) auto minmax(0, 1fr) !important; }
 .game { grid-column: span 2; }
-.game h2 { font-size: clamp(22px, min(2.05vw, 5vh), 52px); white-space: nowrap; }
-.g5 { grid-column: 5 / span 2; }
+.g7, .g5 { grid-column: 3 / span 2; }
+.game h2 { font-size: clamp(22px, min(2.4vw, 4.6vh), 54px); white-space: nowrap; }
+h1 { font-size: clamp(34px, min(5.2vw, 8vh), 96px); }
+main { gap: clamp(8px, 1.8vh, 24px); }
+.games { height: clamp(380px, 68vh, 860px); }
+.game p { font-size: clamp(12px, min(1vw, 1.9vh), 20px); }
 @media (max-width: 640px) { .games { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; grid-template-rows: auto repeat(3, minmax(0, 1fr)) auto minmax(0, 1fr) !important; } .grp-t small { display: none; } .game, .g5 { grid-column: auto; } .game h2 { font-size: clamp(22px, 5.4vw, 30px); } }
 @media (orientation: portrait) and (min-width: 641px) and (min-height: 900px) { .games { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; grid-template-rows: auto repeat(3, minmax(0, 1fr)) auto minmax(0, 1fr) !important; } .game, .g5 { grid-column: auto; } }
 @media (max-height: 520px) { .grp-t small { display: none; } }
