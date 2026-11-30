@@ -122,4 +122,4 @@ html[data-theme="sadu"] main { padding-top: max(56px, 6vh); }
 html[data-theme="sadu"] .grp-t:nth-of-type(2) { margin-top: clamp(10px, 2.4vh, 28px); }
 html[data-theme="sadu"] .fs { top: clamp(30px, 4.4vh, 44px) !important; }
 @media (max-height: 520px) { html[data-theme="sadu"] .fs { top: 20px !important; } }
-html[data-theme="sadu"] main { padding-top: max(70px, 8vh); }
+html[data-theme="sadu"] main { padding-top: max(34px, 4.2vh); }
