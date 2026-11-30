@@ -347,14 +347,12 @@ textarea{width:100%;min-height:90px;resize:vertical}
       <ol>
         <li>اكتبوا أسماء المتسابقين من «المتسابقون والإعدادات»، واختاروا المستوى والمؤقت وعدد الجولات.</li>
         <li>تظهر على الشاشة حروف كلمة مبعثرة. أول واحد يعرف الكلمة يقولها بصوت عالي.</li>
-        <li>اضغطوا اسمه في لوحة الترتيب (أو رقمه من الكيبورد) وتنضاف له النقاط (السهل والمتوسط نقطة، والصعب نقطتين). إذا قال كلمة ثانية صحيحة من نفس الحروف تنحسب له.</li>
+        <li>اضغطوا اسمه في لوحة الترتيب وتنضاف له النقاط (السهل والمتوسط نقطة، والصعب نقطتين). إذا قال كلمة ثانية صحيحة من نفس الحروف تنحسب له.</li>
         <li>إذا خلص الوقت وما أحد عرفها تنكشف الكلمة بلا نقاط، وبعدها «الجولة التالية».</li>
         <li>بعد آخر جولة يطلع البطل ولوحة النتائج النهائية.</li>
       </ol>
       <h3>شاشة عرض منفصلة</h3>
       <p>عندكم لابتوب متصل بالتلفزيون؟ افتحوا «شاشة عرض منفصلة» واسحبوها للتلفزيون، وخلّوا صفحة الإعدادات عند المنظّم: تشوف فيها الكلمة الصحيحة وتسجّل الفائز. الصفحتان تتزامنان تلقائيًا.</p>
-      <h3>الكيبورد</h3>
-      <p><span class="kbd">1</span>–<span class="kbd">9</span> تسجيل الفائز · <span class="kbd">N</span> الجولة التالية · <span class="kbd">مسافة</span> إيقاف · <span class="kbd">F</span> ملء الشاشة</p>
     </div>
   </section>
 
@@ -385,7 +383,6 @@ textarea{width:100%;min-height:90px;resize:vertical}
       <button class="btn ghost" id="d-sound" type="button" hidden>تفعيل الصوت</button>
       <button class="btn ghost" id="d-control" type="button">الإعدادات</button>
       <button class="btn ghost" type="button" data-go="home">الصفحة الأولى</button>
-      <span class="hint">اختصارات: <span class="kbd">F</span> ملء الشاشة · <span class="kbd">N</span> التالية · <span class="kbd">مسافة</span> إيقاف</span>
     </footer>
     <canvas id="confetti" aria-hidden="true"></canvas>
   </section>
@@ -434,7 +431,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
           <h2 id="h-who">من أجاب أولًا؟</h2>
           <div id="c-who-banner"></div>
           <div class="who" id="c-who"></div>
-          <p class="note">اضغط اسم أول من نطق الكلمة الصحيحة. السهل والمتوسط بنقطة، والصعب بنقطتين. أرقام الأزرار اختصارات من لوحة المفاتيح.</p>
+          <p class="note">اضغط اسم أول من نطق الكلمة الصحيحة. السهل والمتوسط بنقطة، والصعب بنقطتين.</p>
         </section>
       </div>
       <div class="col" data-col="people" data-free-scroll>
@@ -916,7 +913,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
       : st === 'timeout' ? '<div class="banner warn"><span>انتهى الوقت. إن سبق أحدهم قبل انتهائه سجّله، وإلا انتقل للجولة التالية بلا نقاط.</span></div>'
       : !inRound(st) ? '<p class="note">تظهر الأزرار مفعّلة عند بدء جولة.</p>' : '';
     $('#c-who').innerHTML = S.players.length
-      ? S.players.map((p, i) => `<button type="button" data-award="${p.id}" class="${p.id === g.winnerId ? 'win' : ''}" ${canAward && !g.winnerId ? '' : 'disabled'}>${i < 9 ? `<span class="k">${i + 1}</span>` : ''}${esc(p.name)}<span class="s">${p.score || 0} ${ptsWord(p.score || 0)}</span></button>`).join('')
+      ? S.players.map((p, i) => `<button type="button" data-award="${p.id}" class="${p.id === g.winnerId ? 'win' : ''}" ${canAward && !g.winnerId ? '' : 'disabled'}>${esc(p.name)}<span class="s">${p.score || 0} ${ptsWord(p.score || 0)}</span></button>`).join('')
       : '<p class="note">أضف المتسابقين أولًا من قسم «المتسابقون».</p>';
 
     $('#c-pcount').textContent = S.players.length ? `(${S.players.length})` : '';
@@ -1051,13 +1048,6 @@ textarea{width:100%;min-height:90px;resize:vertical}
     const el = e.target;
     if (el.dataset && el.dataset.edit) { if (e.key === 'Enter') { e.preventDefault(); saveName(el.dataset.edit); } else if (e.key === 'Escape') { editing = null; render(); } return; }
     if (!$('#modal').hidden) { if (e.key === 'Escape') $('#modal-no').click(); return; }
-    if (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (view !== 'display' && view !== 'control') return;
-    const k = e.key.toLowerCase();
-    if (/^[1-9]$/.test(k)) { const p = S.players[+k - 1]; if (p) A.award(p.id); }
-    else if (k === 'n' || k === 'ى') A.next();
-    else if ((k === 'f' || k === 'ب') && view === 'display') fullscreen();
-    else if (k === ' ' && view === 'display') { e.preventDefault(); A.pause(); }
   });
 
   $('#d-add').addEventListener('submit', (e) => {
