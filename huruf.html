@@ -78,6 +78,12 @@ button{cursor:pointer}
 .d-body.full{grid-template-columns:minmax(0,1fr)}
 .d-body.full .board{display:none}
 .stage{min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,3vh,36px);text-align:center;position:relative}
+.cd{display:grid;place-items:center;min-height:clamp(120px,30vmin,300px)}
+.cd-n{font-family:var(--display);font-size:clamp(7rem,34vmin,24rem);line-height:1;color:#fff;-webkit-text-stroke:.03em var(--ink);paint-order:stroke fill;text-shadow:.04em .05em 0 var(--ink);animation:cdpop .95s cubic-bezier(.2,.9,.3,1) both}
+@keyframes cdpop{0%{transform:scale(2.3) rotate(-6deg);opacity:0}22%{transform:scale(1) rotate(0);opacity:1}72%{transform:scale(.96);opacity:1}100%{transform:scale(.72);opacity:0}}
+.open-in{animation:openin .55s cubic-bezier(.2,.9,.3,1) both}
+@keyframes openin{0%{transform:scale(.4) rotateX(70deg);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.cd-n,.open-in{animation:none!important}}
 .round-tag{margin:0;font-family:var(--display);font-size:clamp(1.4rem,4.6vmin,3.4rem);line-height:1.1;background:var(--yellow);color:var(--ink);border:3px solid var(--ink);border-radius:999px;padding:.05em .9em;box-shadow:3px 3px 0 var(--ink)}
 .stage .kicker{font-family:var(--display);font-size:clamp(1.3rem,4vmin,3rem);color:var(--muted);margin:0;line-height:1.2}
 .stage .meta{display:flex;gap:.6em;flex-wrap:wrap;justify-content:center;color:var(--muted);font-size:clamp(.95rem,2.2vmin,1.5rem)}
@@ -638,10 +644,12 @@ textarea{width:100%;min-height:90px;resize:vertical}
   ['pointerup', 'pointercancel', 'contextmenu'].forEach((ev) => document.addEventListener(ev, peekOff, true));
   window.addEventListener('blur', peekOff);
   const ptsWord = (n) => n === 2 ? 'نقطتان' : n >= 3 && n <= 10 ? 'نقاط' : 'نقطة';
-  function remainingNow(g) { if (!g.timed) return 0; if (g.status === 'playing') return Math.max(0, g.endsAt - Date.now()); return g.remaining; }
+  function remainingNow(g) { if (!g.timed) return 0; if (g.status === 'playing') return Math.max(0, Math.min(g.endsAt - Date.now(), g.remaining)); return g.remaining; }
+  const CD_MS = window.__HF_CD === 0 ? 0 : 3000; // العدّ التنازلي قبل كل كلمة (الصفر للاختبارات)
+  const cdNow = (g) => (g.status === 'playing' && g.cd && Date.now() < g.cd ? Math.ceil((g.cd - Date.now()) / 1000) : 0);
   function beginRound(g, text) {
-    g.word = text; g.tiles = scramble(text); g.winnerId = null; g.seq++; g.status = 'playing'; g.t0 = Date.now(); g.pMs = 0; g.pAt = 0;
-    const T = +S.settings.timer || 0; g.timed = T > 0; g.remaining = T * 1000; g.endsAt = g.timed ? Date.now() + g.remaining : 0;
+    g.word = text; g.tiles = scramble(text); g.winnerId = null; g.seq++; g.status = 'playing'; g.cd = Date.now() + CD_MS; g.cdLeft = 0; g.t0 = g.cd; g.pMs = 0; g.pAt = 0;
+    const T = +S.settings.timer || 0; g.timed = T > 0; g.remaining = T * 1000; g.endsAt = g.timed ? g.cd + g.remaining : 0;
   }
   function advance(s) {
     const g = s.game, R = g.maxRounds || +s.settings.rounds || 0;
@@ -673,13 +681,14 @@ textarea{width:100%;min-height:90px;resize:vertical}
     },
     pause() {
       const g = G();
-      if (g.status === 'playing') commit(() => { g.remaining = remainingNow(g); g.status = 'paused'; g.pAt = Date.now(); });
-      else if (g.status === 'paused') commit(() => { if (g.pAt) { g.pMs = (g.pMs || 0) + Date.now() - g.pAt; g.pAt = 0; } g.status = 'playing'; g.endsAt = g.timed ? Date.now() + g.remaining : 0; });
+      if (g.status === 'playing') commit(() => { g.remaining = remainingNow(g); g.cdLeft = g.cd && Date.now() < g.cd ? g.cd - Date.now() : 0; g.status = 'paused'; g.pAt = Date.now(); });
+      else if (g.status === 'paused') commit(() => { if (g.pAt) { g.pMs = (g.pMs || 0) + Date.now() - g.pAt; g.pAt = 0; } g.status = 'playing'; g.cd = g.cdLeft ? Date.now() + g.cdLeft : 0; g.t0 = g.cd || g.t0; g.cdLeft = 0; g.endsAt = g.timed ? (g.cd || Date.now()) + g.remaining : 0; });
     },
     reveal() { if (live(G().status)) commit(() => { G().remaining = remainingNow(G()); G().status = 'revealed'; }); },
     award(id) {
       const g = G();
       if (g.winnerId) return toast('سُجّل فائز لهذه الجولة بالفعل');
+      if (cdNow(g)) return toast('انتظروا العدّ التنازلي… الكلمة ما انفتحت بعد');
       if (!['playing', 'paused', 'timeout'].includes(g.status)) return toast('لا توجد جولة جارية');
       const p = player(id); if (!p) return;
       commit(() => { g.remaining = remainingNow(g); p.score = (p.score || 0) + (g.pts || 1); g.winnerId = id; g.status = 'won'; const ms = g.t0 ? Math.max(0, Date.now() - g.t0 - (g.pMs || 0) - (g.pAt ? Date.now() - g.pAt : 0)) : 0; (g.log = g.log || []).push({ id, ms, r: g.round, pts: g.pts || 1 }); });
@@ -698,10 +707,12 @@ textarea{width:100%;min-height:90px;resize:vertical}
   };
 
   /* ---------- المؤقت ---------- */
-  let lastTick = -1;
+  let lastTick = -1, lastCd = 0;
   setInterval(() => {
     const g = G();
     if (g.status === 'playing' && g.timed && Date.now() >= g.endsAt) { commit(() => { g.status = 'timeout'; g.remaining = 0; }); return; }
+    const n = cdNow(g);
+    if (n !== lastCd) { const was = lastCd; lastCd = n; if (view === 'display') { renderDisplay(); if (n > 0) sfx.cd(); else if (was > 0 && g.status === 'playing') sfx.start(); } }
     paintClock();
   }, 200);
   function paintClock() {
@@ -753,6 +764,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
     ok() { const a = on(); if (!a) return; const t = a.currentTime; [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(a, f, 0.25, t + i * 0.09, 'triangle', 0.2)); applause(a, t + 0.35); },
     fail() { const a = on(); if (!a) return; const t = a.currentTime; tone(a, 330, 0.35, t, 'sawtooth', 0.07); tone(a, 220, 0.5, t + 0.28, 'sawtooth', 0.07); },
     start() { const a = on(); if (!a) return; const t = a.currentTime; tone(a, 660, 0.12, t, 'sine', 0.12); tone(a, 990, 0.2, t + 0.1, 'sine', 0.12); },
+    cd() { const a = on(); if (!a) return; tone(a, 520, 0.14, a.currentTime, 'sine', 0.16); },
     tick() { const a = on(); if (!a) return; tone(a, 1200, 0.06, a.currentTime, 'square', 0.04); },
     win() { const a = on(); if (!a) return; const t = a.currentTime; [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5].forEach((f, i) => tone(a, f, 0.3, t + i * 0.13, 'triangle', 0.2)); applause(a, t + 0.6); applause(a, t + 1.8); }
   };
@@ -819,7 +831,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
       : '<li class="empty" style="background:none">لم يُضف متسابقون بعد</li>';
 
     const win = player(g.winnerId);
-    const key = [g.status, g.seq, g.winnerId, g.status === 'finished' ? JSON.stringify(board.map((p) => [p.name, p.score])) : ''].join('|');
+    const key = [g.status, g.seq, g.winnerId, cdNow(g), g.status === 'finished' ? JSON.stringify(board.map((p) => [p.name, p.score])) : ''].join('|');
     if (key !== stageKey) {
       stageKey = key;
       const st = $('#stage'), lvl = (S.words.find((w) => w.id === g.wordId) || {}).level;
@@ -831,9 +843,11 @@ textarea{width:100%;min-height:90px;resize:vertical}
         st.innerHTML = `${tilesHTML(['ت', 'ح', 'د', 'ي'], 'plain', true)}
           <p class="big-msg rise">استعدّوا!</p>
           <p class="kicker rise">${S.players.length ? `${S.players.length} متسابقين بانتظار الجولة الأولى` : 'أضيفوا أسماءكم في لوحة الترتيب ✍️'}</p>`;
+      } else if (g.status === 'playing' && cdNow(g) > 0) {
+        st.innerHTML = `${roundTag}<div class="cd" role="timer" aria-live="assertive"><span class="cd-n" key="${cdNow(g)}">${cdNow(g)}</span></div><p class="kicker">استعدّوا… الكلمة تنفتح بعد العدّ</p>`;
       } else if (g.status === 'playing' || g.status === 'paused') {
         st.innerHTML = `${roundTag}<p class="kicker">رتّبوا الحروف… من يعرفها يقولها بصوت عالٍ!</p>
-          <div style="position:relative;width:100%">${tilesHTML(g.tiles, '', true)}${g.status === 'paused' ? '<div class="paused-veil"><p class="big-msg">متوقف مؤقتًا</p></div>' : ''}</div>${meta}<button type="button" class="peek-btn" data-peek aria-label="للمقدّم: اضغط مطوّلاً لرؤية الكلمة">👁 للمقدّم: اضغط مطوّلاً</button>`;
+          <div class="${g.cd && Date.now() - g.cd < 1200 ? 'open-in' : ''}" style="position:relative;width:100%">${tilesHTML(g.tiles, '', true)}${g.status === 'paused' ? '<div class="paused-veil"><p class="big-msg">متوقف مؤقتًا</p></div>' : ''}</div>${meta}<button type="button" class="peek-btn" data-peek aria-label="للمقدّم: اضغط مطوّلاً لرؤية الكلمة">👁 للمقدّم: اضغط مطوّلاً</button>`;
       } else if (g.status === 'won') {
         st.innerHTML = `${roundTag}<p class="big-msg ok pop">إجابة صحيحة!</p>
           <p class="winner-name pop" style="animation-delay:.12s">${esc(win ? win.name : '')}</p>
@@ -872,7 +886,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
       if (!firstPaint && was && view === 'display') {
         if (g.status === 'won') { sfx.ok(); confetti(false); }
         else if (g.status === 'timeout') sfx.fail();
-        else if (g.status === 'playing' && !was.startsWith('paused|' + g.seq)) { sfx.start(); lastTick = -1; }
+        else if (g.status === 'playing' && !was.startsWith('paused|' + g.seq)) { lastTick = -1; if (!cdNow(g)) sfx.start(); else sfx.cd(); }
         else if (g.status === 'finished') { sfx.win(); confetti(true); }
       }
     }
