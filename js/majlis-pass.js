@@ -43,7 +43,8 @@
   function subscribe(planId, name) { var p = PLANS[planId] || PLANS.month; set(SUB_KEY, { plan: p.id, at: Date.now(), until: Date.now() + p.ms, name: name ? arabicName(String(name).trim().split(/\s+/)[0]) : "" }); changed(); placeBadge(); }
   function unsubscribe() { try { localStorage.removeItem(SUB_KEY); } catch (e) {} changed(); placeBadge(); }
   function freeUsed(game) { var f = get(FREE_KEY, {}); return (f && +f[game]) || 0; }
-  function freeRounds(game) { return FREE_SETS * (SIZE[game] || 8); }
+  var SUB_ONLY = { hu: 1, sj: 1 }; // للمشتركين فقط: بدون مباريات مجانية
+  function freeRounds(game) { return SUB_ONLY[game] ? 0 : FREE_SETS * (SIZE[game] || 8); }
   function gate(game) {
     if (isSub()) return true;
     var f = get(FREE_KEY, {}); if (!f || typeof f !== "object") f = {};
@@ -355,7 +356,7 @@
 
   /* ---------------- public API ---------------- */
   window.MAJLIS_PASS = {
-    FREE_SETS: FREE_SETS, freeRounds: freeRounds, SIZE: SIZE, PLANS: PLANS, NAMES: NAMES,
+    FREE_SETS: FREE_SETS, SUB_ONLY: SUB_ONLY, freeRounds: freeRounds, SIZE: SIZE, PLANS: PLANS, NAMES: NAMES,
     isSub: isSub, sub: sub, subscribe: subscribe, unsubscribe: unsubscribe, gate: gate, freeUsed: freeUsed,
     sets: sets, setsInfo: setsInfo, openPaywall: openPaywall, openSets: openSets, takeScope: takeScope, scoped: scoped, arabicName: arabicName, luhnOk: luhnOk, randCard: randCard,
     onChange: function (f) { listeners.push(f); }

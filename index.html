@@ -245,6 +245,8 @@ main { justify-content: center; gap: clamp(14px, 3.2vh, 40px); }
 .sp-names .done { background: var(--green); color: #fff; align-self: center; font-size: 18px; padding: .35em 1.6em; }
 .sp-names .hint { margin: 0; font-size: 13px; opacity: .75; }
 .fit-tip { position: absolute; bottom: clamp(6px, 1vh, 12px); inset-inline: 10px; text-align: center; font: 800 clamp(10px, min(.8vw, 1.5vh), 15px)/1.2 var(--body); background: #fef3c7; border: 2px solid var(--ink); border-radius: 999px; padding: .15em .5em; }
+.subonly { position: absolute; top: -.7em; inset-inline-start: .8em; z-index: 3; background: var(--yellow); border: var(--line); border-radius: 999px; padding: 0 .7em; font: 800 clamp(11px, min(.85vw, 1.7vh), 17px)/1.5 var(--body); box-shadow: 2px 2px 0 var(--ink); }
+.subonly[hidden] { display: none; }
 .fit-tip, .fit-tip[hidden], .game .new { display: none !important; } /* بدون تعليقات «تكتبون الأسماء» ولا «جديدة» على البطاقات */
 .game:has(.fit-tip:not([hidden])) > p { visibility: hidden; } /* التلميح مكان الوصف */
 .lastbtn[hidden] { display: none; }
@@ -411,7 +413,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
 </div>
 <main>
   <h1>مجلس<span>الألعاب!</span></h1>
-  <p class="free-line" id="freeline" hidden>🎁 مجاناً لكم: أول 3 مجموعات أسئلة في كل لعبة، واشتركوا وتنفتح كلها</p>
+  <p class="free-line" id="freeline" hidden>🎁 مجاناً لكم: أول 3 مجموعات أسئلة في الألعاب (وحروف وألوف وسين جيم للمشتركين فقط)، واشتركوا وتنفتح كلها</p>
   <nav class="games" aria-label="الألعاب">
     <h3 class="grp-t">📺 على شاشة وحدة <small>(تلفزيون أو لابتوب، بدون جوالات)</small></h3>
     <a class="game g1" href="min-akoon.html" data-g="mak">
@@ -439,12 +441,14 @@ main { gap: clamp(8px, 1.8vh, 24px); }
       <p>رتّب البطاقات قبل الفرق الثانية</p>
     </a>
     <a class="game g7" href="hurouf.html" data-g="hu">
+      <span class="subonly" hidden>⭐ للمشتركين</span>
       <div class="art"><div class="hexgrid" aria-hidden="true"><div class="hr"><b class="b0">ف</b><b class="bf">ح</b><b class="b1">ك</b><b class="bf">ب</b><b class="b0">ت</b></div><div class="hr off"><b class="bf">و</b><b class="b1">ج</b><b class="b0">ق</b><b class="bf">ي</b><b class="b1">ب</b></div><div class="hr"><b class="b0">ه</b><b class="b1">ر</b><b class="bf">ب</b><b class="b1">ت</b><b class="b0">ل</b></div><div class="hr off"><b class="bf">ل</b><b class="b0">ت</b><b class="bf">س</b><b class="b1">ت</b><b class="bf">و</b></div><div class="hr"><b class="b1">ل</b><b class="bf">ب</b><b class="b0">ي</b><b class="bf">ج</b><b class="b1">س</b></div></div><span class="dev-tag">📺 شاشة + جوال اختياري</span></div>
       <span class="chip sets"></span>
       <h2>حروف وألوف</h2>
       <p>فريقان وأجراس ولوحة حروف سداسية</p>
     </a>
     <a class="game g8" href="seenjeem.html" data-g="sj">
+      <span class="subonly" hidden>⭐ للمشتركين</span>
       <div class="art"><span class="emo" aria-hidden="true">❓🏆⏱️</span><span class="dev-tag">📺 شاشة + جوال اختياري</span></div>
       <span class="chip sets"></span>
       <h2>سين جيم</h2>
@@ -464,7 +468,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
       <p>واحد منكم ما يعرف الموضوع… اكشفوه!</p>
     </a>
   </nav>
-  <div class="subrow"><button class="subbtn alt lastbtn" id="lastbtn" type="button" hidden></button><button class="subbtn" id="sub" type="button"></button></div>
+  <div class="subrow"><button class="subbtn" id="sub" type="button"></button></div>
   <div class="subrow"><button class="subbtn alt fambtn" id="fambtn" type="button">🏆 جولة العائلة</button><button class="subbtn alt" id="whobtn" type="button">👥 مين بيلعب؟</button><button class="subbtn alt" id="honorbtn" type="button">🏅 لوحة الشرف</button></div>
 </main>
 <div class="sp-names fam" id="famdlg" hidden role="dialog" aria-label="جولة العائلة"><div class="box" id="fambox"></div></div>
@@ -493,6 +497,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     var P = window.MAJLIS_PASS; if (!P) return;
     var b = document.getElementById("sub"), sb = P.sub();
     document.getElementById("freeline").hidden = !!sb; // قبل الاشتراك فقط
+    [].forEach.call(document.querySelectorAll(".subonly"), function (el) { el.hidden = !!sb; });
     b.classList.toggle("on", !!sb);
     b.textContent = sb ? "✅ مشترك — " + P.PLANS[sb.plan].name.replace("اشتراك ", "") : "⭐ اشترك";
     b.title = sb ? "اضغط لإلغاء الاشتراك (تجريبي)" : "افتح البنك كامل في كل الألعاب";
@@ -593,10 +598,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
       if (tip) { tip.hidden = !bad; tip.textContent = g === "br" ? "✍️ للأفراد: تكتبون الأسماء فيها" : g === "hu" ? "✍️ لاثنين بس: تكتبون الأسماء فيها" : "✍️ لين 4 بس: تكتبون الأسماء فيها"; }
     });
     var last = null; try { last = localStorage.getItem("majlis_last"); } catch (e) {}
-    var la = last && document.querySelector('a.game[href="' + last + '"]:not(.locked)'), lb = document.getElementById("lastbtn");
-    lb.hidden = !la; if (la) { lb.textContent = "▶ العب «" + la.querySelector("h2").textContent.trim() + "» مرة ثانية"; lb.setAttribute("data-href", last); }
   }
-  document.getElementById("lastbtn").addEventListener("click", function () { var a = document.querySelector('a.game[href="' + this.getAttribute("data-href") + '"]'); if (a) a.click(); });
   window.__paintFit = paintFit;
   function paintWhoBtn() { paintFit(); var w = whoGet(), b = document.getElementById("whobtn"); b.textContent = w ? "👥 " + w.names.join("، ") : "👥 مين بيلعب؟"; b.title = "غيّر الفرق أو اللاعبين"; }
   nmBox.addEventListener("click", function (e) {
@@ -687,17 +689,27 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   function openDlg(d) { d.hidden = false; syncInert(); setTimeout(function () { var b = d.querySelector("input, .f-go, button"); if (b) b.focus(); }, 30); }
   function closeDlg(d) { d.hidden = true; syncInert(); }
   var famDraft = null;
+  /* الفرق = نفس «مين بيلعب؟» (فرق أو أفراد) والعكس: أي تعديل هنا ينعكس هناك */
+  function famMax(w) { return w && w.kind === "players" ? 6 : 4; }
+  function famSyncWho(names) {
+    var w = whoGet(), clean = names.map(function (x) { return String(x || "").trim().slice(0, 18); });
+    if (clean.length < 2 || clean.some(function (x) { return !x; }) || clean.some(function (x, i) { return clean.indexOf(x) !== i; })) return;
+    var tail = w && w.names.length > clean.length && w.names.length > famMax(w) ? w.names.slice(famMax(w)) : [];
+    var all = clean.concat(tail.filter(function (x) { return clean.indexOf(x) < 0; }));
+    try { localStorage.setItem("majlis_who", JSON.stringify({ kind: w ? w.kind : "teams", names: all })); localStorage.setItem("majlis_names", JSON.stringify(all)); } catch (e) {}
+    try { paintWhoBtn(); } catch (e) {}
+  }
   function famSetup() {
     if (!famDraft) {
       // الفرق من «مين بيلعب؟» لو كانت فرق
-      var w = null; try { w = JSON.parse(localStorage.getItem("majlis_who") || "null"); } catch (e) {}
-      var t0 = w && w.kind === "teams" && Array.isArray(w.names) && w.names.length >= 2 ? w.names.slice(0, 4) : (typeof funTeams === "function" ? funTeams(2) : ["فريق الصقور", "فريق النخيل"]);
+      var w = whoGet();
+      var t0 = w ? w.names.slice(0, famMax(w)) : (typeof funTeams === "function" ? funTeams(2) : ["فريق الصقور", "فريق النخيل"]);
       famDraft = { teams: t0, n: 3, dbl: false, games: gameList().slice(0, 3).map(function (g) { return g.href; }), err: "" };
     }
     var d = famDraft, list = gameList(), N = Math.min(d.n, list.length);
     famBox.innerHTML = '<h2>🏆 جولة العائلة</h2><p>فرقكم تلعب ألعاب ورا بعض، والنقاط تتجمع لين يطلع بطل الجولة. (الفايز 3 نقاط، والتعادل نقطة لكل متعادل)</p>' +
       '<p class="f-step">١) الفرق</p><div class="f-teams">' + d.teams.map(function (t, i) { return '<input data-ft="' + i + '" maxlength="20" value="' + fesc(t) + '" aria-label="اسم الفريق ' + (i + 1) + '">'; }).join("") + '</div>' +
-      '<div class="f-row">' + (d.teams.length < 4 ? '<button type="button" data-f="addteam">➕ فريق</button>' : "") + (d.teams.length > 2 ? '<button type="button" data-f="delteam">➖ فريق</button>' : "") + '</div>' +
+      '<div class="f-row">' + (d.teams.length < famMax(whoGet()) ? '<button type="button" data-f="addteam">➕ فريق</button>' : "") + (d.teams.length > 2 ? '<button type="button" data-f="delteam">➖ فريق</button>' : "") + '</div>' +
       '<p class="f-step">٢) كم لعبة؟</p><div class="f-row f-n">' + [2, 3, 4, 5].filter(function (k) { return k <= list.length; }).map(function (k) { return '<button type="button" data-fn="' + k + '" aria-pressed="' + (d.n === k) + '">' + k + "</button>"; }).join("") + "</div>" +
       '<p class="f-step">٣) اختاروا ' + N + " ألعاب بالترتيب (" + d.games.length + " من " + N + ') <button type="button" class="f-link" data-f="randgames">🎲 اختاروا لنا</button></p><div class="f-pick">' +
       list.map(function (g) { var k = d.games.indexOf(g.href), on = k >= 0; return '<button type="button" data-fg="' + fesc(g.href) + '" aria-pressed="' + on + '"' + (!on && d.games.length >= N ? " disabled" : "") + ">" + (on ? (k + 1) + ". " : "") + fesc(g.name) + "</button>"; }).join("") + '</div>' +
@@ -766,7 +778,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
         if (famPick.length === 1) f.teams[famPick[0]].pts += 3 * mult; else famPick.forEach(function (i) { f.teams[i].pts += 1 * mult; });
         (f.results = f.results || [])[f.idx] = { w: famPick.map(function (i) { return f.teams[i].name; }), mult: mult };
         famPick = []; famSuggest = null; f.idx++; f.waiting = false; famSet(f); famStage(); break;
-      case "addteam": famReadTeams(); famDraft.teams.push(["فريق الذيب", "فريق القمر"][famDraft.teams.length - 2] || "فريق"); famSetup(); break;
+      case "addteam": famReadTeams(); famDraft.teams.push(whoGet() && whoGet().kind === "players" ? "" : (funTeams(1, famDraft.teams)[0] || "فريق " + (famDraft.teams.length + 1))); famSetup(); break;
       case "delteam": famReadTeams(); famDraft.teams.pop(); famSetup(); break;
       case "close": closeDlg(famDlg); break;
       case "start":
@@ -776,6 +788,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
         if (names.some(function (n, i) { return names.indexOf(n) !== i; })) { famDraft.err = "أسماء الفرق لازم تكون مختلفة"; famSetup(); break; }
         var need = Math.min(famDraft.n, gameList().length);
         if (famDraft.games.length !== need) { famDraft.err = "اختاروا " + need + " ألعاب"; famSetup(); break; }
+        famSyncWho(names);
         famSet({ teams: names.map(function (n) { return { name: n, pts: 0 }; }), games: famDraft.games.slice(), idx: 0, waiting: false, started: Date.now(), dbl: !!famDraft.dbl, results: [] }); famStage(); break;
       case "randgames": famReadTeams(); var pool = gameList().map(function (g) { return g.href; }); for (var q = pool.length - 1; q > 0; q--) { var z = Math.floor(Math.random() * (q + 1)), tmp = pool[q]; pool[q] = pool[z]; pool[z] = tmp; } famDraft.games = pool.slice(0, Math.min(famDraft.n, pool.length)); famDraft.err = ""; famSetup(); break;
       case "play": if (!f) break; f.waiting = true; famSet(f); closeDlg(famDlg); open(f.games[f.idx], true); break;
