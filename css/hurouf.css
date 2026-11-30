@@ -291,3 +291,6 @@ kbd, .kbd { letter-spacing: 0; word-spacing: 0; }
   .screen.q-on > .topbar, .screen.q-on > .teams-row { grid-column: 1 / -1; }
   .screen.q-on > .stage { grid-column: 1; grid-row: 3; } .screen.q-on > .dock { grid-column: 2; grid-row: 3; min-height: 0; overflow: auto; }
 }
+
+/* جوال: شاشات الإعداد والشرح تتمرر عادي */
+@media (max-width: 900px) { #app { overflow-y: auto; overflow-x: hidden; } #app > .screen { flex: none; min-height: 100%; } #app > .screen .setup, #app > .screen .panel.how { flex: none; overflow: visible; } }

@@ -180,7 +180,7 @@
       '<button class="btn ' + (can ? "" : "go ") + 'huge" data-a="start">ابدأ اللعب 🎮</button>' +
       '<div class="row"><button class="btn big ghost" data-a="trial">تجربة سريعة</button><button class="btn big ghost" data-a="howto">طريقة اللعب</button></div>' +
       '<button class="btn big" data-a="setup">الإعدادات</button>' +
-      '<a class="btn big gold" href="hurouf-lab.html">🧪 مختبر الأوضاع: ٣ فرق أو أكثر (تجريبي)</a>' +
+      (devOn() ? '<a class="btn big gold" href="hurouf-lab.html">🧪 مختبر الأوضاع: ٣ فرق أو أكثر (تجريبي)</a>' : "") +
       (lr ? '<p class="sub">آخر مباراة: <b>' + esc(lr.a) + "</b> " + lr.sa + " – " + lr.sb + " <b>" + esc(lr.b) + "</b></p>" : "") + "</div></section>";
   }
 
@@ -338,11 +338,13 @@
   }
 
   var lastHtml = "";
+  function devOn() { try { return localStorage.getItem("majlis_dev") === "1"; } catch (e) { return false; } }
   function render() {
     var h = view === "setup" ? vSetup() : view === "lobby" ? vLobby() : view === "howto" ? vHowto() : view === "play" && M ? vPlay() : vHome();
     var focusName = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute("data-name");
     var html = h + vModal();
     app.innerHTML = html;
+    if (app.toggleAttribute) app.toggleAttribute("data-free-scroll", innerWidth <= 900 && (view === "setup" || view === "howto" || view === "lobby")); // الجوال: تمرير عادي
     if (focusName != null) { var f = $('[data-name="' + focusName + '"]'); if (f) { f.focus(); try { f.setSelectionRange(f.value.length, f.value.length); } catch (e) {} } }
     if (view === "play" && M) layoutBoard();
   }

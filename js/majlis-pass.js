@@ -361,6 +361,27 @@
     sets: sets, setsInfo: setsInfo, openPaywall: openPaywall, openSets: openSets, takeScope: takeScope, scoped: scoped, arabicName: arabicName, luhnOk: luhnOk, randCard: randCard,
     onChange: function (f) { listeners.push(f); }
   };
+  /* ألعاب للمشتركين فقط: لو فتحها أحد من الرابط مباشرة نقفل الصفحة بشاشة اشتراك لين يشترك */
+  (function () {
+    var pg = location.pathname.split("/").pop(), g = pg === "hurouf.html" ? "hu" : pg === "seenjeem.html" ? "sj" : null;
+    if (!g || !SUB_ONLY[g]) return;
+    var gate = null;
+    function home() { try { if (window.name === "majlis-play" && window.parent !== window) { window.parent.postMessage({ majlis: "home" }, "*"); return; } } catch (e) {} location.href = "index.html"; }
+    function paint() {
+      if (isSub()) { if (gate) { gate.remove(); gate = null; location.reload(); } return; }
+      if (gate || !document.body) return;
+      gate = document.createElement("div"); gate.setAttribute("role", "dialog"); gate.setAttribute("aria-label", "للمشتركين فقط");
+      gate.style.cssText = "position:fixed;inset:0;z-index:2147482500;background:linear-gradient(135deg,#6366f1,#818cf8);display:grid;place-items:center;padding:16px;font-family:Changa,'Segoe UI',Tahoma,sans-serif;direction:rtl";
+      gate.innerHTML = '<div style="background:#fff;color:#111827;border:4px solid #111827;border-radius:24px;box-shadow:8px 8px 0 #111827;padding:clamp(16px,3vh,32px);text-align:center;max-width:min(92vw,520px);display:grid;gap:12px"><div style="font-size:clamp(44px,9vh,80px)">🔒</div><h2 style="margin:0;font-size:clamp(22px,4vh,34px)">' + NAMES[g] + " للمشتركين فقط</h2><p style=\"margin:0;font-weight:700\">اشتركوا وتنفتح اللعبة كاملة مع كل الأسئلة.</p>" +
+        '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button type="button" id="mpg-sub" style="font:800 20px Changa,sans-serif;background:#fbbf24;border:3px solid #111827;border-radius:999px;padding:.35em 1.4em;cursor:pointer;box-shadow:3px 3px 0 #111827">⭐ اشترك</button><button type="button" id="mpg-back" style="font:800 20px Changa,sans-serif;background:#fff;border:3px solid #111827;border-radius:999px;padding:.35em 1.4em;cursor:pointer">→ رجوع</button></div></div>';
+      document.body.appendChild(gate);
+      gate.querySelector("#mpg-sub").onclick = function () { openPaywall(g, true); };
+      gate.querySelector("#mpg-back").onclick = home;
+      gate.querySelector("#mpg-sub").focus();
+    }
+    listeners.push(paint);
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", paint); else paint();
+  })();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { new MutationObserver(queuePlace).observe(document.body, { childList: true, subtree: true }); queuePlace(); });
   else new MutationObserver(queuePlace).observe(document.body, { childList: true, subtree: true });
   window.addEventListener("resize", queuePlace);

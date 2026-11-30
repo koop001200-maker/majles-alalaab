@@ -247,6 +247,8 @@ main { justify-content: center; gap: clamp(14px, 3.2vh, 40px); }
 .fit-tip { position: absolute; bottom: clamp(6px, 1vh, 12px); inset-inline: 10px; text-align: center; font: 800 clamp(10px, min(.8vw, 1.5vh), 15px)/1.2 var(--body); background: #fef3c7; border: 2px solid var(--ink); border-radius: 999px; padding: .15em .5em; }
 .subonly { position: absolute; top: -.7em; inset-inline-start: .8em; z-index: 3; background: var(--yellow); border: var(--line); border-radius: 999px; padding: 0 .7em; font: 800 clamp(11px, min(.85vw, 1.7vh), 17px)/1.5 var(--body); box-shadow: 2px 2px 0 var(--ink); }
 .subonly[hidden] { display: none; }
+.game.sublocked .art::after { content: "🔒"; position: absolute; inset: 0; display: grid; place-items: center; font-size: clamp(30px, 4vw, 70px); background: rgba(17,24,39,.35); z-index: 2; }
+.game.sublocked .subonly { top: auto; bottom: .5em; z-index: 4; }
 .fit-tip, .fit-tip[hidden], .game .new { display: none !important; } /* بدون تعليقات «تكتبون الأسماء» ولا «جديدة» على البطاقات */
 .game:has(.fit-tip:not([hidden])) > p { visibility: hidden; } /* التلميح مكان الوصف */
 .lastbtn[hidden] { display: none; }
@@ -359,7 +361,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   <form id="dvform" autocomplete="off"><input id="dvcode" type="password" inputmode="numeric" maxlength="12" placeholder="الرمز" aria-label="رمز المطورين"><button type="submit" class="done">فتح</button></form>
   <p class="dv-err" id="dverr" role="alert" hidden>الرمز غير صحيح</p>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
-    <li><b>نسخة 0.40:</b> 🏅 لوحة الشرف تشتغل مع كل الألعاب: أول ما تخلص أي لعبة ينسجل الفايز والمراكز تلقائياً (اللاعب · اللعبة · المركز) مع إحصائية لكل لاعب، وفي نهاية كل لعبة جوائز مثل «الأسرع» و«الأدق» و«أمهر متنكّر». جولة العائلة صارت نفس أسماء «مين بيلعب؟» (فرق أو أفراد) وأي تعديل ينعكس بالاتجاهين. حروف وألوف وسين جيم للمشتركين فقط، وشلنا زر «العب آخر لعبة».</li>
+    <li><b>نسخة 0.40:</b> 🏅 لوحة الشرف تشتغل مع كل الألعاب: أول ما تخلص أي لعبة ينسجل الفايز والمراكز تلقائياً (اللاعب · اللعبة · المركز) مع إحصائية لكل لاعب، وفي نهاية كل لعبة جوائز مثل «الأسرع» و«الأدق» و«أمهر متنكّر». جولة العائلة صارت نفس أسماء «مين بيلعب؟» (فرق أو أفراد) وأي تعديل ينعكس بالاتجاهين. حروف وألوف وسين جيم للمشتركين فقط، وشلنا زر «العب آخر لعبة». وحروف وألوف وسين جيم مقفلة (🔒) لين يشترك المستخدم، حتى لو فتحوا الرابط مباشرة، وفي الجوال صفحات الإعداد تتمرر عادي.</li>
     <li><b>نسخة 0.39:</b> مراجعة شاملة للمعلومات بأربعة مراجعين (دين وتاريخ، علوم وجغرافيا، ملاءمة للعائلة، رتّب وفوز): صححنا علم قبرص وسؤال أول مسجد وجبل أحد وبعض الصياغات، واستبدلنا أسئلة أنمي وفيلم ما تناسب الصغار، وحذفنا من «خمّن» عناصر محرجة (مايوه، سروال، الكعبة، مرحاض…) وصلحنا إيموجي «كاسة» وكلمات متشابهة بين العناصر. وشلنا أسئلة ظلال القرآن وفيروز والسامبا والطبل من حروف وألوف، وفي لخبطة الحروف تظهر الكلمات اللي تنقبل بترتيب ثاني بعد كشف الجواب. وحروف وألوف وسين جيم انتقلتا لصف «على شاشة وحدة»، وفتحنا حروف وألوف وسين جيم وبرا السالفة للجميع (أول ٣ مباريات مجاناً وبعدها للمشتركين) بدون «قريباً» ولا «للمطورين»، وبرا السالفة «ابدأ اللعب» تبدأ على طول بأسماء المجلس (حتى لو كانت فرق، من ٣ أسماء)، وشلنا خانة «موسوعة الأسئلة».</li>
     <li><b>نسخة 0.38:</b> حروف وألوف: طبّقنا حركة وظهور السؤال من المختبر بالضبط — «جاهزين» برسالة بس والسؤال يظهر لما تفتح الأجراس، الشريط بنفس المقاسات وبدون «بوب»، والخلية الجديدة بس هي اللي تتلوّن (قبل كانت كل الخلايا تلمع عند كل مرحلة).</li>
     <li><b>نسخة 0.37:</b> حروف وألوف: صار السؤال يظهر في شريط سفلي مريح (الحرف + السؤال + شريط وقت رفيع + أجراس كبيرة ملوّنة) واللوحة تبقى ظاهرة فوق، بدل ما يغطيها. وعلى الجوال بالعرض اللوحة جنب السؤال.</li>
@@ -498,6 +500,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     var P = window.MAJLIS_PASS; if (!P) return;
     var b = document.getElementById("sub"), sb = P.sub();
     document.getElementById("freeline").hidden = !!sb; // قبل الاشتراك فقط
+    [].forEach.call(document.querySelectorAll("a.game[data-g]"), function (a) { if (P.SUB_ONLY && P.SUB_ONLY[a.getAttribute("data-g")]) { a.classList.toggle("locked", !sb); a.classList.toggle("sublocked", !sb); } });
     [].forEach.call(document.querySelectorAll(".subonly"), function (el) { el.hidden = !!sb; });
     b.classList.toggle("on", !!sb);
     b.textContent = sb ? "✅ مشترك — " + P.PLANS[sb.plan].name.replace("اشتراك ", "") : "⭐ اشترك";
@@ -859,6 +862,8 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   fsBtn.addEventListener("click", function () { if (isFs()) exitFs(); else enterFs(); });
 
   function open(href, push) {
+    var gd = document.querySelector('a.game[href="' + href + '"]');
+    if (gd && gd.classList.contains("sublocked") && window.MAJLIS_PASS && !MAJLIS_PASS.isSub()) { MAJLIS_PASS.openPaywall(gd.getAttribute("data-g"), true); return; } // مقفلة لين يشترك
     try { localStorage.setItem("majlis_last", href); } catch (e) {} // «العب آخر لعبة»
     // a new frame each time: its first load adds no browser-history entry of its own
     if (!frame || frame.getAttribute("src") !== href) {
@@ -880,6 +885,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   document.querySelector(".games").addEventListener("click", function (e) {
     var a = e.target.closest("a.game"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
     e.preventDefault();
+    if (a.classList.contains("sublocked") && window.MAJLIS_PASS && !MAJLIS_PASS.isSub()) { a.classList.remove("nudge"); void a.offsetWidth; a.classList.add("nudge"); setTimeout(function () { a.classList.remove("nudge"); }, 450); MAJLIS_PASS.openPaywall(a.getAttribute("data-g"), true); return; }
     if (a.classList.contains("locked")) { a.classList.remove("nudge"); void a.offsetWidth; a.classList.add("nudge"); setTimeout(function () { a.classList.remove("nudge"); }, 450); return; }
     open(a.getAttribute("href"), true);
   });
