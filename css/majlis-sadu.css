@@ -1,0 +1,38 @@
+/* ثيم «سدو» — يُفعَّل من زر 🎨 في الصفحة الرئيسية (majlis_theme = sadu).
+   رمل وقهوة وأحمر السدو وأخضر زيتي، وشريط سدو أعلى كل شاشة. صور الألعاب في الرئيسية ما تتغير. */
+html[data-theme="sadu"] {
+  --sd-sand: #efe2c8; --sd-sand-2: #f6ecd6; --sd-cream: #fbf3e2; --sd-sand-3: #e4d2ae; --sd-ink: #2a1d14; --sd-red: #a8281f; --sd-green: #2f5d46; --sd-gold: #d4a22a; --sd-brown: #6b4a2f;
+  /* الصفحات اللي تستخدم ألوان البنفسجي (الرئيسية، حروف وألوف، سين جيم، وش الصح؟، الموسوعة) */
+  --ink: var(--sd-ink); --paper: var(--sd-cream); --soft: var(--sd-sand); --soft2: var(--sd-sand-3);
+  --violet: var(--sd-sand); --violet2: var(--sd-sand-2); --violet-2: var(--sd-sand-2); --deep: var(--sd-ink);
+  --yellow: var(--sd-gold); --green: var(--sd-green); --green-d: var(--sd-green); --red: var(--sd-red); --muted: var(--sd-brown);
+  --purple: var(--sd-red); --blue: var(--sd-green); --pink: var(--sd-red);
+  /* الألعاب اللي تستخدم ثيم المجلس المشترك (من أنا؟، خمّن، لخبطة، رتّب وفوز، برا السالفة) */
+  --m-ink: var(--sd-ink); --m-paper: var(--sd-cream); --m-soft: var(--sd-sand); --m-soft-2: var(--sd-sand-3);
+  --m-violet: var(--sd-sand); --m-violet-2: var(--sd-sand-2); --m-green: var(--sd-green); --m-green-d: var(--sd-green);
+  --m-yellow: var(--sd-gold); --m-amber-d: #8a5a14; --m-red: var(--sd-red); --m-blue: var(--sd-green); --m-purple: var(--sd-red); --m-muted: var(--sd-brown);
+  --m-line: 3px solid var(--sd-ink); --m-shadow: 6px 6px 0 var(--sd-ink); --m-shadow-sm: 4px 4px 0 var(--sd-ink);
+  color-scheme: light;
+}
+/* شريط السدو */
+html[data-theme="sadu"]::before {
+  content: ""; position: fixed; top: 0; left: 0; right: 0; height: 12px; z-index: 2147480000; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='12'%3E%3Crect width='72' height='12' fill='%23a8281f'/%3E%3Crect width='72' height='2' fill='%232a1d14'/%3E%3Crect y='10' width='72' height='2' fill='%232a1d14'/%3E%3Cpath d='M18 6l5-3.4 5 3.4-5 3.4z' fill='%23efe2c8'/%3E%3Cpath d='M54 6l5-3.4 5 3.4-5 3.4z' fill='%232f5d46'/%3E%3Crect x='34' y='4.5' width='3' height='3' fill='%23efe2c8'/%3E%3C/svg%3E") repeat-x;
+  background-size: 72px 12px; box-shadow: 0 2px 0 rgba(42,29,20,.35);
+}
+/* الخلفية: رمل بدل البنفسجي (للصفحات اللي خلفيتها ما تمر عبر المتغيرات) */
+html[data-theme="sadu"] body { background-color: var(--sd-sand) !important; background-image: none !important; color: var(--sd-ink); }
+/* نصوص كانت بيضاء فوق البنفسجي */
+html[data-theme="sadu"] .grp-t, html[data-theme="sadu"] .grp-t small, html[data-theme="sadu"] .meta, html[data-theme="sadu"] .foot, html[data-theme="sadu"] .sub { color: var(--sd-ink) !important; text-shadow: none !important; }
+html[data-theme="sadu"] h1 { color: var(--sd-ink); text-shadow: none; }
+html[data-theme="sadu"] main > h1 span, html[data-theme="sadu"] .sp-box h1 span { background: var(--sd-red) !important; color: var(--sd-cream) !important; border-radius: 4px; }
+html[data-theme="sadu"] .free-line { background: var(--sd-cream); }
+/* حواف أحدّ وظلال قهوة */
+html[data-theme="sadu"] .game, html[data-theme="sadu"] .panel, html[data-theme="sadu"] .box, html[data-theme="sadu"] .tc, html[data-theme="sadu"] .team { border-radius: 12px; }
+html[data-theme="sadu"] .btn.go, html[data-theme="sadu"] .sp-go, html[data-theme="sadu"] .f-go { background: var(--sd-green) !important; color: var(--sd-cream) !important; }
+html[data-theme="sadu"] .btn.gold, html[data-theme="sadu"] .subbtn.fambtn, html[data-theme="sadu"] .subbtn:not(.alt) { background: var(--sd-gold) !important; color: var(--sd-ink) !important; }
+html[data-theme="sadu"] .btn.bad { background: var(--sd-red) !important; color: var(--sd-cream) !important; }
+html[data-theme="sadu"] .splash { background: var(--sd-sand) !important; }
+html[data-theme="sadu"] .sp-float { opacity: .5; filter: sepia(.5); }
+/* صور الألعاب في الرئيسية تبقى بألوانها الأصلية */
+html[data-theme="sadu"] .game .art { --ink: #111827; --violet: #6366f1; --violet-2: #818cf8; --green: #047857; --mint: #6ee7b7; --yellow: #fbbf24; --purple: #8b5cf6; --blue: #3b82f6; --peri: #a5b4fc; --paper: #fff; --soft: #eef0ff; --soft2: #e0e7ff; --red: #ef4444; --pink: #ec4899; }
