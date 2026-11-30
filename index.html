@@ -197,6 +197,12 @@ main > h1 { margin-top: clamp(12px, 3vh, 36px); }
 #play { position: fixed; inset: 0; z-index: 10; background: var(--violet); }
 #play[hidden] { display: none; }
 #play iframe { width: 100%; height: 100%; border: 0; display: block; }
+/* شاشة «جارٍ الفتح» فورية لين تجهز اللعبة، بدل الفراغ */
+.play-loading { position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; gap: 14px; background: var(--violet); color: var(--ink); font: 800 clamp(20px, 3.4vh, 34px)/1.2 var(--body); transition: opacity .18s ease; }
+.play-loading.out { opacity: 0; pointer-events: none; }
+.play-loading i { width: clamp(38px, 7vh, 64px); aspect-ratio: 1; border: 6px solid rgba(42,29,20,.2); border-top-color: var(--ink); border-radius: 50%; animation: plspin .8s linear infinite; }
+@keyframes plspin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .play-loading i { animation-duration: 2.4s; } }
 .subrow { display: flex; justify-content: center; }
 .subbtn { font: 800 clamp(15px, min(1.4vw, 2.6vh), 30px)/1 var(--body); color: var(--ink); background: var(--yellow); border: var(--line); border-radius: 999px; padding: .5em 1.6em; box-shadow: 4px 4px 0 var(--ink); cursor: pointer; }
 .subbtn.on { background: var(--mint); }
@@ -873,7 +879,11 @@ main { gap: clamp(8px, 1.8vh, 24px); }
       frame = document.createElement("iframe");
       frame.name = "majlis-play"; frame.title = "اللعبة"; frame.setAttribute("allow", "fullscreen; autoplay"); frame.setAttribute("allowfullscreen", "");
       frame.setAttribute("src", href); frame.addEventListener("load", tellFrame);
-      play.appendChild(frame);
+      var ld = document.createElement("div"); ld.className = "play-loading"; ld.setAttribute("role", "status");
+      ld.innerHTML = "<i aria-hidden=\"true\"></i><span>جارٍ فتح «" + fesc(gameName(href)) + "»…</span>";
+      var dropLoading = function () { ld.classList.add("out"); setTimeout(function () { if (ld.parentNode) ld.remove(); }, 260); };
+      frame.addEventListener("load", dropLoading); setTimeout(dropLoading, 9000);
+      play.appendChild(frame); play.appendChild(ld);
     }
     play.hidden = false; paintFamBar();
     if (push) try { history.pushState({ play: href }, "", "#play=" + href); } catch (e) {}
@@ -891,6 +901,27 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     if (a.classList.contains("locked")) { a.classList.remove("nudge"); void a.offsetWidth; a.classList.add("nudge"); setTimeout(function () { a.classList.remove("nudge"); }, 450); return; }
     open(a.getAttribute("href"), true);
   });
+  /* تسخين الألعاب: بعد ما تستقر الرئيسية نجلب ملفات كل لعبة بالخلفية (وأول ما يقرّب اللاعب من بطاقة)، عشان تفتح بدون انتظار */
+  (function () {
+    var done = {}, queue = [], running = false;
+    function link(url, as) { var l = document.createElement("link"); l.rel = "prefetch"; l.href = url; if (as) l.as = as; document.head.appendChild(l); }
+    function warm(href) {
+      if (done[href]) return; done[href] = 1;
+      try {
+        var c = navigator.connection; if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ""))) return;
+        fetch(href, { credentials: "same-origin" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) {
+          link(href, "document");
+          var re = /(?:src|href)="((?:js|css)\/[^"]+\.(?:js|css))"/g, m, n = 0;
+          while ((m = re.exec(t)) && n < 20) { if (!done[m[1]]) { done[m[1]] = 1; link(m[1], /\.css$/.test(m[1]) ? "style" : "script"); n++; } }
+        }).catch(function () {});
+      } catch (e) {}
+    }
+    function pump() { if (!queue.length) { running = false; return; } running = true; warm(queue.shift()); setTimeout(pump, 350); }
+    function all() { [].forEach.call(document.querySelectorAll("a.game[href]"), function (a) { if (!a.classList.contains("sublocked") && !a.classList.contains("locked")) queue.push(a.getAttribute("href")); }); if (!running) pump(); }
+    (window.requestIdleCallback || function (f) { setTimeout(f, 1200); })(all, { timeout: 3000 });
+    document.querySelector(".games").addEventListener("pointerover", function (e) { var a = e.target.closest && e.target.closest("a.game[href]"); if (a) warm(a.getAttribute("href")); });
+    document.querySelector(".games").addEventListener("touchstart", function (e) { var a = e.target.closest && e.target.closest("a.game[href]"); if (a) warm(a.getAttribute("href")); }, { passive: true });
+  })();
   window.addEventListener("message", function (e) {
     if (!frame || e.source !== frame.contentWindow || !e.data || !e.data.majlis) return;
     var m = e.data.majlis;
