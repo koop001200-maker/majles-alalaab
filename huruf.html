@@ -138,6 +138,7 @@ button{cursor:pointer}
 .d-foot{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;transition:opacity .4s}
 .display.idle .d-foot{opacity:0}
 .display.idle{cursor:none}
+.d-foot .timer{width:clamp(52px,8.5vmin,84px);flex:none}.d-foot .timer span{font-size:clamp(1.1rem,3.2vmin,2.2rem)}
 .d-foot .btn{font-size:clamp(.95rem,1.8vmin,1.25rem)}
 .d-foot .hint{color:var(--muted);font-size:.85rem}
 #d-sound{position:fixed;z-index:60;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:calc(14px + env(safe-area-inset-left,0px));background:var(--ink-2)}
@@ -362,10 +363,6 @@ textarea{width:100%;min-height:90px;resize:vertical}
     <header class="d-top">
       <div class="brand"><span class="brand-mark" aria-hidden="true">ل</span><h1>لخبطة حروف</h1></div>
       <div class="round-pill" id="d-round">الجولة <b>0</b></div>
-      <div class="timer" id="d-timer" hidden>
-        <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="44"></circle><circle class="fg" cx="50" cy="50" r="44" stroke-dasharray="276.46" stroke-dashoffset="0"></circle></svg>
-        <span id="d-timer-n">60</span>
-      </div>
     </header>
     <div class="d-body" id="d-body">
       <main class="stage" id="stage"></main>
@@ -377,6 +374,10 @@ textarea{width:100%;min-height:90px;resize:vertical}
       </aside>
     </div>
     <footer class="d-foot">
+      <div class="timer" id="d-timer" hidden>
+        <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="44"></circle><circle class="fg" cx="50" cy="50" r="44" stroke-dasharray="276.46" stroke-dashoffset="0"></circle></svg>
+        <span id="d-timer-n">60</span>
+      </div>
       <button class="btn primary" id="d-next" type="button" hidden>الجولة التالية</button>
       <button class="btn" id="d-pause" type="button" hidden>إيقاف مؤقت</button>
       <button class="btn ghost" id="d-undo" type="button" hidden>تراجع عن الفائز</button>
@@ -726,7 +727,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
       $('#d-timer-n').textContent = sec;
       tEl.querySelector('.fg').setAttribute('stroke-dashoffset', (276.46 * (1 - ms / total)).toFixed(2));
       tEl.classList.toggle('crit', sec <= 5); tEl.classList.toggle('warn', sec > 5 && sec <= 10);
-      if (view === 'display' && g.status === 'playing' && sec <= 5 && sec > 0 && sec !== lastTick) { lastTick = sec; sfx.tick(); }
+     
     }
     const nx = $('#nx'); if (nx) { const left = g.hold ? (g.nextLeft || 0) : Math.max(0, (g.nextAt || 0) - Date.now()); nx.textContent = Math.ceil(left / 1000); }
     const c = $('#c-clock');
