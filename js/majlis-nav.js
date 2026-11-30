@@ -37,18 +37,12 @@
   });
 })();
 
-/* ثيم الموقع (majlis_theme): «sadu» = سدو. يتفعّل/يتلغّى من زر 🎨 في الصفحة الرئيسية ويسري على كل الألعاب. */
+/* شكل الموقع: «سدو» دايماً (رمل وقهوة وأحمر وأخضر). نضيف ملف الثيم لكل صفحة لعبة ونعلّم الصفحة بـ data-theme. */
 (function () {
   "use strict";
-  var THEMES = { sadu: "css/majlis-sadu.css" };
-  function get() { try { var v = localStorage.getItem("majlis_theme") || ""; return THEMES[v] ? v : ""; } catch (e) { return ""; } }
-  function apply() {
-    var t = get(), root = document.documentElement, l = document.getElementById("majlis-theme-css");
-    if (t) root.setAttribute("data-theme", t); else root.removeAttribute("data-theme");
-    if (t && (!l || l.getAttribute("href") !== THEMES[t])) { if (l) l.remove(); l = document.createElement("link"); l.id = "majlis-theme-css"; l.rel = "stylesheet"; l.href = THEMES[t]; (document.head || root).appendChild(l); }
-    if (!t && l) l.remove();
+  var root = document.documentElement;
+  root.setAttribute("data-theme", "sadu");
+  if (!document.getElementById("majlis-theme-css") && !document.querySelector('link[href$="majlis-sadu.css"]')) {
+    var l = document.createElement("link"); l.id = "majlis-theme-css"; l.rel = "stylesheet"; l.href = "css/majlis-sadu.css"; (document.head || root).appendChild(l);
   }
-  window.MAJLIS_THEME = { get: get, set: function (v) { try { if (v) localStorage.setItem("majlis_theme", v); else localStorage.removeItem("majlis_theme"); } catch (e) {} apply(); }, apply: apply };
-  apply();
-  window.addEventListener("storage", function (e) { if (e.key === "majlis_theme") apply(); });
 })();
