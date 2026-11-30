@@ -110,3 +110,10 @@ html[data-theme="sadu"] [aria-label="للمشتركين فقط"] > div { backgro
 html[data-theme="sadu"] #mpg-sub { background: var(--sd-gold) !important; border-color: var(--sd-ink) !important; box-shadow: 3px 3px 0 var(--sd-ink) !important; }
 html[data-theme="sadu"] #mpg-back { background: var(--sd-cream) !important; border-color: var(--sd-ink) !important; color: var(--sd-ink) !important; }
 html[data-theme="sadu"] .mp .b.link { background: none; box-shadow: none; border: 0; }
+
+/* ===== نزّل الأزرار العلوية تحت شريط السدو ===== */
+html[data-theme="sadu"] .fs, html[data-theme="sadu"] .home-pill.fixed, html[data-theme="sadu"] .sets-pill.fixed, html[data-theme="sadu"] .pnet { top: 22px !important; }
+@media (max-height: 520px) { html[data-theme="sadu"] .fs, html[data-theme="sadu"] .home-pill.fixed, html[data-theme="sadu"] .sets-pill.fixed, html[data-theme="sadu"] .pnet { top: 14px !important; } }
+html[data-theme="sadu"] #app { padding-top: clamp(24px, 3vh, 36px) !important; }
+@media (max-height: 520px) { html[data-theme="sadu"] #app { padding-top: 16px !important; } }
+html[data-theme="sadu"] main { padding-top: max(56px, 6vh); }
