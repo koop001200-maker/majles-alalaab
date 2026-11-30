@@ -304,15 +304,16 @@ button, input, select, textarea, summary { font-family: var(--body); }
 .games { grid-template-rows: auto minmax(0, 1fr) auto minmax(0, 1fr) !important; row-gap: clamp(4px, 1vh, 14px) !important; }
 /* بدون كلمات «محفوظة/جارية» ولا وسم «شاشة» على صور الألعاب */
 .game .live, .game .dev-tag { display: none !important; }
-/* صف شاشة وحدة: ٤ ألعاب ثم لعبتين تحت بالنص، وبعدها صف الجوالات (لعبتين بالنص): شبكة ٨ أعمدة، كل بطاقة عمودين */
+/* صف شاشة وحدة: ٤ ألعاب ثم لعبتين تحت من اليمين، وبعدها صف الجوالات (لعبتين من اليمين): شبكة ٨ أعمدة، كل بطاقة عمودين */
 .games { grid-template-columns: repeat(8, minmax(0, 1fr)) !important; grid-template-rows: auto repeat(2, minmax(0, 1fr)) auto minmax(0, 1fr) !important; }
 .game { grid-column: span 2; }
-.g7, .g5 { grid-column: 3 / span 2; }
 .game h2 { font-size: clamp(22px, min(2.4vw, 4.6vh), 54px); white-space: nowrap; }
 h1 { font-size: clamp(34px, min(5.2vw, 8vh), 96px); }
 main { gap: clamp(8px, 1.8vh, 24px); }
 .games { height: clamp(380px, 68vh, 860px); }
-.game p { font-size: clamp(12px, min(1vw, 1.9vh), 20px); }
+.game p { display: none; }
+.game .art { flex: 1 1 auto; min-height: 56%; }
+@media (min-width: 641px) { .tiles { font-size: clamp(18px, min(1.9vw, 4.6vh), 54px); } .emo { font-size: clamp(20px, min(2.1vw, 5vh), 62px); } .qmark { font-size: clamp(50px, min(5.4vw, 11vh), 150px); } .game { flex-direction: row; align-items: center; gap: .5em; } .game .art { flex: 0 0 50%; height: 100%; min-height: 0; } .game h2 { flex: 1; white-space: normal; text-align: center; font-size: clamp(20px, min(1.9vw, 4.2vh), 46px); } }
 @media (max-width: 640px) { .games { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; grid-template-rows: auto repeat(3, minmax(0, 1fr)) auto minmax(0, 1fr) !important; } .grp-t small { display: none; } .game, .g5 { grid-column: auto; } .game h2 { font-size: clamp(22px, 5.4vw, 30px); } }
 @media (orientation: portrait) and (min-width: 641px) and (min-height: 900px) { .games { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; grid-template-rows: auto repeat(3, minmax(0, 1fr)) auto minmax(0, 1fr) !important; } .game, .g5 { grid-column: auto; } }
 @media (max-height: 520px) { .grp-t small { display: none; } }
