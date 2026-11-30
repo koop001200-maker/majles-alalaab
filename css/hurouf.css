@@ -294,3 +294,8 @@ kbd, .kbd { letter-spacing: 0; word-spacing: 0; }
 
 /* جوال: شاشات الإعداد والشرح تتمرر عادي */
 @media (max-width: 900px) { #app { overflow-y: auto; overflow-x: hidden; } #app > .screen { flex: none; min-height: 100%; } #app > .screen .setup, #app > .screen .panel.how { flex: none; overflow: visible; } }
+
+/* تعديل نقاط الجولات يدوياً */
+.wadj { display: flex; gap: 6px; margin-top: 4px; }
+.wadj button { width: 30px; height: 30px; border-radius: 50%; border: 3px solid var(--ink); background: #fff; font: 800 18px/1 var(--font); cursor: pointer; box-shadow: 2px 2px 0 var(--ink); padding: 0; }
+.wadj button:active { transform: translate(2px, 2px); box-shadow: none; }

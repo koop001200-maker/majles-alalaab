@@ -99,6 +99,20 @@
         var cur = S.cur; if (S.phase !== "q" || !cur || cur.revealed || cur.twoBy >= 0 || cur.dblBy >= 0 || cur.callUsed) return { ok: false };
         S.cur = null; S.phase = "board"; return { ok: true };
       },
+      // تراجع عن آخر فائز: يرجّع الخلية والنقاط والدور ووسائل المساعدة المستخدمة في ذلك السؤال
+      undo: function () {
+        if (S.phase === "q" || !S.log.length) return { ok: false };
+        var e = S.log.pop(), c = S.cells[e.i]; c.st = 0; delete c.by;
+        if (e.team >= 0 && S.teams[e.team]) { var t = S.teams[e.team]; t.score = Math.max(0, t.score - e.pts); t.correct = Math.max(0, t.correct - 1); }
+        var a = S.teams[e.asked]; if (a) { if (e.two) a.life.two = 0; if (e.dbl) a.life.dbl = 0; if (e.call) a.life.call = 0; }
+        S.turn = e.asked; S.cur = null; S.phase = "board"; delete S.endedAt;
+        return { ok: true, entry: e };
+      },
+      // تعديل يدوي لنقاط فريق (حد أدنى صفر)
+      adjust: function (team, d) {
+        if (!(team >= 0 && team < S.teams.length) || !isFinite(d)) return { ok: false };
+        S.teams[team].score = Math.max(0, S.teams[team].score + Math.round(d)); return { ok: true, score: S.teams[team].score };
+      },
       end: function () { finish(); },
       // -1 = تعادل على المركز الأول
       winner: function () { var sc = S.teams.map(function (t) { return t.score; }), top = Math.max.apply(null, sc); return sc.filter(function (x) { return x === top; }).length > 1 ? -1 : sc.indexOf(top); },

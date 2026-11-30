@@ -86,7 +86,20 @@
       if (ok) claim(team); else fail(team, "wrong");
       return true;
     }
+    /* تراجع عن الفائز: لقطة قبل كل حسم صحيح، وتحفظ لين ٤ لقطات */
+    function snap() { var u = st.undo; st.undo = undefined; var j = JSON.stringify(st); st.undo = u; return j; }
+    function undo() {
+      if (!st.undo || !st.undo.length) return false;
+      var rest = st.undo.slice(0, -1), j = st.undo[st.undo.length - 1];
+      st = JSON.parse(j); st.undo = rest; st.paused = true; locks = {}; say("tap"); changed(); return true;
+    }
+    function adjustWins(team, d) {
+      if (st.phase === "roundwin" || st.phase === "matchwin" || team < 0 || team > 1) return false;
+      var v = Math.max(0, Math.min(S.target - 1, st.wins[team] + d)); if (v === st.wins[team]) return false;
+      st.wins[team] = v; changed(); return true;
+    }
     function claim(team) {
+      st.undo = (st.undo || []).concat([snap()]).slice(-4);
       var c = st.cur;
       c.result = { ok: true, team: team, name: c.buzz ? c.buzz.name : "" };
       if (c.tiebreak) { st.phase = "result"; st.resultLeft = RESULT_OK_MS; say("correct"); changed(); return; }
@@ -175,7 +188,7 @@
     }
 
     return {
-      get state() { return st; }, settings: S,
+      get state() { return st; }, settings: S, undo: undo, adjustWins: adjustWins, canUndo: function () { return !!(st.undo && st.undo.length); },
       get used() { return used; },
       choose: choose, buzz: buzz, reveal: reveal, judge: judge, skip: skip, pause: pause, next: next, rematch: rematch, tick: tick,
       availableIdx: availableIdx, rem: rem, isDecider: isDecider,

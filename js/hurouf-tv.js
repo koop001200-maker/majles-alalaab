@@ -254,7 +254,7 @@
     var T = settings.teams[i], cells = s.board.filter(function (c) { return c.o === i; }).length, near = M.rem(i) <= 1 && s.phase !== "roundwin" && s.phase !== "matchwin";
     var pips = ""; for (var k = 0; k < M.settings.target; k++) pips += '<i class="' + (k < s.wins[i] ? "on" : "") + '"></i>';
     var turn = s.turn === i && (s.phase === "board");
-    return '<div class="team' + (turn ? " turn" : "") + (near ? " near" : "") + '" style="' + cs(T.color) + '"><div><div class="nm">' + esc(T.name) + '</div><div class="meta">' + (i === 0 ? "↔ اليمين واليسار" : "↕ الأعلى والأسفل") + (near ? " · 🔥 قريب من الفوز" : "") + '</div><div class="pips" title="الجولات">' + pips + '</div></div><div class="num" title="الخلايا">' + cells + "</div></div>";
+    return '<div class="team' + (turn ? " turn" : "") + (near ? " near" : "") + '" style="' + cs(T.color) + '"><div><div class="nm">' + esc(T.name) + '</div><div class="meta">' + (i === 0 ? "↔ اليمين واليسار" : "↕ الأعلى والأسفل") + (near ? " · 🔥 قريب من الفوز" : "") + '</div><div class="pips" title="الجولات">' + pips + '</div>' + (s.phase === "roundwin" || s.phase === "matchwin" ? "" : '<div class="wadj" aria-label="تعديل نقاط الجولات"><button type="button" data-a="wadj" data-t="' + i + '" data-v="-1" aria-label="إنقاص جولة">−</button><button type="button" data-a="wadj" data-t="' + i + '" data-v="1" aria-label="زيادة جولة">+</button></div>') + '</div><div class="num" title="الخلايا">' + cells + "</div></div>";
   }
   function timerHtml(s) {
     var tot = (s.decider && M.settings.final7 ? 7 : M.settings.time) * 1000, p = s.timeLeft / tot, c = s.cur && s.cur.buzz ? settings.teams[s.cur.buzz.team].color : "#22c55e";
@@ -317,7 +317,7 @@
     var qOn = !!s.cur && ["ready", "open", "answering", "judge", "result"].indexOf(s.phase) >= 0;
     var join = settings.mode === "phones" ? '<button class="btn sm" data-a="qr">📱 رمز الانضمام</button>' : "";
     return '<section class="screen' + (qOn ? " q-on" : "") + '"><div class="topbar"><div class="grp"><button class="btn sm" data-a="back">→ رجوع</button><span class="badge">الجولة ' + s.round + (s.decider ? '</span><span class="badge hot">الحسم 🔥</span>' : "</span>") + '<span class="badge">' + M.settings.n + "×" + M.settings.n + '</span></div>' +
-      '<div class="grp">' + join + '<button class="btn sm" data-a="sound">' + (settings.sound ? "🔊 الصوت" : "🔇 الصوت") + '</button><button class="btn sm" data-a="fs">⛶ ملء الشاشة</button><button class="btn sm" data-a="end">✕ إنهاء</button></div></div>' +
+      '<div class="grp">' + (M.canUndo() ? '<button class="btn sm gold" data-a="undo">↩ تراجع عن الفائز</button>' : "") + join + '<button class="btn sm" data-a="sound">' + (settings.sound ? "🔊 الصوت" : "🔇 الصوت") + '</button><button class="btn sm" data-a="fs">⛶ ملء الشاشة</button><button class="btn sm" data-a="end">✕ إنهاء</button></div></div>' +
       '<div class="teams-row">' + teamCard(0, s) + teamCard(1, s) + "</div>" +
       '<div class="stage' + (winning ? " winning" : "") + '">' + boardHtml(s) + (winning ? winHtml(s) : "") + "</div>" +
       (qOn ? dockHtml(s) : '<div class="actions">' + status + "</div>") + "</section>";
@@ -406,6 +406,8 @@
       case "reveal": M && M.reveal(); break;
       case "skip": M && M.skip(); break;
       case "pause": M && M.pause(); break;
+      case "undo": if (M && M.undo()) { saveMatch(); render(); } break;
+      case "wadj": if (M && M.adjustWins(+el.getAttribute("data-t"), +el.getAttribute("data-v"))) { saveMatch(); render(); } break;
       case "ok": M && M.judge(true); break;
       case "no": M && M.judge(false); break;
       case "next": if (M) { if (M.state.phase === "matchwin") return; M.next(); } break;

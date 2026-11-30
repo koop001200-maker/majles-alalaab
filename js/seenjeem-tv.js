@@ -205,7 +205,7 @@
   function lifeHtml(t) { return '<div class="lf">' + E.LIFE.map(function (k) { var used = G.state.teams[t].life[k]; return '<span class="l' + (used ? " used" : "") + '">' + { two: "②", call: "📞", dbl: "×2" }[k] + " " + E.LIFE_NAME[k] + "</span>"; }).join("") + "</div>"; }
   function teamCard(t) {
     var S = G.state, tm = S.teams[t], on = S.turn === t && S.phase !== "end", g = gain && gain.team === t;
-    return '<div class="tc' + (on ? " on" : "") + (g ? " gain" : "") + '" style="--c:' + TCOL[t] + '"><div><div class="nm">' + esc(tm.name) + '<span class="turn">🎯 الدور</span></div>' + lifeHtml(t) + '</div><div class="sc">' + tm.score + "</div>" + (g ? '<span class="plus">+' + gain.pts + "</span>" : "") + "</div>";
+    return '<div class="tc' + (on ? " on" : "") + (g ? " gain" : "") + '" style="--c:' + TCOL[t] + '"><div><div class="nm">' + esc(tm.name) + '<span class="turn">🎯 الدور</span></div>' + lifeHtml(t) + '</div><div class="sc">' + tm.score + "</div>" + '<span class="adj"><button type="button" data-a="padj" data-t="' + t + '" data-v="-100" aria-label="إنقاص ١٠٠ نقطة">−</button><button type="button" data-a="padj" data-t="' + t + '" data-v="100" aria-label="زيادة ١٠٠ نقطة">+</button></span>' + (g ? '<span class="plus">+' + gain.pts + "</span>" : "") + "</div>";
   }
   function vBoard() {
     var S = G.state, h = S.cats.map(function (id) { var c = catOf(id); return '<div class="ch"><i>' + c.icon + "</i>" + esc(c.name) + "</div>"; }).join(""), cells = "";
@@ -258,7 +258,7 @@
   }
   function vPlay() {
     var S = G.state, end = S.phase === "end";
-    var top = '<div class="topbar"><div class="grp"><button class="btn sm" data-a="home">→ رجوع</button></div><div class="grp">' +
+    var top = '<div class="topbar"><div class="grp"><button class="btn sm" data-a="home">→ رجوع</button>' + (S.log.length && S.phase !== "q" ? '<button class="btn sm gold" data-a="undo">↩ تراجع عن الفائز</button>' : "") + '</div><div class="grp">' +
       '<button class="btn sm" data-a="sfx2" aria-pressed="' + settings.sound + '">' + (settings.sound ? "🔊" : "🔇") + '</button><button class="btn sm" data-a="mus2" aria-pressed="' + settings.music + '">' + (settings.music ? "🎵" : "🎶") + '</button>' +
       '<button class="btn sm" data-a="fs">⛶</button>' + (Net ? '<button class="btn sm" data-a="qr">📱 تحكم بالجوال</button>' : "") + (end ? "" : '<button class="btn sm bad" data-a="quit">✕ إنهاء</button>') + "</div></div>";
     return '<section class="screen play">' + top + '<div class="teams" style="grid-template-columns:repeat(' + S.teams.length + ',1fr)">' + S.teams.map(function (x, t) { return teamCard(t); }).join("") + '</div><div class="stage">' + (end ? vEnd() : vBoard() + (S.phase === "q" ? vQuestion() : "")) + "</div></section>";
@@ -389,6 +389,8 @@
       case "life": doLife(v); break;
       case "wrong": doWrong(); break;
       case "pause": doPause(); break;
+      case "undo": if (G && G.undo().ok) { gain = null; T.running = false; persist(); render(); broadcast(); } break;
+      case "padj": if (G && G.adjust(+el.getAttribute("data-t"), +v).ok) { persist(); render(); broadcast(); } break;
       case "cancel": doCancel(); break;
       case "callend": doEndCall(); break;
       case "quit": modal = "quit"; render(); break;
