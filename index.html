@@ -245,7 +245,7 @@ main { justify-content: center; gap: clamp(14px, 3.2vh, 40px); }
 .sp-names .done { background: var(--green); color: #fff; align-self: center; font-size: 18px; padding: .35em 1.6em; }
 .sp-names .hint { margin: 0; font-size: 13px; opacity: .75; }
 .fit-tip { position: absolute; bottom: clamp(6px, 1vh, 12px); inset-inline: 10px; text-align: center; font: 800 clamp(10px, min(.8vw, 1.5vh), 15px)/1.2 var(--body); background: #fef3c7; border: 2px solid var(--ink); border-radius: 999px; padding: .15em .5em; }
-.fit-tip[hidden] { display: none; }
+.fit-tip, .fit-tip[hidden], .game .new { display: none !important; } /* بدون تعليقات «تكتبون الأسماء» ولا «جديدة» على البطاقات */
 .game:has(.fit-tip:not([hidden])) > p { visibility: hidden; } /* التلميح مكان الوصف */
 .lastbtn[hidden] { display: none; }
 .who-kind, .who-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
