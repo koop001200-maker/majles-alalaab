@@ -625,9 +625,11 @@ textarea{width:100%;min-height:90px;resize:vertical}
   const pointsFor = (w) => ((w && w.level) || autoLevel(w ? w.text : '')) === 'hard' ? 2 : 1;
   /* زر المقدّم: الكلمة تظهر صغيرة داخل الزر طول ما هو مضغوط، وما تبان من الكنبة */
   const anaKey = (w) => letters(w).sort().join('');
+  const altOf = (word) => { const k = anaKey(word); return [...new Set(S.words.map((w) => w.text).filter((t) => t !== word && anaKey(t) === k))]; };
+  const altHtml = (word) => { const a = altOf(word); return a.length ? `<p class="kicker rise" style="font-size:clamp(1rem,2.8vmin,2rem)">وتنقبل أيضًا: ${a.map(esc).join('، ')}</p>` : ''; };
   const peekOn = (b) => {
     if (!b || !S.game.word) return;
-    const k = anaKey(S.game.word), alt = [...new Set(S.words.map((w) => w.text).filter((t) => t !== S.game.word && anaKey(t) === k))];
+    const alt = altOf(S.game.word);
     b.innerHTML = '👁 <b>' + esc(S.game.word) + '</b>' + (alt.length ? ' · وتنقبل: ' + alt.map(esc).join('، ') : '');
   };
   const peekOff = () => document.querySelectorAll('[data-peek]').forEach((b) => { b.textContent = '👁 للمقدّم: اضغط مطوّلاً'; });
@@ -832,10 +834,10 @@ textarea{width:100%;min-height:90px;resize:vertical}
       } else if (g.status === 'won') {
         st.innerHTML = `<p class="big-msg ok pop">إجابة صحيحة!</p>
           <p class="winner-name pop" style="animation-delay:.12s">${esc(win ? win.name : '')}</p>
-          <p class="answer-word ok pop" style="animation-delay:.2s">${esc(g.word)}</p><span class="plus rise" style="animation-delay:.5s">+${g.pts || 1} ${ptsWord(g.pts || 1)}</span>`;
+          <p class="answer-word ok pop" style="animation-delay:.2s">${esc(g.word)}</p><span class="plus rise" style="animation-delay:.5s">+${g.pts || 1} ${ptsWord(g.pts || 1)}</span>${altHtml(g.word)}`;
       } else if (g.status === 'timeout' || g.status === 'revealed') {
         st.innerHTML = `<p class="big-msg bad pop">${g.status === 'timeout' ? 'انتهى الوقت!' : 'لم يعرفها أحد'}</p>
-          <p class="kicker">الكلمة الصحيحة</p><p class="answer-word pop">${esc(g.word)}</p>
+          <p class="kicker">الكلمة الصحيحة</p><p class="answer-word pop">${esc(g.word)}</p>${altHtml(g.word)}
           <p class="kicker" style="font-size:clamp(1rem,2.6vmin,1.8rem)">لا نقاط في هذه الجولة</p>`;
       } else if (g.status === 'finished') {
         const champs = board.filter((p) => p.rank === 1 && p.score > 0);
