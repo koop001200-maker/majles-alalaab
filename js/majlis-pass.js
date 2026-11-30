@@ -10,7 +10,7 @@
 (function () {
   "use strict";
   var SUB_KEY = "majlis_sub_v1", FREE_KEY = "majlis_free_v1", SETS_KEY = "majlis_sets_v1", PICK_KEY = "majlis_pick_v1";
-  var HUB_HIDDEN = { br: 1 }; // ألعاب غير معروضة في الهاب بعد
+  var HUB_HIDDEN = {}; // ألعاب غير معروضة في الهاب بعد
   var FILES = { mak: "min-akoon.html", kh: "khammen.html", hf: "huruf.html", rt: "rattebha.html", wsh: "wsh.html", br: "bara.html", hu: "hurouf.html", sj: "seenjeem.html" };
   var FREE_SETS = 3; // sets that open before subscribing; after subscribing every set in the bank is open
   var SIZE = { mak: 8, kh: 12, rt: 8, hf: 15, wsh: 8, br: 5, hu: 1, sj: 1 }; // حروف وألوف وسين جيم: «المجموعة» = مباراة كاملة
