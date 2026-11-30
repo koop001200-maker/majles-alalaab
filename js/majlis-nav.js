@@ -36,3 +36,19 @@
     if (best) { e.preventDefault(); best.focus(); }
   });
 })();
+
+/* ثيم الموقع (majlis_theme): «fun» = فرايحي 🎉. يتفعّل من زر 🎨 في الصفحة الرئيسية ويسري على كل الألعاب. */
+(function () {
+  "use strict";
+  function get() { try { return localStorage.getItem("majlis_theme") || ""; } catch (e) { return ""; } }
+  function apply() {
+    var on = get() === "fun", root = document.documentElement;
+    if (on) root.setAttribute("data-theme", "fun"); else root.removeAttribute("data-theme");
+    var l = document.getElementById("majlis-fun-css");
+    if (on && !l) { l = document.createElement("link"); l.id = "majlis-fun-css"; l.rel = "stylesheet"; l.href = "css/majlis-fun.css"; (document.head || root).appendChild(l); }
+    if (!on && l) l.remove();
+  }
+  window.MAJLIS_THEME = { get: get, set: function (v) { try { if (v) localStorage.setItem("majlis_theme", v); else localStorage.removeItem("majlis_theme"); } catch (e) {} apply(); }, apply: apply };
+  apply();
+  window.addEventListener("storage", function (e) { if (e.key === "majlis_theme") apply(); });
+})();

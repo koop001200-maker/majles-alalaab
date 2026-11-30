@@ -1,0 +1,46 @@
+/* ثيم «فرايحي» 🎉 — يُفعَّل من زر 🎨 في الصفحة الرئيسية (majlis_theme = fun).
+   ألوان احتفالية، قصاصات تطير بالخلفية، وبطاقات وأزرار فيها شقاوة. لا يغيّر شي من منطق الألعاب. */
+html[data-theme="fun"] { --fun-pink: #ec4899; --fun-orange: #f59e0b; --fun-cyan: #22d3ee; --fun-lime: #84cc16; --fun-violet: #7c3aed; }
+html[data-theme="fun"] body {
+  background:
+    radial-gradient(circle at 12% 18%, rgba(34,211,238,.55) 0 11%, transparent 12%),
+    radial-gradient(circle at 88% 12%, rgba(251,191,36,.6) 0 9%, transparent 10%),
+    radial-gradient(circle at 80% 86%, rgba(236,72,153,.5) 0 12%, transparent 13%),
+    radial-gradient(circle at 8% 90%, rgba(132,204,22,.5) 0 8%, transparent 9%),
+    linear-gradient(135deg, #8b5cf6 0%, #d946ef 40%, #fb7185 72%, #fbbf24 100%) fixed !important;
+}
+/* قصاصات ملوّنة تنزل ببطء */
+html[data-theme="fun"] body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .9;
+  background-image:
+    radial-gradient(circle, #fde047 0 4px, transparent 5px), radial-gradient(circle, #22d3ee 0 3px, transparent 4px),
+    radial-gradient(circle, #fff 0 3px, transparent 4px), radial-gradient(circle, #a3e635 0 4px, transparent 5px),
+    linear-gradient(60deg, transparent 46%, rgba(255,255,255,.22) 47% 53%, transparent 54%);
+  background-size: 190px 190px, 260px 260px, 330px 330px, 410px 410px, 210px 210px;
+  background-position: 10px 20px, 90px 130px, 170px 60px, 40px 200px, 70px 90px;
+  animation: funfall 26s linear infinite;
+}
+@keyframes funfall { to { background-position: 10px 620px, 90px 790px, 170px 720px, 40px 940px, 70px 470px; } }
+/* عناوين */
+html[data-theme="fun"] h1 { text-shadow: 3px 3px 0 #fff, 6px 6px 0 rgba(17,24,39,.35); }
+html[data-theme="fun"] main > h1 span, html[data-theme="fun"] .sp-box h1 span { background: linear-gradient(135deg, #ec4899, #f59e0b) !important; }
+/* بطاقات: دوران خفيف وألوان حدود مرحة */
+html[data-theme="fun"] .game { border-radius: 26px; }
+html[data-theme="fun"] .game:nth-of-type(3n+1) { transform: rotate(-.8deg); }
+html[data-theme="fun"] .game:nth-of-type(3n+2) { transform: rotate(.6deg); }
+html[data-theme="fun"] .game:hover, html[data-theme="fun"] .game:focus-visible { transform: rotate(0) translateY(-6px) scale(1.03); box-shadow: 8px 10px 0 #111827; }
+html[data-theme="fun"] .game .art { box-shadow: inset 0 0 0 4px rgba(255,255,255,.55); }
+/* أزرار: ألوان زاهية وقفزة عند اللمس */
+html[data-theme="fun"] .btn, html[data-theme="fun"] .subbtn, html[data-theme="fun"] .pill, html[data-theme="fun"] .chip, html[data-theme="fun"] button.chip { transition: transform .12s cubic-bezier(.3,1.6,.5,1), box-shadow .12s; }
+html[data-theme="fun"] .btn:hover, html[data-theme="fun"] .subbtn:hover, html[data-theme="fun"] .chip:hover { transform: translateY(-3px) rotate(-1deg) scale(1.04); }
+html[data-theme="fun"] .btn.go, html[data-theme="fun"] .btn.primary, html[data-theme="fun"] .sp-go, html[data-theme="fun"] .f-go { background: linear-gradient(135deg, #22c55e, #84cc16) !important; color: #052e16 !important; }
+html[data-theme="fun"] .btn.gold, html[data-theme="fun"] .subbtn:not(.alt), html[data-theme="fun"] .subbtn.fambtn { background: linear-gradient(135deg, #fde047, #fb923c) !important; }
+html[data-theme="fun"] .btn.bad { background: linear-gradient(135deg, #fb7185, #f43f5e) !important; color: #fff !important; }
+html[data-theme="fun"] [aria-pressed="true"].chip, html[data-theme="fun"] .chip[aria-pressed="true"] { background: linear-gradient(135deg, #fde047, #f59e0b) !important; }
+/* لوحات وصناديق */
+html[data-theme="fun"] .panel, html[data-theme="fun"] .box, html[data-theme="fun"] .qcard, html[data-theme="fun"] .tc, html[data-theme="fun"] .team, html[data-theme="fun"] .modal { border-radius: 24px; box-shadow: 6px 6px 0 #111827, 0 0 0 6px rgba(255,255,255,.35); }
+/* مؤقتات ونتائج */
+html[data-theme="fun"] .champ, html[data-theme="fun"] .winner-name, html[data-theme="fun"] .win h2 { background: linear-gradient(90deg, #ec4899, #f59e0b, #22d3ee); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; text-shadow: none; filter: drop-shadow(3px 3px 0 #111827); }
+html[data-theme="fun"] .mj-aw { background: linear-gradient(135deg, #fff, #fef3c7); transform: rotate(-1deg); }
+html[data-theme="fun"] .mj-aw:nth-child(even) { transform: rotate(1deg); }
+@media (prefers-reduced-motion: reduce) { html[data-theme="fun"] body::before { animation: none; } html[data-theme="fun"] .game { transform: none !important; } }
