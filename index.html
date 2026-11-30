@@ -65,6 +65,12 @@ h1 span { display: inline-block; color: #fff; background: var(--green); border: 
 .new[hidden] { display: none; }
 .qmark { font-family: var(--display); font-size: clamp(70px, min(9vw, 18vh), 220px); line-height: 1; }
 .emo { font-size: clamp(28px, min(3.3vw, 8vh), 100px); line-height: 1; white-space: nowrap; filter: drop-shadow(3px 3px 0 var(--ink)); }
+.updown { display: flex; gap: .25em; align-items: center; justify-content: center; font-size: clamp(34px, min(4.4vw, 9vh), 110px); line-height: 1; }
+.updown b { display: grid; place-items: center; width: 1.2em; height: 1.2em; font-weight: 900; border: var(--line); border-radius: .25em; box-shadow: .06em .06em 0 var(--ink); color: var(--ink); font-family: Arial, sans-serif; }
+.updown .up { background: var(--mint); } .updown .dn { background: var(--yellow); }
+@media (min-width: 641px) { .updown { font-size: clamp(26px, min(2.9vw, 6.5vh), 80px); } }
+@media (max-width: 640px) { .updown { font-size: 24px; } }
+@media (max-height: 520px) { .updown { font-size: 16px; } }
 .hexes { display: flex; gap: .06em; direction: rtl; font-size: clamp(26px, min(3.2vw, 7vh), 80px); align-items: center; }
 .hexes b { position: relative; width: 1.25em; height: 1.443em; background: var(--ink); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); display: block; }
 .hexes b i { position: absolute; inset: .05em; background: #fff; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); display: grid; place-items: center; font: 400 .72em/1 var(--display); font-style: normal; color: var(--ink); padding-top: .05em; }
@@ -420,7 +426,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
       <p>رتّب الحروف وقل الكلمة أول</p>
     </a>
     <a class="game g4" href="rattebha.html" data-g="rt">
-      <div class="art"><div class="hexes" aria-hidden="true"><b><i>1</i></b><b><i>2</i></b><b><i>3</i></b></div><span class="dev-tag">📺 شاشة</span></div>
+      <div class="art"><div class="updown" aria-hidden="true"><b class="up">⬆</b><b class="dn">⬇</b></div><span class="dev-tag">📺 شاشة</span></div>
       <span class="chip sets"></span><span class="live" id="resume-c" hidden>محفوظة</span>
       <h2>رتّب وفوز</h2>
       <p>رتّب البطاقات قبل الفرق الثانية</p>
