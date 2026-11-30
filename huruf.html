@@ -84,6 +84,7 @@ button{cursor:pointer}
 .open-in{animation:openin .55s cubic-bezier(.2,.9,.3,1) both}
 @keyframes openin{0%{transform:scale(.4) rotateX(70deg);opacity:0}100%{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.cd-n,.open-in{animation:none!important}}
+.next-in{margin:.2em 0 0;font-weight:800;font-size:clamp(1.1rem,3vmin,2.2rem);background:#fff;border:3px solid var(--ink);border-radius:999px;padding:.1em 1em;box-shadow:3px 3px 0 var(--ink)}.next-in b{font-family:var(--display);color:var(--coral,#e11d48);font-size:1.3em;margin-inline-start:.2em}
 .round-tag{margin:0;font-family:var(--display);font-size:clamp(1.4rem,4.6vmin,3.4rem);line-height:1.1;background:var(--yellow);color:var(--ink);border:3px solid var(--ink);border-radius:999px;padding:.05em .9em;box-shadow:3px 3px 0 var(--ink)}
 .stage .kicker{font-family:var(--display);font-size:clamp(1.3rem,4vmin,3rem);color:var(--muted);margin:0;line-height:1.2}
 .stage .meta{display:flex;gap:.6em;flex-wrap:wrap;justify-content:center;color:var(--muted);font-size:clamp(.95rem,2.2vmin,1.5rem)}
@@ -376,13 +377,12 @@ textarea{width:100%;min-height:90px;resize:vertical}
       </aside>
     </div>
     <footer class="d-foot">
-      <button class="btn primary" id="d-next" type="button">الجولة التالية</button>
+      <button class="btn primary" id="d-next" type="button" hidden>الجولة التالية</button>
       <button class="btn" id="d-pause" type="button" hidden>إيقاف مؤقت</button>
       <button class="btn ghost" id="d-undo" type="button" hidden>تراجع عن الفائز</button>
-      <button class="btn" id="d-fs" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>ملء الشاشة</button>
+      <button class="btn" id="d-fs" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>ملء الشاشة</button>
       <button class="btn ghost" id="d-sound" type="button" hidden>تفعيل الصوت</button>
-      <button class="btn ghost" id="d-control" type="button">الإعدادات</button>
-      <button class="btn ghost" type="button" data-go="home">الصفحة الأولى</button>
+      <button class="btn ghost" id="d-control" type="button" hidden>الإعدادات</button>
     </footer>
     <canvas id="confetti" aria-hidden="true"></canvas>
   </section>
@@ -616,6 +616,8 @@ textarea{width:100%;min-height:90px;resize:vertical}
   // «مين بيلعب؟» من المجلس: الأسماء تصير المتسابقين (لو ما فيه جولة شغالة)
   (function () { const W = window.MAJLIS_WHO && MAJLIS_WHO(); if (!W) return; const cur = S.players.map((p) => p.name).join('|'); if (cur !== W.names.join('|') && !['playing', 'paused', 'won', 'timeout', 'revealed'].includes(S.game.status)) S.players = W.names.map((n) => ({ id: uid(), name: n, score: 0 })); })();
   const live = (st) => st === 'playing' || st === 'paused';
+  const INTER = ['won', 'timeout', 'revealed'];
+  const NEXT_MS = window.__HF_NEXT_MS != null ? window.__HF_NEXT_MS : 5000; // عرض الكلمة الصح بعد نهاية الجولة ثم الجولة التالية تلقائيًا
   const inRound = (st) => ['playing', 'paused', 'won', 'timeout', 'revealed'].includes(st);
   function pool(s) {
     s = s || S;
@@ -645,7 +647,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
   const CD_MS = window.__HF_CD === 0 ? 0 : 3000; // العدّ التنازلي قبل كل كلمة (الصفر للاختبارات)
   const cdNow = (g) => (g.status === 'playing' && g.cd && Date.now() < g.cd ? Math.ceil((g.cd - Date.now()) / 1000) : 0);
   function beginRound(g, text) {
-    g.word = text; g.tiles = scramble(text); g.winnerId = null; g.seq++; g.status = 'playing'; g.cd = Date.now() + CD_MS; g.cdLeft = 0; g.t0 = g.cd; g.pMs = 0; g.pAt = 0;
+    g.word = text; g.tiles = scramble(text); g.winnerId = null; g.seq++; g.status = 'playing'; g.nextAt = 0; g.hold = false; g.cd = Date.now() + CD_MS; g.cdLeft = 0; g.t0 = g.cd; g.pMs = 0; g.pAt = 0;
     const T = +S.settings.timer || 0; g.timed = T > 0; g.remaining = T * 1000; g.endsAt = g.timed ? g.cd + g.remaining : 0;
   }
   function advance(s) {
@@ -678,21 +680,22 @@ textarea{width:100%;min-height:90px;resize:vertical}
     },
     pause() {
       const g = G();
+      if (INTER.includes(g.status)) { commit(() => { if (!g.hold) { g.hold = true; g.nextLeft = Math.max(0, (g.nextAt || 0) - Date.now()); } else { g.hold = false; g.nextAt = Date.now() + (g.nextLeft || 0); } }); return; }
       if (g.status === 'playing') commit(() => { g.remaining = remainingNow(g); g.cdLeft = g.cd && Date.now() < g.cd ? g.cd - Date.now() : 0; g.status = 'paused'; g.pAt = Date.now(); });
       else if (g.status === 'paused') commit(() => { if (g.pAt) { g.pMs = (g.pMs || 0) + Date.now() - g.pAt; g.pAt = 0; } g.status = 'playing'; g.cd = g.cdLeft ? Date.now() + g.cdLeft : 0; g.t0 = g.cd || g.t0; g.cdLeft = 0; g.endsAt = g.timed ? (g.cd || Date.now()) + g.remaining : 0; });
     },
-    reveal() { if (live(G().status)) commit(() => { G().remaining = remainingNow(G()); G().status = 'revealed'; }); },
+    reveal() { if (live(G().status)) commit(() => { G().remaining = remainingNow(G()); G().status = 'revealed'; G().nextAt = Date.now() + NEXT_MS; G().hold = false; }); },
     award(id) {
       const g = G();
       if (g.winnerId) return toast('سُجّل فائز لهذه الجولة بالفعل');
       if (cdNow(g)) return toast('انتظروا العدّ التنازلي… الكلمة ما انفتحت بعد');
       if (!['playing', 'paused', 'timeout'].includes(g.status)) return toast('لا توجد جولة جارية');
       const p = player(id); if (!p) return;
-      commit(() => { g.remaining = remainingNow(g); p.score = (p.score || 0) + (g.pts || 1); g.winnerId = id; g.status = 'won'; const ms = g.t0 ? Math.max(0, Date.now() - g.t0 - (g.pMs || 0) - (g.pAt ? Date.now() - g.pAt : 0)) : 0; (g.log = g.log || []).push({ id, ms, r: g.round, pts: g.pts || 1 }); });
+      commit(() => { g.remaining = remainingNow(g); p.score = (p.score || 0) + (g.pts || 1); g.winnerId = id; g.status = 'won'; g.nextAt = Date.now() + NEXT_MS; g.hold = false; const ms = g.t0 ? Math.max(0, Date.now() - g.t0 - (g.pMs || 0) - (g.pAt ? Date.now() - g.pAt : 0)) : 0; (g.log = g.log || []).push({ id, ms, r: g.round, pts: g.pts || 1 }); });
     },
     undo() {
       const g = G(); if (g.status !== 'won') return;
-      commit(() => { const p = player(g.winnerId); if (p) p.score = Math.max(0, p.score - (g.pts || 1)); g.winnerId = null; g.status = 'paused'; if (g.log && g.log.length) g.log.pop(); });
+      commit(() => { const p = player(g.winnerId); if (p) p.score = Math.max(0, p.score - (g.pts || 1)); g.winnerId = null; g.status = 'paused'; g.nextAt = 0; g.hold = false; if (g.log && g.log.length) g.log.pop(); });
       toast('أُلغي تسجيل الفائز. الجولة متوقفة، اضغط «استئناف».');
     },
     end() {
@@ -707,7 +710,8 @@ textarea{width:100%;min-height:90px;resize:vertical}
   let lastTick = -1, lastCd = 0;
   setInterval(() => {
     const g = G();
-    if (g.status === 'playing' && g.timed && Date.now() >= g.endsAt) { commit(() => { g.status = 'timeout'; g.remaining = 0; }); return; }
+    if (g.status === 'playing' && g.timed && Date.now() >= g.endsAt) { commit(() => { g.status = 'timeout'; g.remaining = 0; g.nextAt = Date.now() + NEXT_MS; g.hold = false; }); return; }
+    if (view === 'display' && INTER.includes(g.status) && !g.hold && g.nextAt && Date.now() >= g.nextAt) { commit(() => { g.nextAt = 0; }); A.next(); return; }
     const n = cdNow(g);
     if (n !== lastCd) { const was = lastCd; lastCd = n; if (view === 'display') { renderDisplay(); if (n > 0) sfx.cd(); else if (was > 0 && g.status === 'playing') sfx.start(); } }
     paintClock();
@@ -724,6 +728,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
       tEl.classList.toggle('crit', sec <= 5); tEl.classList.toggle('warn', sec > 5 && sec <= 10);
       if (view === 'display' && g.status === 'playing' && sec <= 5 && sec > 0 && sec !== lastTick) { lastTick = sec; sfx.tick(); }
     }
+    const nx = $('#nx'); if (nx) { const left = g.hold ? (g.nextLeft || 0) : Math.max(0, (g.nextAt || 0) - Date.now()); nx.textContent = Math.ceil(left / 1000); }
     const c = $('#c-clock');
     c.textContent = showT ? (g.status === 'paused' ? 'متوقف ' : '') + sec + 'ث' : '';
     c.classList.toggle('crit', showT && sec <= 5);
@@ -811,11 +816,12 @@ textarea{width:100%;min-height:90px;resize:vertical}
     const g = G(), R = g.maxRounds || +S.settings.rounds || 0;
     $('#d-round').innerHTML = g.round ? `الجولة <b>${g.round}</b>${R ? ` <small>من ${R}</small>` : ''}` : 'استعدّوا';
     $('#d-body').classList.toggle('full', g.status === 'finished');
-    $('#d-next').hidden = g.status === 'finished';
+    $('#d-next').hidden = !(g.status === 'idle' || (INTER.includes(g.status) && !g.nextAt && !g.hold)); // الجولة التالية تلقائية، الزر فقط قبل البدء أو لو توقفت التلقائية
     $('#d-next').textContent = g.status === 'idle' ? 'بدء المسابقة' : 'الجولة التالية';
-    $('#d-pause').hidden = !live(g.status);
-    $('#d-pause').textContent = g.status === 'paused' ? 'استئناف' : 'إيقاف مؤقت';
-    $('#d-pause').classList.toggle('primary', g.status === 'paused');
+    const held = g.status === 'paused' || !!g.hold;
+    $('#d-pause').hidden = !(live(g.status) || INTER.includes(g.status));
+    $('#d-pause').textContent = held ? '▶ استئناف' : '⏸ إيقاف مؤقت';
+    $('#d-pause').classList.toggle('primary', held);
     $('#d-undo').hidden = g.status !== 'won';
     const armed = ['playing', 'paused', 'timeout'].includes(g.status) && !g.winnerId && S.players.length > 0;
     $('#d-board').parentElement.classList.toggle('armed', armed);
@@ -828,12 +834,13 @@ textarea{width:100%;min-height:90px;resize:vertical}
       : '<li class="empty" style="background:none">لم يُضف متسابقون بعد</li>';
 
     const win = player(g.winnerId);
-    const key = [g.status, g.seq, g.winnerId, cdNow(g), g.status === 'finished' ? JSON.stringify(board.map((p) => [p.name, p.score])) : ''].join('|');
+    const key = [g.status, g.seq, g.winnerId, cdNow(g), g.hold ? 1 : 0, g.nextAt ? 1 : 0, g.status === 'finished' ? JSON.stringify(board.map((p) => [p.name, p.score])) : ''].join('|');
     if (key !== stageKey) {
       stageKey = key;
       const st = $('#stage'), lvl = (S.words.find((w) => w.id === g.wordId) || {}).level;
       const nWords = g.tiles.filter((c) => c === ' ').length + 1, nLetters = g.tiles.filter((c) => c !== ' ').length;
       const ORD = ['', 'الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة', 'الثامنة', 'التاسعة', 'العاشرة', 'الحادية عشرة', 'الثانية عشرة', 'الثالثة عشرة', 'الرابعة عشرة', 'الخامسة عشرة', 'السادسة عشرة', 'السابعة عشرة', 'الثامنة عشرة', 'التاسعة عشرة', 'العشرون'];
+      const nextIn = INTER.includes(g.status) && g.nextAt ? `<p class="next-in">${g.hold ? '⏸ متوقف مؤقتًا — ' : ''}الجولة التالية بعد <b id="nx">${Math.ceil((g.hold ? (g.nextLeft || 0) : Math.max(0, g.nextAt - Date.now())) / 1000)}</b></p>` : '';
       const roundTag = g.round > 0 ? `<p class="round-tag">الجولة ${ORD[g.round] || g.round}</p>` : '';
       const meta = `<div class="meta">${nWords > 1 ? `<span class="chip">كلمتان</span>` : ''}<span class="chip">${nLetters} حروف</span>${lvl ? `<span class="chip ${lvl}">${LEVELS[lvl]} · ${g.pts || 1} ${ptsWord(g.pts || 1)}</span>` : ''}</div>`;
       if (g.status === 'idle') {
@@ -848,11 +855,11 @@ textarea{width:100%;min-height:90px;resize:vertical}
       } else if (g.status === 'won') {
         st.innerHTML = `${roundTag}<p class="big-msg ok pop">إجابة صحيحة!</p>
           <p class="winner-name pop" style="animation-delay:.12s">${esc(win ? win.name : '')}</p>
-          <p class="answer-word ok pop" style="animation-delay:.2s">${esc(g.word)}</p><span class="plus rise" style="animation-delay:.5s">+${g.pts || 1} ${ptsWord(g.pts || 1)}</span>${altHtml(g.word)}`;
+          <p class="answer-word ok pop" style="animation-delay:.2s">${esc(g.word)}</p><span class="plus rise" style="animation-delay:.5s">+${g.pts || 1} ${ptsWord(g.pts || 1)}</span>${altHtml(g.word)}${nextIn}`;
       } else if (g.status === 'timeout' || g.status === 'revealed') {
         st.innerHTML = `${roundTag}<p class="big-msg bad pop">${g.status === 'timeout' ? 'انتهى الوقت!' : 'لم يعرفها أحد'}</p>
           <p class="kicker">الكلمة الصحيحة</p><p class="answer-word pop">${esc(g.word)}</p>${altHtml(g.word)}
-          <p class="kicker" style="font-size:clamp(1rem,2.6vmin,1.8rem)">لا نقاط في هذه الجولة</p>`;
+          <p class="kicker" style="font-size:clamp(1rem,2.6vmin,1.8rem)">لا نقاط في هذه الجولة</p>${nextIn}`;
       } else if (g.status === 'finished') {
         const champs = board.filter((p) => p.rank === 1 && p.score > 0);
         const H = window.MAJLIS_HONOR; let awardsHtml = '';
