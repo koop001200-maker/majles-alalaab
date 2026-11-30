@@ -117,3 +117,9 @@ html[data-theme="sadu"] .fs, html[data-theme="sadu"] .home-pill.fixed, html[data
 html[data-theme="sadu"] #app { padding-top: clamp(24px, 3vh, 36px) !important; }
 @media (max-height: 520px) { html[data-theme="sadu"] #app { padding-top: 16px !important; } }
 html[data-theme="sadu"] main { padding-top: max(56px, 6vh); }
+
+/* مسافة فوق عنوان «بالجوالات»، وأزرار الرئيسية العلوية أنزل شوي */
+html[data-theme="sadu"] .grp-t:nth-of-type(2) { margin-top: clamp(10px, 2.4vh, 28px); }
+html[data-theme="sadu"] .fs { top: clamp(30px, 4.4vh, 44px) !important; }
+@media (max-height: 520px) { html[data-theme="sadu"] .fs { top: 20px !important; } }
+html[data-theme="sadu"] main { padding-top: max(70px, 8vh); }
