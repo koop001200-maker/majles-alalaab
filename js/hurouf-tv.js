@@ -173,7 +173,7 @@
 
   function vHome() {
     var saved = Store.get(K.match, null), can = saved && saved.state && saved.state.phase && saved.state.phase !== "matchwin", lr = lastResult();
-    return '<section class="screen home"><div class="emoji-row" aria-hidden="true"><span>🔔</span><span>🔤</span><span>🏆</span></div>' +
+    return '<section class="screen home"><div class="emoji-row" aria-hidden="true"><span>🔔</span><span>🏆</span></div>' +
       '<h1 class="logo">حروف وألوف<small>مسابقة العائلة على التلفزيون</small></h1>' +
       '<p class="sub">فريقان، لوحة من الحروف، وأجراس! أجيبوا بسرعة واربطوا جانبي اللوحة قبل المنافس.</p>' +
       '<div class="stack">' + (can ? '<button class="btn gold huge" data-a="resume">كمّل المباراة (الجولة ' + saved.state.round + ")</button>" : "") +
