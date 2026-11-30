@@ -304,12 +304,13 @@ button, input, select, textarea, summary { font-family: var(--body); }
 .games { grid-template-rows: auto minmax(0, 1fr) auto minmax(0, 1fr) !important; row-gap: clamp(4px, 1vh, 14px) !important; }
 /* بدون كلمات «محفوظة/جارية» ولا وسم «شاشة» على صور الألعاب */
 .game .live, .game .dev-tag { display: none !important; }
-/* ٥ ألعاب بصف الشاشة الوحدة و٣ بصف الجوالات: شبكة ١٠ أعمدة، كل بطاقة عمودين، والثلاث الأخيرة بالنص */
-.games { grid-template-columns: repeat(10, minmax(0, 1fr)) !important; }
+/* ٦ ألعاب بصف الشاشة الوحدة و٢ بصف الجوالات: شبكة ١٢ عمود، كل بطاقة عمودين، واللعبتان الأخيرتان بالنص */
+.games { grid-template-columns: repeat(12, minmax(0, 1fr)) !important; }
 .game { grid-column: span 2; }
-.g5 { grid-column: 3 / span 2; }
-@media (max-width: 640px) { .games { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; grid-template-rows: auto repeat(3, minmax(0, 1fr)) auto repeat(2, minmax(0, 1fr)) !important; } .grp-t small { display: none; } .game, .g5 { grid-column: auto; } }
-@media (orientation: portrait) and (min-width: 641px) and (min-height: 900px) { .games { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; grid-template-rows: auto repeat(3, minmax(0, 1fr)) auto repeat(2, minmax(0, 1fr)) !important; } .game, .g5 { grid-column: auto; } }
+.game h2 { font-size: clamp(22px, min(2.05vw, 5vh), 52px); white-space: nowrap; }
+.g5 { grid-column: 5 / span 2; }
+@media (max-width: 640px) { .games { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; grid-template-rows: auto repeat(3, minmax(0, 1fr)) auto minmax(0, 1fr) !important; } .grp-t small { display: none; } .game, .g5 { grid-column: auto; } .game h2 { font-size: clamp(22px, 5.4vw, 30px); } }
+@media (orientation: portrait) and (min-width: 641px) and (min-height: 900px) { .games { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; grid-template-rows: auto repeat(3, minmax(0, 1fr)) auto minmax(0, 1fr) !important; } .game, .g5 { grid-column: auto; } }
 @media (max-height: 520px) { .grp-t small { display: none; } }
 </style>
 </head>
@@ -330,7 +331,7 @@ button, input, select, textarea, summary { font-family: var(--body); }
   <form id="dvform" autocomplete="off"><input id="dvcode" type="password" inputmode="numeric" maxlength="12" placeholder="الرمز" aria-label="رمز المطورين"><button type="submit" class="done">فتح</button></form>
   <p class="dv-err" id="dverr" role="alert" hidden>الرمز غير صحيح</p>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
-    <li><b>نسخة 0.39:</b> مراجعة شاملة للمعلومات بأربعة مراجعين (دين وتاريخ، علوم وجغرافيا، ملاءمة للعائلة، رتّب وفوز): صححنا علم قبرص وسؤال أول مسجد وجبل أحد وبعض الصياغات، واستبدلنا أسئلة أنمي وفيلم ما تناسب الصغار، وحذفنا من «خمّن» عناصر محرجة (مايوه، سروال، الكعبة، مرحاض…) وصلحنا إيموجي «كاسة» وكلمات متشابهة بين العناصر. وشلنا أسئلة ظلال القرآن وفيروز والسامبا والطبل من حروف وألوف، وفي لخبطة الحروف تظهر الكلمات اللي تنقبل بترتيب ثاني بعد كشف الجواب. وحروف وألوف انتقلت لصف «على شاشة وحدة»، وشلنا خانة «موسوعة الأسئلة».</li>
+    <li><b>نسخة 0.39:</b> مراجعة شاملة للمعلومات بأربعة مراجعين (دين وتاريخ، علوم وجغرافيا، ملاءمة للعائلة، رتّب وفوز): صححنا علم قبرص وسؤال أول مسجد وجبل أحد وبعض الصياغات، واستبدلنا أسئلة أنمي وفيلم ما تناسب الصغار، وحذفنا من «خمّن» عناصر محرجة (مايوه، سروال، الكعبة، مرحاض…) وصلحنا إيموجي «كاسة» وكلمات متشابهة بين العناصر. وشلنا أسئلة ظلال القرآن وفيروز والسامبا والطبل من حروف وألوف، وفي لخبطة الحروف تظهر الكلمات اللي تنقبل بترتيب ثاني بعد كشف الجواب. وحروف وألوف وسين جيم انتقلتا لصف «على شاشة وحدة»، وشلنا خانة «موسوعة الأسئلة».</li>
     <li><b>نسخة 0.38:</b> حروف وألوف: طبّقنا حركة وظهور السؤال من المختبر بالضبط — «جاهزين» برسالة بس والسؤال يظهر لما تفتح الأجراس، الشريط بنفس المقاسات وبدون «بوب»، والخلية الجديدة بس هي اللي تتلوّن (قبل كانت كل الخلايا تلمع عند كل مرحلة).</li>
     <li><b>نسخة 0.37:</b> حروف وألوف: صار السؤال يظهر في شريط سفلي مريح (الحرف + السؤال + شريط وقت رفيع + أجراس كبيرة ملوّنة) واللوحة تبقى ظاهرة فوق، بدل ما يغطيها. وعلى الجوال بالعرض اللوحة جنب السؤال.</li>
     <li><b>نسخة 0.36:</b> 📚 «موسوعة الأسئلة» (من حروف وألوف أو ⚙): تصفّح الـ٧٧٦ سؤال بالحرف والموضوع والصعوبة والبحث وسؤال عشوائي. وراجعنا كل المعلومات ٣ مرات (فحص آلي، مراجعة كاملة، مطابقة بمراجع وتحقق من التواريخ) وصححنا ١٩ سؤال.</li>
@@ -417,18 +418,18 @@ button, input, select, textarea, summary { font-family: var(--body); }
       <h2>حروف وألوف</h2>
       <p>فريقان وأجراس ولوحة حروف سداسية</p>
     </a>
+    <a class="game g8 locked" href="seenjeem.html" data-g="sj" data-dev="1" aria-disabled="true">
+      <div class="art"><span class="emo" aria-hidden="true">❓🏆⏱️</span><span class="soonbadge">🔜 قريباً</span><span class="dev-tag">📺 شاشة + جوال اختياري</span></div>
+      
+      <h2>سين جيم</h2>
+      <p>مسابقة عائلية بفئات وأسئلة وأجراس</p>
+    </a>
     <h3 class="grp-t">📱 بالجوالات <small>(أو الجوال اختياري)</small></h3>
     <a class="game g5" href="wsh.html" data-g="wsh">
       <div class="art"><span class="emo" aria-hidden="true">📱🤥📺</span><span class="dev-tag">📺+📱 شاشة وجوالات</span></div>
       <span class="chip sets"></span><span class="new" id="new-e">جديدة</span><span class="live" id="resume-e" hidden>جارية</span>
       <h2>وش الصح؟</h2>
       <p>اكتب كذبة مقنعة واكشف الحقيقة</p>
-    </a>
-    <a class="game g8 locked" href="seenjeem.html" data-g="sj" data-dev="1" aria-disabled="true">
-      <div class="art"><span class="emo" aria-hidden="true">❓🏆⏱️</span><span class="soonbadge">🔜 قريباً</span><span class="dev-tag">📺 شاشة + جوال اختياري</span></div>
-      
-      <h2>سين جيم</h2>
-      <p>مسابقة عائلية بفئات وأسئلة وأجراس</p>
     </a>
     <a class="game g6 locked" href="bara.html" data-g="br" data-dev="1" aria-disabled="true">
       <div class="art"><span class="emo" aria-hidden="true">🤫🕵️🎭</span><span class="soonbadge">🔜 قريباً</span><span class="dev-tag">📱 جوال واحد</span></div>
