@@ -42,6 +42,10 @@
   "use strict";
   var root = document.documentElement;
   root.setAttribute("data-theme", "sadu");
+  /* زخرفة منطقة لكل لعبة: نجد للرئيسية، عسير للخبطة حروف، حجاز لخمّن، الأحساء لرتّب وفوز، حائل لمن أنا؟، العلا لبرا السالفة */
+  var PAT = { "index.html": "najd", "": "najd", "huruf.html": "asir", "khammen.html": "hijaz", "rattebha.html": "ahsa", "min-akoon.html": "hail", "bara.html": "ula" };
+  var pg = location.pathname.split("/").pop();
+  if (PAT[pg]) root.setAttribute("data-pat", PAT[pg]);
   if (!document.getElementById("majlis-theme-css") && !document.querySelector('link[href$="majlis-sadu.css"]')) {
     var l = document.createElement("link"); l.id = "majlis-theme-css"; l.rel = "stylesheet"; l.href = "css/majlis-sadu.css"; (document.head || root).appendChild(l);
   }
