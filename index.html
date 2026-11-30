@@ -71,6 +71,14 @@ h1 span { display: inline-block; color: #fff; background: var(--green); border: 
 @media (min-width: 641px) { .updown { font-size: clamp(26px, min(2.9vw, 6.5vh), 80px); } }
 @media (max-width: 640px) { .updown { font-size: 24px; } }
 @media (max-height: 520px) { .updown { font-size: 16px; } }
+.g7 .art { container-type: size; background: #c7d2fe; }
+.hexgrid { --w: min(calc(100cqh / 4.8), calc(100cqw / 5.7)); display: flex; flex-direction: column; align-items: center; direction: ltr; }
+.hexgrid .hr { display: flex; margin-top: calc(var(--w) * -.2887); } .hexgrid .hr:first-child { margin-top: 0; }
+.hexgrid .hr.off { margin-inline-start: var(--w); transform: translateX(calc(var(--w) * .0)); }
+.hexgrid b { width: var(--w); height: calc(var(--w) * 1.1547); flex: none; display: grid; place-items: center; font: 400 calc(var(--w) * .5)/1 var(--display); color: #fff; background: var(--ink); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); position: relative; }
+.hexgrid b::before { content: ""; position: absolute; inset: calc(var(--w) * .05); background: var(--hc); clip-path: inherit; z-index: -1; }
+.hexgrid b { --hc: #eef0ff; z-index: 0; } .hexgrid b.b0 { --hc: #3b82f6; } .hexgrid b.b1 { --hc: #f97316; }
+.hexgrid b { text-indent: 0; } .hexgrid b.bf { color: var(--ink); }
 .hexes { display: flex; gap: .06em; direction: rtl; font-size: clamp(26px, min(3.2vw, 7vh), 80px); align-items: center; }
 .hexes b { position: relative; width: 1.25em; height: 1.443em; background: var(--ink); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); display: block; }
 .hexes b i { position: absolute; inset: .05em; background: #fff; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); display: grid; place-items: center; font: 400 .72em/1 var(--display); font-style: normal; color: var(--ink); padding-top: .05em; }
@@ -118,7 +126,6 @@ h1 span { display: inline-block; color: #fff; background: var(--green); border: 
 .game.nudge { animation: shake .4s; }
 @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
 .g6 .art { background: repeating-linear-gradient(45deg, #a78bfa 0 18px, #8b5cf6 18px 36px); }
-.g7 .art { background: #fdba74; }
 .g8 .art { background: repeating-linear-gradient(-45deg, #5eead4 0 18px, #2dd4bf 18px 36px); }
 .devbox .dv-note { margin: 0; font-weight: 700; }
 .devbox form { display: flex; gap: 8px; justify-content: center; margin: 8px 0; }
@@ -432,7 +439,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
       <p>رتّب البطاقات قبل الفرق الثانية</p>
     </a>
     <a class="game g7" href="hurouf.html" data-g="hu">
-      <div class="art"><div class="hexes" aria-hidden="true"><b><i>ح</i></b><b><i>ر</i></b><b><i>و</i></b></div><span class="dev-tag">📺 شاشة + جوال اختياري</span></div>
+      <div class="art"><div class="hexgrid" aria-hidden="true"><div class="hr"><b class="b0">ف</b><b class="bf">ح</b><b class="b1">ك</b><b class="bf">ب</b><b class="b0">ت</b></div><div class="hr off"><b class="bf">و</b><b class="b1">ج</b><b class="b0">ق</b><b class="bf">ي</b><b class="b1">ب</b></div><div class="hr"><b class="b0">ه</b><b class="b1">ر</b><b class="bf">ب</b><b class="b1">ت</b><b class="b0">ل</b></div><div class="hr off"><b class="bf">ل</b><b class="b0">ت</b><b class="bf">س</b><b class="b1">ت</b><b class="bf">و</b></div><div class="hr"><b class="b1">ل</b><b class="bf">ب</b><b class="b0">ي</b><b class="bf">ج</b><b class="b1">س</b></div></div><span class="dev-tag">📺 شاشة + جوال اختياري</span></div>
       <span class="chip sets"></span>
       <h2>حروف وألوف</h2>
       <p>فريقان وأجراس ولوحة حروف سداسية</p>
