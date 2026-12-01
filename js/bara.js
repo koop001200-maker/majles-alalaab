@@ -120,6 +120,8 @@
     var min = Math.min.apply(null, game.outN), pool = [];
     for (var i = 0; i < n; i++) if (game.outN[i] === min && (n < 2 || i !== game.lastOut)) pool.push(i);
     if (!pool.length) for (i = 0; i < n; i++) if (i !== game.lastOut) pool.push(i);
+    // جولة الحسم: «برا السالفة» واحد من المتعادلين، فالجولة تحسم بينهم
+    if (Array.isArray(game.tbPool) && game.tbPool.length) { pool = game.tbPool.slice(); game.tbPool = null; }
     out = pool[Math.floor(Math.random() * pool.length)]; game.outN[out]++;
     game.lastOut = out; game.round++; game.word = pickWord().id; game.out = out; game.idx = 0; game.shown = false;
     game.timeLeft = settings.talk; game.paused = false; game.accused = -1; game.guess = null; game.gain = [];
@@ -170,6 +172,13 @@
       case "gno": finishRound(!game.escaped, false); commit(); break;
       case "next": if (game.round >= game.total) { game.phase = "over"; SFX.win(); commit(); } else nextRound(); break;
       case "again": game = null; saveGame(); newGame(); break;
+      case "tie-round": (function () { var L = leadersIdx(); if (L.length < 2 || (game.tbr || 0) >= 3) return; game.tbr = (game.tbr || 0) + 1; game.total++; game.tie = null; game.tbPool = L; nextRound(); })(); break;
+      case "tie-stat": case "tie-share": (function () {
+        var L = leadersIdx(), st = statsOf();
+        if (a === "tie-share") game.tie = { note: "🤝 تعادل — الفوز مشترك بين " + L.map(function (i) { return game.players[i].name; }).join(" و ") };
+        else { var d = MAJLIS_TIE.decide(L, function (i) { return game.players[i].name; }, [{ label: "ما انكشف وهو برا السالفة", get: function (i) { return st[i].esc; } }, { label: "عرف الموضوع", get: function (i) { return st[i].gotTopic; } }]);
+          game.tie = { note: d.note, win: d.winner == null ? -1 : d.winner }; if (d.winner != null) SFX.win(); }
+        commit(); })(); break;
       case "quit": game = null; saveGame(); go("home"); break;
       case "askquit": modal = "quit"; render(); break;
       case "close": modal = null; render(); break;
@@ -283,13 +292,13 @@
       '<div class="row"><button class="btn bad big" data-a="gno">🤷 ما أعرف</button></div></div></section>';
   }
 
-  function board(showGain) {
-    var order = game.players.map(function (p, i) { return { p: p, i: i }; }).sort(function (a, b) { return b.p.score - a.p.score; });
+  function board(showGain, forced) {
+    var order = game.players.map(function (p, i) { return { p: p, i: i }; }).sort(function (a, b) { return b.p.score - a.p.score || (a.i === forced ? -1 : b.i === forced ? 1 : 0); });
     var top = order.length ? order[0].p.score : 0;
     var two = order.length > 5;
     return '<div class="board' + (two ? " two" : "") + '"' + (two ? ' style="--rows:' + Math.ceil(order.length / 2) + '"' : "") + ">" + order.map(function (o) {
       var g = (game.gain && game.gain[o.i]) || 0;
-      return '<div class="line' + (o.p.score === top && top > 0 ? " first" : "") + '"><b>' + esc(o.p.name) + (o.i === game.out && showGain ? " 🤫" : "") + '</b>' + (showGain && g ? '<span class="plus">+' + g + "</span>" : "") + '<span class="pts">' + o.p.score + "</span></div>";
+      return '<div class="line' + ((forced >= 0 ? o.i === forced : o.p.score === top && top > 0) ? " first" : "") + '"><b>' + esc(o.p.name) + (o.i === game.out && showGain ? " 🤫" : "") + '</b>' + (showGain && g ? '<span class="plus">+' + g + "</span>" : "") + '<span class="pts">' + o.p.score + "</span></div>";
     }).join("") + "</div>";
   }
 
@@ -300,16 +309,21 @@
       '<button class="btn go huge" data-a="next">' + (game.round >= game.total ? "النتيجة النهائية 🏆" : "الجولة التالية ▶") + "</button></section>";
   }
 
+  function statsOf() { return game.players.map(function (p, i) { var o = game.history.filter(function (h) { return h.out === i; }); return { name: p.name, esc: o.filter(function (h) { return h.accused !== i; }).length, gotTopic: o.filter(function (h) { return h.guess === "ok" || h.guess === "free"; }).length, outs: o.length }; }); }
+  function leadersIdx() { var top = Math.max.apply(null, game.players.map(function (p) { return p.score; })); var L = []; game.players.forEach(function (p, i) { if (p.score === top) L.push(i); }); return top > 0 ? L : []; }
   function overAwards() {
     var H = window.MAJLIS_HONOR; if (!H) return [];
-    var st = game.players.map(function (p, i) { var o = game.history.filter(function (h) { return h.out === i; }); return { name: p.name, esc: o.filter(function (h) { return h.accused !== i; }).length, gotTopic: o.filter(function (h) { return h.guess === "ok" || h.guess === "free"; }).length, outs: o.length }; });
+    var st = statsOf();
     var a = H.top(st, function (x) { return x.name; }, function (x) { return x.esc; }, 0), g = H.top(st, function (x) { return x.name; }, function (x) { return x.gotTopic; }, 0);
     return [a && { icon: "🥷", title: "أمهر متنكّر", who: a.who, note: "ما انكشف " + a.v + (a.v === 1 ? " مرة" : " مرات") }, g && { icon: "🧠", title: "خمّن الموضوع", who: g.who, note: g.v + (g.v === 1 ? " مرة" : " مرات") }].filter(Boolean);
   }
   function vOver() {
-    var aw = overAwards(); if (window.MAJLIS_HONOR) MAJLIS_HONOR.record({ game: "br", uid: "br" + game.uid, standings: game.players.map(function (p) { return { name: p.name, score: p.score }; }), awards: aw });
+    var tie = game.tie, wi = tie && tie.win >= 0 ? tie.win : -1, L = leadersIdx(), tied = L.length > 1;
+    var aw = overAwards(); if (window.MAJLIS_HONOR) MAJLIS_HONOR.record({ game: "br", uid: "br" + game.uid, winner: wi >= 0 ? game.players[wi].name : null, standings: game.players.map(function (p) { return { name: p.name, score: p.score }; }), awards: aw });
     var top = Math.max.apply(null, game.players.map(function (p) { return p.score; })), win = game.players.filter(function (p) { return p.score === top; }).map(function (p) { return esc(p.name); });
-    return '<section class="screen"><h2 class="verdict">🏆 ' + (win.length > 1 ? "تعادل بين " : "الفائز: ") + win.join(" و ") + "</h2>" + board(false) + (window.MAJLIS_HONOR ? MAJLIS_HONOR.awardsHTML(aw) : "") +
+    var head = wi >= 0 ? "🏆 الفائز: " + esc(game.players[wi].name) : tied && !tie ? "⚔️ تعادل!" : "🏆 " + (win.length > 1 ? "تعادل بين " : "الفائز: ") + win.join(" و ");
+    var tieHtml = !tied ? "" : !tie ? MAJLIS_TIE.panel({ names: L.map(function (i) { return game.players[i].name; }), attr: "data-a", round: (game.tbr || 0) < 3, roundLabel: "جولة حسم", stat: "أمهر متنكّر", cls: { go: "btn go big", ghost: "btn big" } }) : MAJLIS_TIE.note(tie.note);
+    return '<section class="screen"><h2 class="verdict">' + head + "</h2>" + (tied && !tie ? "" : tieHtml) + board(false, wi) + (tied && !tie ? tieHtml : (window.MAJLIS_HONOR ? MAJLIS_HONOR.awardsHTML(aw) : "")) +
       '<div class="row"><button class="btn go huge" data-a="again">🔁 لعبة جديدة</button><button class="btn big" data-a="quit">الصفحة الأولى</button></div></section>';
   }
 

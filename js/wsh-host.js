@@ -156,7 +156,7 @@
     S.voteSec = st.mode === "quick" ? Math.min(st.voteSec, 20) : st.voteSec;
     S.players.forEach(function (p) { p.score = 0; p.fooled = 0; p.truths = 0; });
     if (teamMode()) balanceTeams();
-    S.round = 0; S.history = []; S.paused = false;
+    S.round = 0; S.history = []; S.paused = false; S.gameUid = Date.now(); S.tie = null; S.tbRounds = 0;
     nextRound();
   }
   function balanceTeams() {
@@ -303,12 +303,19 @@
 
   function finishGame() {
     var board = ranked();
-    var res = { at: Date.now(), mode: S.settings.mode, players: board.map(function (p) { return { name: p.name, av: p.av, score: p.score }; }) };
-    var all = Store.get("wsh_results_v1", []); if (!Array.isArray(all)) all = []; all.unshift(res); Store.set("wsh_results_v1", all.slice(0, 10));
+    var res = { at: Date.now(), uid: S.gameUid || 0, mode: S.settings.mode, players: board.map(function (p) { return { name: p.name, av: p.av, score: p.score }; }) };
+    var all = Store.get("wsh_results_v1", []); if (!Array.isArray(all)) all = []; if (res.uid && all[0] && all[0].uid === res.uid) all.shift(); all.unshift(res); Store.set("wsh_results_v1", all.slice(0, 10));
     if (window.MAJLIS_HONOR) { var H = MAJLIS_HONOR, liar = H.top(S.players, function (p) { return p.name; }, function (p) { return p.fooled; }, 0), sharp = H.top(S.players, function (p) { return p.name; }, function (p) { return p.truths; }, 0);
-      H.record({ game: "wsh", uid: "wsh" + res.at, standings: S.players.map(function (p) { return { name: p.name, score: p.score }; }), awards: [liar && { icon: "😈", title: "ملك الخداع", who: liar.who, note: liar.v + " مخدوع" }, sharp && { icon: "🧠", title: "صقر الحقيقة", who: sharp.who, note: sharp.v + " إجابة صحيحة" }].filter(Boolean) }); }
-    sfx.win(); confetti(true);
+      H.record({ game: "wsh", uid: "wsh" + (S.gameUid || res.at), winner: S.tie && S.tie.winnerName, standings: S.players.map(function (p) { return { name: p.name, score: p.score }; }), awards: [liar && { icon: "😈", title: "ملك الخداع", who: liar.who, note: liar.v + " مخدوع" }, sharp && { icon: "🧠", title: "صقر الحقيقة", who: sharp.who, note: sharp.v + " إجابة صحيحة" }].filter(Boolean) }); }
+    if (!(S.tie && S.tie.recordOnly)) { sfx.win(); confetti(true); }
   }
+  /* التعادل على المركز الأول: اللاعبين (أو الفرق) المتعادلين */
+  function leaders() {
+    if (teamMode()) { var tb = teamBoard(); return tb.filter(function (t) { return t.score === tb[0].score; }); }
+    var b = ranked(); return b.filter(function (p) { return b[0] && p.score === b[0].score; });
+  }
+  function tieStat(x) { return teamMode() ? x.members.reduce(function (s, p) { return s + p.fooled; }, 0) : x.fooled; }
+  function tieTruth(x) { return teamMode() ? x.members.reduce(function (s, p) { return s + p.truths; }, 0) : x.truths; }
   function ranked() {
     return S.players.slice().sort(function (a, b) { return b.score - a.score || b.fooled - a.fooled; });
   }
@@ -393,7 +400,7 @@
     return '<header class="bar"><div class="bar-r"><span class="logo-s">وش الصح؟</span>' +
       (S.phase !== "lobby" ? '<span class="pill">الجولة <b>' + S.round + "</b> من " + S.rounds + "</span>" : "") +
       (q && S.phase !== "lobby" && S.phase !== "final" ? '<span class="pill">' + esc(catName(q.cat)) + "</span>" : "") +
-      (mult() === 2 && S.phase !== "lobby" && S.phase !== "final" ? '<span class="pill hot">الجولة الأخيرة · النقاط ×2 🔥</span>' : "") +
+      (mult() === 2 && S.phase !== "lobby" && S.phase !== "final" ? '<span class="pill hot">' + (S.tbRounds ? "⚔️ جولة الحسم · النقاط ×2" : "الجولة الأخيرة · النقاط ×2 🔥") + "</span>" : "") +
       '</div><div class="bar-l"><span class="pill code" title="رمز الغرفة">🔑 ' + S.code + "</span>" +
       (S.phase !== "lobby" && S.phase !== "final" ? '<button class="btn sm" data-a="pause">' + (S.paused ? "▶ استئناف" : "⏸ إيقاف") + '</button><button class="btn sm" data-a="skip">⏭ التالي</button><button class="btn sm" data-a="redo">🔁 إعادة الجولة</button><button class="btn sm" data-a="end">✕ إنهاء</button>' : "") +
       '<button class="btn sm" data-a="sound" aria-label="الصوت" aria-pressed="' + (S.settings.sound ? "true" : "false") + '" title="الصوت">' + (S.settings.sound ? "🔊" : "🔇") + '</button><button class="btn sm" data-a="fs" aria-label="ملء الشاشة" title="ملء الشاشة">⛶</button></div></header>';
@@ -512,16 +519,24 @@
       '<div class="board">' + rows + "</div>" + '<p class="kicker">' + (isLast() ? "النتيجة النهائية بعد لحظات…" : "الجولة التالية بعد لحظات…") + "</p></section>";
   }
   function vFinal() {
+    var L = leaders(), tied = L.length > 1 && S.players.length > 1 && (L[0].score > 0), tie = S.tie;
+    var key = function (x) { return teamMode() ? "t" + x.i : x.id; }, win = tie && tie.winKey;
+    var place = function (x, i) { if (!tied) return i + 1; var inL = L.some(function (y) { return key(y) === key(x); }); if (inL) return win ? (key(x) === win ? 1 : 2) : 1; return i + 1; };
     var b = ranked(), liar = b.slice().sort(function (x, y) { return y.fooled - x.fooled; })[0], sharp = b.slice().sort(function (x, y) { return y.truths - x.truths; })[0];
     var podium;
     if (teamMode()) {
-      var tb = teamBoard();
-      podium = tb.slice(0, 3).map(function (t, i) { return '<div class="pod p' + (i + 1) + '" style="--c:' + t.color + '"><span class="pav">' + t.icon + "</span><b>" + t.name + "</b><em>" + t.score + '</em><span class="step">' + (i + 1) + "</span></div>"; });
-    } else podium = b.slice(0, 3).map(function (p, i) { return '<div class="pod p' + (i + 1) + '" style="--c:' + p.color + '"><span class="pav">' + AV(p.av) + "</span><b>" + esc(p.name) + "</b><em>" + p.score + '</em><span class="step">' + (i + 1) + "</span></div>"; });
+      var tb = teamBoard(); if (win) tb.sort(function (x, y) { return (key(y) === win) - (key(x) === win) || y.score - x.score; });
+      podium = tb.slice(0, 3).map(function (t, i) { var k = place(t, i); return '<div class="pod p' + Math.min(3, k) + '" style="--c:' + t.color + '"><span class="pav">' + t.icon + "</span><b>" + t.name + "</b><em>" + t.score + '</em><span class="step">' + k + "</span></div>"; });
+    } else { var pb = b.slice(); if (win) pb.sort(function (x, y) { return (key(y) === win) - (key(x) === win) || y.score - x.score || y.fooled - x.fooled; });
+      podium = pb.slice(0, 3).map(function (p, i) { var k = place(p, i); return '<div class="pod p' + Math.min(3, k) + '" style="--c:' + p.color + '"><span class="pav">' + AV(p.av) + "</span><b>" + esc(p.name) + "</b><em>" + p.score + '</em><span class="step">' + k + "</span></div>"; }); }
+    var nm = function (x) { return teamMode() ? x.icon + " " + x.name : x.name; };
+    var tieHtml = !tied ? "" : !tie ? MAJLIS_TIE.panel({ names: L.map(nm), attr: "data-a", round: (S.tbRounds || 0) < 2, roundLabel: "جولة حسم", stat: "أكثر واحد خدع غيره", cls: { go: "btn go big", ghost: "btn" } }) : MAJLIS_TIE.note(tie.note);
     var order = podium.length === 3 ? [podium[1], podium[0], podium[2]] : podium;
-    return '<section class="stage final"><h2 class="stitle">🏆 ' + (teamMode() ? "الفريق الفائز" : "البطل") + "</h2>" +
-      '<div class="podium">' + order.join("") + "</div>" +
-      '<div class="awards">' + (liar && liar.fooled ? '<div class="award"><span>😈</span><div><small>ملك الخداع</small><b>' + AV(liar.av) + " " + esc(liar.name) + "</b><em>عدد المخدوعين: " + liar.fooled + "</em></div></div>" : "") +
+    var title = tied && !win ? (tie ? "🤝 فوز مشترك" : "⚔️ تعادل!") : "🏆 " + (teamMode() ? "الفريق الفائز" : "البطل");
+    var pending = tied && !tie;
+    return '<section class="stage final"><h2 class="stitle">' + title + "</h2>" + (pending ? "" : tieHtml) +
+      '<div class="podium">' + order.join("") + "</div>" + (pending ? tieHtml : "") +
+      '<div class="awards"' + (pending ? " hidden" : "") + ">" + (liar && liar.fooled ? '<div class="award"><span>😈</span><div><small>ملك الخداع</small><b>' + AV(liar.av) + " " + esc(liar.name) + "</b><em>عدد المخدوعين: " + liar.fooled + "</em></div></div>" : "") +
       (sharp && sharp.truths ? '<div class="award"><span>🧠</span><div><small>صاحب أكثر إجابات صحيحة</small><b>' + AV(sharp.av) + " " + esc(sharp.name) + "</b><em>" + sharp.truths + " مرات</em></div></div>" : "") + "</div>" +
       '<div class="row"><button class="btn go big" data-a="again">🔁 لعبة جديدة بنفس اللاعبين</button><button class="btn" data-a="lobby">⚙️ الإعدادات واللاعبين</button></div></section>';
   }
@@ -615,6 +630,14 @@
       case "end": modal = "end"; render(); break;
       case "end-yes": modal = null; go("final"); break;
       case "again": S.used = S.used || []; startGame(); break;
+      case "tie-round": if ((S.tbRounds || 0) < 2) { S.tbRounds = (S.tbRounds || 0) + 1; S.rounds++; S.tie = null; nextRound(); toast("⚔️ جولة الحسم!"); } break;
+      case "tie-stat": case "tie-share": (function () {
+        var L = leaders(), key = function (x) { return teamMode() ? "t" + x.i : x.id; };
+        if (a === "tie-share") S.tie = { note: "🤝 تعادل — الفوز مشترك بين " + L.map(function (x) { return x.name; }).join(" و ") };
+        else { var d = MAJLIS_TIE.decide(L, function (x) { return x.name; }, [{ label: "أكثر واحد خدع غيره", get: tieStat }, { label: "أكثر إجابات صحيحة", get: tieTruth }]);
+          S.tie = { note: d.note, winKey: d.winner ? key(d.winner) : null, winnerName: d.winner && !teamMode() ? d.winner.name : null }; }
+        S.tie.recordOnly = true; finishGame(); S.tie.recordOnly = false; if (S.tie.winKey) { sfx.win(); confetti(true); }
+        save(); render(); broadcast(); })(); break;
       case "lobby": S.phase = "lobby"; S.timer = null; save(); render(); broadcast(); break;
       case "sound": st.sound = !st.sound; save(); render(); break;
       case "fs": try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function () {}); } catch (err) {} break;

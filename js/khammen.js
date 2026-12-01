@@ -583,26 +583,37 @@
     var f = H.top(st, function (x) { return x.name; }, function (x) { return x.fast; }, null, true), o = H.top(st, function (x) { return x.name; }, function (x) { return x.first; }, 0), w = H.top(st, function (x) { return x.name; }, function (x) { return x.wins; }, 0);
     return [f && { icon: "⚡", title: "أسرع تخمين", who: f.who, note: f.v + " ث" }, o && { icon: "🎯", title: "من أول محاولة", who: o.who, note: o.v + (o.v === 1 ? " مرة" : " مرات") }, w && { icon: "⭐", title: "أكثر تخمينات", who: w.who, note: w.v + " صح" }].filter(Boolean);
   }
+  /* المتعادلين على المركز الأول: خانات (لاعب أو فريق) */
+  function tieLeaders() {
+    var T = game.settings.mode === "teams";
+    var L = T ? rankedTeams().map(function (x) { return { slot: x.i, name: x.t.name, score: x.score, wins: x.wins }; }) : game.players.map(function (p, i) { return { slot: i, name: p.name, score: p.score, wins: p.wins }; });
+    var top = Math.max.apply(null, L.map(function (x) { return x.score; }));
+    return top > 0 ? L.filter(function (x) { return x.score === top; }) : [];
+  }
   function vOver() {
-    var aw = overAwards();
-    if (window.MAJLIS_HONOR && !game.trial) MAJLIS_HONOR.record({ game: "kh", uid: "kh" + game.uid, standings: game.settings.mode === "teams" ? rankedTeams().map(function (x) { return { name: x.t.name, score: x.score }; }) : game.players.map(function (p) { return { name: p.name, score: p.score }; }), awards: aw });
+    var aw = overAwards(), TL = game.trial ? [] : tieLeaders(), tied = TL.length > 1, TR = game.tie, wName = TR && TR.win ? TR.win : null;
+    if (window.MAJLIS_HONOR && !game.trial) MAJLIS_HONOR.record({ game: "kh", uid: "kh" + game.uid, winner: wName, standings: game.settings.mode === "teams" ? rankedTeams().map(function (x) { return { name: x.t.name, score: x.score }; }) : game.players.map(function (p) { return { name: p.name, score: p.score }; }), awards: aw });
     var rp = withRanks(rankedPlayers(), function (x) { return x.p.score; });
     var top = rp[0].p.score, champs = rp.filter(function (x) { return x.p.score === top; });
     var head, star = "";
     if (game.settings.mode === "teams") {
       // في الفرق: الفريق هو البطل، واللاعب الأعلى «نجم اللعبة»
       var rt = rankedTeams(), tt = rt[0].score, wins = rt.filter(function (x) { return x.score === tt; });
-      head = '<div class="muted" style="font-size:1.2em">' + (wins.length > 1 ? "تعادل!" : "الفريق الفايز") + '</div><div class="champ">' + wins.map(function (x) { return esc(x.t.name); }).join(" و ") + "</div>" +
+      if (wName) wins = wins.filter(function (x) { return x.t.name === wName; });
+      head = '<div class="muted" style="font-size:1.2em">' + (wins.length > 1 ? (tied && !TR ? "⚔️ تعادل!" : "تعادل!") : "الفريق الفايز") + '</div><div class="champ">' + wins.map(function (x) { return esc(x.t.name); }).join(" و ") + "</div>" +
         '<div class="pts"><span class="total">' + tt + " " + ptsWord(tt) + "</span></div>";
       star = '<div class="banner surprise">⭐ نجم اللعبة: ' + champs.map(function (x) { return esc(x.p.name); }).join(" و ") + " (" + top + ")</div>";
     } else {
-      head = '<div class="muted" style="font-size:1.2em">' + (champs.length > 1 ? "الأبطال" : "البطل") + "</div>" +
+      if (wName) champs = champs.filter(function (x) { return x.p.name === wName; });
+      head = '<div class="muted" style="font-size:1.2em">' + (champs.length > 1 ? (tied && !TR ? "⚔️ تعادل!" : "الأبطال") : "البطل") + "</div>" +
         '<div class="champ">' + champs.map(function (x) { return esc(x.p.name); }).join(" و ") + "</div>" +
         '<div class="pts"><span class="total">' + top + " " + ptsWord(top) + "</span><span>✓ " + champs[0].p.wins + " " + (champs[0].p.wins >= 3 && champs[0].p.wins <= 10 ? "تخمينات" : "تخمين") + " صح</span></div>";
     }
+    var pend = tied && !TR; if (pend) { head = ""; star = ""; }
     return '<canvas id="confetti" aria-hidden="true"></canvas><section class="final">' +
-      '<div class="trophy" aria-hidden="true">🏆</div>' + head + star +
-      '<div class="board panel">' + boardHTML(false) + "</div>" + (window.MAJLIS_HONOR ? MAJLIS_HONOR.awardsHTML(aw, game.trial) : "") +
+      '<div class="trophy" aria-hidden="true">' + (tied && !TR ? "⚔️" : "🏆") + "</div>" + head + star +
+      (!tied ? "" : TR ? MAJLIS_TIE.note(TR.note) : MAJLIS_TIE.panel({ names: TL.map(function (x) { return x.name; }), attr: "data-ui", round: (game.tbr || 0) < 3, roundLabel: "دور حسم لكل واحد", stat: "أكثر تخمينات صح", cls: { go: "btn go big", ghost: "btn big" } })) +
+      '<div class="board panel">' + boardHTML(false) + "</div>" + (window.MAJLIS_HONOR && !pend ? MAJLIS_HONOR.awardsHTML(aw, game.trial) : "") +
       (game.trial ? '<p class="banner surprise">خلصت التجربة 👌 جاهزين للعب الجد؟</p>' : "") +
       '<div class="row"><button class="btn go big" data-ui="replay">' + (game.trial ? "نلعب جد! 🎮" : "نلعب مرة ثانية 🔁") + "</button>" + '<button class="btn big" data-ui="setup">تعديل الإعدادات</button><button class="btn big ghost" data-ui="home-clear">الصفحة الأولى</button></div></section>';
   }
@@ -831,6 +842,12 @@
       case "bank": go("bank"); break;
       case "quick": if (window.MAJLIS_WHO && MAJLIS_WHO()) { startGame(); break; } view = "setup"; setupTab = "players"; setupErr = ""; render(); break;
       case "start": case "replay": startGame(); break;
+      case "tie-round": (function () { var L = tieLeaders(); if (L.length < 2) return; game.tbr = (game.tbr || 0) + 1; game.tie = null; game.order = L.map(function (x) { return x.slot; }); game.k = 0; game.round = game.settings.rounds; startTurn(); commit(); toast("⚔️ دور الحسم!"); })(); break;
+      case "tie-stat": case "tie-share": (function () {
+        var L = tieLeaders();
+        if (name === "tie-share") game.tie = { note: "🤝 تعادل — الفوز مشترك" };
+        else { var d = MAJLIS_TIE.decide(L, function (x) { return x.name; }, [{ label: "أكثر تخمينات صح", get: function (x) { return x.wins; } }]); game.tie = { note: d.note, win: d.winner ? d.winner.name : null }; if (d.winner) SFX.win(); }
+        commit(); })(); break;
       case "trial":
         setupErr = validate();
         if (setupErr) { view = "setup"; setupTab = "players"; render(); break; }

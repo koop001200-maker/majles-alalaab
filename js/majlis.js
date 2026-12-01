@@ -371,8 +371,11 @@
       var rows = o.standings.map(function (x) { return { n: String(x && x.name != null ? x.name : "").trim().slice(0, 24), s: Math.round(+(x && x.score) || 0) }; }).filter(function (x) { return x.n; });
       if (rows.length < 2) return null;
       var rk = ranked(rows); if (rk[0].s <= 0 && !o.allowZero) return null;
+      // كسر التعادل (جولة حسم أو إحصاء): الفايز المحدد يبقى الأول، والباقين المتعادلين معه يصيرون ثاني
+      var fw = o.winner != null ? String(o.winner).trim().slice(0, 24) : "";
+      if (fw && rk.some(function (x) { return x.r === 1 && x.n === fw; })) rk.forEach(function (x) { if (x.r === 1 && x.n !== fw) x.r = 2; }), rk.sort(function (a, b) { return a.r - b.r; }); else fw = "";
       var h = load(), uid = o.uid ? String(o.uid) : ""; if (uid === o.game || /undefined$|null$|NaN$/.test(uid)) uid = ""; // معرّف ناقص = ما نعتمد عليه
-      var sig = o.game + "|" + rk.map(function (x) { return x.n + ":" + x.s; }).join(",");
+      var sig = o.game + "|" + rk.map(function (x) { return x.n + ":" + x.s; }).join(",") + (fw ? "|w:" + fw : "");
       for (var i = h.length - 1; i >= 0 && i >= h.length - 30; i--) {
         var e = h[i]; if (!e || e.game !== o.game) continue;
         if (uid && e.uid === uid) { lastSaved = true; if (e.sig !== sig) { var w0 = rk.filter(function (x) { return x.r === 1; }).map(function (x) { return x.n; }); e.rows = rk; e.sig = sig; e.winner = w0.join(" و "); e.awards = (o.awards || []).slice(0, 6); try { localStorage.setItem(KEY, JSON.stringify(h)); } catch (er) {} } return e; }
@@ -405,4 +408,40 @@
     return { who: who.join(" و "), v: best };
   }
   window.MAJLIS_HONOR = { KEY: KEY, NAMES: NAMES, load: load, record: record, ranked: ranked, awardsHTML: awardsHTML, top: top };
+
+  /* ---------------- لحظة الحسم: نفس الشكل في كل الألعاب لما يتعادل المتصدرين ----------------
+     panel({names, attr, round, stat, cls}) → لوحة «⚔️ تعادل!» بثلاث خيارات (جولة حسم / الإحصاء / نخليها تعادل)
+     decide(items, name(it), [{label, get(it)}]) → {winner, note} أو {winner:null, note} لو حتى الإحصاء متعادل */
+  (function () {
+    var st = document.createElement("style");
+    st.textContent = ".mj-tie{display:flex;flex-direction:column;align-items:center;gap:.45em;margin:.2em auto;padding:.6em 1.2em;max-width:min(100%,900px);background:#fff8e6;border:3px solid #2a1d14;border-radius:18px;box-shadow:3px 3px 0 #2a1d14;color:#2a1d14;text-align:center}" +
+      ".mj-tie-h{font-weight:800;font-size:clamp(18px,3vh,32px);line-height:1.2}.mj-tie-s{font-weight:700;opacity:.8;font-size:.9em}.mj-tie-b{display:flex;flex-wrap:wrap;gap:.5em;justify-content:center}" +
+      ".mj-tie-note{display:inline-block;margin:.2em auto;padding:.25em 1em;border-radius:999px;background:#fff8e6;border:2px solid #2a1d14;color:#2a1d14;font-weight:800}";
+    (document.head || document.documentElement).appendChild(st);
+    function e(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+    function panel(o) {
+      var a = o.attr || "data-a", c = o.cls || {}, go = c.go || "btn go big", gh = c.ghost || "btn";
+      var b = function (v, label, k) { return '<button type="button" class="' + k + '" ' + a + '="' + v + '">' + label + "</button>"; };
+      return '<div class="mj-tie" role="group" aria-label="تعادل"><div class="mj-tie-h">⚔️ تعادل بين ' + o.names.map(e).join(" و ") + "!</div>" +
+        '<div class="mj-tie-s">كيف تحسمونها؟</div><div class="mj-tie-b">' +
+        (o.round ? b("tie-round", "⚡ " + (o.roundLabel || "جولة حسم"), go) : "") +
+        (o.stat ? b("tie-stat", "🏅 بالإحصاء: " + e(o.stat), gh) : "") +
+        b("tie-share", "🤝 نخليها تعادل", gh) + "</div></div>";
+    }
+    function decide(items, name, crit) {
+      var pool = items.slice();
+      for (var i = 0; i < crit.length; i++) {
+        var vals = pool.map(function (x) { return +crit[i].get(x) || 0; }), best = Math.max.apply(null, vals);
+        var top = pool.filter(function (x, k) { return vals[k] === best; });
+        if (top.length === 1) {
+          var rest = vals.filter(function (v) { return v !== best; }), second = rest.length ? Math.max.apply(null, rest) : best;
+          return { winner: top[0], note: "🏅 كسر التعادل لصالح " + name(top[0]) + ": " + crit[i].label + " (" + best + " مقابل " + second + ")" };
+        }
+        pool = top;
+      }
+      return { winner: null, note: "🤝 حتى الإحصاء متعادل — الفوز مشترك" };
+    }
+    function note(t) { return t ? '<div class="mj-tie-note">' + e(t) + "</div>" : ""; }
+    window.MAJLIS_TIE = { panel: panel, decide: decide, note: note };
+  })();
 })();

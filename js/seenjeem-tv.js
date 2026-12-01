@@ -248,13 +248,34 @@
       var rows = ids.map(function (t) { return { name: S.teams[t].name, c: st.correct[t], streak: st.streak[t] || 0, dbl: st.dblWins[t] || 0, big: st.best[t] ? st.best[t].pts : 0 }; });
       var a1 = H.top(rows, function (x) { return x.name; }, function (x) { return x.c; }, 0), a2 = H.top(rows, function (x) { return x.name; }, function (x) { return x.streak; }, 1), a3 = H.top(rows, function (x) { return x.name; }, function (x) { return x.big; }, 0), a4 = H.top(rows, function (x) { return x.name; }, function (x) { return x.dbl; }, 0);
       aw = [a1 && { icon: "⭐", title: "أكثر إجابات", who: a1.who, note: a1.v + " صح" }, a2 && { icon: "🔥", title: "أطول سلسلة", who: a2.who, note: a2.v + " ورا بعض" }, a3 && { icon: "💰", title: "أعلى سؤال", who: a3.who, note: a3.v + " نقطة" }, a4 && { icon: "🎰", title: "ملك الدبل", who: a4.who, note: a4.v + (a4.v === 1 ? " مرة" : " مرات") }].filter(Boolean);
-      H.record({ game: "sj", uid: S.startedAt ? "sj" + S.startedAt : undefined, standings: ids.map(function (t) { return { name: S.teams[t].name, score: st.scores[t] }; }), awards: aw });
+      H.record({ game: "sj", uid: S.startedAt ? "sj" + S.startedAt : undefined, winner: S.tieRes && S.tieRes.win >= 0 ? S.teams[S.tieRes.win].name : null, standings: ids.map(function (t) { return { name: S.teams[t].name, score: st.scores[t] }; }), awards: aw });
     }
-    var title = w < 0 ? "تعادل! 🤝 " + G.leaders().map(tn).join(" و ") : "الفائز: " + tn(w) + " 🏆";
-    return '<div class="win"><div class="trophy" aria-hidden="true">' + (w < 0 ? "🤝" : "🏆") + '</div><div class="txt"><h2 style="' + (w >= 0 ? "color:" + TCOL[w] + ";text-shadow:2px 2px 0 var(--ink)" : "") + '">' + title + "</h2>" +
+    var L = G.leaders(), tied = w < 0 && L.length > 1 && st.scores[L[0]] > 0, TR = S.tieRes;
+    if (TR && TR.win >= 0) w = TR.win;
+    var title = w >= 0 ? "الفائز: " + tn(w) + " 🏆" : tied && !TR ? "⚔️ تعادل بين " + L.map(tn).join(" و ") + "!" : "تعادل! 🤝 " + L.map(tn).join(" و ");
+    var tieHtml = !tied ? "" : TR ? MAJLIS_TIE.note(TR.note) : S.tb ? tbCard(L) : MAJLIS_TIE.panel({ names: L.map(function (t) { return S.teams[t].name; }), attr: "data-a", round: true, roundLabel: "سؤال الحسم", stat: "أكثر إجابات صحيحة", cls: { go: "btn big go", ghost: "btn big" } });
+    return '<div class="win"><div class="trophy" aria-hidden="true">' + (w < 0 ? (tied && !TR ? "⚔️" : "🤝") : "🏆") + '</div><div class="txt"><h2 style="' + (w >= 0 ? "color:" + TCOL[w] + ";text-shadow:2px 2px 0 var(--ink)" : "") + '">' + title + "</h2>" + tieHtml +
       '<div class="stat"><span class="h">الفريق</span><span class="h">النقاط</span><span class="h">إجابات صحيحة</span>' + ids.map(function (t) { return "<span>" + tn(t) + "</span><b>" + st.scores[t] + "</b><b>" + st.correct[t] + "</b>"; }).join("") + "</div>" +
       '<p style="font-weight:800">أسئلة لم يُجب عنها أحد: ' + st.unanswered + ' من 36</p><div class="hl"><b>أبرز لحظات المباراة</b>' + hl.map(function (x) { return "<span>" + x + "</span>"; }).join("") + "</div>" + (H ? H.awardsHTML(aw) : "") +
       '<div class="btns"><button class="btn huge go" data-a="rematch">إعادة المباراة بأسئلة جديدة</button><button class="btn big" data-a="home">القائمة الرئيسية</button></div></div></div>';
+  }
+  /* سؤال الحسم: سؤال ما انسأل، للفرق المتعادلة بس — أول فريق يجاوب صح يفوز */
+  function tbPick() {
+    var S = G.state, used = Store.get(K.used, {}) || {}, inBoard = {}, seen = S.tbSeen || [];
+    S.cells.forEach(function (c) { if (c && c.id) inBoard[c.id] = 1; });
+    var all = (D.questions || []).concat(custom.q || []).filter(function (q) { return q && q.q && q.a && !inBoard[q.id] && seen.indexOf(q.id) < 0; });
+    var fresh = all.filter(function (q) { return !used[q.id] && q.p >= 400; }); if (!fresh.length) fresh = all.filter(function (q) { return !used[q.id]; }); if (!fresh.length) fresh = all;
+    var q = fresh[Math.floor(Math.random() * fresh.length)]; if (!q) return null;
+    S.tbSeen = seen.concat(q.id); return { id: q.id, q: q.q, a: q.a, c: q.c, revealed: false };
+  }
+  function tbCard(L) {
+    var S = G.state, q = S.tb, cat = catOf(q.c);
+    return '<div class="mj-tie"><div class="mj-tie-h">⚔️ سؤال الحسم</div><div class="mj-tie-s">' + esc(cat ? cat.icon + " " + cat.name : "") + " · أول فريق يجاوب صح يفوز</div>" +
+      '<div style="font-weight:800;font-size:clamp(20px,3.4vh,40px);line-height:1.35">' + esc(q.q) + "</div>" +
+      (q.revealed ? '<div style="font-weight:800;font-size:clamp(18px,3vh,34px);color:#2f5d46">✔ ' + esc(q.a) + "</div>" : "") +
+      '<div class="mj-tie-b">' + (q.revealed ? "" : '<button class="btn big" data-a="tb-reveal">👁 كشف الإجابة</button>') +
+      L.map(function (t) { return '<button class="btn big go" data-a="tb-win" data-v="' + t + '">✔ ' + esc(S.teams[t].name) + "</button>"; }).join("") +
+      '<button class="btn big" data-a="tb-next">✘ ولا أحد — سؤال ثاني</button></div></div>';
   }
   function vPlay() {
     var S = G.state, end = S.phase === "end";
@@ -389,7 +410,16 @@
       case "life": doLife(v); break;
       case "wrong": doWrong(); break;
       case "pause": doPause(); break;
-      case "undo": if (G && G.undo().ok) { gain = null; T.running = false; persist(); render(); broadcast(); } break;
+      case "tie-round": if (G) { G.state.tb = tbPick(); render(); } break;
+      case "tb-reveal": if (G && G.state.tb) { G.state.tb.revealed = true; render(); } break;
+      case "tb-next": if (G) { G.state.tb = tbPick(); render(); } break;
+      case "tb-win": if (G && G.state.tb) { var wt = +v; markUsed(G.state.tb.id); G.state.tb = null; G.state.tieRes = { win: wt, note: "⚔️ " + G.state.teams[wt].name + " جاوب سؤال الحسم صح" }; A.play("win"); celebrate(); render(); } break;
+      case "tie-stat": case "tie-share": if (G) { var SS = G.state, LL = G.leaders();
+        if (a === "tie-share") SS.tieRes = { win: -1, note: "🤝 تعادل — الفوز مشترك" };
+        else { var stt = G.stats(), d = MAJLIS_TIE.decide(LL, function (t) { return SS.teams[t].name; }, [{ label: "أكثر إجابات صحيحة", get: function (t) { return stt.correct[t]; } }, { label: "أطول سلسلة", get: function (t) { return stt.streak[t] || 0; } }]);
+          SS.tieRes = { win: d.winner == null ? -1 : d.winner, note: d.note }; if (d.winner != null) { A.play("win"); celebrate(); } }
+        render(); } break;
+      case "undo": if (G) { G.state.tb = null; G.state.tieRes = null; } if (G && G.undo().ok) { gain = null; T.running = false; persist(); render(); broadcast(); } break;
       case "padj": if (G && G.adjust(+el.getAttribute("data-t"), +v).ok) { persist(); render(); broadcast(); } break;
       case "cancel": doCancel(); break;
       case "callend": doEndCall(); break;
