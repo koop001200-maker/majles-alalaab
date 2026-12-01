@@ -108,16 +108,19 @@
   function pickedSet(game) { var pick = get(PICK_KEY, {}); var x = pick && pick[game]; return x && Date.now() - x.at <= 30 * 60 * 1000 ? x.k : -1; }
   function placeSetsBtn() {
     if (!SETS_GAMES[curGame]) return;
-    var setup = document.querySelector(".home-stack > [data-act=setup], .home-stack > [data-ui=setup], .home-stack > #h-setup, .home-stack .row > [data-a=setup], .lobby .row > [data-a=settings]");
+    // مكانه في شاشة الإعدادات لكل لعبة (قبل زر «ابدأ»/«تم»)
+    var HOSTS = [".setup-foot > .btn.primary, .setup-foot > .btn.go", "body.g-br .screen > .head > .btn[data-a=home]", ".c-top > .btn:not(.good):not(.ghost):not(.mj-setsbtn)", ".c-top > .btn.good", ".modal .row > .btn.go[data-a=close], .modal .row > .btn.go"];
+    var anchor = null;
+    for (var h = 0; h < HOSTS.length && !anchor; h++) { var el = document.querySelector(HOSTS[h]); if (el && el.getClientRects().length) anchor = el; }
     var btn = document.querySelector("[data-open-sets].mj-setsbtn");
-    if (!setup || !setup.getClientRects().length) { if (btn && !btn.isConnected) btn = null; return; }
+    if (!anchor) return;
     var k = pickedSet(curGame), txt = "🎮 " + (k >= 0 ? "المجموعة " + (k + 1) : "اختر المجموعة");
     if (!btn) { btn = document.createElement("button"); btn.type = "button"; btn.setAttribute("data-open-sets", ""); }
-    var cls = setup.className.replace(/\b(go|gold|primary)\b/g, "").trim() + " mj-setsbtn";
+    var cls = "btn" + (/\bbig\b|\bhuge\b/.test(anchor.className) ? " big" : "") + " mj-setsbtn";
     if (btn.className !== cls) btn.className = cls;
     if (btn.textContent !== txt) btn.textContent = txt;
     btn.title = "اختاروا رقم المجموعة اللي تبون تلعبونها";
-    if (btn.previousElementSibling !== setup) setup.insertAdjacentElement("afterend", btn);
+    if (btn.nextElementSibling !== anchor) anchor.insertAdjacentElement("beforebegin", btn);
   }
   var hp = false;
   function placeHome() {
