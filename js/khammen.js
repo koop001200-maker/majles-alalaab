@@ -59,31 +59,27 @@
     Store.set("kh_bank_ver", 4);
   }
   function saveBank() { Store.set(K.bank, bank); }
-  /* التلميح (٣ درجات، كل درجة تنقص ٤ نقاط بدل ما تاكل الوقت — والسؤال بـ«إيه/لا» يبقى هو أساس اللعبة):
-     ١) 🗣️ كلمة من العائلة: الباقين يقولون كلمة وحدة توصف الشيء (بدون اسمه ولا حروفه) — تلميح ذكي يناسب كل الأشياء
-     ٢) 🔤 أول حرف وعدد الحروف
-     ٣) 🎯 أربع خيارات: واحد منها الصح، وتضغط اللي تشوفه (الغلط ياخذ محاولة) */
-  var HINT_MAX = 3, HINT_COST = 4;
-  var HINT_NAME = ["", "🗣️ كلمة من العائلة", "🔤 أول حرف", "🎯 ٤ خيارات"];
+  /* التلميح (درجتين، يدفع المخمّن من وقته — والسؤال بـ«إيه/لا» يبقى أساس اللعبة):
+     ١) 🗣️ كلمة من العائلة: الباقين يقولون كلمة وحدة توصف الشيء (بدون اسمه ولا حروفه) — ياخذ ثلث الوقت الباقي
+     ٢) 🎯 ست خيارات: واحد منها الصح ويضغط اللي يشوفه (الغلط ياخذ محاولة) — ويبقى له ١٠ ثواني بس
+     (أول حرف انشال: كان يكشف الجواب من بين الخيارات) */
+  var HINT_MAX = 2, HINT_OPTS = 6, HINT_LAST_SEC = 10;
+  var HINT_NAME = ["", "🗣️ كلمة من العائلة", "🎯 ٦ خيارات"];
+  function hintCostText(lv) { return lv === 1 ? "ثلث الوقت" : "يبقى " + HINT_LAST_SEC + " ثواني"; }
   function hintOpts(it) {
     var c = game.cur;
     if (c.hintOptsFor !== it.id || !Array.isArray(c.hintOpts)) {
       var same = bank.filter(function (x) { return x.cat === it.cat && x.id !== it.id && x.name !== it.name; });
-      if (same.length < 3) same = same.concat(bank.filter(function (x) { return x.cat !== it.cat && x.name !== it.name; }));
-      c.hintOpts = shuffle(shuffle(same.slice()).slice(0, 3).map(function (x) { return x.name; }).concat(it.name)); c.hintOptsFor = it.id;
+      if (same.length < HINT_OPTS - 1) same = same.concat(bank.filter(function (x) { return x.cat !== it.cat && x.name !== it.name; }));
+      var seen = {}; same = shuffle(same.slice()).filter(function (x) { if (seen[x.name]) return false; seen[x.name] = 1; return true; });
+      c.hintOpts = shuffle(same.slice(0, HINT_OPTS - 1).map(function (x) { return x.name; }).concat(it.name)); c.hintOptsFor = it.id;
     }
     return c.hintOpts;
   }
   function hintHTML(it, lv) {
     var out = [];
     out.push('<div class="hint-row"><b>🗣️</b> العائلة تعطيك <b>كلمة وحدة</b> توصف الشيء — بدون اسمه ولا حروفه</div>');
-    if (lv >= 2) {
-      var words = String(it.name).replace(/\(.*?\)/g, " ").replace(/\s+/g, " ").trim().split(" ");
-      var L = Array.from(words[0]), al = L.length > 3 && L[0] === "ا" && L[1] === "ل";
-      var n = words.length, cnt = n === 1 ? "كلمة واحدة" : n === 2 ? "كلمتين" : n + " كلمات", letters = Array.from(words.join("")).length;
-      out.push('<div class="hint-row"><b>🔤</b> ' + (al ? "يبدأ بـ «ال» وبعدها" : "أول حرف") + ' <span class="hint-letter">' + esc(al ? L[2] : L[0]) + "</span> · " + cnt + " · " + letters + " " + (letters >= 3 && letters <= 10 ? "أحرف" : "حرف") + "</div>");
-    }
-    if (lv >= 3) out.push('<div class="hint-row hint-opts"><b>🎯</b> ' + hintOpts(it).map(function (nm) { return '<button class="chip" data-act="pickopt" data-v="' + esc(nm) + '">' + esc(nm) + "</button>"; }).join("") + "</div>");
+    if (lv >= 2) out.push('<div class="hint-row hint-opts"><b>🎯</b> ' + hintOpts(it).map(function (nm) { return '<button class="chip" data-act="pickopt" data-v="' + esc(nm) + '">' + esc(nm) + "</button>"; }).join("") + "</div>");
     return out.join("");
   }
   function item(id) { for (var i = 0; i < bank.length; i++) if (bank[i].id === id) return bank[i]; return null; }
@@ -368,7 +364,8 @@
       case "pause": c.paused = !c.paused; commit(); break;
       case "hint":
         if (game.phase === "guess" && !c.paused && !c.pendingEnd && (c.hintFor !== c.itemId || (c.hintN || 1) < HINT_MAX)) {
-          c.hintN = c.hintFor === c.itemId ? (c.hintN || 1) + 1 : 1; c.hintFor = c.itemId; SFX.pop(); commit();
+          c.hintN = c.hintFor === c.itemId ? (c.hintN || 1) + 1 : 1; c.hintFor = c.itemId;
+          c.timeLeft = c.hintN >= 2 ? HINT_LAST_SEC : Math.max(1, Math.ceil(c.timeLeft * 2 / 3)); SFX.pop(); commit();
         }
         break;
       case "guess": modal = { type: "guess" }; render(); var gi = document.getElementById("guess-input"); if (gi) gi.focus(); break;
@@ -424,9 +421,9 @@
     var c = game.cur, p = game.players[c.player];
     var attemptNo = ATTEMPTS - c.attempts + 1;
     var base = attemptNo === 1 ? 15 : 10, hints = c.hintFor === c.itemId ? (c.hintN || 1) : 0;
-    var bonus = c.itemElapsed <= QUICK_BONUS_SEC && !hints ? 5 : 0, cost = Math.min(base - 2, hints * HINT_COST);
+    var bonus = c.itemElapsed <= QUICK_BONUS_SEC && !hints ? 5 : 0, cost = 0; // التلميح يدفع من الوقت، والنقاط كاملة (بس بدون مكافأة السرعة)
     var mult = c.double ? 2 : 1;
-    var total = (base - cost + bonus) * mult;
+    var total = (base + bonus) * mult;
     p.score += total; p.wins++;
     game.log.push({ player: c.player, item: c.itemId, points: total, round: game.round, secs: c.itemElapsed, a: attemptNo });
     var breakdown = { base: base, bonus: bonus, mult: mult, total: total, attemptNo: attemptNo, secs: c.itemElapsed, hint: cost };
@@ -567,12 +564,12 @@
         '<div class="ring' + (c.timeLeft <= 10 ? " warn" : "") + (c.paused ? " paused" : "") + '" id="ring" style="--p:' + (c.timeLeft / s.turnTime) + '"><span id="time-left">' + (c.paused && !c.pendingEnd ? "⏸ متوقف" : c.timeLeft) + "</span></div>" +
         '<div class="hearts' + (shakeNext ? " shake" : "") + '" aria-label="المحاولات الباقية ' + c.attempts + '">' + hearts + "</div>" +
         '<div class="feedback ' + (c.feedback ? c.feedback.cls : "") + '">' + (c.feedback ? esc(c.feedback.text) : "اسأل… والباقين يجاوبون «إيه» أو «لا» بس") + "</div>" +
-        (c.hintFor === c.itemId ? '<div class="hint-box"><b>💡 تلميح ' + (c.hintN || 1) + "/" + HINT_MAX + " (−" + Math.min(13, (c.hintN || 1) * HINT_COST) + " نقاط)</b>" + hintHTML(it, c.hintN || 1) + "</div>" : "") +
+        (c.hintFor === c.itemId ? '<div class="hint-box"><b>💡 تلميح ' + (c.hintN || 1) + "/" + HINT_MAX + "</b>" + hintHTML(it, c.hintN || 1) + "</div>" : "") +
         (c.guesses.length ? '<div class="guess-list">' + c.guesses.map(function (g) { return "<span>" + esc(g) + "</span>"; }).join("") + "</div>" : "") +
         (c.lastTyped && !c.pendingEnd ? '<button class="btn small ghost" data-act="object">🙋 اعتراض! كانت صح</button>' : "");
       if (c.pendingEnd) actions = '<button class="btn huge" data-act="object">🙋 اعتراض</button><button class="btn go huge" data-act="accept-end">تمام ▶</button>';
       else actions = '<button class="btn go huge" data-act="guess"' + (c.paused ? " disabled" : "") + ">خمّن 💡</button>" +
-        '<button class="btn big hint-btn" data-act="hint"' + (c.paused || (c.hintFor === c.itemId && (c.hintN || 1) >= HINT_MAX) ? " disabled" : "") + ">" + "💡 " + HINT_NAME[c.hintFor === c.itemId ? Math.min(HINT_MAX, (c.hintN || 1) + 1) : 1].replace(/^\S+ /, "") + " (−" + HINT_COST + ")</button>" +
+        '<button class="btn big hint-btn" data-act="hint"' + (c.paused || (c.hintFor === c.itemId && (c.hintN || 1) >= HINT_MAX) ? " disabled" : "") + ">" + (function () { var nx = c.hintFor === c.itemId ? Math.min(HINT_MAX, (c.hintN || 1) + 1) : 1; return "💡 " + HINT_NAME[nx].replace(/^\S+ /, "") + " (" + hintCostText(nx) + ")"; })() + "</button>" +
         '<button class="btn big" data-act="pause">' + (c.paused ? "▶ كمّل" : "⏸ وقف") + "</button>" +
         '<button class="btn big" data-act="skip">' + (s.mode === "duel" ? "باص ⏭" : "تخطي ⏭") + "</button>" +
         (s.mode === "duel" ? "" : '<button class="btn big" data-act="redo">إعادة 🔄</button>');
@@ -710,7 +707,7 @@
       "<li>إذا عرفها يضغط «خمّن» ويكتب جوابه، والنظام يتحقق منه ويقبل المرادفات المشهورة. أو يقولها بصوت والعائلة تحكم.</li>" +
       "<li>عنده 5 محاولات. إذا خلصت المحاولات أو الوقت، يروح الدور للي بعده.</li></ol>" +
       '<h3>النقاط</h3><div class="pts-table"><div><b>10</b>تخمين صحيح</div><div><b>15</b>صح من أول محاولة</div><div><b>+5</b>إذا عرفها في أول ' + QUICK_BONUS_SEC + ' ثانية</div><div><b>×2</b>في الجولة الدبل</div><div><b>0</b>خلص الوقت أو المحاولات</div></div>' +
-      "<h3>التلميح 💡</h3><p>إذا علّق المخمّن يضغط «تلميح». كل درجة تنقص " + HINT_COST + " نقاط (والوقت ما يتأثر): <b>١) 🗣️ كلمة من العائلة</b> — الباقين يقولون كلمة وحدة توصف الشيء بدون اسمه، <b>٢) 🔤 أول حرف</b> وعدد الحروف، <b>٣) 🎯 ٤ خيارات</b> يضغط واحد منها (الغلط ياخذ محاولة).</p>" +
+      "<h3>التلميح 💡</h3><p>إذا علّق المخمّن يضغط «تلميح» ويدفع من وقته: <b>١) 🗣️ كلمة من العائلة</b> — الباقين يقولون كلمة وحدة توصف الشيء بدون اسمه، وتروح ثلث الوقت الباقي. <b>٢) 🎯 ٦ خيارات</b> يضغط واحد منها (الغلط ياخذ محاولة)، ويبقى له " + HINT_LAST_SEC + " ثواني بس. مع التلميح ما فيه مكافأة السرعة.</p>" +
       "<h3>إذا اختلفتوا</h3><p>إذا رفض النظام جواب ويشوف المخمّن إنه صح، يضغط «اعتراض» ويصير تصويت بين الكل غير المخمّن (فريقه والخصم). التعادل لصالح المخمّن.</p>" +
       "<h3>الأنماط</h3><ul><li><b>فردي:</b> كل واحد لنفسه.</li><li><b>فرق:</b> الفرق تتناوب، وكل فريق يتناوب أعضاؤه.</li><li><b>مواجهة:</b> لاعبين اثنين، وكل واحد يخمّن أكثر عدد في وقته. «باص» ينقله لشيء جديد.</li><li><b>عشوائي:</b> النظام يختار التصنيف والصعوبة وترتيب اللاعبين.</li></ul>" +
       "<h3>أزرار مفيدة</h3><ul><li><b>إعادة 🔄:</b> نفس اللاعب بشيء جديد (لو أحد قالها بالغلط).</li><li><b>تخطي ⏭:</b> ينتقل الدور بدون نقاط.</li><li><b>⏸ وقف:</b> يوقف الوقت.</li><li>زر <kbd>مسافة</kbd> أو <kbd>Enter</kbd> ينفّذ الزر الرئيسي.</li></ul>" +
