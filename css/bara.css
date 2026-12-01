@@ -112,3 +112,7 @@ body.g-br .screen:has(> .head .badge) > :last-child { margin-bottom: auto; }
 /* الإعداد: الجولات وطريقة اللعب ووقت النقاش في صف واحد على الشاشات العريضة، وزر «ابدأ» ما ينضغط */
 @media (min-width: 900px) { .screen > .row > .field { width: auto; } .screen > .row { gap: clamp(16px, 3vw, 48px); } }
 .screen > .btn.huge { flex-shrink: 0; }
+/* قائمة الأزواج/المصوّتين أصغر شوي عشان ١٠ لاعبين يتسعون بدون نزول */
+.card.ask .order, .card .order { gap: 6px; }
+.card.ask .order span, .card .order span { font-size: .85em; padding: .05em .7em; }
+.card.ask .order span.now, .card .order span.now { transform: scale(1.06); }
