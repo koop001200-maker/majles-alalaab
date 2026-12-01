@@ -49,4 +49,12 @@
   if (!document.getElementById("majlis-theme-css") && !document.querySelector('link[href$="majlis-sadu.css"]')) {
     var l = document.createElement("link"); l.id = "majlis-theme-css"; l.rel = "stylesheet"; l.href = "css/majlis-sadu.css"; (document.head || root).appendChild(l);
   }
+  /* الوضع الداكن (🌙): يتفعّل من زر في الرئيسية وينطبق على كل الألعاب (majlis_dark = 1) */
+  var DK = "majlis_dark";
+  function isDark() { try { return localStorage.getItem(DK) === "1"; } catch (e) { return false; } }
+  function apply() { if (isDark()) root.setAttribute("data-mode", "dark"); else root.removeAttribute("data-mode"); }
+  if (!document.querySelector('link[href$="majlis-dark.css"]')) { var d = document.createElement("link"); d.rel = "stylesheet"; d.href = "css/majlis-dark.css"; (document.head || root).appendChild(d); }
+  apply();
+  window.addEventListener("storage", function (e) { if (e.key === DK) apply(); });
+  window.MAJLIS_DARK = { on: isDark, toggle: function () { try { localStorage.setItem(DK, isDark() ? "0" : "1"); } catch (e) {} apply(); return isDark(); } };
 })();

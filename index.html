@@ -112,6 +112,7 @@ h1 span { display: inline-block; color: #fff; background: var(--green); border: 
 .fs { position: fixed; top: clamp(10px, 1.6vh, 20px); left: max(12px, env(safe-area-inset-left, 0px)); z-index: 5; font: 800 clamp(13px, min(1vw, 1.9vh), 20px)/1 var(--body); color: var(--ink); background: #fff; border: var(--line); border-radius: 999px; padding: .55em 1em; box-shadow: 4px 4px 0 var(--ink); cursor: pointer; }
 .fs:hover { background: var(--yellow); }
 .hm { left: auto; right: calc(max(12px, env(safe-area-inset-right, 0px)) + 54px); }
+.fs.gear.darkbtn { right: auto; left: calc(max(12px, env(safe-area-inset-left, 0px)) + clamp(124px, 10.5vw, 190px)); } /* جنب «شاشة كاملة» */
 .gear { left: auto; right: max(12px, env(safe-area-inset-right, 0px)); width: clamp(34px, 3vw, 46px); height: clamp(34px, 3vw, 46px); padding: 0; display: grid; place-items: center; font-size: clamp(16px, 1.6vw, 24px); box-shadow: 3px 3px 0 var(--ink); }
 .game.locked { cursor: not-allowed; }
 .game.locked .art > :not(.soonbadge), .game.locked h2, .game.locked p { filter: grayscale(.75) saturate(.6); opacity: .75; }
@@ -368,12 +369,14 @@ main { gap: clamp(8px, 1.8vh, 24px); }
 <button class="fs" id="fs" type="button">⛶ شاشة كاملة</button>
 <button class="fs hm" id="hm" type="button">🏠 الرئيسية</button>
 <button class="fs gear" id="gear" type="button" aria-label="إعدادات المطورين" title="إعدادات المطورين">⚙</button>
+<button class="fs gear darkbtn" id="darkbtn" type="button" aria-label="الوضع الداكن" title="الوضع الداكن">🌙</button>
 <div class="sp-names devbox" id="devbox" hidden role="dialog" aria-label="للمطورين"><div class="box">
   <h2>🛠️ للمطورين</h2>
   <p class="dv-note" id="dvnote">الألعاب الجديدة (برا السالفة) مقفلة حالياً. اكتب الرمز لفتحها.</p>
   <form id="dvform" autocomplete="off"><input id="dvcode" type="password" inputmode="numeric" maxlength="12" placeholder="الرمز" aria-label="رمز المطورين"><button type="submit" class="done">فتح</button></form>
   <p class="dv-err" id="dverr" role="alert" hidden>الرمز غير صحيح</p>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
+    <li><b>نسخة 0.47:</b> 🌙 الوضع الداكن «سدو الليل»: زر جنب «شاشة كاملة» في الرئيسية، ينطبق على كل الألعاب وينحفظ — خلفية قهوة غامقة وبطاقات بنية ونص رملي، والزخرفة باهتة، وصور الألعاب بألوانها.</li>
     <li><b>نسخة 0.46:</b> برا السالفة: التصويت صار فردي وسري — تمرّرون الشاشة وكل واحد يصوّت لحاله (ما يقدر يصوّت لنفسه)، والأكثر أصوات ينكشف (تعادل الأصوات = ما انكشف). النقاط: نقطة لكل واحد صوّت صح، واللي برا السالفة ياخذ نقطة إذا ما انكشف (٣ لو عرف الموضوع) ونقطتين إذا انكشف وعرف الموضوع.</li>
     <li><b>نسخة 0.45:</b> حروف وألوف: وضعين جديدين للفرق الكثيرة صاروا في إعدادات اللعبة (وضع اللعب) للكل (⬡ ثلاث جهات لـ٣ أو ٦ فرق، و🧫 مستعمرات لـ٣–٦ فرق)، وانشال «مختبر الأوضاع» من إعدادات المطورين. وزر «🎮 اختر المجموعة» داخل الإعدادات لكل لعبة (من أنا؟، خمّن، رتّب وفوز، برا السالفة، لخبطة حروف، وش الصح؟) تختارون منه رقم المجموعة. خمّن: الخيارات الست فرصة وحدة والوقت ما يزيد أبداً.</li>
     <li><b>نسخة 0.44:</b> خمّن وش هو؟: «من حياتنا السعودية» انقسمت لفئات واضحة (☕ القهوة والضيافة، 🍛 أكلاتنا الشعبية، 🐪 التراث واللبس، 🏡 يومياتنا السعودية) وانضافت فئات جديدة (🌙 رمضان والعيد، 🏕️ البر والكشتة، ⚽ الرياضة والألعاب، 🎒 المدرسة، 🗺️ معالم وأماكن سعودية) — البنك صار 489 شيء. والتلميح تغيّر بالكامل: درجتين يدفع فيها المخمّن من وقته — 🗣️ كلمة من العائلة (ثلث الوقت الباقي)، ثم 🎯 ست خيارات يضغط واحد منها وعنده فرصة وحدة والوقت ما يزيد (10 ثواني أو أقل).</li>
@@ -543,7 +546,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     var namesOpen = !document.getElementById("spnames").hidden, splashOn = !splash.hidden;
     var setI = function (el, on) { if (!el) return; if (on) el.setAttribute("inert", ""); else el.removeAttribute("inert"); };
     var devOpen = !document.getElementById("devbox").hidden || !document.getElementById("famdlg").hidden || !document.getElementById("honordlg").hidden;
-    setI(document.querySelector("main"), splashOn || namesOpen || devOpen); setI(document.getElementById("fs"), splashOn || namesOpen || devOpen); setI(document.getElementById("hm"), splashOn || namesOpen || devOpen); setI(document.getElementById("gear"), splashOn || namesOpen || devOpen);
+    setI(document.querySelector("main"), splashOn || namesOpen || devOpen); setI(document.getElementById("fs"), splashOn || namesOpen || devOpen); setI(document.getElementById("hm"), splashOn || namesOpen || devOpen); setI(document.getElementById("gear"), splashOn || namesOpen || devOpen); setI(document.getElementById("darkbtn"), splashOn || namesOpen || devOpen);
     setI(splash, namesOpen);
   }
   document.getElementById("go").addEventListener("click", function () {
@@ -670,6 +673,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     document.getElementById("dvform").hidden = on;
   }
   function closeDev() { devBox.hidden = true; syncInert(); var g = document.getElementById("gear"); if (g) g.focus(); }
+  (function () { var b = document.getElementById("darkbtn"); if (!b || !window.MAJLIS_DARK) return; var paint = function () { var on = MAJLIS_DARK.on(); b.textContent = on ? "☀️" : "🌙"; b.title = on ? "الوضع الفاتح" : "الوضع الداكن"; b.setAttribute("aria-pressed", on); }; paint(); b.addEventListener("click", function () { MAJLIS_DARK.toggle(); paint(); }); })();
   document.getElementById("gear").addEventListener("click", function () {
     document.getElementById("dverr").hidden = true; document.getElementById("dvcode").value = ""; paintDev(); devBox.hidden = false; syncInert();
     setTimeout(function () { var el = document.getElementById(devOn() ? "dvclose" : "dvcode"); if (el) el.focus(); }, 30);
