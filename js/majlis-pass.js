@@ -89,7 +89,8 @@
     try {
       // the sets counter lives only on the game's first screen, next to the «المجموعات» button
       // عدّاد «مجموعة متاحة» انشال من شاشات الألعاب (طلب المستخدم)، فنشيله لو موجود ونطلع
-      var old = document.querySelector(".sets-pill"); if (old) old.remove(); placing = false; return;
+      var old = document.querySelector(".sets-pill"); if (old) old.remove();
+      placeSetsBtn(); placing = false; return;
       var host = null, hs = document.querySelectorAll(".home-stack .row.small, .reset-line");
       for (var k = 0; k < hs.length && !host; k++) if (hs[k].getClientRects().length > 0) host = hs[k];
       var pill = document.querySelector(".sets-pill");
@@ -101,6 +102,22 @@
       if (pill.parentNode !== host || host.firstElementChild !== pill) host.insertBefore(pill, host.firstChild);
     } catch (e) {}
     placing = false;
+  }
+  /* زر «🎮 المجموعة» جنب «الإعدادات» في أول شاشة لكل لعبة: يفتح نافذة المجموعات وتختارون رقمها (نفس نافذة البداية) */
+  var SETS_GAMES = { mak: 1, kh: 1, rt: 1, br: 1, hf: 1, wsh: 1 };
+  function pickedSet(game) { var pick = get(PICK_KEY, {}); var x = pick && pick[game]; return x && Date.now() - x.at <= 30 * 60 * 1000 ? x.k : -1; }
+  function placeSetsBtn() {
+    if (!SETS_GAMES[curGame]) return;
+    var setup = document.querySelector(".home-stack > [data-act=setup], .home-stack > [data-ui=setup], .home-stack > #h-setup, .home-stack .row > [data-a=setup], .lobby .row > [data-a=settings]");
+    var btn = document.querySelector("[data-open-sets].mj-setsbtn");
+    if (!setup || !setup.getClientRects().length) { if (btn && !btn.isConnected) btn = null; return; }
+    var k = pickedSet(curGame), txt = "🎮 " + (k >= 0 ? "المجموعة " + (k + 1) : "اختر المجموعة");
+    if (!btn) { btn = document.createElement("button"); btn.type = "button"; btn.setAttribute("data-open-sets", ""); }
+    var cls = setup.className.replace(/\b(go|gold|primary)\b/g, "").trim() + " mj-setsbtn";
+    if (btn.className !== cls) btn.className = cls;
+    if (btn.textContent !== txt) btn.textContent = txt;
+    btn.title = "اختاروا رقم المجموعة اللي تبون تلعبونها";
+    if (btn.previousElementSibling !== setup) setup.insertAdjacentElement("afterend", btn);
   }
   var hp = false;
   function placeHome() {
@@ -281,7 +298,7 @@
       var list = setList(s.game), per = window.innerHeight < 560 ? 8 : 12, pages = Math.max(1, Math.ceil(list.length / per)); s.page = Math.min(s.page || 0, pages - 1);
       var shown = list.slice(s.page * per, s.page * per + per), done = list.filter(function (x) { return x.u >= x.n && x.n; }).length;
       h = "<h2>🎮 المجموعات</h2>" +
-        '<div class="gchips">' + Object.keys(FILES).filter(function (g) { return !HUB_HIDDEN[g]; }).map(function (g) { return '<button class="gc' + (g === s.game ? " on" : "") + '" data-g="' + g + '" type="button">' + esc(NAMES[g]) + "</button>"; }).join("") + "</div>" +
+        '<div class="gchips">' + Object.keys(FILES).filter(function (g) { return !HUB_HIDDEN[g] && (s.hub || g === s.game); }).map(function (g) { return '<button class="gc' + (g === s.game ? " on" : "") + '" data-g="' + g + '" type="button">' + esc(NAMES[g]) + "</button>"; }).join("") + "</div>" +
         "<p>اختر المجموعة اللي تبي تبدأ منها (" + done + " من " + list.length + " انلعبت) — تفتح اللعبة وتضغط «ابدأ»</p>" +
         '<div class="tiles">' + shown.map(function (x) {
           var st = x.locked ? "🔒 بعد الاشتراك" : x.u >= x.n ? "✅ لعبتها" : x.u ? "🟡 " + x.u + "/" + x.n : "⚪ جديدة";
