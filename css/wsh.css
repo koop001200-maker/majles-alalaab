@@ -313,3 +313,9 @@ html, body { overflow-x: hidden; max-width: 100vw; }
   .popts, .popts.two { grid-template-columns: repeat(3, 1fr); gap: 6px; flex: 1 1 auto; }
   .popt { font-size: 15px; padding: .3em .4em; border-radius: 10px; }
 }
+
+/* شاشة المقدّم على جوال بالعرض: لو المحتوى أطول من الشاشة نخليها تنسحب بدل ما ينقص زر «ابدأ اللعب» */
+@media (max-height: 500px) and (orientation: landscape) {
+  body:not(.phone) { overflow-y: auto; }
+  body:not(.phone) #app { height: auto; min-height: 100dvh; }
+}
