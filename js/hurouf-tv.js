@@ -180,7 +180,6 @@
       '<button class="btn ' + (can ? "" : "go ") + 'huge" data-a="start">ابدأ اللعب 🎮</button>' +
       '<div class="row"><button class="btn big ghost" data-a="trial">تجربة سريعة</button><button class="btn big ghost" data-a="howto">طريقة اللعب</button></div>' +
       '<button class="btn big" data-a="setup">الإعدادات</button>' +
-      '<div class="row"><a class="btn big gold" style="text-decoration:none" href="hurouf-lab.html?mode=tri">⬡ ثلاث جهات <small>(٣ أو ٦ فرق)</small></a><a class="btn big gold" style="text-decoration:none" href="hurouf-lab.html?mode=colony">🧫 مستعمرات <small>(٣–٦ فرق)</small></a></div>' +
       (lr ? '<p class="sub">آخر مباراة: <b>' + esc(lr.a) + "</b> " + lr.sa + " – " + lr.sb + " <b>" + esc(lr.b) + "</b></p>" : "") + "</div></section>";
   }
 
@@ -199,7 +198,7 @@
     var cats = '<button class="chip" data-a="cat-all" aria-pressed="' + (s.cats.length === 0) + '">كل التصنيفات</button>' + Object.keys(CATS).map(function (c) { return '<button class="chip" data-a="cat" data-v="' + c + '" aria-pressed="' + (s.cats.indexOf(c) >= 0) + '">' + esc(CATS[c]) + "</button>"; }).join("");
     return '<section class="screen"><div class="head"><h2>إعداد المباراة</h2><button class="btn" data-a="home">→ رجوع</button></div>' +
       '<div class="setup"><div class="col"><div class="panel field"><span class="sec-t">الفريقان</span>' + (whoHU() ? MAJLIS_WHO_NOTE() : "") + teams + "</div></div>" +
-      '<div class="col"><div class="panel field"><span class="sec-t">اللوحة والقواعد</span><span class="lbl">حجم اللوحة</span>' + chips([[4, "4×4"], [5, "5×5"], [6, "6×6"]], s.n, "n") +
+      '<div class="col"><div class="panel field"><span class="sec-t">اللوحة والقواعد</span><span class="lbl">وضع اللعب</span><div class="chips"><button class="chip" aria-pressed="true">👥 فريقان</button><a class="chip" style="text-decoration:none;color:inherit" href="hurouf-lab.html?mode=tri">⬡ ثلاث جهات (٣ أو ٦ فرق)</a><a class="chip" style="text-decoration:none;color:inherit" href="hurouf-lab.html?mode=colony">🧫 مستعمرات (٣–٦ فرق)</a></div><span class="lbl">حجم اللوحة</span>' + chips([[4, "4×4"], [5, "5×5"], [6, "6×6"]], s.n, "n") +
       '<span class="lbl">الفوز بالمباراة بـ</span>' + chips([[1, "جولة واحدة"], [2, "جولتين"], [3, "3 جولات"]], s.target, "target") +
       '<span class="lbl">مستوى الأسئلة</span>' + chips([["medium", "متوسط"], ["hard", "صعب"], ["mixed", "مختلط"]], s.level, "level") +
       '<span class="lbl">وقت الإجابة</span>' + chips([[5, "5 ث"], [10, "10 ث"], [15, "15 ث"], [20, "20 ث"]], s.time, "time") + "</div></div>" +
