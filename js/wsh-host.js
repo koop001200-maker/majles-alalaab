@@ -67,6 +67,7 @@
   if (typeof S.code !== "string" || !/^\d{5}$/.test(S.code)) S.code = newRoomCode();
   if (typeof S.phase !== "string") S.phase = "lobby";
   S.settings = Object.assign({}, defaults, S.settings || {});
+  if (S.phase === "lobby") S.settings.mode = "solo"; // كل ما تنفتح اللعبة: الافتراضي «كل واحد لنفسه» (لعبة جارية تكمل بوضعها)
   var params = new URLSearchParams(location.search);
   if (params.get("newroom") === "1") { S.code = newRoomCode(); }
   function save() { Store.set(KEY, S); }
@@ -402,8 +403,12 @@
       (q && S.phase !== "lobby" && S.phase !== "final" ? '<span class="pill">' + esc(catName(q.cat)) + "</span>" : "") +
       (mult() === 2 && S.phase !== "lobby" && S.phase !== "final" ? '<span class="pill hot">' + (S.tbRounds ? "⚔️ جولة الحسم · النقاط ×2" : "الجولة الأخيرة · النقاط ×2 🔥") + "</span>" : "") +
       '</div><div class="bar-l"><span class="pill code" title="رمز الغرفة">🔑 ' + S.code + "</span>" +
-      (S.phase !== "lobby" && S.phase !== "final" ? '<button class="btn sm" data-a="pause">' + (S.paused ? "▶ استئناف" : "⏸ إيقاف") + '</button><button class="btn sm" data-a="skip">⏭ التالي</button><button class="btn sm" data-a="redo">🔁 إعادة الجولة</button><button class="btn sm" data-a="end">✕ إنهاء</button>' : "") +
       '<button class="btn sm" data-a="sound" aria-label="الصوت" aria-pressed="' + (S.settings.sound ? "true" : "false") + '" title="الصوت">' + (S.settings.sound ? "🔊" : "🔇") + '</button><button class="btn sm" data-a="fs" aria-label="ملء الشاشة" title="ملء الشاشة">⛶</button></div></header>';
+  }
+  /* أزرار المقدّم تحت مثل باقي الألعاب، والشريط اللي فوق للمعلومات بس */
+  function hostbar() {
+    if (S.phase === "lobby" || S.phase === "final") return "";
+    return '<footer class="hostbar"><button class="btn sm" data-a="pause">' + (S.paused ? "▶ استئناف" : "⏸ إيقاف") + '</button><button class="btn sm" data-a="skip">⏭ التالي</button><button class="btn sm" data-a="redo">🔁 إعادة الجولة</button><button class="btn sm" data-a="end">✕ إنهاء</button></footer>';
   }
   function statusText() {
     return { online: "🟢 الغرفة جاهزة", connecting: "🟡 جاري تجهيز الغرفة… (تأكد أن التلفزيون متصل بالإنترنت)", reconnecting: "🟡 إعادة الاتصال…", offline: "🔴 لا يوجد إنترنت — جاري المحاولة", taken: "🟡 الرمز مستخدم، جاري المحاولة…", local: "🟢 وضع النوافذ المحلية", unsupported: "🔴 المتصفح لا يدعم الاتصال", error: "🔴 تعذّر تجهيز الغرفة", closed: "" }[netStatus] || "";
@@ -590,7 +595,7 @@
     passSync();
     var v = { lobby: vLobby, intro: vIntro, write: vWrite, read: vVote, vote: vVote, reveal: vReveal, scores: vScores, final: vFinal }[S.phase] || vLobby;
     var html;
-    try { html = topbar() + '<main class="screen">' + v() + "</main>" + vModal() + (S.paused ? '<div class="paused">⏸ متوقف مؤقتاً<button class="btn go big" data-a="pause">▶ استئناف</button></div>' : ""); }
+    try { html = topbar() + '<main class="screen">' + v() + "</main>" + hostbar() + vModal() + (S.paused ? '<div class="paused">⏸ متوقف مؤقتاً<button class="btn go big" data-a="pause">▶ استئناف</button></div>' : ""); }
     catch (e) { console.error(e); S.phase = "lobby"; html = topbar() + '<main class="screen">' + vLobby() + "</main>"; }
     var focusId = document.activeElement && document.activeElement.id;
     $("#app").innerHTML = html;

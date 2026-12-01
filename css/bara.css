@@ -99,3 +99,16 @@ body.g-br .screen { justify-content: safe center; }
 /* لاعبين كثير (٦ فأكثر): الترتيب بعمودين (الأول ثم الثاني من فوق لتحت) عشان النتايج تنعرض كلها بدون نزول */
 .board.two { width: min(100%, 1040px); grid-template-columns: 1fr 1fr; grid-template-rows: repeat(var(--rows), auto); grid-auto-flow: column; gap: 8px clamp(10px, 1.6vw, 22px); }
 .board.two .line { padding-block: .1em; }
+
+/* أثناء اللعب: شريط (رجوع/الجولة/الصوت/إنهاء) ثابت فوق مثل باقي الألعاب، والمحتوى في نص المساحة الباقية */
+body.g-br:has(.screen > .head .badge) .home-pill.fixed { display: none !important; }
+body.g-br .screen:has(> .head .badge) { justify-content: flex-start; }
+body.g-br .screen:has(> .head .badge) > .head { margin-top: 0; margin-bottom: auto; }
+body.g-br .screen:has(> .head .badge) > :last-child { margin-bottom: auto; }
+/* دور الأسئلة */
+.card.ask .who { display: flex; align-items: center; justify-content: center; gap: .35em; flex-wrap: wrap; }
+.card.ask .arrow { font-size: .45em; background: #fbbf24; border: 3px solid #111827; border-radius: 999px; padding: .05em .7em; }
+.order span.done { opacity: .45; text-decoration: line-through; }
+/* الإعداد: الجولات وطريقة اللعب ووقت النقاش في صف واحد على الشاشات العريضة، وزر «ابدأ» ما ينضغط */
+@media (min-width: 900px) { .screen > .row > .field { width: auto; } .screen > .row { gap: clamp(16px, 3vw, 48px); } }
+.screen > .btn.huge { flex-shrink: 0; }

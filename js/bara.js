@@ -72,7 +72,7 @@
   var REG = regNames(); if (REG.length) COMMON = REG;
   function toast(t) { var d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2200); }
   function isDefaultName(n) { return !String(n).trim() || /^لاعب \d+$/.test(String(n).trim()); }
-  var DEF = { players: ["لاعب 1", "لاعب 2", "لاعب 3", "لاعب 4"], rounds: 5, talk: 120, sound: true };
+  var DEF = { players: ["لاعب 1", "لاعب 2", "لاعب 3", "لاعب 4"], rounds: 5, talk: 120, sound: true, ask: true };
   var settings = Object.assign(clone(DEF), Store.get(K.settings, {}) || {});
   if (!Array.isArray(settings.players)) settings.players = DEF.players.slice();
   settings.players = settings.players.map(function (n) { return String(n || "").slice(0, 16); }).slice(0, 10);
@@ -128,6 +128,13 @@
     game.phase = "pass"; commit();
   }
   function commit() { saveGame(); render(); }
+  /* دور الأسئلة: كل واحد يسأل اللي بعده في دائرة عشوائية — كل مرة اثنين مختلفين، وكل واحد يسأل مرة ويجاوب مرة */
+  function startAsk() {
+    var o = game.players.map(function (p, i) { return i; });
+    for (var i = o.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = o[i]; o[i] = o[j]; o[j] = t; }
+    game.pairs = o.map(function (x, k) { return [x, o[(k + 1) % o.length]]; }); game.ai = 0; game.phase = "ask";
+  }
+  function toTalk() { game.phase = "talk"; game.asked = true; game.paused = false; game.timeLeft = settings.talk; }
 
   /* ---------- actions ---------- */
   function act(a, el) {
@@ -162,7 +169,10 @@
       case "talk": settings.talk = +el.getAttribute("data-v"); saveSettings(); render(); break;
       case "sound": settings.sound = !settings.sound; saveSettings(); render(); break;
       case "show": game.shown = true; SFX.reveal(); commit(); break;
-      case "hide": game.shown = false; game.idx++; if (game.idx >= game.players.length) { game.phase = "talk"; game.paused = false; game.starter = Math.floor(Math.random() * game.players.length); SFX.win(); } commit(); break;
+      case "hide": game.shown = false; game.idx++; if (game.idx >= game.players.length) { game.starter = Math.floor(Math.random() * game.players.length); if (settings.ask && game.players.length >= 3) startAsk(); else { game.phase = "talk"; game.asked = false; } game.paused = false; SFX.win(); } commit(); break;
+      case "ask": settings.ask = el.getAttribute("data-v") === "1"; saveSettings(); render(); break;
+      case "asknext": game.ai++; if (game.ai >= game.pairs.length) toTalk(); commit(); break;
+      case "askskip": toTalk(); commit(); break;
       case "pause": game.paused = !game.paused; commit(); break;
       case "tovote": game.phase = "vote"; selected = -1; commit(); break;
       case "pick": selected = +el.getAttribute("data-i"); render(); break;
@@ -247,6 +257,7 @@
       '<div class="field"><span class="label">اضغط الاسم يدخل، واضغطه مرة ثانية يُزال</span><div class="chips namepick">' +
       COMMON.map(function (c, ci) { var used = s.players.some(function (n) { return n.trim() === c; }); return (!REG.length && ci === BOYS.length ? '<i class="brk" aria-hidden="true"></i>' : "") + '<button class="chip" data-a="pickname" data-v="' + esc(c) + '" aria-pressed="' + used + '"' + (used ? ' title="اضغط مرة ثانية لإزالته"' : "") + ">" + (used ? "✓ " : "") + esc(c) + "</button>"; }).join("") + "</div></div></div>") +
       '<div class="row"><div class="field"><span class="label">عدد الجولات</span>' + chips([3, 5, 8], s.rounds, "rounds", function (v) { return v + " جولات"; }) + "</div>" +
+      '<div class="field"><span class="label">طريقة اللعب</span>' + chips([1, 0], s.ask ? 1 : 0, "ask", function (v) { return v ? "🗣️ كل واحد يسأل الثاني" : "💡 تلميحات حرة"; }) + "</div>" +
       '<div class="field"><span class="label">وقت النقاش</span>' + chips([60, 120, 180], s.talk, "talk", function (v) { return { 60: "دقيقة", 120: "دقيقتين", 180: "3 دقائق" }[v] || v / 60 + " دقائق"; }) + "</div></div>" +
       (setupErr ? '<p class="error" style="color:#b91c1c;font-weight:800">' + esc(setupErr) + "</p>" : "") +
       '<button class="btn go huge" data-a="play">ابدأ ▶</button></section>';
@@ -266,13 +277,23 @@
       '<button class="btn go huge" data-a="hide">تمام، أخفيه ✔</button></div></section>';
   }
 
+  function vAsk() {
+    var n = game.pairs.length, cur = game.pairs[game.ai], A = game.players[cur[0]].name, B = game.players[cur[1]].name;
+    var list = game.pairs.map(function (pr, k) { return '<span class="' + (k < game.ai ? "done" : k === game.ai ? "now" : "") + '">' + esc(game.players[pr[0]].name) + " ← " + esc(game.players[pr[1]].name) + "</span>"; }).join("");
+    return '<section class="screen">' + topbar() + '<div class="card panel ask"><span class="cat">🗣️ دور الأسئلة · ' + (game.ai + 1) + " من " + n + "</span>" +
+      '<p class="sub" style="margin:0">سؤال من</p><div class="who">' + esc(A) + ' <span class="arrow">🗣️ ←</span> ' + esc(B) + "</div>" +
+      '<p class="sub">سؤال واحد عن الموضوع (بدون ذكره صريح)، والجواب من <b>' + esc(B) + "</b>. لما يخلص الكل يبدأ الوقت المفتوح والتصويت.</p>" +
+      '<div class="order" aria-label="ترتيب الأسئلة">' + list + "</div>" +
+      '<div class="row"><button class="btn big" data-a="askskip">⏭ نروح للنقاش</button><button class="btn go huge" data-a="asknext">' + (game.ai + 1 >= n ? "✔ جاوب — الوقت المفتوح" : "✔ جاوب — التالي ▶") + "</button></div></div></section>";
+  }
   function vTalk() {
     var w = wordOf(game.word) || { cat: "" }, c = catOf(w.cat), n = game.players.length, st = game.starter || 0;
     var order = game.players.map(function (p, i) { return '<span' + (i === 0 ? ' class="now"' : "") + ">" + esc(game.players[(st + i) % n].name) + "</span>"; }).join("");
     return '<section class="screen">' + topbar() + '<span class="cat">' + c.icon + " الفئة: " + esc(c.name) + "</span>" +
       '<div class="ring' + (game.timeLeft <= 15 ? " warn" : "") + '" id="ring" style="--p:' + (game.timeLeft / settings.talk) + '"><span id="t">' + (game.paused ? "⏸" : fmt(game.timeLeft)) + "</span></div>" +
+      (game.asked ? '<p class="sub">🔥 الوقت المفتوح: ناقشوا واسألوا بعض بحرية، وبعدها صوّتوا!</p>' :
       '<p class="sub">كل واحد يعطي تلميحة وحدة بالترتيب، يبدأ <b>' + esc(game.players[st].name) + '</b>. بعدها جولة ثانية إذا بقي وقت!</p>' +
-      '<div class="order" aria-label="ترتيب التلميحات">' + order + "</div>" +
+      '<div class="order" aria-label="ترتيب التلميحات">' + order + "</div>") +
       '<div class="row"><button class="btn big" data-a="pause">' + (game.paused ? "▶ كمّل" : "⏸ إيقاف") + '</button><button class="btn go big" data-a="tovote">🗳️ نصوّت الحين</button></div></section>';
   }
 
@@ -345,7 +366,7 @@
     var app = document.getElementById("app"), h;
     if (view === "game" && game) {
       var ph = game.phase;
-      h = ph === "pass" ? vPass() : ph === "talk" ? vTalk() : ph === "vote" ? vVote() : ph === "verdict" ? vVerdict() : ph === "scores" ? vScores() : ph === "over" ? vOver() : vHome();
+      h = ph === "pass" ? vPass() : ph === "ask" ? vAsk() : ph === "talk" ? vTalk() : ph === "vote" ? vVote() : ph === "verdict" ? vVerdict() : ph === "scores" ? vScores() : ph === "over" ? vOver() : vHome();
     } else h = view === "setup" ? vSetup() : view === "howto" ? vHowto() : vHome();
     var focusName = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute("data-name");
     app.innerHTML = h + vModal();
