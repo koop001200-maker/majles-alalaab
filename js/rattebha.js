@@ -680,6 +680,10 @@
     if (!keep) {
       document.querySelectorAll("[data-name]").forEach(function (i) { settings.names[+i.dataset.name] = i.value; });
       saveSettings();
+      var seen = {}, dup = "";
+      settings.names.slice(0, teamCount()).forEach(function (nm) { nm = (nm || "").trim(); if (nm && !dup) { if (seen[nm]) dup = nm; seen[nm] = 1; } });
+      if (dup) { setupErr = "الاسم «" + dup + "» مكرر، غيّروا واحد منهم."; setupTab = "teams"; view = "setup"; render(); return; }
+      setupErr = "";
     }
     newGame(keep); view = "game"; ensureTicker(); if (settings.music) setMusic(true); commit();
   }

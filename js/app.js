@@ -788,6 +788,9 @@
   function startGame() {
     collectNames();
     if (!settings.cats.length) { view = "setup"; setupTab = "questions"; setupErr = "اختر قسماً واحداً على الأقل."; render(); return; }
+    var seen = {}, dup = "";
+    settings.names.slice(0, teamCount()).forEach(function (nm) { nm = (nm || "").trim(); if (nm && !dup) { if (seen[nm]) dup = nm; seen[nm] = 1; } });
+    if (dup) { view = "setup"; setupTab = "teams"; setupErr = "الاسم «" + dup + "» مكرر، غيّروا واحد منهم."; render(); return; }
     saveSettings();
     if (window.MAJLIS_PASS && !MAJLIS_PASS.gate("mak")) return;
     stopTimer();

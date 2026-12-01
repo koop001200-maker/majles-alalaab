@@ -277,8 +277,8 @@
     var out = game.players[game.out];
     if (!game.opts || !game.opts.length) game.opts = makeOptions(game.word);
     var opts = game.opts.map(function (id) { var w = wordOf(id); return w ? '<button class="btn" data-a="gopt" data-id="' + esc(id) + '">' + esc(w.w) + "</button>" : ""; }).join("");
-    return '<section class="screen">' + topbar() + '<div class="card panel"><div class="verdict">' + (game.escaped ? "غلط! 😎 <b>" + esc(out.name) + "</b> هو اللي برا السالفة وما انكشف" : "صح! 🎯 <b>" + esc(out.name) + "</b> هو اللي برا السالفة") + "</div>" +
-      '<p class="sub">الحين ' + esc(out.name) + " يخمّن الموضوع: اختر وحدة من ٨ خيارات." + (game.escaped ? " (لو صاب ٣ نقاط، لو غلط نقطة وحدة)" : "") + "</p>" +
+    return '<section class="screen">' + topbar() + '<div class="card panel"><div class="verdict">' + (game.escaped ? "غلط! 😎 اللي برا السالفة: <b>" + esc(out.name) + "</b>، وما انكشف" : "صح! 🎯 اللي برا السالفة: <b>" + esc(out.name) + "</b>") + "</div>" +
+      '<p class="sub">الحين دور ' + esc(out.name) + " في تخمين الموضوع من ٨ خيارات." + (game.escaped ? " (لو صاب ٣ نقاط، لو غلط نقطة وحدة)" : "") + "</p>" +
       '<div class="vote opts">' + opts + "</div>" +
       '<div class="row"><button class="btn bad big" data-a="gno">🤷 ما أعرف</button></div></div></section>';
   }

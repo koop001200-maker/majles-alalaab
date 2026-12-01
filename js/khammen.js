@@ -899,6 +899,7 @@
       var inp = document.getElementById("new-player"), n = inp.value.trim();
       if (!n) return;
       if (settings.players.length >= 16) { setupErr = "الحد الأقصى 16 لاعب."; render(); return; }
+      if (settings.players.some(function (x) { return x.trim() === n; })) { setupErr = "الاسم «" + n + "» موجود، اكتبوا اسم ثاني."; render(); return; }
       settings.players.push(n); settings.teamOf.push((settings.players.length - 1) % settings.teamCount); saveSettings(); setupErr = ""; render();
       var ni = document.getElementById("new-player"); if (ni) ni.focus();
     } else if (f.id === "guess-form") act("check");
