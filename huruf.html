@@ -85,7 +85,7 @@ button{cursor:pointer}
 @keyframes openin{0%{transform:scale(.4) rotateX(70deg);opacity:0}100%{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.cd-n,.open-in{animation:none!important}}
 .next-in{margin:.2em 0 0;font-weight:800;font-size:clamp(1.1rem,3vmin,2.2rem);background:#fff;border:3px solid var(--ink);border-radius:999px;padding:.1em 1em;box-shadow:3px 3px 0 var(--ink)}.next-in b{font-family:var(--display);color:var(--coral,#e11d48);font-size:1.3em;margin-inline-start:.2em}
-.round-tag{margin:0;font-family:var(--display);font-size:clamp(1.4rem,4.6vmin,3.4rem);line-height:1.1;background:var(--yellow);color:var(--ink);border:3px solid var(--ink);border-radius:999px;padding:.05em .9em;box-shadow:3px 3px 0 var(--ink)}
+.tag-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:clamp(8px,1.4vmin,16px)}.tag-row .next-in{margin:0;font-size:clamp(1rem,2.6vmin,1.9rem)}.round-tag{margin:0;font-family:var(--display);font-size:clamp(1.4rem,4.6vmin,3.4rem);line-height:1.1;background:var(--yellow);color:var(--ink);border:3px solid var(--ink);border-radius:999px;padding:.05em .9em;box-shadow:3px 3px 0 var(--ink)}
 .stage .kicker{font-family:var(--display);font-size:clamp(1.3rem,4vmin,3rem);color:var(--muted);margin:0;line-height:1.2}
 .stage .meta{display:flex;gap:.6em;flex-wrap:wrap;justify-content:center;color:var(--muted);font-size:clamp(.95rem,2.2vmin,1.5rem)}
 .namepick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.namepick .chip{cursor:pointer;font:inherit;color:inherit;padding:.1em .8em}.chip[aria-pressed=true]{background:var(--saffron);color:#111827;border-color:var(--saffron)}
@@ -856,13 +856,13 @@ textarea{width:100%;min-height:90px;resize:vertical}
         st.innerHTML = `${roundTag}<p class="kicker">رتّبوا الحروف… من يعرفها يقولها بصوت عالٍ!</p>
           <div class="${g.cd && Date.now() - g.cd < 1200 ? 'open-in' : ''}" style="position:relative;width:100%">${tilesHTML(g.tiles, '', true)}${g.status === 'paused' ? '<div class="paused-veil"><p class="big-msg">متوقف مؤقتًا</p></div>' : ''}</div>${meta}<button type="button" class="peek-btn" data-peek aria-label="للمقدّم: اضغط مطوّلاً لرؤية الكلمة">👁 للمقدّم: اضغط مطوّلاً</button>`;
       } else if (g.status === 'won') {
-        st.innerHTML = `${roundTag}<p class="big-msg ok pop">إجابة صحيحة!</p>
+        st.innerHTML = `<div class="tag-row">${roundTag}${nextIn}</div><p class="big-msg ok pop">إجابة صحيحة!</p>
           <p class="winner-name pop" style="animation-delay:.12s">${esc(win ? win.name : '')}</p>
-          <p class="answer-word ok pop" style="animation-delay:.2s">${esc(g.word)}</p><span class="plus rise" style="animation-delay:.5s">+${g.pts || 1} ${ptsWord(g.pts || 1)}</span>${altHtml(g.word)}${nextIn}`;
+          <p class="answer-word ok pop" style="animation-delay:.2s">${esc(g.word)}</p><span class="plus rise" style="animation-delay:.5s">+${g.pts || 1} ${ptsWord(g.pts || 1)}</span>${altHtml(g.word)}`;
       } else if (g.status === 'timeout' || g.status === 'revealed') {
-        st.innerHTML = `${roundTag}<p class="big-msg bad pop">${g.status === 'timeout' ? 'انتهى الوقت!' : 'لم يعرفها أحد'}</p>
+        st.innerHTML = `<div class="tag-row">${roundTag}${nextIn}</div><p class="big-msg bad pop">${g.status === 'timeout' ? 'انتهى الوقت!' : 'لم يعرفها أحد'}</p>
           <p class="kicker">الكلمة الصحيحة</p><p class="answer-word pop">${esc(g.word)}</p>${altHtml(g.word)}
-          <p class="kicker" style="font-size:clamp(1rem,2.6vmin,1.8rem)">لا نقاط في هذه الجولة</p>${nextIn}`;
+          <p class="kicker" style="font-size:clamp(1rem,2.6vmin,1.8rem)">لا نقاط في هذه الجولة</p>`;
       } else if (g.status === 'finished') {
         const champs = board.filter((p) => p.rank === 1 && p.score > 0);
         const H = window.MAJLIS_HONOR; let awardsHtml = '';
