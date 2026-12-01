@@ -374,6 +374,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   <form id="dvform" autocomplete="off"><input id="dvcode" type="password" inputmode="numeric" maxlength="12" placeholder="الرمز" aria-label="رمز المطورين"><button type="submit" class="done">فتح</button></form>
   <p class="dv-err" id="dverr" role="alert" hidden>الرمز غير صحيح</p>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
+    <li><b>نسخة 0.45:</b> حروف وألوف: وضعين جديدين للفرق الكثيرة صاروا في صفحة اللعبة للكل (⬡ ثلاث جهات لـ٣ أو ٦ فرق، و🧫 مستعمرات لـ٣–٦ فرق)، وانشال «مختبر الأوضاع» من إعدادات المطورين. خمّن: الخيارات الست فرصة وحدة والوقت ما يزيد أبداً.</li>
     <li><b>نسخة 0.44:</b> خمّن وش هو؟: «من حياتنا السعودية» انقسمت لفئات واضحة (☕ القهوة والضيافة، 🍛 أكلاتنا الشعبية، 🐪 التراث واللبس، 🏡 يومياتنا السعودية) وانضافت فئات جديدة (🌙 رمضان والعيد، 🏕️ البر والكشتة، ⚽ الرياضة والألعاب، 🎒 المدرسة، 🗺️ معالم وأماكن سعودية) — البنك صار 489 شيء. والتلميح تغيّر بالكامل: درجتين يدفع فيها المخمّن من وقته — 🗣️ كلمة من العائلة (ثلث الوقت الباقي)، ثم 🎯 ست خيارات يضغط واحد منها وعنده فرصة وحدة والوقت ما يزيد (10 ثواني أو أقل).</li>
     <li><b>نسخة 0.43:</b> برا السالفة: شريط الأزرار ثابت فوق أثناء اللعب، وخيار جديد (افتراضي) «🗣️ كل واحد يسأل الثاني»: بعد ما يشوف الكل دوره يطلع ترتيب أسئلة عشوائي — كل مرة اثنين مختلفين، وكل واحد يسأل مرة ويجاوب مرة — وبعدها الوقت المفتوح والتصويت. وش الصح؟: أزرار المقدّم صارت تحت، والسؤال والخيارات والترتيب في نص الشاشة، والوضع الافتراضي «كل واحد لنفسه».</li>
     <li><b>نسخة 0.42:</b> ⚔️ لحظة الحسم: لما يتعادل المتصدرين في وش الصح؟ وسين جيم وخمّن وبرا السالفة ولخبطة حروف تطلع لوحة بثلاث خيارات: جولة حسم من روح اللعبة (كلمة/سؤال/دور للمتعادلين بس، وفي برا السالفة «برا السالفة» واحد منهم)، أو كسر التعادل بالإحصاء (مثل أكثر واحد خدع غيره)، أو نخليها تعادل. لوحة الشرف تسجّل الفايز بعد الحسم. وش الصح؟ ما عادت تعطي الذهبية للمتعادل الأول بالصدفة.</li>
@@ -419,7 +420,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     <li><b>نسخة 0.2:</b> «ابدأ» يفتح الفرق أولاً · سعر الاشتراك الشهري باليوم · برا السالفة: 8 خيارات للتخمين.</li>
     <li><b>نسخة 0.1:</b> زر الرئيسية · اختيار طريقة اللعب · سجل الأسماء ينعكس على الألعاب.</li>
   </ul></details>
-  <div class="dv-row"><a class="dv-lock" id="dvlab" href="hurouf-lab.html" hidden style="text-decoration:none;display:inline-block">🧪 مختبر حروف وألوف (٣ فرق أو أكثر)</a><button type="button" class="dv-lock dv-reset" id="dvreset" hidden>🧹 تصفير الجلسة بالكامل</button><button type="button" class="done" id="dvclose">إغلاق</button></div>
+  <div class="dv-row"><button type="button" class="dv-lock dv-reset" id="dvreset" hidden>🧹 تصفير الجلسة بالكامل</button><button type="button" class="done" id="dvclose">إغلاق</button></div>
 </div></div>
 <div class="splash" id="splash" role="dialog" aria-label="ابدأ">
   <span class="sp-float" style="top:10%;right:8%" aria-hidden="true">🎲</span><span class="sp-float" style="top:18%;left:9%;animation-delay:-1s" aria-hidden="true">🐪</span>
@@ -658,7 +659,6 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   function devOn() { try { return localStorage.getItem("majlis_dev") === "1"; } catch (e) { return false; } }
   function paintDev() {
     var on = devOn();
-    var dl = document.getElementById("dvlab"); if (dl) dl.hidden = !on; 
     [].forEach.call(document.querySelectorAll("a.game[data-dev]"), function (a) {
       a.classList.toggle("locked", !on);
       if (on) a.removeAttribute("aria-disabled"); else a.setAttribute("aria-disabled", "true");

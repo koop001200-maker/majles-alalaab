@@ -12,8 +12,6 @@
   var SP_BLOCKS = 3, SP_CAP = 24, HEXR = 3, OPEN_MS = 20000, ANS_MS = 10000, READY_MS = 1200, RES_MS = 2600;
 
   var MODES = [
-    { id: "race", icon: "🏁", name: "سباق", T: [2, 6], tag: "٢–٦ فرق", desc: "كل فريق له لوحته… ما فيه سد، أول من يكمل مساره يفوز",
-      rules: ["كل فريق يبني مساره على لوحته هو (نفس الحروف للكل)، من اليمين لليسار.", "اللي يجاوب أول ياخذ الخلية في لوحته بس.", "ما فيه سد ولا انسداد: أي عدد فرق، والأسئلة تحسم.", "اختياري: كل فريق مرة وحدة يشيل خلية من المتصدر 🥊."] },
     { id: "tri", icon: "⬡", name: "ثلاث جهات", T: [3, 6], only: [3, 6], tag: "٣ أو ٦ فرق", desc: "٣ فرق (أو ٦ بتحالفات ثنائية) على لوحة سداسية، كل جهة تربط ضلعين متقابلين",
       rules: ["اللوحة سداسية، وكل فريق يربط ضلعين متقابلين (أزرق/برتقالي/أخضر).", "المسارات تتقاطع، فأول فريق يربط يسد على الباقين.", "الفريق اللي ينسد طريقه بالكامل يطلع (خلاياه تبقى جدران).", "آخر فريق يبقى يفوز، وإذا انسدت اللوحة فالأقرب للفوز. البداية بقرعة.", "٦ فرق: كل ضلعين متقابلين لفريقين متحالفين (٢+٢+٢)."] },
     { id: "colony", icon: "🧫", name: "مستعمرات", T: [3, 6], tag: "٣–٦ فرق", desc: "لوحة مشتركة: كل فريق يكبّر كتلته المتصلة، والأول يوصل ٥ خلايا يفوز",
@@ -21,9 +19,10 @@
   ];
 
   /* ---------- الإعداد المحفوظ ---------- */
-  var cfg = { mode: "race", T: 3, names: DEFN.slice(), knock: true, level: "mixed" };
+  var cfg = { mode: "tri", T: 3, names: DEFN.slice(), knock: true, level: "mixed" };
   try { var sv = JSON.parse(localStorage.getItem("hulab_cfg") || "null"); if (sv && typeof sv === "object") Object.assign(cfg, sv); } catch (e) {}
-  if (!MODES.some(function (m) { return m.id === cfg.mode; })) cfg.mode = "race";
+  if (!MODES.some(function (m) { return m.id === cfg.mode; })) cfg.mode = "tri";
+  (function () { var q = new URLSearchParams(location.search).get("mode"); if (q && MODES.some(function (m) { return m.id === q; })) cfg.mode = q; })(); // جاي من زر الوضع في حروف وألوف
   (function () { var W = window.MAJLIS_WHO && MAJLIS_WHO(); if (W && W.kind === "teams" && W.names.length >= 2 && !localStorage.getItem("hulab_cfg")) { cfg.names = W.names.concat(DEFN).slice(0, 4); cfg.T = Math.max(2, Math.min(4, W.names.length)); } })();
   function save() { try { localStorage.setItem("hulab_cfg", JSON.stringify(cfg)); } catch (e) {} }
   function modeOf(id) { return MODES.filter(function (m) { return m.id === id; })[0]; }
@@ -380,7 +379,7 @@
     var stepper = m.T[0] !== m.T[1] && !fixedT(m.id) ? '<div class="field"><span class="lbl">عدد الفرق</span><div class="chips">' + [2, 3, 4, 5, 6].filter(function (n) { return n >= m.T[0] && n <= m.T[1] && (!m.only || m.only.indexOf(n) >= 0); }).map(function (n) { return '<button class="chip" data-a="T" data-v="' + n + '" aria-pressed="' + (T === n) + '">' + n + "</button>"; }).join("") + "</div></div>" : "";
     var knock = m.id === "race" ? '<button class="toggle" data-a="knock-opt" aria-pressed="' + cfg.knock + '"><i>' + (cfg.knock ? "✓" : "") + "</i><span><b>🥊 شيل خلية</b><small>كل فريق مرة وحدة يشيل خلية من المتصدر</small></span></button>" : "";
     var lv = '<div class="field"><span class="lbl">مستوى الأسئلة</span><div class="chips">' + [["mixed", "مختلط"], ["medium", "متوسط"], ["hard", "صعب"]].map(function (l) { return '<button class="chip" data-a="level" data-v="' + l[0] + '" aria-pressed="' + (cfg.level === l[0]) + '">' + l[1] + "</button>"; }).join("") + "</div></div>";
-    return '<section class="screen"><div class="lab-top"><div class="grp"><a class="btn sm" href="hurouf.html">→ حروف وألوف</a><span class="modechip">🧪 مختبر الأوضاع</span></div></div>' +
+    return '<section class="screen"><div class="lab-top"><div class="grp"><a class="btn sm" href="hurouf.html">→ حروف وألوف</a><span class="modechip">👥 ٣ فرق أو أكثر</span></div></div>' +
       '<div class="lab-setup"><h2>اختاروا وضع اللعب</h2><div class="modes">' + cards + '</div><div class="lab-cols"><div class="panel field"><span class="sec-t">الفرق</span>' + stepper + '<div class="lab-names">' + names + "</div>" + lv + knock + '</div><div class="panel"><span class="sec-t">' + m.icon + " " + m.name + '</span><ul class="rules">' + m.rules.map(function (r) { return "<li>" + r + "</li>"; }).join("") + "</ul></div></div>" +
       '<div class="setup-foot"><button class="btn go huge" data-a="start">ابدأ ' + m.icon + "</button></div></div></section>";
   }

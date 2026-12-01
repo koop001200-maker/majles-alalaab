@@ -180,7 +180,7 @@
       '<button class="btn ' + (can ? "" : "go ") + 'huge" data-a="start">ابدأ اللعب 🎮</button>' +
       '<div class="row"><button class="btn big ghost" data-a="trial">تجربة سريعة</button><button class="btn big ghost" data-a="howto">طريقة اللعب</button></div>' +
       '<button class="btn big" data-a="setup">الإعدادات</button>' +
-      (devOn() ? '<a class="btn big gold" href="hurouf-lab.html">🧪 مختبر الأوضاع: ٣ فرق أو أكثر (تجريبي)</a>' : "") +
+      '<div class="row"><a class="btn big gold" style="text-decoration:none" href="hurouf-lab.html?mode=tri">⬡ ثلاث جهات <small>(٣ أو ٦ فرق)</small></a><a class="btn big gold" style="text-decoration:none" href="hurouf-lab.html?mode=colony">🧫 مستعمرات <small>(٣–٦ فرق)</small></a></div>' +
       (lr ? '<p class="sub">آخر مباراة: <b>' + esc(lr.a) + "</b> " + lr.sa + " – " + lr.sb + " <b>" + esc(lr.b) + "</b></p>" : "") + "</div></section>";
   }
 

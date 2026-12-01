@@ -363,7 +363,7 @@
   };
   /* ألعاب للمشتركين فقط: لو فتحها أحد من الرابط مباشرة نقفل الصفحة بشاشة اشتراك لين يشترك */
   (function () {
-    var pg = location.pathname.split("/").pop(), g = pg === "hurouf.html" ? "hu" : pg === "seenjeem.html" ? "sj" : null;
+    var pg = location.pathname.split("/").pop(), g = pg === "hurouf.html" || pg === "hurouf-lab.html" ? "hu" : pg === "seenjeem.html" ? "sj" : null;
     if (!g || !SUB_ONLY[g]) return;
     var gate = null;
     function home() { try { if (window.name === "majlis-play" && window.parent !== window) { window.parent.postMessage({ majlis: "home" }, "*"); return; } } catch (e) {} location.href = "index.html"; }
