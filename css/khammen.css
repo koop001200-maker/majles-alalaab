@@ -306,3 +306,9 @@ a.btn { text-decoration: none; }
 .namepick .chip { min-height: 32px; padding: .05em .8em; font-size: .86em; }
 
 .pchip .x, .pchip .team-dot { flex-shrink: 0; min-width: 24px; min-height: 24px; }
+
+/* التلميح الجديد: سطر لكل درجة، والخيارات الأربع أزرار يضغطها المخمّن */
+.g-kh .hint-box { flex-direction: column; gap: 6px; }
+.g-kh .hint-row { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; font-weight: 700; }
+.g-kh .hint-row .hint-letter { width: 1.6em; height: 1.6em; }
+.g-kh .hint-opts .chip { font-size: 1.05em; font-weight: 800; padding: .25em 1em; cursor: pointer; }
