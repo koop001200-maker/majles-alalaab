@@ -174,9 +174,9 @@
       case "asknext": game.ai++; if (game.ai >= game.pairs.length) toTalk(); commit(); break;
       case "askskip": toTalk(); commit(); break;
       case "pause": game.paused = !game.paused; commit(); break;
-      case "tovote": game.phase = "vote"; selected = -1; commit(); break;
-      case "pick": selected = +el.getAttribute("data-i"); render(); break;
-      case "accuse": if (selected < 0) return; game.accused = selected; game.phase = "verdict"; game.pick = null; game.opts = null; game.escaped = selected !== game.out; game.opts = makeOptions(game.word); commit(); break;
+      case "tovote": startVote(); commit(); break;
+      case "vshow": game.vshow = true; commit(); break;
+      case "vote": (function () { var v = game.vorder[game.vi], t = +el.getAttribute("data-i"); if (t === v || t < 0 || t >= game.players.length) return; game.votes[v] = t; game.vi++; game.vshow = false; if (game.vi >= game.vorder.length) tally(); SFX.reveal(); commit(); })(); break;
       case "gopt": game.pick = el.getAttribute("data-id"); finishRound(!game.escaped, game.pick === game.word); commit(); break;
       case "gok": finishRound(true, true); commit(); break;
       case "gno": finishRound(!game.escaped, false); commit(); break;
@@ -196,13 +196,27 @@
   }
 
   /* scoring: not caught → the odd one scores 3. Caught and then guesses the topic → 2 for them. Caught and fails → 1 for everyone else. */
+  /* التصويت: كل واحد يصوّت لحاله وبالسر (تمرير الشاشة)، والأكثر أصوات ينكشف. تعادل الأصوات = ما انكشف */
+  function startVote() {
+    var n = game.players.length, st = game.starter || 0; game.phase = "vote"; game.votes = {}; game.vi = 0; game.vshow = false;
+    game.vorder = game.players.map(function (p, i) { return (st + i) % n; });
+  }
+  function tally() {
+    var cnt = game.players.map(function () { return 0; });
+    Object.keys(game.votes).forEach(function (v) { cnt[game.votes[v]]++; });
+    var max = Math.max.apply(null, cnt), top = []; cnt.forEach(function (c, i) { if (c === max) top.push(i); });
+    game.tally = cnt; game.accused = top.length === 1 ? top[0] : -1; game.voteTie = top.length > 1;
+    game.phase = "verdict"; game.pick = null; game.escaped = game.accused !== game.out; game.opts = makeOptions(game.word);
+  }
   function finishRound(caught, guessed) {
-    var gain = game.players.map(function () { return 0; });
+    var gain = game.players.map(function () { return 0; }), V = game.votes || {};
+    // نقطة لكل واحد صوّت على اللي برا السالفة (مهما كانت النتيجة)
+    game.players.forEach(function (p, i) { if (i !== game.out && V[i] === game.out) gain[i] = 1; });
     if (!caught) { gain[game.out] = guessed ? 3 : 1; SFX.wah(); }
-    else { game.players.forEach(function (p, i) { if (i !== game.out) gain[i] = 1; }); if (guessed) { gain[game.out] = 2; SFX.wah(); } else SFX.win(); } // كشفوه = نقطة لكل واحد دايماً، ولو عرف الموضوع ياخذ نقطتين
+    else { if (guessed) { gain[game.out] = 2; SFX.wah(); } else SFX.win(); } // انكشف: لو عرف الموضوع ياخذ نقطتين
     game.gain = gain; game.guess = caught ? (guessed ? "ok" : "no") : (guessed ? "free" : "free-miss");
     game.players.forEach(function (p, i) { p.score += gain[i]; });
-    game.history.push({ round: game.round, word: game.word, out: game.out, accused: game.accused, guess: game.guess });
+    game.history.push({ round: game.round, word: game.word, out: game.out, accused: game.accused, guess: game.guess, votes: game.votes || null });
     game.phase = "scores";
   }
 
@@ -239,8 +253,8 @@
       '<div class="panel how"><ol>' +
       "<li>كل لاعب يشوف الشاشة لحاله ويعرف «الموضوع» (مثل: كبسة)… إلا واحد! هذا اللي <b>برا السالفة</b> ما يعرف شي إلا الفئة.</li>" +
       "<li>بعدها كل واحد يعطي <b>تلميحة وحدة</b> عن الموضوع بدون ما يقوله صريح. اللي برا السالفة يمثّل إنه عارف!</li>" +
-      "<li>لما يخلص الوقت اختاروا مين تشكّون فيه.</li>" +
-      "<li>بعد التصويت اللي برا السالفة دايم يخمّن الموضوع من ٨ خيارات. إذا ما انكشف: يصيب ← <b>٣ نقاط</b>، يغلط ← <b>نقطة</b>. وإذا انكشف: <b>نقطة</b> لكل الباقين دايماً، ولو أصاب ياخذ هو <b>نقطتين</b>. ومن يطلع برا السالفة يتوزع على الكل بالتساوي.</li>" +
+      "<li>لما يخلص الوقت <b>كل واحد يصوّت لحاله بالسر</b>: تمرّرون الشاشة وكل واحد يضغط اللي يشك فيه. الأكثر أصوات ينكشف، ولو تعادلت الأصوات ما ينكشف أحد.</li>" +
+      "<li>النقاط: <b>نقطة لكل واحد صوّت صح</b> على اللي برا السالفة. وبعدها اللي برا السالفة يخمّن الموضوع من ٨ خيارات: إذا ما انكشف ياخذ <b>نقطة</b> (و<b>٣</b> لو أصاب الموضوع)، وإذا انكشف ياخذ <b>نقطتين</b> لو أصاب. ومن يطلع برا السالفة يتوزع على الكل بالتساوي.</li>" +
       "</ol></div></section>";
   }
 
@@ -298,21 +312,29 @@
   }
 
   function vVote() {
-    var btns = game.players.map(function (p, i) { return '<button class="btn" data-a="pick" data-i="' + i + '" aria-pressed="' + (selected === i) + '">' + esc(p.name) + "</button>"; }).join("");
-    return '<section class="screen">' + topbar() + '<h2 class="verdict">مين برا السالفة؟ 🕵️</h2><p class="sub">اتفقوا على واحد واضغطوا اسمه.</p><div class="vote">' + btns + "</div>" +
-      '<button class="btn go huge" data-a="accuse"' + (selected < 0 ? " disabled" : "") + ">اكشفوه!</button></section>";
+    var v = game.vorder[game.vi], vp = game.players[v], n = game.vorder.length;
+    var done = game.vorder.map(function (x, k) { return '<span class="' + (k < game.vi ? "done" : k === game.vi ? "now" : "") + '">' + (k < game.vi ? "✓ " : "") + esc(game.players[x].name) + "</span>"; }).join("");
+    if (!game.vshow) return '<section class="screen">' + topbar() + '<div class="card panel"><span class="cat">🗳️ التصويت السري · ' + (game.vi + 1) + " من " + n + '</span><p class="sub">مرّروا الشاشة لـ</p><div class="who">' + esc(vp.name) + '</div><p class="sub">صوّت لحالك — الباقين لا يطالعون!</p>' +
+      '<button class="btn go huge" data-a="vshow">🗳️ أصوّت</button><div class="order" aria-label="المصوّتين">' + done + "</div></div></section>";
+    var btns = game.players.map(function (p, i) { return i === v ? "" : '<button class="btn" data-a="vote" data-i="' + i + '">' + esc(p.name) + "</button>"; }).join("");
+    return '<section class="screen">' + topbar() + '<h2 class="verdict">' + esc(vp.name) + ': مين برا السالفة؟ 🕵️</h2><p class="sub">اضغط على اللي تشك فيه — صوتك سري. لو صوّتت صح تاخذ نقطة.</p><div class="vote">' + btns + "</div></section>";
   }
 
   function vVerdict() {
     var out = game.players[game.out];
     if (!game.opts || !game.opts.length) game.opts = makeOptions(game.word);
     var opts = game.opts.map(function (id) { var w = wordOf(id); return w ? '<button class="btn" data-a="gopt" data-id="' + esc(id) + '">' + esc(w.w) + "</button>" : ""; }).join("");
-    return '<section class="screen">' + topbar() + '<div class="card panel"><div class="verdict">' + (game.escaped ? "غلط! 😎 اللي برا السالفة: <b>" + esc(out.name) + "</b>، وما انكشف" : "صح! 🎯 اللي برا السالفة: <b>" + esc(out.name) + "</b>") + "</div>" +
+    return '<section class="screen">' + topbar() + '<div class="card panel"><div class="verdict">' + (game.escaped ? (game.voteTie ? "الأصوات تعادلت 🤷 — " : "غلط! 😎 ") + "اللي برا السالفة: <b>" + esc(out.name) + "</b>، وما انكشف" : "صح! 🎯 اللي برا السالفة: <b>" + esc(out.name) + "</b>") + "</div>" + votesLine() +
       '<p class="sub">الحين دور ' + esc(out.name) + " في تخمين الموضوع من ٨ خيارات." + (game.escaped ? " (لو صاب ٣ نقاط، لو غلط نقطة وحدة)" : "") + "</p>" +
       '<div class="vote opts">' + opts + "</div>" +
       '<div class="row"><button class="btn bad big" data-a="gno">🤷 ما أعرف</button></div></div></section>';
   }
 
+  function votesLine() {
+    if (!game.tally) return "";
+    var parts = game.players.map(function (p, i) { return { i: i, c: game.tally[i] }; }).filter(function (x) { return x.c; }).sort(function (a, b) { return b.c - a.c; });
+    return '<p class="sub votes">🗳️ الأصوات: ' + parts.map(function (x) { return "<b>" + esc(game.players[x.i].name) + "</b> " + x.c; }).join(" · ") + "</p>";
+  }
   function board(showGain, forced) {
     var order = game.players.map(function (p, i) { return { p: p, i: i }; }).sort(function (a, b) { return b.p.score - a.p.score || (a.i === forced ? -1 : b.i === forced ? 1 : 0); });
     var top = order.length ? order[0].p.score : 0;
@@ -325,7 +347,9 @@
 
   function vScores() {
     var out = game.players[game.out], w = wordOf(game.word) || { w: "؟" };
-    var msg = game.guess === "free" ? "ما انكشف وعرف الموضوع! 😎 +3 نقاط لـ " + esc(out.name) : game.guess === "free-miss" ? "ما انكشف بس ما عرف الموضوع! +1 نقطة لـ" + esc(out.name) : game.guess === "ok" ? "انكشف وخمّن الموضوع! 🧠 +2 لـ" + esc(out.name) + "، ونقطة لكل الباقين" : "انكشف وما عرف! 🎉 نقطة لكل الباقين";
+    var right = game.players.filter(function (p, i) { return i !== game.out && game.votes && game.votes[i] === game.out; }).length;
+    var rightTxt = right ? "، ونقطة لكل من صوّت صح (" + right + ")" : "، وما أحد صوّت صح";
+    var msg = game.guess === "free" ? "ما انكشف وعرف الموضوع! 😎 +3 لـ" + esc(out.name) + rightTxt : game.guess === "free-miss" ? "ما انكشف بس ما عرف الموضوع! +1 لـ" + esc(out.name) + rightTxt : game.guess === "ok" ? "انكشف وخمّن الموضوع! 🧠 +2 لـ" + esc(out.name) + rightTxt : "انكشف وما عرف! 🎉 نقطة لكل من صوّت صح (" + right + ")";
     return '<section class="screen">' + topbar() + '<h2 class="verdict">' + msg + '</h2><p class="sub">الموضوع: <b>' + esc(w.w) + "</b> · اللي برا السالفة: <b>" + esc(out.name) + "</b>" + (game.pick && wordOf(game.pick) ? " · اختار: <b>" + esc(wordOf(game.pick).w) + "</b>" : "") + "</p>" + board(true) +
       '<button class="btn go huge" data-a="next">' + (game.round >= game.total ? "النتيجة النهائية 🏆" : "الجولة التالية ▶") + "</button></section>";
   }
