@@ -210,6 +210,7 @@ button{cursor:pointer}
 textarea{width:100%;min-height:90px;resize:vertical}
 .list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .list li{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center;background:var(--ink-3);border-radius:12px;padding:6px 6px 6px 10px}
+@media (min-width:901px){[data-col=people] .list{grid-template-columns:repeat(2,minmax(0,1fr))}} /* لابتوب/تلفزيون: المتسابقين بعمودين عشان الصفحة تتسع بدون نزول */
 .list li .nm{font-weight:700;overflow-wrap:anywhere;padding-inline-start:4px}
 .list li .sc{font-family:var(--display);color:var(--saffron);font-size:1.3rem;min-width:2ch;text-align:center;padding-top:.1em}
 .icon-btn{border:0;background:transparent;border-radius:10px;width:38px;height:38px;display:grid;place-items:center;color:var(--muted)}
@@ -464,11 +465,12 @@ textarea{width:100%;min-height:90px;resize:vertical}
           <div class="row">
             <button class="btn danger" id="a-zero" type="button">تصفير النقاط</button>
           </div>
+          <details class="help-d"><summary class="note" style="cursor:pointer">كيف أعرضها على التلفزيون؟</summary>
           <ul class="help">
             <li>على تلفزيون متصل باللابتوب: اضغط «فتح شاشة العرض» واسحب النافذة إلى التلفزيون ثم «ملء الشاشة».</li>
             <li>إن لم تُفتح نافذة جديدة: افتح رابط الصفحة نفسه في تبويب آخر وأضف في آخره <span class="kbd" dir="ltr">#display</span>. التبويبان يتزامنان تلقائيًا على الجهاز نفسه.</li>
             <li>على جهاز واحد: اضغط «ابدأ ▶»، وزر «الإعدادات» أسفل الشاشة يرجّعك هنا.</li>
-          </ul>
+          </ul></details>
         </section>
       </div>
       <div class="col" data-col="words" data-free-scroll>
@@ -1118,6 +1120,13 @@ textarea{width:100%;min-height:90px;resize:vertical}
   });
 
   setView();
+})();
+</script>
+<script>
+/* صفحة المنظّم: على اللابتوب والتلفزيون الأعمدة تتصغّر لين تنعرض كاملة بدون نزول؛ على الجوال تبقى تنسحب عادي */
+(function () {
+  function set() { var free = innerWidth <= 900 || innerHeight < 560; document.querySelectorAll('.col[data-col]').forEach(function (c) { c.toggleAttribute('data-free-scroll', free); }); if (window.MAJLIS && MAJLIS.refit) MAJLIS.refit(); }
+  set(); addEventListener('resize', set);
 })();
 </script>
 </body>

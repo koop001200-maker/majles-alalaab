@@ -96,3 +96,6 @@ body.g-br .home-pill { box-shadow: 2px 2px 0 var(--m-ink) !important; }
 /* شاشات قصيرة (جوال بالعرض): المحتوى لو طال يبدأ من فوق وتنسحب الصفحة، عشان ما ينقص أعلى الشاشة ولا زر «التالي» */
 body.g-br { overflow-y: auto; }
 body.g-br .screen { justify-content: safe center; }
+/* لاعبين كثير (٦ فأكثر): الترتيب بعمودين (الأول ثم الثاني من فوق لتحت) عشان النتايج تنعرض كلها بدون نزول */
+.board.two { width: min(100%, 1040px); grid-template-columns: 1fr 1fr; grid-template-rows: repeat(var(--rows), auto); grid-auto-flow: column; gap: 8px clamp(10px, 1.6vw, 22px); }
+.board.two .line { padding-block: .1em; }

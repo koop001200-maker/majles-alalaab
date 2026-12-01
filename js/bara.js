@@ -286,7 +286,8 @@
   function board(showGain) {
     var order = game.players.map(function (p, i) { return { p: p, i: i }; }).sort(function (a, b) { return b.p.score - a.p.score; });
     var top = order.length ? order[0].p.score : 0;
-    return '<div class="board">' + order.map(function (o) {
+    var two = order.length > 5;
+    return '<div class="board' + (two ? " two" : "") + '"' + (two ? ' style="--rows:' + Math.ceil(order.length / 2) + '"' : "") + ">" + order.map(function (o) {
       var g = (game.gain && game.gain[o.i]) || 0;
       return '<div class="line' + (o.p.score === top && top > 0 ? " first" : "") + '"><b>' + esc(o.p.name) + (o.i === game.out && showGain ? " 🤫" : "") + '</b>' + (showGain && g ? '<span class="plus">+' + g + "</span>" : "") + '<span class="pts">' + o.p.score + "</span></div>";
     }).join("") + "</div>";

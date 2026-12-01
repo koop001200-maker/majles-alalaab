@@ -115,11 +115,21 @@ html[data-theme="sadu"] .mp .b.link { background: none; box-shadow: none; border
 html[data-theme="sadu"] .fs, html[data-theme="sadu"] .home-pill.fixed, html[data-theme="sadu"] .sets-pill.fixed, html[data-theme="sadu"] .pnet { top: 22px !important; }
 @media (max-height: 520px) { html[data-theme="sadu"] .fs, html[data-theme="sadu"] .home-pill.fixed, html[data-theme="sadu"] .sets-pill.fixed, html[data-theme="sadu"] .pnet { top: 14px !important; } }
 html[data-theme="sadu"] #app { padding-top: clamp(24px, 3vh, 36px) !important; }
-@media (max-height: 520px) { html[data-theme="sadu"] #app { padding-top: 16px !important; } }
+/* لخبطة حروف: شاشاتها بطول الشاشة بالضبط، فالمسافة العلوية تنحط داخلها بدل ما تزيد طول الصفحة ٢٤ بكسل */
+html[data-theme="sadu"][data-pat="asir"] #app { padding-top: 0 !important; }
+html[data-theme="sadu"][data-pat="asir"] #app > section { border-top: clamp(24px, 3vh, 36px) solid transparent; }
+@media (max-height: 520px) { html[data-theme="sadu"][data-pat="asir"] #app > section { border-top-width: 16px; } }
+@media (max-height: 520px) { html[data-theme="sadu"]:not([data-pat="asir"]) #app { padding-top: 16px !important; } }
 html[data-theme="sadu"] main { padding-top: max(56px, 6vh); }
 
 /* مسافة فوق عنوان «بالجوالات»، وأزرار الرئيسية العلوية أنزل شوي */
+/* مسافة أوضح بين صف الألعاب الأول والثاني، والمسافة تحت العناوين تبقى مثل ما هي */
 html[data-theme="sadu"] .grp-t:nth-of-type(2) { margin-top: clamp(10px, 2.4vh, 28px); }
+@media (min-width: 641px) {
+html[data-theme="sadu"] .games { row-gap: clamp(16px, 3.4vh, 40px) !important; }
+html[data-theme="sadu"] .grp-t { margin-bottom: calc(clamp(4px, 1vh, 14px) - clamp(16px, 3.4vh, 40px)) !important; }
+html[data-theme="sadu"] .grp-t:nth-of-type(2) { margin-top: clamp(2px, .8vh, 12px); }
+}
 html[data-theme="sadu"] .fs { top: clamp(30px, 4.4vh, 44px) !important; }
 @media (max-height: 520px) { html[data-theme="sadu"] .fs { top: 20px !important; } }
 html[data-theme="sadu"] main { padding-top: max(18px, 2vh); }
@@ -136,3 +146,5 @@ html[data-theme="sadu"][data-pat="tihama"] body { background-image: url("data:im
 html[data-theme="sadu"][data-pat="najran"] body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='81' viewBox='0 0 90 81'%3E%3Cg opacity='0.065'%3E%3Cg transform='scale(1.5)'%3E%3Cpath d='M0 40 V32 H8 V24 H16 V16 H24 V8 H32 V16 H40 V24 H48 V32 H56 V40 Z' fill='none' stroke='%232a1d14' stroke-width='2'/%3E%3Cpath d='M8 32 H48 M16 24 H40' stroke='%23a8281f' stroke-width='2'/%3E%3Crect x='30' y='2' width='4' height='4' fill='%232f5d46'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") !important; background-size: 90px 81px !important; background-repeat: repeat !important; background-attachment: fixed !important; }
 html[data-theme="sadu"][data-pat="jazan"] body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg opacity='0.085'%3E%3Cg transform='scale(1.5)'%3E%3Cg transform='translate(32 32)'%3E%3Ccircle r='5' fill='%23a8281f'/%3E%3Cg fill='none' stroke='%232f5d46' stroke-width='2'%3E%3Cellipse rx='4' ry='11' cy='-11'/%3E%3Cellipse rx='4' ry='11' cy='11'/%3E%3Cellipse rx='11' ry='4' cx='-11'/%3E%3Cellipse rx='11' ry='4' cx='11'/%3E%3C/g%3E%3C/g%3E%3C/g%3E%3C/g%3E%3C/svg%3E") !important; background-size: 96px 96px !important; background-repeat: repeat !important; background-attachment: fixed !important; }
 @media print { html[data-theme="sadu"][data-pat] body { background-image: none !important; } }
+/* جوال بالطول: عنوان «مجلس الألعاب» ينزل تحت أزرار فوق بدل ما يختفي وراها */
+@media (max-width: 640px) and (orientation: portrait) { html[data-theme="sadu"] body:has(.games) main { padding-top: 58px !important; } }
