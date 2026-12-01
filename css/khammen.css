@@ -312,3 +312,11 @@ a.btn { text-decoration: none; }
 .g-kh .hint-row { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; font-weight: 700; }
 .g-kh .hint-row .hint-letter { width: 1.6em; height: 1.6em; }
 .g-kh .hint-opts .chip { font-size: 1.05em; font-weight: 800; padding: .25em 1em; cursor: pointer; }
+/* الخيارات الست: أزرار كبيرة بشبكة ٣×٢ عشان الاختيار يكون سهل وسريع */
+.g-kh .hint-opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: min(100%, 720px); margin-inline: auto; }
+.g-kh .hint-opts .chip { min-height: 52px; font-size: clamp(16px, 2.4vh, 26px); font-weight: 800; padding: .3em .6em; border-radius: 14px; justify-content: center; text-align: center; }
+.g-kh .hint-opts .chip:hover { background: var(--m-yellow, #fbbf24); }
+@media (max-width: 520px) { .g-kh .hint-opts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* لما تطلع الخيارات: الدائرة أصغر وسطر «اسأل…» يختفي، عشان الخيارات تبان كاملة */
+.g-kh .ring:has(~ .hint-box .hint-opts) { width: clamp(80px, 15vh, 150px); }
+.g-kh .ring:has(~ .hint-box .hint-opts) ~ .feedback:not(.bad):not(.good) { display: none; }

@@ -62,10 +62,10 @@
   /* التلميح (درجتين، يدفع المخمّن من وقته — والسؤال بـ«إيه/لا» يبقى أساس اللعبة):
      ١) 🗣️ كلمة من العائلة: الباقين يقولون كلمة وحدة توصف الشيء (بدون اسمه ولا حروفه) — ياخذ ثلث الوقت الباقي
      ٢) 🎯 ست خيارات: واحد منها الصح ويضغط اللي يشوفه (الغلط ياخذ محاولة) — ويبقى له ١٠ ثواني بس
-     (أول حرف انشال: كان يكشف الجواب من بين الخيارات) */
+     (أول حرف انشال: كان يكشف الجواب من بين الخيارات. مع الخيارات: فرصة وحدة، والوقت ما يزيد أبداً) */
   var HINT_MAX = 2, HINT_OPTS = 6, HINT_LAST_SEC = 10;
   var HINT_NAME = ["", "🗣️ كلمة من العائلة", "🎯 ٦ خيارات"];
-  function hintCostText(lv) { return lv === 1 ? "ثلث الوقت" : "يبقى " + HINT_LAST_SEC + " ثواني"; }
+  function hintCostText(lv) { return lv === 1 ? "ثلث الوقت" : "فرصة وحدة"; }
   function hintOpts(it) {
     var c = game.cur;
     if (c.hintOptsFor !== it.id || !Array.isArray(c.hintOpts)) {
@@ -79,7 +79,7 @@
   function hintHTML(it, lv) {
     var out = [];
     out.push('<div class="hint-row"><b>🗣️</b> العائلة تعطيك <b>كلمة وحدة</b> توصف الشيء — بدون اسمه ولا حروفه</div>');
-    if (lv >= 2) out.push('<div class="hint-row hint-opts"><b>🎯</b> ' + hintOpts(it).map(function (nm) { return '<button class="chip" data-act="pickopt" data-v="' + esc(nm) + '">' + esc(nm) + "</button>"; }).join("") + "</div>");
+    if (lv >= 2) out.push('<div class="hint-row"><b>🎯</b> اختار واحد — عندك <b>فرصة وحدة</b></div><div class="hint-opts">' + hintOpts(it).map(function (nm) { return '<button class="chip" data-act="pickopt" data-v="' + esc(nm) + '">' + esc(nm) + "</button>"; }).join("") + "</div>");
     return out.join("");
   }
   function item(id) { for (var i = 0; i < bank.length; i++) if (bank[i].id === id) return bank[i]; return null; }
@@ -365,7 +365,7 @@
       case "hint":
         if (game.phase === "guess" && !c.paused && !c.pendingEnd && (c.hintFor !== c.itemId || (c.hintN || 1) < HINT_MAX)) {
           c.hintN = c.hintFor === c.itemId ? (c.hintN || 1) + 1 : 1; c.hintFor = c.itemId;
-          c.timeLeft = c.hintN >= 2 ? HINT_LAST_SEC : Math.max(1, Math.ceil(c.timeLeft * 2 / 3)); SFX.pop(); commit();
+          if (c.hintN >= 2) { c.timeLeft = Math.min(c.timeLeft, HINT_LAST_SEC); c.attempts = Math.min(c.attempts, 1); } else c.timeLeft = Math.max(1, Math.ceil(c.timeLeft * 2 / 3)); SFX.pop(); commit();
         }
         break;
       case "guess": modal = { type: "guess" }; render(); var gi = document.getElementById("guess-input"); if (gi) gi.focus(); break;
@@ -707,7 +707,7 @@
       "<li>إذا عرفها يضغط «خمّن» ويكتب جوابه، والنظام يتحقق منه ويقبل المرادفات المشهورة. أو يقولها بصوت والعائلة تحكم.</li>" +
       "<li>عنده 5 محاولات. إذا خلصت المحاولات أو الوقت، يروح الدور للي بعده.</li></ol>" +
       '<h3>النقاط</h3><div class="pts-table"><div><b>10</b>تخمين صحيح</div><div><b>15</b>صح من أول محاولة</div><div><b>+5</b>إذا عرفها في أول ' + QUICK_BONUS_SEC + ' ثانية</div><div><b>×2</b>في الجولة الدبل</div><div><b>0</b>خلص الوقت أو المحاولات</div></div>' +
-      "<h3>التلميح 💡</h3><p>إذا علّق المخمّن يضغط «تلميح» ويدفع من وقته: <b>١) 🗣️ كلمة من العائلة</b> — الباقين يقولون كلمة وحدة توصف الشيء بدون اسمه، وتروح ثلث الوقت الباقي. <b>٢) 🎯 ٦ خيارات</b> يضغط واحد منها (الغلط ياخذ محاولة)، ويبقى له " + HINT_LAST_SEC + " ثواني بس. مع التلميح ما فيه مكافأة السرعة.</p>" +
+      "<h3>التلميح 💡</h3><p>إذا علّق المخمّن يضغط «تلميح» ويدفع من وقته: <b>١) 🗣️ كلمة من العائلة</b> — الباقين يقولون كلمة وحدة توصف الشيء بدون اسمه، وتروح ثلث الوقت الباقي. <b>٢) 🎯 ٦ خيارات</b> يضغط واحد منها (الغلط ياخذ محاولة)، وعنده فرصة وحدة بس ويبقى له " + HINT_LAST_SEC + " ثواني أو أقل. مع التلميح ما فيه مكافأة السرعة.</p>" +
       "<h3>إذا اختلفتوا</h3><p>إذا رفض النظام جواب ويشوف المخمّن إنه صح، يضغط «اعتراض» ويصير تصويت بين الكل غير المخمّن (فريقه والخصم). التعادل لصالح المخمّن.</p>" +
       "<h3>الأنماط</h3><ul><li><b>فردي:</b> كل واحد لنفسه.</li><li><b>فرق:</b> الفرق تتناوب، وكل فريق يتناوب أعضاؤه.</li><li><b>مواجهة:</b> لاعبين اثنين، وكل واحد يخمّن أكثر عدد في وقته. «باص» ينقله لشيء جديد.</li><li><b>عشوائي:</b> النظام يختار التصنيف والصعوبة وترتيب اللاعبين.</li></ul>" +
       "<h3>أزرار مفيدة</h3><ul><li><b>إعادة 🔄:</b> نفس اللاعب بشيء جديد (لو أحد قالها بالغلط).</li><li><b>تخطي ⏭:</b> ينتقل الدور بدون نقاط.</li><li><b>⏸ وقف:</b> يوقف الوقت.</li><li>زر <kbd>مسافة</kbd> أو <kbd>Enter</kbd> ينفّذ الزر الرئيسي.</li></ul>" +
