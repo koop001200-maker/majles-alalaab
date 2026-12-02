@@ -356,7 +356,7 @@
 (function () {
   "use strict";
   var KEY = "majlis_honor";
-  var NAMES = { mak: "من أنا؟", kh: "خمّن وش هو؟", hf: "لخبطة حروف", rt: "رتّب وفوز", wsh: "وش الصح؟", br: "برا السالفة", hu: "حروف وألوف", sj: "سين جيم", sw: "تحدي الصور" };
+  var NAMES = { mak: "من أنا؟", kh: "خمّن وش هو؟", hf: "لخبطة حروف", rt: "رتّب وفوز", wsh: "وش الصح؟", br: "برا السالفة", hu: "حروف وألوف", sj: "سين جيم", sw: "تحدي الصور", cn: "كود نيمز" };
   function load() { try { var h = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(h) ? h : []; } catch (e) { return []; } }
   function ranked(rows) {
     var s = rows.slice().sort(function (a, b) { return b.s - a.s; }), out = [], r = 0, prev = null;

@@ -63,6 +63,7 @@ h1 span { display: inline-block; color: #fff; background: var(--green); border: 
 .g6 .art { background: repeating-conic-gradient(from 0deg at 50% 50%, #fb923c 0 15deg, #f97316 15deg 30deg); }
 .g5 .art { background: repeating-linear-gradient(-45deg, #f472b6 0 18px, #ec4899 18px 36px); }
 .g9 .art { background: repeating-linear-gradient(45deg, #34d399 0 18px, #10b981 18px 36px); }
+.g10 .art { background: repeating-linear-gradient(-45deg, #fca5a5 0 18px, #93c5fd 18px 36px); }
 .game[hidden] { display: none !important; }
 .new { position: absolute; top: clamp(16px, 1.8vw, 30px); left: clamp(16px, 1.8vw, 30px); background: var(--yellow); border: var(--line); border-radius: 999px; padding: 0 .8em; font-weight: 800; font-size: clamp(12px, min(.9vw, 1.8vh), 20px); transform: rotate(-4deg); }
 .new[hidden] { display: none; }
@@ -399,6 +400,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
 <button class="fs gear" id="gear" type="button" aria-label="إعدادات المطورين" title="إعدادات المطورين">⚙</button>
 <button class="fs gear darkbtn" id="darkbtn" type="button" aria-label="الوضع الداكن" title="الوضع الداكن">🌙</button>
 <div class="sp-names devbox" id="devbox" hidden role="dialog" aria-label="للمطورين"><div class="box">
+    <li><b>نسخة 0.66:</b> 🕵️ لعبة جديدة «كود نيمز»: فريقان، قائد تجسس يعطي تلميح (كلمة + رقم) والفريق يخمّن ٢٥ كلمة عربية على لوحة ٥×٥، مع «خريطة القادة» السرية، وقائد تجسس آلي لو ما فيكم قائد، ولعب مصغر ضد الحاسب لـ٢–٣ لاعبين، وشاشة قادة ثانية برابط/QR، وأوضاع (عادي/سريع/بدون مؤقت/تحدي).</li>
     <li><b>نسخة 0.65:</b> 👑 «بطل المجلس» بدل لوحة الشرف: بطل الأسبوع/الشهر/كل الوقت، ترتيب اللاعبين بنسبة الفوز وأطول سلسلة انتصارات، وجولات العائلة، وآخر الفايزين.</li>
   <h2>🛠️ للمطورين</h2>
   <p class="dv-note" id="dvnote">الألعاب الجديدة (برا السالفة) مقفلة حالياً. اكتب الرمز لفتحها.</p>
@@ -531,6 +533,13 @@ main { gap: clamp(8px, 1.8vh, 24px); }
       <span class="chip sets"></span>
       <h2>تحدي الصور</h2>
       <p>اربطوا بين الصور واحجزوا الإجابة</p>
+    </a>
+    <a class="game g10" href="codenames.html" data-g="cn">
+      <span class="new">جديدة</span>
+      <div class="art"><span class="emo" aria-hidden="true">🕵️🔑💀</span><span class="dev-tag">📺 شاشة + قائد آلي أو جوال</span></div>
+      <span class="chip sets"></span>
+      <h2>كود نيمز</h2>
+      <p>لمّحوا بكلمة وخمّنوا الكلمات السرية</p>
     </a>
     <h3 class="grp-t">📱 بالجوالات</h3>
     <a class="game g5" href="wsh.html" data-g="wsh">
@@ -762,7 +771,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   function famSet(f) { try { if (f) localStorage.setItem(FAM_KEY, JSON.stringify(f)); else localStorage.removeItem(FAM_KEY); } catch (e) {} paintFamBar(); }
   function honorGet() { try { var h = JSON.parse(localStorage.getItem(HONOR_KEY) || "[]"); return Array.isArray(h) ? h.filter(function (x) { return x && typeof x.winner === "string"; }) : []; } catch (e) { return []; } }
   function honorAdd(rec) { var h = []; try { h = JSON.parse(localStorage.getItem(HONOR_KEY) || "[]"); if (!Array.isArray(h)) h = []; } catch (e) { h = []; } h.push(rec); try { localStorage.setItem(HONOR_KEY, JSON.stringify(h.slice(-400))); } catch (e) {} } // نفس سقف MAJLIS_HONOR (400) ومن غير ما نفلتر السجلات
-  var FAM_SKIP = ["bara.html", "wsh.html", "suwar.html"]; // ألعاب فردية: ما تنفع لجولة فرق
+  var FAM_SKIP = ["bara.html", "wsh.html", "suwar.html", "codenames.html"]; // ألعاب فردية: ما تنفع لجولة فرق
   function gameList() { return [].filter.call(document.querySelectorAll("a.game:not(.locked)"), function (a) { return FAM_SKIP.indexOf(a.getAttribute("href")) < 0; }).map(function (a) { return { href: a.getAttribute("href"), name: a.querySelector("h2").textContent.trim() }; }); }
   function gameName(href) { var a = document.querySelector('a.game[href="' + href + '"]'); return a ? a.querySelector("h2").textContent.trim() : href; }
   function openDlg(d) { d.hidden = false; syncInert(); setTimeout(function () { var b = d.querySelector("input, .f-go, button"); if (b) b.focus(); }, 30); }

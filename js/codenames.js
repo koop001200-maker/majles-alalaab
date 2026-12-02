@@ -1,0 +1,586 @@
+/* «كود نيمز» — لعبة تلميحات بين فريقين على شاشة واحدة (التلفزيون).
+ * القائد يشوف المفتاح السري ويعطي تلميح (كلمة + رقم)، والفريق يخمّن. القائد ممكن يكون لاعب أو «قائد تجسس آلي».
+ * المفتاح ما ينكتب في الـDOM إلا بعد كشف البطاقة، أو داخل نافذة «خريطة القادة» المؤقتة. */
+(function () {
+  "use strict";
+  var D = window.CN_DATA, ALL = D.ALL, CL = D.CLUSTERS;
+  var app = document.getElementById("app");
+  var KEYS = { set: "cn_set_v1", game: "cn_game_v1", hist: "cn_hist_v1", used: "cn_used_v1" };
+  var TEAM = {
+    r: { id: "r", name: "الفريق الأحمر", ic: "🔴", c: "#ef4444" },
+    b: { id: "b", name: "الفريق الأزرق", ic: "🔵", c: "#3b82f6" }
+  };
+  var LEVELS = { easy: "سهل", medium: "متوسط", hard: "صعب" };
+  var MODES = { normal: "عادي", quick: "سريع", untimed: "بدون مؤقت", challenge: "تحدي" };
+  var MODE_NOTE = { normal: "القواعد الأصلية بدون ضغط وقت", quick: "وقت محدد لكل دور", untimed: "نقاش مفتوح بدون عدّاد", challenge: "كلمات أصعب وروابط معقدة" };
+  var INF = 99;
+
+  /* ---------- أدوات ---------- */
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function ld(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? d : v; } catch (e) { return d; } }
+  function sv(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function other(t) { return t === "r" ? "b" : "r"; }
+  function norm(s) {
+    return String(s || "").replace(/[ً-ٰٟـ]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/^ال(?=.{2})/, "").replace(/\s+/g, " ").trim().toLowerCase();
+  }
+  var timers = [];
+  function later(fn, ms) { var id = setTimeout(function () { var i = timers.indexOf(id); if (i >= 0) timers.splice(i, 1); fn(); }, ms); timers.push(id); return id; }
+  function clearLater() { timers.forEach(clearTimeout); timers = []; }
+
+  /* ---------- الإعدادات ---------- */
+  function defSettings() {
+    var s = { names: { r: TEAM.r.name, b: TEAM.b.name }, n: 6, pl: [], asg: [], spy: { r: -1, b: -1 }, sm: { r: "player", b: "player" }, mode: "normal", level: "medium", cats: [], confirm: true, sound: true, write: true, tClue: 45, tGuess: 90 };
+    try {
+      var W = window.MAJLIS_WHO && window.MAJLIS_WHO();
+      if (W && W.kind === "players") { s.pl = W.names.slice(0, 12); s.n = Math.max(2, Math.min(12, W.names.length)); }
+      else if (W && W.names && W.names.length >= 2) { s.names.r = W.names[0]; s.names.b = W.names[1]; }
+    } catch (e) {}
+    return s;
+  }
+  var st = Object.assign(defSettings(), ld(KEYS.set, {}));
+  st.names = Object.assign({ r: TEAM.r.name, b: TEAM.b.name }, st.names || {});
+  st.sm = Object.assign({ r: "player", b: "player" }, st.sm || {});
+  st.spy = Object.assign({ r: -1, b: -1 }, st.spy || {});
+  if (!Array.isArray(st.cats)) st.cats = [];
+  if (!Array.isArray(st.pl)) st.pl = [];
+  if (!Array.isArray(st.asg)) st.asg = [];
+  function saveSet() { sv(KEYS.set, st); }
+  function mini() { return st.n <= 3; }
+  function plName(i) { return String(st.pl[i] || "").trim() || "لاعب " + (i + 1); }
+  function asgOf(i) { if (mini()) return "r"; var a = st.asg[i]; return a === "r" || a === "b" ? a : (i % 2 ? "b" : "r"); }
+  function members(t) { var o = []; for (var i = 0; i < st.n; i++) if (asgOf(i) === t) o.push(i); return o; }
+  function spyIdx(t) { var m = members(t); if (!m.length) return -1; return m.indexOf(st.spy[t]) >= 0 ? st.spy[t] : m[0]; }
+  function tname(t, cfg) { return ((cfg || {}).names || st.names)[t] || TEAM[t].name; }
+
+  /* ---------- اللعبة (الحالة) ---------- */
+  var S = ld(KEYS.game, null);
+  if (S && (!Array.isArray(S.words) || S.words.length !== 25 || !S.key || S.key.length !== 25)) S = null;
+  var ui = "home";   // home | setup | settings | how | hist | game
+  var ov = null;     // warn | map | link | quit
+  var sel = -1;      // بطاقة محددة بانتظار التأكيد
+  var tick = null, mapTimer = null, mapLeft = 0, toast = "", aiBusy = false;
+
+  /* ---------- الصوت (مولّد بالكود بدون ملفات) ---------- */
+  var AC = null;
+  function ctx() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (AC && AC.state === "suspended") { try { AC.resume(); } catch (e) {} } return AC; }
+  function tone(f, d, type, vol, when) {
+    if (!st.sound) return; var a = ctx(); if (!a) return;
+    try {
+      var o = a.createOscillator(), g = a.createGain(), t0 = a.currentTime + (when || 0);
+      o.type = type || "sine"; o.frequency.setValueAtTime(f, t0); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol || .15, t0 + .015); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+      o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + d + .05);
+    } catch (e) {}
+  }
+  var SFX = {
+    sel: function () { tone(520, .06, "sine", .08); },
+    heart: function () { tone(62, .16, "sine", .5); tone(58, .18, "sine", .32, .2); },
+    ok: function () { [523, 659, 784, 1046].forEach(function (f, i) { tone(f, .16, "triangle", .17, i * .08); }); },
+    neutral: function () { tone(240, .2, "sine", .22); tone(200, .22, "sine", .16, .12); },
+    enemy: function () { tone(196, .22, "sawtooth", .12); tone(185, .34, "sawtooth", .12, .1); },
+    kill: function () { [220, 165, 123, 92, 69].forEach(function (f, i) { tone(f, .34, "sawtooth", .18, i * .16); }); tone(50, 1, "sine", .5, .1); },
+    turn: function () { tone(392, .12, "triangle", .12); tone(587, .16, "triangle", .12, .1); },
+    win: function () { [523, 659, 784, 1046, 784, 1046, 1318].forEach(function (f, i) { tone(f, .22, "triangle", .2, i * .13); }); },
+    tick: function () { tone(900, .05, "square", .05); },
+    clue: function () { tone(660, .1, "sine", .14); tone(880, .14, "sine", .14, .09); }
+  };
+
+  /* ---------- اختيار الكلمات ---------- */
+  var WEIGHTS = { easy: [1, 0, 0], medium: [.5, .35, .15], hard: [.12, .38, .5], challenge: [0, .3, .7] };
+  function pickWords(level, cats) {
+    var used = ld(KEYS.used, []); if (!Array.isArray(used)) used = [];
+    var pool = ALL.filter(function (o) { return !cats.length || cats.indexOf(o.c) >= 0; });
+    var fresh = pool.filter(function (o) { return used.indexOf(o.w) < 0; });
+    if (fresh.length < 60) { used = []; fresh = pool; }
+    var by = [[], [], []]; fresh.forEach(function (o) { by[o.l].push(o); });
+    by = by.map(shuffle);
+    var w = WEIGHTS[level] || WEIGHTS.medium, chosen = [], norms = [];
+    function ok(o) {
+      var n = norm(o.w); if (!n) return false;
+      for (var i = 0; i < norms.length; i++) { var m = norms[i]; if (m === n || (n.length >= 4 && m.length >= 4 && (m.indexOf(n) >= 0 || n.indexOf(m) >= 0))) return false; }
+      return true;
+    }
+    var guard = 0;
+    while (chosen.length < 25 && guard++ < 600) {
+      var r = Math.random(), lv = r < w[0] ? 0 : r < w[0] + w[1] ? 1 : 2, o = null;
+      for (var k = 0; k < 3 && !o; k++) { var L = (lv + k) % 3; while (by[L].length && !o) { var c = by[L].pop(); if (ok(c)) o = c; } }
+      if (!o) { for (var q = 0; q < 3 && !o; q++) while (by[q].length && !o) { var c2 = by[q].pop(); if (ok(c2)) o = c2; } }
+      if (!o) break;
+      chosen.push(o); norms.push(norm(o.w));
+    }
+    if (chosen.length < 25) { // آخر احتياط: من كل البنك
+      shuffle(ALL).forEach(function (o) { if (chosen.length < 25 && chosen.indexOf(o) < 0 && ok(o)) { chosen.push(o); norms.push(norm(o.w)); } });
+    }
+    sv(KEYS.used, used.concat(chosen.map(function (o) { return o.w; })).slice(-400));
+    return chosen.map(function (o) { return D.IDX[o.w]; });
+  }
+  function bw(i) { return ALL[S.words[i]].w; }
+
+  /* ---------- قواعد التلميح ---------- */
+  function clueError(raw) {
+    var w = String(raw || "").trim();
+    if (!w) return "اكتب التلميح (كلمة وحدة).";
+    if (/\s/.test(w)) return "التلميح كلمة وحدة فقط — بدون شرح.";
+    if (/[0-9٠-٩]/.test(w)) return "الأرقام تنحط في خانة العدد مو داخل التلميح.";
+    if (w.length < 2) return "التلميح قصير مرة.";
+    var nc = norm(w);
+    for (var i = 0; i < 25; i++) {
+      var toks = String(ALL[S.words[i]].w).split(/\s+/).map(norm).concat([norm(ALL[S.words[i]].w)]);
+      for (var k = 0; k < toks.length; k++) {
+        var nb = toks[k]; if (!nb) continue;
+        if (nb === nc || (nb.length >= 3 && nc.length >= 3 && (nb.indexOf(nc) >= 0 || nc.indexOf(nb) >= 0))) return "التلميح مطابق (أو من نفس جذر) كلمة على اللوحة: «" + ALL[S.words[i]].w + "».";
+      }
+    }
+    return "";
+  }
+
+  /* ---------- قائد التجسس الآلي ---------- */
+  var CAP = { easy: 2, medium: 3, hard: 4, challenge: 5 };
+  function autoClue(t) {
+    var lv = S.cfg.level, board = {}, i;
+    for (i = 0; i < 25; i++) board[bw(i)] = i;
+    var mine = [], tier = [[], [], [], []];
+    for (i = 0; i < 25; i++) if (!S.rev[i] && S.key.charAt(i) === t) mine.push(i);
+    var usedC = S.usedClues || [];
+    CL.forEach(function (c) {
+      var A = [], badN = 0, badE = 0, badA = 0;
+      c.m.forEach(function (w) {
+        var ix = board[w]; if (ix == null || S.rev[ix]) return;
+        var kind = S.key.charAt(ix);
+        if (kind === t) A.push(ix); else if (kind === "n") badN++; else if (kind === "a") badA++; else badE++;
+      });
+      if (!A.length || usedC.indexOf(c.clue) >= 0 || clueError(c.clue)) return;
+      var tr = badA ? 3 : badE ? 2 : badN ? 1 : 0;
+      tier[tr].push({ clue: c.clue, A: A, cat: !!c.cat, members: c.m.filter(function (w) { return board[w] != null && !S.rev[board[w]]; }).map(function (w) { return board[w]; }) });
+    });
+    var pool = null; for (var ti = 0; ti < 4 && !pool; ti++) if (tier[ti].length) pool = tier[ti];
+    if (!pool) { var f = mine[0]; return { clue: "حرف " + bw(f).charAt(0), n: 1, int: [f], auto: true }; }
+    var cap = CAP[lv] || 3;
+    pool.forEach(function (x) { x.s = Math.min(x.A.length, cap) - (x.cat ? .6 : 0) + Math.random() * .45; });
+    pool.sort(function (a, b) { return b.s - a.s; });
+    var top = pool.slice(0, Math.min(3, pool.length)), pick = Math.random() < .7 ? top[0] : top[Math.floor(Math.random() * top.length)];
+    return { clue: pick.clue, n: Math.min(pick.A.length, cap), int: pick.A.slice(0, cap).concat(pick.members.filter(function (m) { return pick.A.indexOf(m) < 0; })), auto: true };
+  }
+
+  /* ---------- مجريات الجولة ---------- */
+  function newStats() { return { found: 0, neutral: 0, gave: 0, turns: 0 }; }
+  function newGame() {
+    var level = st.mode === "challenge" ? "challenge" : st.level;
+    var words = pickWords(level, st.cats), start = Math.random() < .5 ? "r" : "b", key = [], i;
+    for (i = 0; i < 9; i++) key.push(start);
+    for (i = 0; i < 8; i++) key.push(other(start));
+    for (i = 0; i < 7; i++) key.push("n");
+    key.push("a");
+    key = shuffle(key);
+    var ai = mini(), sm = { r: st.sm.r, b: ai ? "auto" : st.sm.b };
+    ["r", "b"].forEach(function (t) { if (sm[t] === "player" && !(ai && t === "b") && spyIdx(t) < 0) sm[t] = "auto"; });
+    S = {
+      v: 1, id: Date.now().toString(36), words: words, key: key.join(""), start: start, rev: [], turn: start, phase: "brief", clue: null, left: 0, made: 0,
+      cfg: {
+        names: { r: st.names.r, b: st.names.b }, sm: sm, ai: ai, mode: st.mode, level: level, confirm: st.confirm, write: st.write, tClue: +st.tClue || 45, tGuess: +st.tGuess || 90,
+        spy: { r: sm.r === "player" ? plName(spyIdx("r")) : "", b: sm.b === "player" ? plName(spyIdx("b")) : "" }
+      },
+      stats: { r: newStats(), b: newStats() }, log: [], usedClues: [], winner: "", reason: "", t0: Date.now(), deadline: 0, last: -1
+    };
+    for (i = 0; i < 25; i++) S.rev.push(0);
+    sel = -1; ov = null; toast = "";
+    var humanSpy = S.cfg.sm.r === "player" || (S.cfg.sm.b === "player" && !S.cfg.ai);
+    save();
+    ui = "game";
+    if (!humanSpy) { beginTurn(start); return; }
+    render();
+  }
+  function save() { if (S) sv(KEYS.game, S); }
+  function left(t) { var n = 0; for (var i = 0; i < 25; i++) if (!S.rev[i] && S.key.charAt(i) === t) n++; return n; }
+  function autoTeam(t) { return S.cfg.sm[t] === "auto" || (S.cfg.ai && t === "b"); }
+
+  function beginTurn(t) {
+    clearLater(); aiBusy = false; sel = -1; toast = "";
+    S.turn = t; S.phase = "clue"; S.clue = null; S.left = 0; S.made = 0; S.stats[t].turns++;
+    S.deadline = timed() ? Date.now() + S.cfg.tClue * 1000 : 0;
+    save(); banner(t); SFX.turn(); render();
+    if (autoTeam(t)) later(function () { var c = autoClue(t); giveClue(c.clue, c.n, true, c.int); }, 1500);
+  }
+  function timed() { return S.cfg.mode === "quick"; }
+  function giveClue(w, n, auto, intended) {
+    var t = S.turn;
+    S.clue = { w: w, n: n, auto: !!auto, int: intended || [] };
+    S.left = n >= INF ? INF : n + 1; S.made = 0; S.phase = "guess";
+    S.usedClues.push(w);
+    S.log.push({ t: t, w: w, n: n, hits: 0, bad: "", auto: !!auto });
+    S.deadline = timed() ? Date.now() + S.cfg.tGuess * 1000 : 0;
+    save(); SFX.clue(); render();
+    if (S.cfg.ai && t === "b") later(aiStep, 1600);
+  }
+  function endTurn() { if (S.phase === "over") return; beginTurn(other(S.turn)); }
+
+  function reveal(i) {
+    if (S.phase !== "guess" || S.rev[i]) return;
+    var t = S.turn, kind = S.key.charAt(i), e = S.log[S.log.length - 1];
+    S.rev[i] = 1; S.last = i; S.made++; sel = -1; toast = "";
+    if (S.left !== INF) S.left--;
+    var win = "", end = false;
+    if (kind === "a") { SFX.kill(); S.stats[t].killed = 1; e.bad = "assassin"; win = other(t); S.reason = "assassin"; }
+    else if (kind === t) {
+      S.stats[t].found++; e.hits++; SFX.ok();
+      if (left(t) === 0) { win = t; S.reason = "all"; } else if (S.left <= 0) end = true;
+    } else if (kind === "n") { S.stats[t].neutral++; e.bad = "neutral"; SFX.neutral(); end = true; }
+    else {
+      S.stats[t].gave++; e.bad = "enemy"; SFX.enemy(); end = true;
+      if (left(kind) === 0) { win = kind; S.reason = "all"; }
+    }
+    save();
+    if (win) { finish(win); return; }
+    render();
+    if (end) later(endTurn, 1500);
+  }
+  function finish(win) {
+    clearLater(); S.winner = win; S.phase = "over"; S.deadline = 0; S.tEnd = Date.now(); save();
+    try {
+      var hist = ld(KEYS.hist, []); if (!Array.isArray(hist)) hist = [];
+      hist.push({ id: S.id, date: new Date().toISOString(), win: win, reason: S.reason, names: S.cfg.names, found: { r: S.stats.r.found, b: S.stats.b.found }, turns: S.log.length, mode: S.cfg.mode, level: S.cfg.level, dur: Math.round((S.tEnd - S.t0) / 1000) });
+      sv(KEYS.hist, hist.slice(-60));
+      if (window.MAJLIS_HONOR) window.MAJLIS_HONOR.record({ game: "cn", uid: "cn" + S.id, winner: tname(win), allowZero: true, standings: [{ name: tname("r"), score: S.stats.r.found }, { name: tname("b"), score: S.stats.b.found }] });
+    } catch (e) {}
+    SFX.win(); render(); confetti(win);
+  }
+  function tname2(t) { return tname(t, S && S.cfg); }
+
+  /* ---------- الحاسب (يلعب الفريق الأزرق في الوضع المصغر) ---------- */
+  var ACC = { easy: .62, medium: .78, hard: .9, challenge: .9 };
+  function aiStep() {
+    if (!S || S.phase !== "guess" || !(S.cfg.ai && S.turn === "b")) return;
+    aiBusy = true;
+    var intended = (S.clue.int || []).filter(function (i) { return !S.rev[i] && S.key.charAt(i) === "b"; });
+    var any = []; for (var i = 0; i < 25; i++) if (!S.rev[i]) any.push(i);
+    if (S.made >= 1 && !intended.length) { aiBusy = false; later(endTurn, 700); return; }
+    var pick;
+    if (intended.length && Math.random() < (ACC[S.cfg.level] || .78)) pick = intended[0]; else pick = any[Math.floor(Math.random() * any.length)];
+    reveal(pick);
+    if (S.phase === "guess" && S.turn === "b") later(aiStep, 1500); else aiBusy = false;
+  }
+
+  /* ---------- المؤقت ---------- */
+  function startTick() {
+    if (tick) clearInterval(tick);
+    tick = setInterval(function () {
+      if (ui !== "game" || !S || !S.deadline || S.phase === "over") return;
+      var rem = Math.max(0, Math.ceil((S.deadline - Date.now()) / 1000)), tot = S.phase === "clue" ? S.cfg.tClue : S.cfg.tGuess;
+      var el = document.getElementById("cn-t"), bar = document.getElementById("cn-tb");
+      if (el) el.textContent = rem + " ث";
+      if (bar) bar.style.width = Math.max(0, 100 * (S.deadline - Date.now()) / (tot * 1000)) + "%";
+      if (el) el.classList.toggle("hot", rem <= 10);
+      if (rem <= 10 && rem > 0 && !(ov === "map")) SFX.tick();
+      if (rem <= 0 && !aiBusy && !(S.cfg.ai && S.turn === "b") && !autoTeam(S.turn)) { S.deadline = 0; if (S.phase === "clue" || S.phase === "guess") { toast = S.phase === "clue" ? "انتهى وقت التلميح!" : "انتهى وقت التخمين!"; endTurn(); } }
+    }, 250);
+  }
+
+  /* ---------- شاشة القادة الثانية (رابط + QR) ---------- */
+  function spyCode() {
+    var s = D.VER + S.start + S.key;
+    for (var i = 0; i < 25; i++) { var x = S.words[i].toString(36); s += (x.length < 2 ? "0" : "") + x; }
+    return s;
+  }
+  function decodeSpy(code) {
+    if (!code || code.charAt(0) !== D.VER || code.length !== 77) return null;
+    var start = code.charAt(1), key = code.slice(2, 27), words = [];
+    if ((start !== "r" && start !== "b") || /[^rbna]/.test(key)) return null;
+    for (var i = 0; i < 25; i++) { var ix = parseInt(code.slice(27 + i * 2, 29 + i * 2), 36); if (!(ix >= 0 && ix < ALL.length)) return null; words.push(ix); }
+    return { start: start, key: key, words: words };
+  }
+  function spyUrl() { var base = location.href.split("#")[0]; return base + "#spy=" + spyCode(); }
+  function qrSvg(text) { try { var q = window.qrcode(0, "L"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch (e) { return ""; } }
+
+  /* ---------- العرض ---------- */
+  function banner(t) {
+    var b = document.createElement("div"); b.className = "cn-banner " + t; b.setAttribute("role", "status");
+    b.innerHTML = "<span>" + TEAM[t].ic + " دور " + esc(tname2(t)) + "</span>"; document.body.appendChild(b);
+    setTimeout(function () { b.remove(); }, 1500);
+  }
+  function confetti(win) {
+    var em = ["🎉", "🎊", "✨", "🏆", "⭐", TEAM[win].ic];
+    for (var i = 0; i < 36; i++) {
+      var s = document.createElement("span"); s.className = "cn-conf"; s.textContent = em[i % em.length];
+      s.style.cssText = "left:" + Math.random() * 100 + "vw;animation-delay:" + Math.random() * .9 + "s;font-size:" + (18 + Math.random() * 26) + "px";
+      document.body.appendChild(s); (function (x) { setTimeout(function () { x.remove(); }, 4200); })(s);
+    }
+  }
+  function chips(list, cur, a, extra) {
+    return '<div class="chips">' + list.map(function (v) { return '<button class="chip" data-a="' + a + '" data-v="' + v[0] + '" aria-pressed="' + (String(cur) === String(v[0])) + '">' + v[1] + "</button>"; }).join("") + "</div>";
+  }
+
+  function vHome() {
+    var resume = S && S.phase !== "over";
+    return '<section class="screen home"><div class="emoji-row" aria-hidden="true"><span>🕵️</span><span>🔑</span><span>🎯</span></div>' +
+      '<h1 class="logo">كود نيمز<small>رمّزوا التلميح… خمّنوا الكلمات… وانتبهوا من القاتل 💀</small></h1>' +
+      '<div class="stack"><button class="btn go huge" data-a="start">ابدأ اللعب 🎮</button>' +
+      (resume ? '<button class="btn gold big" data-a="resume">إكمال الجولة ⏵</button>' : "") +
+      '<div class="row"><button class="btn big" data-a="how">تعليمات اللعبة</button><button class="btn big" data-a="settings">إعدادات اللعبة</button><button class="btn big" data-a="hist">سجل الجولات</button></div></div></section>';
+  }
+
+  function vSetup() {
+    var n = st.n, ai = mini(), pl = "", i;
+    for (i = 0; i < n; i++) {
+      var tm = asgOf(i);
+      pl += '<div class="cn-pl"><button class="cn-dot ' + tm + '" ' + (ai ? "disabled " : "") + 'data-a="pl-team" data-v="' + i + '" aria-label="تبديل فريق ' + esc(plName(i)) + '" title="تبديل الفريق">' + TEAM[tm].ic + '</button><input data-pn="' + i + '" maxlength="14" value="' + esc(st.pl[i] || "") + '" placeholder="لاعب ' + (i + 1) + '" aria-label="اسم اللاعب ' + (i + 1) + '"></div>';
+    }
+    var teams = "";
+    ["r", "b"].forEach(function (t) {
+      var m = members(t), isAi = ai && t === "b", sp = spyIdx(t), mode = isAi ? "auto" : st.sm[t];
+      teams += '<div class="cn-tm ' + t + '"><div class="tbar"></div><span class="lbl">' + TEAM[t].ic + " " + (isAi ? "الحاسب 🤖 يلعب هذا الفريق" : "اسم الفريق") + '</span>' +
+        '<input data-tn="' + t + '" maxlength="18" value="' + esc(st.names[t]) + '" aria-label="اسم ' + TEAM[t].name + '">' +
+        (isAi ? '<p class="note">قائد آلي ولاعبون آليون: يعطي تلميحات ويخمّن بنفسه.</p>' :
+          '<span class="lbl">قائد التجسس</span><div class="chips"><button class="chip" data-a="sm" data-t="' + t + '" data-v="player" aria-pressed="' + (mode === "player") + '"' + (m.length ? "" : " disabled") + '>🧑 لاعب</button><button class="chip" data-a="sm" data-t="' + t + '" data-v="auto" aria-pressed="' + (mode === "auto") + '">🤖 آلي</button></div>' +
+          (mode === "player" ? '<div class="chips">' + m.map(function (x) { return '<button class="chip" data-a="spy" data-t="' + t + '" data-v="' + x + '" aria-pressed="' + (x === sp) + '">' + esc(plName(x)) + "</button>"; }).join("") + "</div>" : '<p class="note">النظام يعطي التلميحات من الكلمات السرية — ما تحتاجون قائد.</p>') +
+          '<p class="note">' + (m.length ? "اللاعبين: " + m.map(plName).map(esc).join("، ") : "ما فيه لاعبين بعد") + "</p>") + "</div>";
+    });
+    var catBtns = '<button class="chip" data-a="cat-all" aria-pressed="' + (st.cats.length === 0) + '">كل المجالات</button>' + D.CATS.map(function (c) { return '<button class="chip" data-a="cat" data-v="' + c.id + '" aria-pressed="' + (st.cats.indexOf(c.id) >= 0) + '">' + c.icon + " " + esc(c.name) + "</button>"; }).join("");
+    return '<section class="screen"><div class="head"><h2>إعداد الجولة</h2><button class="btn" data-a="home">→ رجوع</button></div>' +
+      '<div class="setup"><div class="col"><div class="panel field"><span class="sec-t">اللاعبون (' + n + ')</span><span class="lbl">عدد اللاعبين</span>' +
+      '<div class="chips">' + [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (k) { return '<button class="chip" data-a="n" data-v="' + k + '" aria-pressed="' + (n === k) + '">' + k + "</button>"; }).join("") + "</div>" +
+      (ai ? '<p class="note">لاعبين إلى ٣: وضع مصغّر — أنتم فريق واحد والحاسب يلعب الفريق المنافس.</p>' : '<div class="chips"><button class="chip" data-a="shuf">🎲 وزّعوا الفرق عشوائياً</button></div><p class="note">اضغط الدائرة جنب الاسم لتبديل فريق اللاعب.</p>') +
+      '<div class="cn-pls">' + pl + "</div></div></div>" +
+      '<div class="col"><div class="panel field"><span class="sec-t">الفريقان</span>' + teams + "</div></div>" +
+      '<div class="col"><div class="panel field"><span class="sec-t">أسلوب اللعب</span><span class="lbl">وضع اللعب</span>' + chips(Object.keys(MODES).map(function (k) { return [k, MODES[k]]; }), st.mode, "mode") + '<p class="note">' + MODE_NOTE[st.mode] + '</p>' +
+      '<span class="lbl">مستوى الكلمات' + (st.mode === "challenge" ? " (التحدي يفرض الصعب)" : "") + '</span>' + chips([["easy", "سهل"], ["medium", "متوسط"], ["hard", "صعب"]], st.mode === "challenge" ? "hard" : st.level, "level") +
+      '<span class="lbl">المجالات</span><div class="chips">' + catBtns + "</div></div></div></div>" +
+      '<div class="setup-foot"><button class="btn go huge" data-a="go">ابدأ الجولة ▶</button><span class="summary">' + esc(st.names.r) + " ضد " + esc(st.names.b) + " · " + MODES[st.mode] + " · " + (st.mode === "challenge" ? "صعب" : LEVELS[st.level]) + "</span></div>" +
+      '<p class="f-err" id="cn-err" role="alert"></p></section>';
+  }
+
+  function vSettings() {
+    var tg = function (a, title, note, on) { return '<button class="toggle" data-a="' + a + '" aria-pressed="' + on + '"><i>' + (on ? "✓" : "") + "</i><span><b>" + title + "</b><small>" + note + "</small></span></button>"; };
+    return '<section class="screen"><div class="head"><h2>إعدادات اللعبة</h2><button class="btn" data-a="home">→ رجوع</button></div><div class="setup" style="grid-template-columns:repeat(2,minmax(0,1fr))">' +
+      '<div class="col"><div class="panel field"><span class="sec-t">التحكم</span>' +
+      tg("t-confirm", "تأكيد الاختيار", "ضغطة للتحديد وضغطة ثانية للتأكيد (يمنع الضغط بالغلط من الريموت)", st.confirm) +
+      tg("t-write", "كتابة التلميح", "القائد يكتب التلميح والنظام يرفض المطابق لكلمات اللوحة. لو مطفية: القائد يقول التلميح بصوته ويختار العدد بس", st.write) +
+      tg("t-sound", "المؤثرات الصوتية", "أصوات الإجابة الصح والخطأ والقاتل والفوز", st.sound) + "</div></div>" +
+      '<div class="col"><div class="panel field"><span class="sec-t">الوقت (في الوضع السريع)</span><span class="lbl">وقت التلميح</span>' + chips([[20, "20 ث"], [30, "30 ث"], [45, "45 ث"], [60, "60 ث"]], st.tClue, "tclue") +
+      '<span class="lbl">وقت التخمين</span>' + chips([[45, "45 ث"], [60, "60 ث"], [90, "90 ث"], [120, "120 ث"]], st.tGuess, "tguess") +
+      '<p class="note">الأوضاع الثانية (عادي، بدون مؤقت، تحدي) ما فيها عدّاد.</p></div></div></div></section>';
+  }
+
+  function vHow() {
+    return '<section class="screen"><div class="head"><h2>تعليمات اللعبة</h2><button class="btn" data-a="home">→ رجوع</button></div><div class="panel cn-how">' +
+      "<ol><li><b>الهدف:</b> أول فريق يكشف كل كلماته السرية يفوز (٩ كلمات للي يبدأ و٨ للثاني).</li>" +
+      "<li><b>قائد التجسس</b> هو الوحيد اللي يشوف «خريطة القادة» (زر 🕵️). يعطي تلميح <b>كلمة وحدة + رقم</b> يعني كم كلمة مرتبطة.</li>" +
+      "<li>الفريق يناقش ويضغط البطاقة: يحق له تخمينات بعدد الرقم <b>+ تخمين إضافي</b>.</li>" +
+      "<li>كلمة فريقكم ✅ كمّلوا · كلمة محايدة ⬜ ينتهي الدور · كلمة المنافس ❌ ينتهي الدور وتنحسب له · <b>القاتل 💀 تخسرون فوراً</b>.</li>" +
+      "<li>ممنوع التلميح بكلمة من اللوحة أو من جذرها، وممنوع الشرح أو الإيحاء بعد التلميح.</li>" +
+      "<li><b>قائد التجسس الآلي 🤖:</b> لو ما فيكم أحد يبي يكون قائد، النظام يعطي التلميحات من الكلمات السرية.</li>" +
+      "<li><b>شاشة القادة:</b> افتحوا رابط/QR على جوال القائد ليشوف الخريطة بدون ما تظهر على التلفزيون.</li></ol></div></section>";
+  }
+
+  function vHist() {
+    var h = ld(KEYS.hist, []); if (!Array.isArray(h)) h = [];
+    var rows = h.slice().reverse().slice(0, 20).map(function (g) {
+      var d = new Date(g.date), nm = g.names || {};
+      return '<div class="cn-hrow ' + g.win + '"><span>' + TEAM[g.win].ic + " <b>" + esc(nm[g.win] || TEAM[g.win].name) + "</b> فاز " + (g.reason === "assassin" ? "(الخصم لمس القاتل 💀)" : "(كشف كل كلماته)") + '<small> ' + esc(nm.r || "") + " " + g.found.r + " – " + g.found.b + " " + esc(nm.b || "") + " · " + g.turns + " تلميح · " + Math.floor(g.dur / 60) + " د</small></span><small>" + d.getDate() + "/" + (d.getMonth() + 1) + "</small></div>";
+    }).join("");
+    return '<section class="screen"><div class="head"><h2>سجل الجولات</h2><button class="btn" data-a="home">→ رجوع</button></div><div class="panel">' + (rows || '<p class="note">ما لعبتوا جولات للحين. أول جولة تخلص تنحفظ هنا.</p>') + '</div>' +
+      (h.length ? '<div class="row"><button class="btn sm" data-a="hist-clear">' + (histArm ? "اضغط مرة ثانية للمسح" : "مسح السجل") + "</button></div>" : "") + "</section>";
+  }
+  var histArm = false;
+
+  function cardHTML(i, over) {
+    var w = bw(i), rev = S.rev[i], k = S.key.charAt(i), cls = "cn-card";
+    if (rev) cls += " rev " + k + (S.last === i ? " just" : "");
+    else if (over) cls += " ghost " + k;
+    if (sel === i) cls += " sel";
+    var face = rev || over ? (k === "a" ? '<i class="sk">💀</i>' : "") : "";
+    return '<button class="' + cls + '" data-a="pick" data-v="' + i + '" ' + (rev || S.phase !== "guess" || over ? 'aria-disabled="true"' : "") + ' aria-label="' + esc(w) + (rev ? " — " + ({ r: "الأحمر", b: "الأزرق", n: "محايدة", a: "القاتل" }[k]) : "") + '">' + face + "<span>" + esc(w) + "</span></button>";
+  }
+  function teamPanel(t) {
+    var c = S.cfg, active = S.turn === t && S.phase !== "over", sp = c.sm[t] === "player" ? c.spy[t] : "", auto = autoTeam(t);
+    return '<div class="cn-team ' + t + (active ? " on" : "") + '"><span class="cn-tn">' + TEAM[t].ic + " " + esc(tname2(t)) + '</span><b class="cn-left" aria-label="المتبقي">' + left(t) + '</b><small>' + (c.ai && t === "b" ? "الحاسب 🤖" : auto ? "قائد آلي 🤖" : sp ? "🕵️ " + esc(sp) : "") + "</small></div>";
+  }
+  function midPanel() {
+    var t = S.turn, over = S.phase === "over", clue = S.clue, h;
+    if (S.phase === "brief") h = '<div class="cn-turn">⏳ تجهيز الجولة</div><div class="cn-clue dim">قادة التجسس يطّلعون على الخريطة</div>';
+    else if (over) h = '<div class="cn-turn">🏁 انتهت الجولة</div>';
+    else if (S.phase === "clue") h = '<div class="cn-turn ' + t + '">دور ' + esc(tname2(t)) + '</div><div class="cn-clue dim">' + (autoTeam(t) ? "🤖 القائد الآلي يفكر في تلميح…" : "القائد يعطي التلميح…") + "</div>";
+    else h = '<div class="cn-turn ' + t + '">دور ' + esc(tname2(t)) + '</div><div class="cn-clue ' + t + '"><b>' + esc(clue.w) + '</b><i>' + (clue.n >= INF ? "∞" : clue.n) + '</i></div><div class="cn-sub">تخمينات متبقية: <b>' + (S.left >= INF ? "∞" : S.left) + "</b> · ممنوع الشرح 🤐</div>";
+    if (S.deadline && !over) h += '<div class="cn-tm-row"><span id="cn-t" class="cn-tt">' + Math.max(0, Math.ceil((S.deadline - Date.now()) / 1000)) + ' ث</span><div class="cn-tbar"><i id="cn-tb" style="width:100%"></i></div></div>';
+    return '<div class="cn-mid">' + h + "</div>";
+  }
+  function vGame() {
+    var over = S.phase === "over", cards = "", i;
+    for (i = 0; i < 25; i++) cards += cardHTML(i, over);
+    var foot;
+    if (S.phase === "brief") {
+      foot = '<div class="cn-brief"><p>🕵️ <b>قادة التجسس</b>: اطّلعوا على الخريطة قبل ما نبدأ، وتأكدوا إن البقية ما يشوفون الشاشة.</p><div class="row"><button class="btn gold big" data-a="map">🕵️ عرض خريطة القادة</button><button class="btn go big" data-a="brief-go">ابدأوا الجولة ▶ (يبدأ ' + esc(tname2(S.start)) + ")</button></div></div>";
+    } else if (over) {
+      foot = vOver();
+    } else if (S.phase === "clue" && !autoTeam(S.turn)) {
+      var nums = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return '<button class="chip" data-a="cn" data-v="' + n + '" aria-pressed="' + (clueN === n) + '">' + n + "</button>"; }).join("") + '<button class="chip" data-a="cn" data-v="99" aria-pressed="' + (clueN === 99) + '" title="بلا حد">∞</button>';
+      foot = '<form class="cn-clueform" data-form="clue"><b>🕵️ ' + esc(S.cfg.spy[S.turn] || "القائد") + ":</b>" + (S.cfg.write ? '<input id="cn-in" maxlength="20" autocomplete="off" placeholder="كلمة وحدة…" aria-label="التلميح" value="' + esc(clueW) + '">' : '<span class="note">قل التلميح بصوتك واختر العدد</span>') + '<div class="chips">' + nums + '</div><button class="btn go" type="submit">أعطِ التلميح ✔</button></form><p class="f-err" id="cn-err" role="alert"></p>';
+    } else {
+      var canEnd = S.phase === "guess" && S.made >= 1 && !(S.cfg.ai && S.turn === "b");
+      foot = '<div class="cn-ctl">' + (S.phase === "guess" && !(S.cfg.ai && S.turn === "b") ? '<button class="btn gold" data-a="end" ' + (canEnd ? "" : "disabled") + ">⏭ إنهاء الدور</button>" : "") + '<span class="cn-toast" role="status">' + esc(toast) + "</span></div>";
+    }
+    var tools = '<div class="cn-tools"><button class="btn sm" data-a="map" aria-label="خريطة القادة">🕵️<span class="tx"> خريطة القادة</span></button><button class="btn sm" data-a="link" aria-label="شاشة القادة">📱<span class="tx"> شاشة القادة</span></button><button class="btn sm" data-a="mute" aria-label="الصوت" aria-pressed="' + st.sound + '">' + (st.sound ? "🔊" : "🔇") + '</button><button class="btn sm" data-a="quit" aria-label="خروج">⛔<span class="tx"> خروج</span></button></div>';
+    return '<section class="screen cn-game" data-phase="' + S.phase + '">' + '<div class="cn-top">' + teamPanel("r") + midPanel() + teamPanel("b") + '</div>' +
+      '<div class="cn-board' + (S.phase === "guess" ? " live" : "") + '" role="grid" aria-label="لوحة الكلمات">' + cards + "</div>" + (over ? "" : tools) + '<div class="cn-foot">' + foot + "</div>" + vOverlay() + "</section>";
+  }
+  var clueN = 1, clueW = "";
+
+  function vOver() {
+    var w = S.winner, L = other(w), st1 = S.stats, why = S.reason === "assassin" ? tname2(L) + " لمسوا بطاقة القاتل 💀" : tname2(w) + " كشفوا كل كلماتهم";
+    var best = null; S.log.forEach(function (e) { if (!best || e.hits > best.hits) best = e; });
+    var row = function (t) { var s = st1[t]; return '<div class="cn-srow ' + t + '"><b>' + TEAM[t].ic + " " + esc(tname2(t)) + "</b><span>✅ " + s.found + " كلمة</span><span>⬜ " + s.neutral + " محايدة</span><span>❌ " + s.gave + " للمنافس</span><span>🎙 " + s.turns + " دور</span></div>"; };
+    var dur = Math.round(((S.tEnd || Date.now()) - S.t0) / 1000);
+    return '<div class="cn-over ' + w + '"><div class="cn-trophy">🏆</div><h2>' + esc(tname2(w)) + ' فاز!</h2><p>' + esc(why) + '</p><div class="cn-stats">' + row("r") + row("b") + "</div>" +
+      '<p class="note">' + (best && best.hits ? "أقوى تلميح: «" + esc(best.w) + "» (" + esc(tname2(best.t)) + ") — " + best.hits + " كلمات · " : "") + S.log.length + " تلميح · " + Math.floor(dur / 60) + " د " + (dur % 60) + " ث</p>" +
+      '<div class="row"><button class="btn go big" data-a="again">جولة جديدة بكلمات مختلفة 🔁</button><button class="btn big" data-a="setup2">الإعداد</button><button class="btn big" data-a="home">القائمة</button></div></div>';
+  }
+
+  function keyMap() {
+    var cells = "";
+    for (var i = 0; i < 25; i++) { var k = S.key.charAt(i); cells += '<div class="cn-km ' + k + (S.rev[i] ? " done" : "") + '"><span>' + esc(bw(i)) + "</span>" + (k === "a" ? "<i>💀</i>" : "") + "</div>"; }
+    return '<div class="cn-kmap">' + cells + "</div>";
+  }
+  function vOverlay() {
+    if (!ov) return "";
+    if (ov === "warn") return '<div class="cn-ov" data-free-scroll role="dialog" aria-label="تنبيه سري"><div class="cn-box warn"><div class="cn-big">🔒</div><h2>معلومات سرية!</h2><p>ستظهر خريطة البطاقات. <b>تأكدوا إن اللاعبين العاديين ما يشوفون الشاشة</b> — يطّلع عليها قادة الفريقين فقط، وتختفي تلقائياً.</p><div class="row"><button class="btn go big" data-a="map-show">أنا قائد، اعرض الخريطة 👁</button><button class="btn big" data-a="ov-close">إلغاء</button></div></div></div>';
+    if (ov === "map") return '<div class="cn-ov secret" data-free-scroll role="dialog" aria-label="خريطة القادة"><div class="cn-box wide"><div class="cn-mhead"><h2>🤫 خريطة القادة — سرّي</h2><span class="cn-cd">تختفي بعد <b id="cn-cd">' + mapLeft + "</b> ث</span></div>" + keyMap() + '<p class="cn-leg"><span class="r">🔴 ' + esc(tname2("r")) + '</span><span class="b">🔵 ' + esc(tname2("b")) + '</span><span class="n">⬜ محايد</span><span class="a">💀 القاتل</span></p><div class="row"><button class="btn bad big" data-a="map-hide">إخفاء الآن</button></div></div></div>';
+    if (ov === "link") {
+      var url = spyUrl();
+      return '<div class="cn-ov" data-free-scroll role="dialog" aria-label="شاشة القادة"><div class="cn-box"><h2>📱 شاشة القادة (جهاز ثاني)</h2><p>افتح هذا الرابط على جوال القائد ليشوف الخريطة بدون ما تظهر على التلفزيون. لكل جولة جديدة رابط جديد.</p><div class="cn-qr" aria-label="رمز QR">' + qrSvg(url) + '</div><div class="row"><button class="btn gold" data-a="copy">نسخ الرابط</button><button class="btn" data-a="ov-close">تم</button></div><p class="note" id="cn-copied" role="status"></p></div></div>';
+    }
+    if (ov === "quit") return '<div class="cn-ov" data-free-scroll role="dialog" aria-label="خروج"><div class="cn-box"><h2>تبون تطلعون من الجولة؟</h2><p>الجولة تنحفظ وتقدرون تكملونها من القائمة.</p><div class="row"><button class="btn bad big" data-a="quit-yes">اطلعوا للقائمة</button><button class="btn go big" data-a="ov-close">كملوا اللعب</button></div></div></div>';
+    return "";
+  }
+
+  /* ---------- جهاز القائد (رابط) ---------- */
+  function vSpyDevice(dec) {
+    var cells = "";
+    for (var i = 0; i < 25; i++) { var k = dec.key.charAt(i); cells += '<div class="cn-km ' + k + '"><span>' + esc(ALL[dec.words[i]].w) + "</span>" + (k === "a" ? "<i>💀</i>" : "") + "</div>"; }
+    return '<section class="screen cn-spydev"><div class="head"><h2>🕵️ خريطة القائد</h2></div><div class="panel"><p class="note">سرّي: لا تعرضها لأحد. يبدأ الفريق <b>' + (dec.start === "r" ? "🔴 الأحمر" : "🔵 الأزرق") + '</b> (٩ كلمات).</p><button class="btn go big" data-a="spy-toggle" id="cn-spybtn">👁 اضغط لإظهار الخريطة</button><div id="cn-spymap" hidden><div class="cn-kmap">' + cells + '</div><p class="cn-leg"><span class="r">🔴 الأحمر</span><span class="b">🔵 الأزرق</span><span class="n">⬜ محايد</span><span class="a">💀 القاتل</span></p></div></div></section>';
+  }
+
+  /* ---------- الرسم والأحداث ---------- */
+  function render() {
+    var html = ui === "home" ? vHome() : ui === "setup" ? vSetup() : ui === "settings" ? vSettings() : ui === "how" ? vHow() : ui === "hist" ? vHist() : ui === "game" && S ? vGame() : vHome();
+    var focusSel = null, a = document.activeElement;
+    if (a && a.getAttribute) { var da = a.getAttribute("data-a"), dv = a.getAttribute("data-v"); if (da) focusSel = '[data-a="' + da + '"]' + (dv != null ? '[data-v="' + dv + '"]' : ""); else if (a.id) focusSel = "#" + a.id; }
+    app.innerHTML = html;
+    [].forEach.call(app.querySelectorAll("button:not([type])"), function (x) { x.type = "button"; });
+    if (focusSel) { try { var el = app.querySelector(focusSel); if (el && ov == null) el.focus({ preventScroll: true }); } catch (e) {} }
+    if (ui === "game" && S && S.phase === "clue" && !autoTeam(S.turn) && S.cfg.write) { var inp = document.getElementById("cn-in"); if (inp && document.activeElement !== inp && !ov) inp.focus({ preventScroll: true }); }
+    if (ov === "map") { var b = app.querySelector('[data-a="map-hide"]'); if (b) b.focus(); }
+    else if (ov) { var f = app.querySelector(".cn-ov button"); if (f) f.focus(); }
+  }
+  function openMap() {
+    ov = "map"; mapLeft = 25; render(); clearInterval(mapTimer);
+    mapTimer = setInterval(function () { mapLeft--; var c = document.getElementById("cn-cd"); if (c) c.textContent = mapLeft; if (mapLeft <= 0) closeOv(); }, 1000);
+  }
+  function closeOv() { clearInterval(mapTimer); mapTimer = null; ov = null; render(); }
+
+  app.addEventListener("input", function (e) {
+    var t = e.target;
+    if (t.hasAttribute("data-pn")) { st.pl[+t.getAttribute("data-pn")] = t.value; saveSet(); }
+    else if (t.hasAttribute("data-tn")) { st.names[t.getAttribute("data-tn")] = t.value.slice(0, 18); saveSet(); }
+    else if (t.id === "cn-in") clueW = t.value;
+  });
+  app.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var f = e.target; if (!f.getAttribute || f.getAttribute("data-form") !== "clue") return;
+    var w = S.cfg.write ? String(document.getElementById("cn-in").value || "").trim() : "";
+    var err = S.cfg.write ? clueError(w) : "", box = document.getElementById("cn-err");
+    if (err) { if (box) box.textContent = err; return; }
+    clueW = ""; giveClue(S.cfg.write ? w : "(تلميح شفهي)", clueN, false, []);
+  });
+  app.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-a]"); if (!b || b.disabled) return;
+    ctx(); act(b.getAttribute("data-a"), b.getAttribute("data-v"), b.getAttribute("data-t"));
+  });
+  function act(a, v, t) {
+    switch (a) {
+      case "home": if (S && ui === "game") clearLater(); ui = "home"; ov = null; render(); break;
+      case "start": ui = "setup"; render(); break;
+      case "settings": ui = "settings"; render(); break;
+      case "how": ui = "how"; render(); break;
+      case "hist": histArm = false; ui = "hist"; render(); break;
+      case "hist-clear": if (histArm) { sv(KEYS.hist, []); histArm = false; } else { histArm = true; setTimeout(function () { histArm = false; if (ui === "hist") render(); }, 4000); } render(); break;
+      case "resume": if (S && S.phase !== "over") { ui = "game"; ov = null; if (S.deadline) S.deadline = Date.now() + (S.phase === "clue" ? S.cfg.tClue : S.cfg.tGuess) * 1000; render(); resumeFlow(); } break;
+      case "n": st.n = +v; if (st.n <= 3) st.sm.r = "auto"; saveSet(); render(); break;
+      case "pl-team": st.asg = fillAsg(); st.asg[+v] = st.asg[+v] === "r" ? "b" : "r"; saveSet(); render(); break;
+      case "shuf": var ord = shuffle(range(st.n)); st.asg = fillAsg(); ord.forEach(function (ix, k) { st.asg[ix] = k % 2 ? "b" : "r"; }); st.spy = { r: -1, b: -1 }; saveSet(); render(); break;
+      case "sm": st.sm[t] = v; saveSet(); render(); break;
+      case "spy": st.spy[t] = +v; saveSet(); render(); break;
+      case "mode": st.mode = v; saveSet(); render(); break;
+      case "level": st.level = v; if (st.mode === "challenge") st.mode = "normal"; saveSet(); render(); break;
+      case "cat-all": st.cats = []; saveSet(); render(); break;
+      case "cat": var ix = st.cats.indexOf(v); if (ix >= 0) st.cats.splice(ix, 1); else st.cats.push(v); saveSet(); render(); break;
+      case "t-confirm": st.confirm = !st.confirm; saveSet(); render(); break;
+      case "t-write": st.write = !st.write; saveSet(); render(); break;
+      case "t-sound": st.sound = !st.sound; saveSet(); render(); break;
+      case "tclue": st.tClue = +v; saveSet(); render(); break;
+      case "tguess": st.tGuess = +v; saveSet(); render(); break;
+      case "go": setupGo(); break;
+      case "again": newGame(); startTick(); break;
+      case "setup2": ui = "setup"; render(); break;
+      case "brief-go": ov = null; beginTurn(S.start); break;
+      case "map": if (ov === "map") break; ov = "warn"; render(); break;
+      case "map-show": openMap(); break;
+      case "map-hide": case "ov-close": closeOv(); break;
+      case "link": ov = "link"; render(); break;
+      case "copy": copyLink(); break;
+      case "quit": ov = "quit"; render(); break;
+      case "quit-yes": clearLater(); ov = null; ui = "home"; save(); render(); break;
+      case "mute": st.sound = !st.sound; saveSet(); render(); break;
+      case "cn": clueN = +v; render(); break;
+      case "end": if (S.phase === "guess" && S.made >= 1) { SFX.turn(); endTurn(); } break;
+      case "pick": pick(+v); break;
+      case "spy-toggle": var m = document.getElementById("cn-spymap"), bt = document.getElementById("cn-spybtn"); if (m) { m.hidden = !m.hidden; if (bt) bt.textContent = m.hidden ? "👁 اضغط لإظهار الخريطة" : "🙈 إخفاء الخريطة"; } break;
+    }
+  }
+  function range(n) { var o = []; for (var i = 0; i < n; i++) o.push(i); return o; }
+  function fillAsg() { var a = []; for (var i = 0; i < 12; i++) a[i] = st.asg[i] === "r" || st.asg[i] === "b" ? st.asg[i] : (i % 2 ? "b" : "r"); return a; }
+  function setupGo() {
+    var err = "";
+    if (!mini()) { if (!members("r").length || !members("b").length) err = "كل فريق لازم فيه لاعب واحد على الأقل."; }
+    var nr = norm(st.names.r), nb = norm(st.names.b);
+    if (!nr || !nb) err = "اكتبوا اسم لكل فريق."; else if (nr === nb) err = "اسما الفريقين لازم يختلفان.";
+    if (err) { var box = document.getElementById("cn-err"); if (box) box.textContent = err; return; }
+    clueN = 1; clueW = ""; newGame(); startTick();
+  }
+  function copyLink() {
+    var url = spyUrl(), box = document.getElementById("cn-copied");
+    var done = function (ok) { if (box) box.textContent = ok ? "انسخ ✔ — ألصقه في جوال القائد" : "ما قدرت أنسخ تلقائياً — استخدموا الـQR"; };
+    try { navigator.clipboard.writeText(url).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
+  }
+  function resumeFlow() {
+    if (!S) return; startTick();
+    if (S.phase === "clue" && autoTeam(S.turn)) later(function () { var c = autoClue(S.turn); giveClue(c.clue, c.n, true, c.int); }, 1200);
+    else if (S.phase === "guess" && S.cfg.ai && S.turn === "b") later(aiStep, 1200);
+  }
+  function pick(i) {
+    if (!S || S.phase !== "guess" || S.rev[i] || ov || (S.cfg.ai && S.turn === "b")) return;
+    if (!S.cfg.confirm) { reveal(i); return; }
+    if (sel === i) { reveal(i); return; }
+    sel = i; toast = "اضغطوا مرة ثانية لتأكيد «" + bw(i) + "»"; (S.left === 1 || remaining() <= 8 ? SFX.heart : SFX.sel)(); render();
+  }
+  function remaining() { var n = 0; for (var i = 0; i < 25; i++) if (!S.rev[i]) n++; return n; }
+
+  /* لوحة المفاتيح / الريموت: الأسهم بين البطاقات، Esc يقفل النوافذ */
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && ov) { e.preventDefault(); closeOv(); return; }
+    var c = document.activeElement; if (!c || !c.classList || !c.classList.contains("cn-card")) return;
+    var cards = [].slice.call(app.querySelectorAll(".cn-card")), i = cards.indexOf(c), d = { ArrowLeft: 1, ArrowRight: -1, ArrowDown: 5, ArrowUp: -5 }[e.key];
+    if (d != null && cards[i + d]) { e.preventDefault(); cards[i + d].focus(); }
+  });
+  document.addEventListener("visibilitychange", function () { if (document.hidden && ov === "map") closeOv(); });
+
+  /* ---------- البداية ---------- */
+  var m = /^#spy=(.+)$/.exec(location.hash || "");
+  if (m) {
+    var dec = decodeSpy(m[1]);
+    document.body.classList.add("cn-spyview");
+    app.innerHTML = dec ? vSpyDevice(dec) : '<section class="screen"><div class="panel"><h2>الرابط غير صالح</h2><p class="note">اطلبوا رابطاً جديداً من شاشة اللعبة.</p></div></section>';
+    return;
+  }
+  if (S && S.phase === "over") { /* نعرض القائمة والنتيجة تبقى في السجل */ }
+  window.CN_TEST = { state: function () { return S; }, settings: function () { return st; }, act: act, autoClue: autoClue, clueError: clueError, reveal: reveal, giveClue: giveClue, endTurn: endTurn, beginTurn: beginTurn, spyCode: spyCode, decodeSpy: decodeSpy, newGame: newGame };
+  render();
+})();
