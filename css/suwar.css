@@ -263,3 +263,10 @@ body.sw-host .btn { width: auto; } body.sw-host .sw-hctl .btn { width: 100%; }
   .hchip { font-size: clamp(12px, min(1.15vw, 2.1vh), 24px); box-shadow: 2px 2px 0 var(--ink); border-width: 2px; }
 }
 @media (min-height: 521px) and (min-width: 901px) { .sw-dbl { grid-template-columns: minmax(0, 1fr); } .sw-dbl .sw-g { width: 100%; } }
+
+/* ثبات الشاشة: عرض كامل للعمود الأوسط + مساحة ثابتة للتلميحات، فما تتغير الصور ولا تنزاح لما تنفتح التلميحات */
+@media (min-height: 521px) and (min-width: 901px) {
+  .sw-center { grid-template-columns: minmax(0, 1fr); }
+  .sw-info { width: 100%; min-height: min(29vh, 250px); align-items: flex-start; align-self: stretch; }
+  .sw-info .ring { align-self: flex-start; }
+}
