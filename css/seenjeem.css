@@ -221,7 +221,7 @@ body.phone #app { height: auto; min-height: 100dvh; padding: 10px; max-width: 56
 body.phone #app { width: 100%; }
 
 /* جوال أفقي أو قصير: نصغّر الشريط العلوي وبطاقات الفرق عشان تكبر خلايا اللوحة */
-@media (max-height: 700px) and (max-width: 900px) {
+@media (max-height: 700px) and (max-width: 900px) and (orientation: landscape) {
   .topbar, .head { margin-top: 0; }
   #app { padding: 4px 8px; }
   .teams { gap: 4px; } .tc { padding: 2px 6px; } .tc .sc { font-size: 1.3em; } .tc .nm { font-size: .9em; }
@@ -262,3 +262,8 @@ kbd, .kbd { letter-spacing: 0; word-spacing: 0; }
 .tc .adj button { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--ink); background: #fff; font: 800 16px/1 var(--font); cursor: pointer; padding: 0; box-shadow: 1px 1px 0 var(--ink); }
 .tc .adj button:hover { background: var(--yellow); opacity: 1; }
 @media (max-width: 900px), (max-height: 520px) { .tc .adj button { width: 22px; height: 22px; font-size: 14px; } }
+
+/* شريط «ابدأ المباراة» الثابت: لون الصفحة (الكريمي) بدل البنفسجي القديم */
+@media (max-width: 900px) {
+  html[data-theme="sadu"] .setup-foot { background: linear-gradient(180deg, rgba(240,226,200,0), rgba(240,226,200,.97) 30%) !important; }
+}
