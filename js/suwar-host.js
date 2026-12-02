@@ -1,0 +1,619 @@
+/* «تحدي الصور» — شاشة التلفزيون + لوحة المقدّم + إدارة الألغاز.
+   فريقان يربطون بين صور اللغز ليوصلوا للإجابة، ويحجزون الإجابة من جوالاتهم، والمقدّم يحكم (من جواله أو من التلفزيون).
+   للمطورين فقط حالياً. نفس نظام الغرف والجوالات اللي في «وش الصح؟». */
+(function () {
+  "use strict";
+  var params = new URLSearchParams(location.search);
+  if (params.has("room") || params.has("join")) return; // this page is a phone (player or host)
+  var $ = function (s) { return document.querySelector(s); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var Store = {
+    get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  };
+  function devOn() { try { return localStorage.getItem("majlis_dev") === "1"; } catch (e) { return false; } }
+  if (!devOn()) {
+    $("#app").innerHTML = '<div class="sw-lock"><div class="box"><div class="lk" aria-hidden="true">🔒</div><h1>تحدي الصور</h1><p>هذي اللعبة للمطورين فقط حالياً.</p><a class="btn go big" href="index.html">→ الرئيسية</a></div></div>';
+    return;
+  }
+
+  var CATS = window.SW_CATS, LEVELS = window.SW_LEVELS, BUILTIN = window.SW_PUZZLES;
+  var TEAM_DEF = [{ name: "الصقور", color: "#ef4444", icon: "🦅" }, { name: "النخيل", color: "#10b981", icon: "🌴" }];
+  var PCOLORS = ["#ef4444", "#3b82f6", "#10b981", "#f59e0b", "#8b5cf6", "#ec4899", "#14b8a6", "#f97316", "#6366f1", "#84cc16", "#06b6d4", "#e11d48"];
+  var MODES = {
+    classic: { icon: "🎯", name: "كلاسيكي", hint: "صور اللغز كلها من البداية، وتلميحات يكشفها المقدّم" },
+    speed: { icon: "⚡", name: "تحدي سريع", hint: "وقت قصير وبدون تلميحات، وأول فريق يحجز ياخذ الفرصة" },
+    progressive: { icon: "🖼️", name: "صور تدريجية", hint: "صورة وحدة بالبداية وتنكشف الباقي، وكل ما أجبتوا مبكر نقاطكم أكثر" },
+    nohints: { icon: "🧠", name: "بلا تلميحات", hint: "اعتمدوا على ذكائكم وربطكم للصور" },
+    double: { icon: "✌️", name: "التحدي المزدوج", hint: "لغز بمجموعتين من الصور: اكتشفوا إجابتين مترابطتين" }
+  };
+  var ANS_MS = 12000, MAXH = 5;
+  var DEF = { n: 10, level: 0, sec: 30, hints: 3, sound: true, cats: [], mode: "classic", finalRound: true, pts: { first: 100, steal: 50, hint: 15 }, joinBase: "" };
+
+  /* ---------------- bank (built-in + custom) ---------------- */
+  var BK = "sw_bank_v1";
+  function loadBank() { var b = Store.get(BK, null); if (!b || typeof b !== "object") b = {}; if (!Array.isArray(b.add)) b.add = []; if (!Array.isArray(b.hide)) b.hide = []; return b; }
+  function saveBank(b) { var ok = Store.set(BK, b); if (!ok) toast("ما قدرنا نحفظ (المساحة ممتلئة؟) — جرّبوا صور أصغر"); return ok; }
+  function fixPz(p) {
+    p.alt = Array.isArray(p.alt) ? p.alt : []; p.pics = Array.isArray(p.pics) ? p.pics : [];
+    if (!Array.isArray(p.h) || p.h.length < 5) { var auto = window.SW_MAKE_HINTS(p); p.h = (p.h || []).concat(auto.slice((p.h || []).length)).slice(0, 5); }
+    return p;
+  }
+  function allPuzzles() { var b = loadBank(), over = {}; b.add.forEach(function (p) { over[p.id] = 1; }); return BUILTIN.filter(function (p) { return !over[p.id]; }).concat(b.add.map(fixPz)); }
+  function bank() { var h = {}; loadBank().hide.forEach(function (id) { h[id] = 1; }); return allPuzzles().filter(function (p) { return !h[p.id]; }); }
+  function byId(id) { var a = allPuzzles(); for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i]; return null; }
+  function catOf(id) { for (var i = 0; i < CATS.length; i++) if (CATS[i].id === id) return CATS[i]; return { id: id, name: id, icon: "❔" }; }
+  function lvlName(l) { return l === 2 ? "متوسط" : l === 3 ? "صعب" : "خبير"; }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+  /* ---------------- state ---------------- */
+  var KEY = "sw_host_v1";
+  function newCode() { return String(10000 + Math.floor(Math.random() * 90000)); }
+  function newKey() { return Math.random().toString(36).slice(2, 10); }
+  var S = Store.get(KEY, null);
+  if (!S || typeof S !== "object" || !Array.isArray(S.players)) S = null;
+  if (!S) {
+    var teams = JSON.parse(JSON.stringify(TEAM_DEF)), W = window.MAJLIS_WHO && MAJLIS_WHO();
+    if (W && W.kind === "teams" && W.names.length >= 2) { teams[0].name = W.names[0]; teams[1].name = W.names[1]; }
+    S = { code: newCode(), hostKey: newKey(), settings: JSON.parse(JSON.stringify(DEF)), teams: teams, players: [], phase: "lobby", used: [], queue: [], idx: 0, scores: [0, 0] };
+  }
+  S.settings = Object.assign({}, DEF, S.settings || {}); S.settings.pts = Object.assign({}, DEF.pts, S.settings.pts || {});
+  if (!Array.isArray(S.settings.cats)) S.settings.cats = [];
+  if (typeof S.code !== "string" || !/^\d{5}$/.test(S.code)) S.code = newCode();
+  if (!S.hostKey) S.hostKey = newKey();
+  if (!Array.isArray(S.teams) || S.teams.length !== 2) S.teams = JSON.parse(JSON.stringify(TEAM_DEF));
+  if (!Array.isArray(S.scores)) S.scores = [0, 0];
+  if (!S.stats) S.stats = freshStats();
+  if (!Array.isArray(S.used)) S.used = [];
+  if (!Array.isArray(S.queue)) S.queue = [];
+  if (!Array.isArray(S.locked)) S.locked = [];
+  if (params.get("newroom") === "1") S.code = newCode();
+  function freshStats() { return { correct: [0, 0], wrong: [0, 0], clean: [0, 0], steals: [0, 0], hints: [0, 0], skipped: 0, fast: {}, right: {} }; }
+  function save() { Store.set(KEY, S); }
+
+  var net = null, netStatus = "connecting", hosts = {}, lastSeen = {};
+  function startNet() {
+    if (net) net.close();
+    net = window.WshNet.host("sw" + S.code, { onMsg: onMsg, onLeave: onLeave, onStatus: function (st) { netStatus = st; renderStatus(); },
+      onConflict: function () { if (S.players.length) return; S.code = newCode(); save(); startNet(); render(); } });
+  }
+
+  function mode() { return S.settings.mode; }
+  function player(id) { for (var i = 0; i < S.players.length; i++) if (S.players[i].id === id) return S.players[i]; return null; }
+  function curPz() { return S.pz ? byId(S.pz) : null; }
+  function isFinalRound() { return S.settings.finalRound && S.queue.length > 1 && S.idx === S.queue.length - 1 && !S.tbr && mode() !== "double"; }
+  function hintsMax() { return (mode() === "speed" || mode() === "nohints") ? 0 : Math.min(MAXH, S.settings.hints); }
+  function secFor() { return mode() === "speed" ? Math.min(S.settings.sec, 15) : S.settings.sec; }
+  function teamMembers(t) { return S.players.filter(function (p) { return p.team === t; }); }
+  function smallestTeam() { return teamMembers(0).length <= teamMembers(1).length ? 0 : 1; }
+
+  /* ---------------- messages ---------------- */
+  function onMsg(pid, m) {
+    if (!m || typeof m !== "object") return;
+    lastSeen[pid] = Date.now();
+    if (m.t === "hello" && m.host) {
+      if (m.host !== S.hostKey) { net.send(pid, { t: "kicked" }); return; }
+      hosts[pid] = true; sendHost(pid); return;
+    }
+    if (hosts[pid]) {
+      if (m.t === "cmd") exec(String(m.a || ""), m.v, "host");
+      else sendHost(pid);
+      return;
+    }
+    var p = player(pid);
+    if (m.t === "hello") {
+      var name = String(m.name || "").replace(/\s+/g, " ").trim().slice(0, 16), av = String(m.av || "🙂").slice(0, 4), tm = +m.team === 1 ? 1 : +m.team === 0 ? 0 : -1;
+      if (!name) return;
+      if (!p) {
+        if (S.kicked && S.kicked.indexOf(pid) >= 0) { net.send(pid, { t: "kicked" }); return; }
+        var k = 2, base = name; while (S.players.some(function (x) { return x.name === name; })) name = base + " " + k++;
+        p = { id: pid, name: name, av: av, color: PCOLORS[S.players.length % PCOLORS.length], team: tm < 0 ? smallestTeam() : tm, online: true, right: 0 };
+        S.players.push(p); sfx.join(); save(); render(); broadcast();
+      } else { var was = p.online; p.online = true; p.av = av || p.av; if (tm >= 0 && S.phase === "lobby") p.team = tm; if (!was) { render(); broadcast(); } }
+      sendTo(p); return;
+    }
+    if (!p) { net.send(pid, { t: "who" }); return; }
+    if (!p.online) { p.online = true; render(); }
+    if (m.t === "ping") { sendTo(p); return; }
+    if (m.t === "team" && (+m.team === 0 || +m.team === 1)) { p.team = +m.team; save(); render(); broadcast(); return; }
+    if (m.t === "buzz") { buzz(p.team, p); return; }
+  }
+  function onLeave(pid) { var p = player(pid); if (p) { p.online = false; render(); } delete hosts[pid]; }
+  setInterval(function () {
+    var now = Date.now(), ch = false;
+    S.players.forEach(function (p) { if (p.online && now - (lastSeen[p.id] || 0) > 15000) { p.online = false; ch = true; } });
+    if (ch) render();
+  }, 5000);
+
+  /* ---------------- views sent to phones ---------------- */
+  function timeLeft() { if (!S.timer) return 0; return S.paused ? S.timer.left : Math.max(0, S.timer.endsAt - Date.now()); }
+  function setTimer(sec) { S.timer = { endsAt: Date.now() + sec * 1000, total: sec * 1000, left: sec * 1000 }; }
+  function canBuzzTeam(t) { return S.phase === "play" && !S.paused && ((S.st === "think" && S.locked.indexOf(t) < 0) || (S.st === "steal" && S.stealTeam === t)); }
+  function baseView() {
+    return { phase: S.phase, st: S.st || "", code: S.code, paused: !!S.paused, idx: S.idx, total: S.queue.length, scores: S.scores.slice(),
+      teams: S.teams.map(function (t) { return { name: t.name, color: t.color, icon: t.icon }; }), left: timeLeft(), tot: S.timer ? S.timer.total : 0,
+      buzz: S.buzz ? { name: S.buzz.name, team: S.buzz.team } : null, steal: S.st === "steal" ? S.stealTeam : -1, locked: S.locked.slice(), result: S.result || null, mode: mode(), final: isFinalRound() };
+  }
+  function viewFor(p) {
+    var v = baseView(); v.t = "state"; v.me = { name: p.name, av: p.av, team: p.team }; v.can = canBuzzTeam(p.team);
+    if (S.phase === "lobby") v.players = S.players.length;
+    return v;
+  }
+  function hostView() {
+    var v = baseView(), pz = curPz(); v.t = "hstate"; v.hints = S.hints || 0; v.maxHints = hintsMax(); v.picsShown = S.picsShown || 0; v.tbr = S.tbr || 0;
+    v.pts = { first: ptsNow("first"), steal: ptsNow("steal") };
+    if (pz) v.pz = { pics: pz.pics, dbl: pz.dbl || null, a: pz.a, alt: pz.alt, r: pz.r, x: pz.x, h: pz.h, cat: catOf(pz.c).icon + " " + catOf(pz.c).name, l: pz.l };
+    v.members = [teamMembers(0).length, teamMembers(1).length];
+    return v;
+  }
+  function sendTo(p) { if (net && p) net.send(p.id, viewFor(p)); }
+  function sendHost(pid) { if (net) net.send(pid, hostView()); }
+  function broadcast() { S.players.forEach(sendTo); Object.keys(hosts).forEach(sendHost); }
+  setInterval(function () { if (S.phase === "play") broadcast(); }, 4000);
+
+  /* ---------------- game flow ---------------- */
+  function pool() {
+    var cats = S.settings.cats, lv = S.settings.level, dbl = mode() === "double";
+    return bank().filter(function (p) { return (!!p.dbl) === dbl && (!cats.length || cats.indexOf(p.c) >= 0) && (!lv || dbl || p.l === lv); });
+  }
+  function buildQueue() {
+    var n = S.settings.n, all = pool(), fresh = all.filter(function (p) { return S.used.indexOf(p.id) < 0; });
+    if (fresh.length < n) { S.used = S.used.filter(function (id) { return !all.some(function (p) { return p.id === id; }); }); fresh = all.slice(); }
+    var pick = [];
+    if (!S.settings.level && mode() !== "double") {
+      // مختلط: يبدأ سهل ويصعب تدريجياً (٤٠٪ متوسط، ٤٠٪ صعب، ٢٠٪ خبير)
+      var want = { 2: Math.round(n * .4), 3: Math.round(n * .4), 4: 0 }; want[4] = Math.max(0, n - want[2] - want[3]);
+      [4, 3, 2].forEach(function (l) { var f = shuffle(fresh.filter(function (p) { return p.l === l; })); pick = pick.concat(f.slice(0, want[l])); });
+      if (pick.length < n) { var left = shuffle(fresh.filter(function (p) { return pick.indexOf(p) < 0; })); pick = pick.concat(left.slice(0, n - pick.length)); }
+      pick.sort(function (a, b) { return a.l - b.l || Math.random() - .5; });
+    } else pick = shuffle(fresh).slice(0, n);
+    if (S.settings.finalRound && mode() !== "double" && pick.length > 2) { // آخر لغز: الأصعب
+      var hard = pick.slice().sort(function (a, b) { return b.l - a.l; })[0];
+      if (hard && hard !== pick[pick.length - 1]) { pick.splice(pick.indexOf(hard), 1); pick.push(hard); }
+    }
+    return pick.map(function (p) { return p.id; });
+  }
+  function startGame(manual) {
+    if (!manual && S.players.length < 2) { toast("يلزم لاعبان على الأقل — أو اختاروا «بدون جوالات»"); return; }
+    var q = buildQueue(); if (!q.length) { toast("ما فيه ألغاز بهالإعدادات — غيّروا الفئات أو المستوى"); return; }
+    S.queue = q; S.idx = 0; S.scores = [0, 0]; S.stats = freshStats(); S.log = []; S.tie = null; S.tbr = 0; S.gameUid = Date.now(); S.phase = "play"; S.paused = false;
+    S.players.forEach(function (p) { p.right = 0; });
+    sfx.start(); loadPuzzle();
+  }
+  function loadPuzzle() {
+    var id = S.queue[S.idx], pz = byId(id);
+    if (!pz) { next(); return; }
+    S.pz = id; S.st = "think"; S.hints = 0; S.buzz = null; S.locked = []; S.stealTeam = -1; S.result = null; S.paused = false; S.openAt = Date.now();
+    S.picsShown = mode() === "progressive" ? 1 : pz.pics.length;
+    if (S.used.indexOf(id) < 0) S.used.push(id);
+    setTimer(secFor()); sfx.whoosh(); save(); render(); broadcast();
+  }
+  function ptsNow(how) {
+    var P = S.settings.pts, pz = curPz(), base;
+    if (how === "steal") base = P.steal;
+    else {
+      base = Math.max(Math.round(P.first * .25), P.first - (S.hints || 0) * P.hint);
+      if (mode() === "progressive" && pz) { var n = pz.pics.length; base = Math.round(base * (n > 1 ? 1 - .5 * ((S.picsShown || 1) - 1) / (n - 1) : 1)); }
+    }
+    if (isFinalRound()) base *= 2;
+    return Math.max(5, Math.round(base / 5) * 5);
+  }
+  function buzz(team, p) {
+    if (!canBuzzTeam(team)) return false;
+    S.buzzFrom = S.st; S.thinkLeft = timeLeft();
+    S.buzz = { pid: p ? p.id : "", team: team, name: p ? p.name : "فريق " + S.teams[team].name };
+    S.st = "buzzed"; setTimer(ANS_MS / 1000);
+    if (p) { var ms = Date.now() - (S.openAt || Date.now()); if (!S.stats.fast[p.name] || ms < S.stats.fast[p.name]) S.stats.fast[p.name] = ms; }
+    sfx.buzz(); save(); render(); broadcast(); return true;
+  }
+  function accept(team) {
+    if (S.phase !== "play" || (S.st === "reveal" && S.result && S.result.ok)) return; // بعد الكشف: يُسمح بالمنح اليدوي إذا ما أحد أخذ النقاط
+    if (team == null) team = S.buzz ? S.buzz.team : -1; if (team < 0) { toast("اختاروا الفريق اللي يستحق النقطة"); return; }
+    var how = (S.buzz ? S.buzzFrom : S.st) === "steal" || (S.stealTeam >= 0 && S.stealTeam === team && S.st === "steal") ? "steal" : "first";
+    var pts = ptsNow(how); S.scores[team] += pts; S.stats.correct[team]++;
+    if (how === "steal") S.stats.steals[team]++; else if (!S.hints) S.stats.clean[team]++;
+    S.stats.hints[team] += S.hints || 0;
+    if (S.buzz && S.buzz.pid) { var p = player(S.buzz.pid); if (p) { p.right = (p.right || 0) + 1; S.stats.right[p.name] = (S.stats.right[p.name] || 0) + 1; } }
+    S.result = { ok: true, team: team, pts: pts, how: how }; S.log.push({ id: S.pz, team: team, pts: pts, how: how, hints: S.hints || 0 });
+    S.st = "reveal"; S.timer = null; S.buzz = null; sfx.truth(); confetti(false); save(); render(); broadcast();
+  }
+  function reject() {
+    if (S.st !== "buzzed" || !S.buzz) return;
+    var t = S.buzz.team, from = S.buzzFrom; S.stats.wrong[t]++; S.locked.push(t); S.buzz = null; sfx.wrong();
+    if (from === "steal" || S.locked.length >= 2) { revealNow(); return; }
+    giveSteal(1 - t, true);
+  }
+  function giveSteal(team, silent) {
+    S.stealTeam = team; S.st = "steal"; S.buzz = null; if (S.locked.indexOf(1 - team) < 0) S.locked.push(1 - team);
+    setTimer(Math.min(secFor(), 20)); if (!silent) sfx.pop(); save(); render(); broadcast();
+  }
+  function reopen() {
+    if (S.st !== "buzzed") return;
+    S.st = S.buzzFrom || "think"; S.buzz = null; S.timer = { endsAt: Date.now() + (S.thinkLeft || 10000), total: S.timer ? Math.max(S.timer.total, S.thinkLeft || 10000) : (S.thinkLeft || 10000), left: S.thinkLeft || 10000 };
+    sfx.pop(); save(); render(); broadcast();
+  }
+  function revealNow() { if (S.st === "reveal") return; S.result = S.result && S.result.ok ? S.result : { ok: false }; S.st = "reveal"; S.timer = null; S.buzz = null; save(); render(); broadcast(); }
+  function skip() { S.stats.skipped++; next(); }
+  function redo() {
+    var r = S.result; if (r && r.ok) { S.scores[r.team] = Math.max(0, S.scores[r.team] - r.pts); S.stats.correct[r.team] = Math.max(0, S.stats.correct[r.team] - 1); if (r.how === "steal") S.stats.steals[r.team] = Math.max(0, S.stats.steals[r.team] - 1); S.log.pop(); }
+    loadPuzzle(); toast("أُعيد اللغز من البداية");
+  }
+  function next() {
+    S.idx++; if (S.idx >= S.queue.length) { finish(); return; }
+    loadPuzzle();
+  }
+  function hint() {
+    if (S.phase !== "play" || S.st === "reveal" || (S.hints || 0) >= hintsMax()) { if (hintsMax() === 0) toast("التلميحات مقفلة في هذا الوضع"); return; }
+    S.hints = (S.hints || 0) + 1; sfx.pop(); save(); render(); broadcast();
+  }
+  function nextPic() { var pz = curPz(); if (pz && S.st !== "reveal" && S.picsShown < pz.pics.length) { S.picsShown++; sfx.whoosh(); save(); render(); broadcast(); } }
+  function adjust(t, d) { S.scores[t] = Math.max(0, S.scores[t] + d); save(); render(); broadcast(); }
+  function togglePause() {
+    if (!S.timer) { S.paused = !S.paused; save(); render(); broadcast(); return; }
+    if (S.paused) { S.paused = false; S.timer.endsAt = Date.now() + S.timer.left; } else { S.timer.left = Math.max(0, S.timer.endsAt - Date.now()); S.paused = true; }
+    save(); render(); broadcast();
+  }
+
+  /* ---------------- end of game ---------------- */
+  function leaders() { var top = Math.max(S.scores[0], S.scores[1]); return top > 0 ? [0, 1].filter(function (i) { return S.scores[i] === top; }) : []; }
+  function finish() {
+    S.phase = "final"; S.st = "end"; S.timer = null; S.paused = false; S.pz = null; S.buzz = null;
+    recordHonor(); save(); render(); broadcast(); if (!(leaders().length > 1)) { sfx.win(); confetti(true); }
+  }
+  function recordHonor() {
+    var H = window.MAJLIS_HONOR; if (!H) return;
+    var st = S.stats, rows = S.teams.map(function (t, i) { return { name: t.name, clean: st.clean[i], steals: st.steals[i] }; });
+    var a1 = H.top(rows, function (x) { return x.name; }, function (x) { return x.clean; }, 0), a2 = H.top(rows, function (x) { return x.name; }, function (x) { return x.steals; }, 0);
+    var fast = H.top(Object.keys(st.fast).map(function (n) { return { name: n, ms: st.fast[n] }; }), function (x) { return x.name; }, function (x) { return x.ms; }, null, true);
+    var star = H.top(Object.keys(st.right).map(function (n) { return { name: n, c: st.right[n] }; }), function (x) { return x.name; }, function (x) { return x.c; }, 0);
+    var aw = [a1 && { icon: "🧠", title: "ألمع فريق", who: a1.who, note: a1.v + " من أول محاولة" }, a2 && { icon: "🥷", title: "سرّاق الإجابات", who: a2.who, note: a2.v + " سرقة" }, fast && { icon: "⚡", title: "أسرع حجز", who: fast.who, note: (fast.v / 1000).toFixed(1) + " ث" }, star && { icon: "🌟", title: "نجم اللعبة", who: star.who, note: star.v + " إجابة" }].filter(Boolean);
+    S.awardsCache = aw;
+    H.record({ game: "sw", uid: "sw" + S.gameUid, winner: S.tie && S.tie.win != null ? S.teams[S.tie.win].name : null, standings: S.teams.map(function (t, i) { return { name: t.name, score: S.scores[i] }; }), awards: aw });
+  }
+  function tieRound() {
+    if ((S.tbr || 0) >= 3) return;
+    var fresh = bank().filter(function (p) { return !p.dbl && S.used.indexOf(p.id) < 0; }), hard = shuffle(fresh.filter(function (p) { return p.l === 4; }));
+    var pz = (hard.length ? hard : shuffle(fresh))[0] || shuffle(bank().filter(function (p) { return !p.dbl; }))[0];
+    if (!pz) { toast("ما فيه ألغاز للحسم"); return; }
+    S.tbr = (S.tbr || 0) + 1; S.queue.push(pz.id); S.idx = S.queue.length - 1; S.phase = "play"; S.tie = null; loadPuzzle(); toast("⚔️ لغز الحسم!");
+  }
+  function tieStat() {
+    var st = S.stats, L = leaders(), items = L.map(function (i) { return { i: i, name: S.teams[i].name, clean: st.clean[i], correct: st.correct[i] }; });
+    var d = MAJLIS_TIE.decide(items, function (x) { return x.name; }, [{ label: "أكثر إجابات من أول محاولة بدون تلميحات", get: function (x) { return x.clean; } }, { label: "أكثر إجابات صحيحة", get: function (x) { return x.correct; } }]);
+    S.tie = { note: d.note, win: d.winner ? d.winner.i : null }; recordHonor(); save(); render(); broadcast(); if (d.winner) { sfx.win(); confetti(true); }
+  }
+
+  /* ---------------- commands (TV buttons and host phone) ---------------- */
+  function exec(a, v, from) {
+    switch (a) {
+      case "start": startGame(false); break;
+      case "start-manual": startGame(true); break;
+      case "pause": if (S.phase === "play") togglePause(); break;
+      case "hint": hint(); break;
+      case "pic": nextPic(); break;
+      case "accept": accept(v == null || v === "" ? null : +v); break;
+      case "reject": reject(); break;
+      case "steal": if (S.st === "buzzed") { var t = S.buzz.team; S.locked.push(t); S.buzz = null; giveSteal(1 - t); } else if (S.st === "think") giveSteal(+v >= 0 ? +v : 0); break;
+      case "reopen": reopen(); break;
+      case "reveal": if (S.phase === "play") revealNow(); break;
+      case "skip": if (S.phase === "play") skip(); break;
+      case "redo": if (S.phase === "play") redo(); break;
+      case "next": if (S.phase === "play" && S.st === "reveal") next(); break;
+      case "adj": adjust(+String(v).split(":")[0], +String(v).split(":")[1] || 0); break;
+      case "award": if (S.phase === "play" && !(S.result && S.result.ok)) accept(+v); break;
+      case "buzzm": buzz(+v, null); break;
+      case "again": S.phase = "lobby"; S.timer = null; save(); startGame(S.players.length < 2); break;
+      case "end": finish(); break;
+      case "tie-round": tieRound(); break;
+      case "tie-stat": tieStat(); break;
+      case "tie-share": S.tie = { note: "🤝 تعادل — الفوز مشترك", win: null }; recordHonor(); save(); render(); broadcast(); break;
+    }
+  }
+  function tick() {
+    if (S.phase !== "play" || S.paused || !S.timer) return;
+    var left = timeLeft();
+    if (mode() === "progressive" && S.st === "think") {
+      var pz = curPz(), n = pz ? pz.pics.length : 1, el = S.timer.total - left, sh = Math.min(n, 1 + Math.floor(el / (S.timer.total / n)));
+      if (sh > S.picsShown) { S.picsShown = sh; sfx.whoosh(); save(); render(); broadcast(); return; }
+    }
+    if (left <= 0) {
+      if (S.st === "buzzed") { reject(); return; }
+      if (S.st === "think" || S.st === "steal") { toast("⏰ انتهى الوقت"); sfx.wrong(); revealNow(); return; }
+    }
+    var ring = $("#ring"); if (ring) { ring.style.setProperty("--p", (left / (S.timer.total || 1)).toFixed(4)); ring.classList.toggle("hot", left < 6000); var b = ring.querySelector("b"); if (b) b.textContent = Math.ceil(left / 1000); }
+    if (left < 6000 && left > 0 && Math.ceil(left / 1000) !== tick.last) { tick.last = Math.ceil(left / 1000); sfx.tick(); }
+  }
+
+  /* ---------------- TV rendering ---------------- */
+  function joinBase() { return (S.settings.joinBase || "").trim() || (location.origin + location.pathname); }
+  function extra() { var l = params.get("local"), ps = params.get("ps"); return (ps ? "&ps=" + encodeURIComponent(ps) : "") + (l ? "&local=1" : ""); }
+  function joinUrl() { return joinBase() + "?room=" + S.code + extra(); }
+  function hostUrl() { return joinBase() + "?room=" + S.code + "&host=" + S.hostKey + extra(); }
+  function qrSvg(text) { try { var q = window.qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) { return ""; } }
+  function statusText() {
+    return { online: "🟢 الغرفة جاهزة", connecting: "🟡 جاري تجهيز الغرفة… (تأكد أن التلفزيون متصل بالإنترنت)", reconnecting: "🟡 إعادة الاتصال…", offline: "🔴 لا يوجد إنترنت — جاري المحاولة", taken: "🟡 الرمز مستخدم، جاري المحاولة…", local: "🟢 وضع النوافذ المحلية", unsupported: "🔴 المتصفح لا يدعم الاتصال", error: "🔴 تعذّر تجهيز الغرفة" }[netStatus] || "";
+  }
+  function renderStatus() { var el = $("#net"); if (el) el.textContent = statusText(); }
+  function picHtml(p, i, cap, hidden) {
+    if (hidden) return '<div class="sw-pic hid" style="--i:' + i + '"><span class="e">❔</span></div>';
+    var inner = p.img ? '<img src="' + esc(p.img) + '" alt="' + esc(p.d || "") + '">' : '<span class="e">' + esc(p.e) + "</span>";
+    return '<div class="sw-pic" style="--i:' + i + '">' + inner + (cap && p.d ? "<small>" + esc(p.d) + "</small>" : "") + "</div>";
+  }
+  function rowHtml(pics, shown, cap, mark) {
+    var h = pics.map(function (p, i) { return (i ? '<span class="sw-op">+</span>' : "") + picHtml(p, i, cap, i >= shown); }).join("");
+    return '<div class="sw-row n' + (pics.length + 1) + '">' + h + '<span class="sw-op eq">=</span><div class="sw-pic q' + (mark ? " ok" : "") + '"><span class="e">' + (mark ? "✔" : "؟") + "</span></div></div>";
+  }
+  function teamCard(i) {
+    var t = S.teams[i], buzzed = S.buzz && S.buzz.team === i, steal = S.st === "steal" && S.stealTeam === i, locked = S.locked.indexOf(i) >= 0 && S.st !== "reveal";
+    var won = S.result && S.result.ok && S.result.team === i;
+    return '<div class="sw-team' + (buzzed ? " buzz" : "") + (steal ? " steal" : "") + (locked && !buzzed ? " locked" : "") + (won ? " won" : "") + '" style="--c:' + t.color + '"><span class="ti">' + t.icon + '</span><b class="tn">' + esc(t.name) + '</b><div class="ts">' + S.scores[i] + '</div><small>' + teamMembers(i).length + " لاعبين</small>" +
+      (buzzed ? '<span class="tag">🔔 حجز</span>' : steal ? '<span class="tag">🎯 فرصة السرقة</span>' : locked ? '<span class="tag off">❌ أخطأ</span>' : "") + "</div>";
+  }
+  function topbar() {
+    var pz = curPz(), c = pz ? catOf(pz.c) : null;
+    return '<header class="bar"><div class="bar-r"><span class="logo-s">تحدي الصور</span>' +
+      (S.phase === "play" ? '<span class="pill">اللغز <b>' + (S.idx + 1) + "</b> من " + S.queue.length + "</span>" + (c ? '<span class="pill">' + c.icon + " " + esc(c.name) + "</span>" : "") + (pz ? '<span class="pill">' + lvlName(pz.l) + "</span>" : "") +
+        (S.tbr ? '<span class="pill hot">⚔️ لغز الحسم</span>' : isFinalRound() ? '<span class="pill hot">🔥 الجولة النهائية · نقاط ×٢</span>' : "") + '<span class="pill">' + MODES[mode()].icon + " " + MODES[mode()].name + "</span>" : "") +
+      '</div><div class="bar-l"><span class="pill code" title="رمز الغرفة">🔑 ' + S.code + "</span>" +
+      '<button class="btn sm" data-a="sound" aria-label="الصوت" aria-pressed="' + (S.settings.sound ? "true" : "false") + '">' + (S.settings.sound ? "🔊" : "🔇") + '</button><button class="btn sm" data-a="fs" aria-label="ملء الشاشة">⛶</button></div></header>';
+  }
+  function vLobby() {
+    var url = joinUrl(), n = S.players.length;
+    var pl = [0, 1].map(function (t) {
+      var T = S.teams[t], ms = teamMembers(t);
+      return '<div class="sw-lt" style="--c:' + T.color + '"><div class="lh"><span>' + T.icon + '</span><input class="tname" data-tname="' + t + '" maxlength="16" value="' + esc(T.name) + '" aria-label="اسم الفريق ' + (t + 1) + '"><b class="cnt">' + ms.length + "</b></div>" +
+        '<div class="pgrid">' + (ms.length ? ms.map(function (p) { return '<div class="pcard" style="--c:' + p.color + '"><span class="pav">' + esc(p.av) + "</span><b>" + esc(p.name) + '</b><button class="tchip" data-a="swap" data-id="' + esc(p.id) + '" style="--t:' + S.teams[1 - t].color + '" title="نقله للفريق الثاني">↔</button>' + (p.online ? "" : '<small class="offl">غير متصل</small>') + '<button class="kick" data-a="kick" data-id="' + esc(p.id) + '" aria-label="إزالة">✕</button></div>'; }).join("") : '<p class="empty">بانتظار اللاعبين 📱</p>') + "</div></div>";
+    }).join("");
+    var st = S.settings, cats = st.cats.length ? st.cats.length + " مجالات" : "كل المجالات";
+    return '<section class="lobby sw-lobby"><div class="join"><h1 class="title">تحدي <em>الصور</em></h1><p class="sub">اربطوا بين الصور… واحجزوا الإجابة قبل الفريق الثاني!</p>' +
+      '<div class="qr">' + qrSvg(url) + '</div><p class="howjoin">امسح الرمز بكاميرا الجوال، أو افتح الرابط واكتب الرمز</p><div class="codebig">' + S.code.split("").map(function (c) { return "<i>" + c + "</i>"; }).join("") + '</div><p class="url" dir="ltr">' + esc(url) + '</p><p class="net" id="net">' + statusText() + "</p></div>" +
+      '<div class="side"><div class="modes">' + Object.keys(MODES).map(function (k) { return '<button class="mode' + (st.mode === k ? " on" : "") + '" data-a="mode" data-v="' + k + '"><span>' + MODES[k].icon + "</span><b>" + MODES[k].name + "</b><small>" + MODES[k].hint + "</small></button>"; }).join("") + "</div>" +
+      '<div class="sw-teams2">' + pl + "</div>" +
+      '<div class="lfoot"><span class="summary">' + MODES[st.mode].name + " · " + st.n + " ألغاز · " + (st.level ? lvlName(st.level) : "صعوبة تدريجية") + " · " + cats + " · " + st.sec + " ث · تلميحات " + (st.mode === "speed" || st.mode === "nohints" ? "٠" : st.hints) + "</span>" +
+      '<div class="row"><button class="btn" data-a="settings">⚙️ الإعدادات</button><button class="btn" data-a="bank">🗂 إدارة الألغاز</button><button class="btn" data-a="hostlink">📱 لوحة المقدّم</button><button class="btn" data-a="howto">❓ طريقة اللعب</button><button class="btn go big" data-a="start"' + (n < 2 ? " disabled" : "") + '>ابدأ اللعب ▶</button><button class="btn sm ghost" data-a="start-manual">▶ بدون جوالات (حجز يدوي)</button></div></div></div></section>';
+  }
+  function vPlay() {
+    var pz = curPz(); if (!pz) return '<section class="stage"><p class="kicker">…</p></section>';
+    var rev = S.st === "reveal", prog = mode() === "progressive", shown = prog && !rev ? S.picsShown : 999, left = timeLeft(), tot = S.timer ? S.timer.total : 1;
+    var puz;
+    if (pz.dbl) puz = '<div class="sw-dbl">' + pz.dbl.map(function (g, gi) { return '<div class="sw-g">' + rowHtml(g.pics, shown, rev, rev) + (rev ? '<div class="sw-gans">' + esc(g.a) + "</div>" : "") + "</div>"; }).join("") + "</div>";
+    else puz = rowHtml(pz.pics, shown, rev, rev);
+    var info = "";
+    if (rev) {
+      var r = S.result, who = r && r.ok ? "🎉 " + esc(S.teams[r.team].name) + " +" + r.pts + (r.how === "steal" ? " (سرقة)" : "") : "ما أحد جاوب 🤷";
+      info = '<div class="sw-reveal"><div class="sw-answer">' + esc(pz.a) + '</div><p class="sw-rel">🔗 ' + esc(pz.r || "") + "</p><p class=\"sw-x\">" + esc(pz.x || "") + '</p><div class="sw-res ' + (r && r.ok ? "ok" : "no") + '">' + who + "</div></div>";
+    } else {
+      var hs = (pz.h || []).slice(0, S.hints || 0);
+      var ring = '<div class="ring" id="ring" style="--p:' + (left / tot).toFixed(4) + '"><b>' + Math.ceil(left / 1000) + "</b></div>";
+      var mid;
+      if (S.st === "buzzed" && S.buzz) mid = '<div class="sw-banner" style="--c:' + S.teams[S.buzz.team].color + '"><span class="bell">🔔</span><div><b>' + esc(S.buzz.name) + '</b><small>من فريق ' + esc(S.teams[S.buzz.team].name) + ' حجز الإجابة — قولوها بصوت عالٍ!</small></div></div>';
+      else if (S.st === "steal") mid = '<div class="sw-banner steal" style="--c:' + S.teams[S.stealTeam].color + '"><span class="bell">🎯</span><div><b>فرصة السرقة لفريق ' + esc(S.teams[S.stealTeam].name) + '</b><small>الإجابة بنصف النقاط — احجزوها!</small></div></div>';
+      else mid = '<p class="kicker sw-k">ناقشوا مع فريقكم ثم احجزوا الإجابة من جوالكم 📱' + (prog ? " · الصور تنكشف مع الوقت" : "") + "</p>";
+      info = '<div class="sw-info">' + ring + '<div class="sw-mid">' + mid + '<div class="sw-hints">' + hs.map(function (h, i) { return '<span class="hchip" style="--i:' + i + '">💡 ' + (i + 1) + " · " + esc(h) + "</span>"; }).join("") + "</div></div></div>";
+    }
+    var seg = ""; for (var i = 0; i < S.queue.length; i++) seg += '<i class="' + (i < S.idx || (i === S.idx && rev) ? "done" : i === S.idx ? "cur" : "") + '"></i>';
+    return '<section class="sw-play"><div class="sw-grid">' + teamCard(0) + '<div class="sw-center">' + puz + info + "</div>" + teamCard(1) + '</div><div class="sw-prog" aria-label="تقدم الجولة">' + seg + "</div></section>";
+  }
+  function vFinal() {
+    var L = leaders(), tied = L.length > 1, tie = S.tie, win = tie && tie.win != null ? tie.win : (L.length === 1 ? L[0] : -1);
+    var st = S.stats, solved = st.correct[0] + st.correct[1];
+    var row = function (i) { var T = S.teams[i]; return '<div class="sw-rk' + (win === i ? " first" : "") + '" style="--c:' + T.color + '"><span class="ti">' + T.icon + "</span><b>" + esc(T.name) + '</b><em>' + S.scores[i] + '</em><small>✔ ' + st.correct[i] + " · ✘ " + st.wrong[i] + "</small></div>"; };
+    var order = S.scores[0] >= S.scores[1] ? [0, 1] : [1, 0];
+    var title = win >= 0 ? "🏆 الفريق الفائز: " + esc(S.teams[win].name) : tied && !tie ? "⚔️ تعادل!" : tie ? "🤝 فوز مشترك" : "لا أحد سجل نقاطاً";
+    var tieHtml = tied && !tie ? MAJLIS_TIE.panel({ names: L.map(function (i) { return S.teams[i].name; }), attr: "data-a", round: (S.tbr || 0) < 3, roundLabel: "لغز حسم", stat: "أكثر إجابات من أول محاولة", cls: { go: "btn go big", ghost: "btn" } }) : tie ? MAJLIS_TIE.note(tie.note) : "";
+    var aw = window.MAJLIS_HONOR && !(tied && !tie) ? MAJLIS_HONOR.awardsHTML(S.awardsCache || [], false) : "";
+    return '<section class="stage final sw-final"><h2 class="stitle">' + title + "</h2>" + tieHtml + '<div class="sw-rks">' + order.map(row).join("") + '</div><p class="sw-sum">حُلّ <b>' + solved + "</b> من " + S.queue.length + " لغز · " + (S.stats.skipped ? "تجاوزتم " + S.stats.skipped + " · " : "") + "عدد ما حلّه كل فريق بالأعلى</p>" + aw +
+      '<div class="row"><button class="btn go big" data-a="again">🔁 لعبة جديدة بنفس اللاعبين</button><button class="btn" data-a="lobby">⚙️ الإعدادات واللاعبين</button></div></section>';
+  }
+  function hostbar() {
+    if (S.phase !== "play") return "";
+    var st = S.st, b = [], B = function (a, label, cls, ex) { b.push('<button class="btn sm ' + (cls || "") + '" data-a="' + a + '"' + (ex || "") + ">" + label + "</button>"); };
+    B("pause", S.paused ? "▶ استئناف" : "⏸ إيقاف");
+    if (st === "think" || st === "steal") {
+      if (hintsMax() > 0) B("hint", "💡 تلميح (" + (S.hints || 0) + "/" + hintsMax() + ")", "", (S.hints || 0) >= hintsMax() ? " disabled" : "");
+      if (mode() === "progressive") B("pic", "🖼 الصورة التالية");
+      b.push('<button class="btn sm" data-peek="1">👁 الإجابة (اضغط مطولاً)</button>');
+      [0, 1].forEach(function (t) { if (canBuzzTeam(t)) B("buzzm", "🔔 " + esc(S.teams[t].name), "tm", ' data-v="' + t + '" style="--c:' + S.teams[t].color + '"'); });
+      B("reveal", "🏳️ اكشف الإجابة"); B("skip", "⏭ تجاوز");
+    } else if (st === "buzzed") {
+      B("accept", "✔ صحيحة", "go"); B("reject", "✘ خاطئة", "bad"); B("steal", "🎯 فرصة سرقة"); B("reopen", "🔓 إعادة فتح الحجز");
+      if (hintsMax() > 0) B("hint", "💡 تلميح", "", (S.hints || 0) >= hintsMax() ? " disabled" : "");
+      b.push('<button class="btn sm" data-peek="1">👁 الإجابة (اضغط مطولاً)</button>');
+    } else if (st === "reveal") {
+      B("next", S.idx + 1 >= S.queue.length ? "🏁 النتيجة النهائية" : "➡ اللغز التالي", "go");
+      if (!(S.result && S.result.ok)) [0, 1].forEach(function (t) { B("award", "منح لـ " + esc(S.teams[t].name), "tm", ' data-v="' + t + '" style="--c:' + S.teams[t].color + '"'); });
+      B("redo", "🔁 إعادة اللغز");
+    }
+    B("pts", "± نقاط"); B("hostlink", "📱 المقدّم"); B("end", "✕ إنهاء", "bad");
+    return '<footer class="hostbar">' + b.join("") + "</footer>";
+  }
+
+  /* ---------------- modals ---------------- */
+  var modal = null, ed = null, bankF = { cat: "", lvl: 0, q: "" };
+  function chip(a, v, on, label) { return '<button class="chip" data-a="' + a + '" data-v="' + v + '" aria-pressed="' + on + '">' + label + "</button>"; }
+  function vModal() {
+    if (!modal) return "";
+    var st = S.settings, inner = "";
+    if (modal === "settings") {
+      inner = '<h2>⚙️ إعدادات اللعبة</h2><div class="sgrid">' +
+        '<div class="field wide"><span class="label">المجالات <small>(بدون اختيار = عشوائي من الكل)</small></span><div class="chips">' + CATS.map(function (c) { return chip("cat", c.id, st.cats.indexOf(c.id) >= 0, c.icon + " " + c.name); }).join("") + '<button class="chip ghost" data-a="cats-none">كل المجالات 🎲</button></div></div>' +
+        '<div class="field"><span class="label">عدد الألغاز</span><div class="chips">' + [5, 10, 15, 20].map(function (n) { return chip("n", n, st.n === n, n); }).join("") + "</div></div>" +
+        '<div class="field"><span class="label">مستوى الصعوبة</span><div class="chips">' + chip("level", 0, !st.level, "مختلط (يصعب تدريجياً)") + LEVELS.map(function (l) { return chip("level", l.id, st.level === l.id, l.name + " (" + l.pics + " صور)"); }).join("") + "</div></div>" +
+        '<div class="field"><span class="label">مدة الإجابة</span><div class="chips">' + [15, 30, 45, 60].map(function (n) { return chip("sec", n, st.sec === n, n + " ث"); }).join("") + "</div></div>" +
+        '<div class="field"><span class="label">عدد التلميحات لكل لغز</span><div class="chips">' + [0, 1, 2, 3, 4, 5].map(function (n) { return chip("hints", n, st.hints === n, n); }).join("") + "</div></div>" +
+        '<div class="field wide"><span class="label">نمط اللعب</span><div class="chips">' + Object.keys(MODES).map(function (k) { return chip("mode", k, st.mode === k, MODES[k].icon + " " + MODES[k].name); }).join("") + "</div></div>" +
+        '<div class="field"><span class="label">إجابة صحيحة من أول محاولة</span><div class="chips">' + [50, 100, 150, 200].map(function (n) { return chip("p-first", n, st.pts.first === n, n); }).join("") + "</div></div>" +
+        '<div class="field"><span class="label">نقاط سرقة الإجابة</span><div class="chips">' + [25, 50, 75, 100].map(function (n) { return chip("p-steal", n, st.pts.steal === n, n); }).join("") + "</div></div>" +
+        '<div class="field"><span class="label">خصم كل تلميح</span><div class="chips">' + [5, 10, 15, 25].map(function (n) { return chip("p-hint", n, st.pts.hint === n, n); }).join("") + "</div></div>" +
+        '<div class="field"><span class="label">خيارات</span><div class="chips">' + chip("sound", st.sound ? 0 : 1, st.sound, "🔊 الأصوات والمؤثرات") + chip("final", st.finalRound ? 0 : 1, st.finalRound, "🔥 الجولة النهائية ×٢") + "</div></div>" +
+        '<div class="field wide"><span class="label">رابط الدخول للجوالات <small>(اتركه فارغاً للتلقائي)</small></span><input id="join-base" value="' + esc(st.joinBase) + '" placeholder="' + esc(location.origin + location.pathname) + '"></div></div>' +
+        '<div class="row"><button class="btn go" data-a="close">تم ✓</button></div>';
+    } else if (modal === "howto") {
+      inner = '<h2>❓ طريقة اللعب</h2><div class="howto"><h3>الفكرة</h3><p>كل لغز فيه صور، وكل صورة تمثّل جزءاً من المعنى. اربطوا بين الصور كلها لتطلع إجابة وحدة: مثل، اسم، مدينة، أكلة…</p>' +
+        "<h3>الحجز</h3><ol><li>تناقشون مع فريقكم.</li><li>أول لاعب يضغط «احجز الإجابة» من جواله يحجز لفريقه، وتتوقف أزرار الكل.</li><li>يقول الإجابة بصوت عالٍ، والمقدّم يحكم بصح أو خطأ.</li><li>الغلط يعطي الفريق الثاني فرصة سرقة بنصف النقاط.</li></ol>" +
+        "<h3>النقاط</h3><p>" + st.pts.first + " من أول محاولة، ينقص " + st.pts.hint + " لكل تلميح، والسرقة " + st.pts.steal + "، والجولة الأخيرة ×٢.</p><h3>الأنماط</h3><ul>" + Object.keys(MODES).map(function (k) { return "<li><b>" + MODES[k].icon + " " + MODES[k].name + ":</b> " + MODES[k].hint + "</li>"; }).join("") + "</ul>" +
+        "<h3>المقدّم</h3><p>الإجابة وشرحها مخفيين عن التلفزيون. افتحوا «لوحة المقدّم» من جوال المقدّم (رمز QR) ليشوف الإجابة والتلميحات ويتحكم بكل شي، أو اضغطوا «👁 الإجابة» مطولاً على التلفزيون.</p></div><div class=\"row\"><button class=\"btn go\" data-a=\"close\">فهمت</button></div>";
+    } else if (modal === "end") inner = '<h2>إنهاء اللعبة؟</h2><p>تنعرض النتيجة النهائية الآن.</p><div class="row"><button class="btn go" data-a="end-yes">إنهاء وعرض النتائج</button><button class="btn" data-a="close">إلغاء</button></div>';
+    else if (modal === "pts") {
+      inner = '<h2>± تعديل النقاط</h2><div class="sw-adj">' + [0, 1].map(function (t) { return '<div class="ar" style="--c:' + S.teams[t].color + '"><b>' + S.teams[t].icon + " " + esc(S.teams[t].name) + '</b><em>' + S.scores[t] + "</em><span>" + [-100, -50, -10, 10, 50, 100].map(function (d) { return '<button class="btn sm" data-a="adj" data-v="' + t + ":" + d + '">' + (d > 0 ? "+" : "") + d + "</button>"; }).join("") + "</span></div>"; }).join("") + '</div><div class="row"><button class="btn go" data-a="close">تم</button></div>';
+    } else if (modal === "hostlink") {
+      var hu = hostUrl();
+      inner = '<h2>📱 لوحة المقدّم</h2><p>افتحوا هذا الرابط من جوال المقدّم: يشوف الإجابة وشرحها والتلميحات الخمسة ويتحكم باللعبة. <b>لا تعرضونه على التلفزيون.</b></p><div class="qr" style="margin:auto">' + qrSvg(hu) + '</div><p class="url" dir="ltr" style="text-align:center">' + esc(hu) + '</p><div class="row"><button class="btn go" data-a="close">تم</button></div>';
+    } else if (modal === "bank") inner = vBank();
+    else if (modal === "bankedit") inner = vBankEdit();
+    return '<div class="modal-back" data-a="close-back"><div class="modal' + (modal === "bank" || modal === "bankedit" ? " wide" : "") + '" role="dialog" aria-modal="true">' + inner + "</div></div>";
+  }
+  function vBank() {
+    var b = loadBank(), hid = {}; b.hide.forEach(function (id) { hid[id] = 1; });
+    var list = allPuzzles().filter(function (p) { return (!bankF.cat || p.c === bankF.cat) && (!bankF.lvl || p.l === bankF.lvl) && (!bankF.q || (p.a + " " + p.alt.join(" ")).indexOf(bankF.q) >= 0); });
+    var shown = list.slice(0, 80), custom = {}; b.add.forEach(function (p) { custom[p.id] = 1; });
+    return '<h2>🗂 إدارة الألغاز <small>(' + bank().length + " لغز فعّال من " + allPuzzles().length + ')</small></h2><div class="sw-bf"><select id="bf-cat" aria-label="المجال"><option value="">كل المجالات</option>' + CATS.map(function (c) { return '<option value="' + c.id + '"' + (bankF.cat === c.id ? " selected" : "") + ">" + c.icon + " " + c.name + "</option>"; }).join("") + "</select>" +
+      '<div class="chips">' + chip("bf-lvl", 0, !bankF.lvl, "كل المستويات") + LEVELS.map(function (l) { return chip("bf-lvl", l.id, bankF.lvl === l.id, l.name); }).join("") + '</div><input id="bf-q" placeholder="🔎 بحث بالإجابة" value="' + esc(bankF.q) + '"></div>' +
+      '<div class="sw-bl">' + (shown.length ? shown.map(function (p) {
+        return '<div class="bi' + (hid[p.id] ? " off" : "") + '"><span class="bp">' + p.pics.map(function (q) { return q.img ? '<img src="' + esc(q.img) + '" alt="">' : esc(q.e); }).join(" ") + '</span><b>' + esc(p.a) + (p.dbl ? " ✌️" : "") + '</b><i>' + catOf(p.c).icon + " " + lvlName(p.l) + (custom[p.id] ? " · مُعدّل/جديد" : "") + "</i><span class=\"ba\">" +
+          '<button class="btn sm" data-a="bank-edit" data-id="' + esc(p.id) + '"' + (p.dbl ? " disabled" : "") + '>✏️</button><button class="btn sm" data-a="bank-del" data-id="' + esc(p.id) + '">' + (hid[p.id] ? "👁 إظهار" : custom[p.id] && !BUILTIN.some(function (x) { return x.id === p.id; }) ? "🗑 حذف" : "🙈 إخفاء") + "</button></span></div>";
+      }).join("") : '<p class="empty">ما فيه نتائج</p>') + (list.length > 80 ? '<p class="hint2">يعرض أول 80 — استخدموا الفلتر</p>' : "") + '</div><div class="row"><button class="btn go" data-a="bank-new">＋ لغز جديد</button><button class="btn" data-a="close">تم</button></div>';
+  }
+  function vBankEdit() {
+    var e = ed; if (!e) return "";
+    var pics = e.pics.map(function (p, i) {
+      return '<div class="bp-row"><div class="bp-prev">' + (p.img ? '<img src="' + esc(p.img) + '" alt="">' : esc(p.e || "❔")) + '</div><input data-ep-e="' + i + '" placeholder="إيموجي" value="' + esc(p.e || "") + '" maxlength="12"><input data-ep-d="' + i + '" placeholder="وش تدل عليه الصورة؟" value="' + esc(p.d || "") + '"><label class="btn sm up">📷<input type="file" accept="image/*" data-ep-f="' + i + '" hidden></label>' + (e.pics.length > 2 ? '<button class="btn sm bad" data-a="ed-delpic" data-v="' + i + '">✕</button>' : "") + "</div>";
+    }).join("");
+    var hs = [0, 1, 2, 3, 4].map(function (i) { return '<input data-eh="' + i + '" placeholder="التلميح ' + (i + 1) + (i === 0 ? " (النوع)" : i === 1 ? " (عدد الكلمات)" : i === 2 ? " (العلاقة)" : i === 3 ? " (أول حرف)" : " (معلومة)") + '" value="' + esc(e.h[i] || "") + '">'; }).join("");
+    return '<h2>' + (e.isNew ? "＋ لغز جديد" : "✏️ تعديل اللغز") + '</h2><div class="sw-ef"><div class="f2"><label>المجال<select id="ed-c">' + CATS.map(function (c) { return '<option value="' + c.id + '"' + (e.c === c.id ? " selected" : "") + ">" + c.icon + " " + c.name + "</option>"; }).join("") + '</select></label><label>الصعوبة<select id="ed-l">' + LEVELS.map(function (l) { return '<option value="' + l.id + '"' + (e.l === l.id ? " selected" : "") + ">" + l.name + "</option>"; }).join("") + "</select></label></div>" +
+      '<label>الإجابة الصحيحة<input id="ed-a" value="' + esc(e.a) + '" maxlength="60"></label><label>إجابات بديلة وتهجئات مقبولة <small>(افصلوا بفاصلة)</small><input id="ed-alt" value="' + esc(e.alt.join("، ")) + '"></label>' +
+      '<div class="lb">الصور (٢ إلى ٤) — إيموجي أو صورة مرفوعة (من غير علامة مائية)</div>' + pics + (e.pics.length < 4 ? '<button class="btn sm" data-a="ed-addpic">＋ صورة</button>' : "") +
+      '<label>شرح العلاقة بين الصور والإجابة <small>(يظهر للمقدّم وبعد الكشف)</small><textarea id="ed-x" rows="2">' + esc(e.x) + '</textarea></label><label>وصف العلاقة <small>(تلميح)</small><input id="ed-r" value="' + esc(e.r) + '"></label><label>نوع الإجابة <small>(مثل، مدينة، أكلة…)</small><input id="ed-t" value="' + esc(e.t) + '"></label>' +
+      '<div class="lb">التلميحات الخمسة <small>(الفارغ يتولّد تلقائياً)</small></div><div class="hs">' + hs + '</div></div><p class="error" id="ed-err"></p><div class="row"><button class="btn go" data-a="ed-save">حفظ ✓</button><button class="btn" data-a="ed-cancel">رجوع</button></div>';
+  }
+  function edSync() {
+    if (!ed || !$("#ed-a")) return;
+    ed.c = $("#ed-c").value; ed.l = +$("#ed-l").value; ed.a = $("#ed-a").value.trim(); ed.alt = $("#ed-alt").value.split(/[,،]/).map(function (x) { return x.trim(); }).filter(Boolean);
+    ed.x = $("#ed-x").value.trim(); ed.r = $("#ed-r").value.trim(); ed.t = $("#ed-t").value.trim();
+    [].forEach.call(document.querySelectorAll("[data-ep-e]"), function (el) { ed.pics[+el.getAttribute("data-ep-e")].e = el.value.trim(); });
+    [].forEach.call(document.querySelectorAll("[data-ep-d]"), function (el) { ed.pics[+el.getAttribute("data-ep-d")].d = el.value.trim(); });
+    [].forEach.call(document.querySelectorAll("[data-eh]"), function (el) { ed.h[+el.getAttribute("data-eh")] = el.value.trim(); });
+  }
+  function edSave() {
+    edSync(); var err = $("#ed-err"), e = ed;
+    if (!e.a) { err.textContent = "اكتبوا الإجابة الصحيحة."; return; }
+    var pics = e.pics.filter(function (p) { return p.e || p.img; });
+    if (pics.length < 2) { err.textContent = "لازم صورتين على الأقل."; return; }
+    var p = { id: e.id || "u-" + Date.now().toString(36), c: e.c, l: e.l, a: e.a, alt: e.alt, pics: pics.map(function (q) { var o = { e: q.e || "🖼️", d: q.d || "" }; if (q.img) o.img = q.img; return o; }), t: e.t, r: e.r, x: e.x, m: "" };
+    var auto = window.SW_MAKE_HINTS(p); p.h = [0, 1, 2, 3, 4].map(function (i) { return e.h[i] || auto[i]; });
+    var b = loadBank(); b.add = b.add.filter(function (x) { return x.id !== p.id; }); b.add.push(p); b.hide = b.hide.filter(function (id) { return id !== p.id; });
+    if (!saveBank(b)) return; modal = "bank"; ed = null; render(); toast("انحفظ اللغز ✅");
+  }
+  function pickFile(i, file) {
+    if (!file) return; var rd = new FileReader();
+    rd.onload = function () {
+      var im = new Image(); im.onload = function () {
+        var mx = 560, k = Math.min(1, mx / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+        c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); edSync(); ed.pics[i].img = c.toDataURL("image/jpeg", .78); render();
+      }; im.src = rd.result;
+    }; rd.readAsDataURL(file);
+  }
+
+  var errMsg = "";
+  function render() {
+    var v = S.phase === "play" ? vPlay : S.phase === "final" ? vFinal : vLobby, html;
+    try { html = topbar() + '<main class="screen">' + v() + "</main>" + hostbar() + vModal() + (S.paused ? '<div class="paused">⏸ متوقف مؤقتاً<button class="btn go big" data-a="pause">▶ استئناف</button></div>' : ""); }
+    catch (e) { console.error(e); S.phase = "lobby"; html = topbar() + '<main class="screen">' + vLobby() + "</main>"; }
+    var f = document.activeElement, fid = f && (f.id || f.getAttribute && f.getAttribute("data-tname") != null && "t" + f.getAttribute("data-tname")), ss = f && f.selectionStart;
+    $("#app").innerHTML = html;
+    if (fid) { var el = fid.charAt(0) === "t" && !document.getElementById(fid) ? document.querySelector('[data-tname="' + fid.slice(1) + '"]') : document.getElementById(fid); if (el) { el.focus(); try { if (ss != null) el.setSelectionRange(ss, ss); } catch (e2) {} } }
+  }
+
+  /* ---------------- events ---------------- */
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-a]"); if (!b) return;
+    var a = b.dataset.a, v = b.dataset.v, st = S.settings;
+    if (a === "close-back" && e.target !== b) return;
+    switch (a) {
+      case "close": case "close-back": if (modal === "bankedit") { modal = "bank"; ed = null; } else modal = null; render(); return;
+      case "settings": case "howto": case "pts": case "hostlink": modal = a; render(); return;
+      case "end": modal = "end"; render(); return;
+      case "end-yes": modal = null; finish(); return;
+      case "mode": st.mode = v; save(); render(); return;
+      case "cat": var i = st.cats.indexOf(v); if (i >= 0) st.cats.splice(i, 1); else st.cats.push(v); save(); render(); return;
+      case "cats-none": st.cats = []; save(); render(); return;
+      case "n": case "sec": case "hints": st[a] = +v; save(); render(); return;
+      case "level": st.level = +v; save(); render(); return;
+      case "p-first": st.pts.first = +v; save(); render(); return;
+      case "p-steal": st.pts.steal = +v; save(); render(); return;
+      case "p-hint": st.pts.hint = +v; save(); render(); return;
+      case "sound": st.sound = v === undefined ? !st.sound : v === "1"; save(); render(); return;
+      case "final": st.finalRound = v === "1"; save(); render(); return;
+      case "fs": try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function () {}); } catch (err) {} return;
+      case "swap": var p = player(b.dataset.id); if (p) { p.team = 1 - p.team; save(); render(); broadcast(); } return;
+      case "kick": var id = b.dataset.id; S.players = S.players.filter(function (x) { return x.id !== id; }); S.kicked = (S.kicked || []).concat(id); if (net) net.send(id, { t: "kicked" }); save(); render(); return;
+      case "lobby": S.phase = "lobby"; S.timer = null; S.pz = null; save(); render(); broadcast(); return;
+      case "bank": modal = "bank"; render(); return;
+      case "bf-lvl": bankF.lvl = +v; render(); return;
+      case "bank-new": ed = { isNew: true, c: "prov", l: 2, a: "", alt: [], pics: [{ e: "", d: "" }, { e: "", d: "" }], x: "", r: "", t: "", h: ["", "", "", "", ""] }; modal = "bankedit"; render(); return;
+      case "bank-edit": var pz = byId(b.dataset.id); if (pz) { ed = JSON.parse(JSON.stringify(pz)); ed.isNew = false; ed.h = (pz.h || []).slice(); modal = "bankedit"; render(); } return;
+      case "bank-del": var bk = loadBank(), pid = b.dataset.id, inCustom = bk.add.some(function (x) { return x.id === pid; }), inBuiltin = BUILTIN.some(function (x) { return x.id === pid; });
+        if (bk.hide.indexOf(pid) >= 0) bk.hide = bk.hide.filter(function (x) { return x !== pid; }); else if (inCustom && !inBuiltin) bk.add = bk.add.filter(function (x) { return x.id !== pid; }); else bk.hide.push(pid);
+        saveBank(bk); render(); return;
+      case "ed-addpic": edSync(); if (ed.pics.length < 4) ed.pics.push({ e: "", d: "" }); render(); return;
+      case "ed-delpic": edSync(); ed.pics.splice(+v, 1); render(); return;
+      case "ed-save": edSave(); return;
+      case "ed-cancel": modal = "bank"; ed = null; render(); return;
+      default: exec(a, v, "tv");
+    }
+  });
+  document.addEventListener("change", function (e) {
+    var t = e.target;
+    if (t.id === "join-base") { S.settings.joinBase = t.value.trim(); save(); }
+    else if (t.id === "bf-cat") { bankF.cat = t.value; render(); }
+    else if (t.hasAttribute && t.hasAttribute("data-ep-f")) pickFile(+t.getAttribute("data-ep-f"), t.files && t.files[0]);
+    else if (t.hasAttribute && t.hasAttribute("data-tname")) { var i = +t.getAttribute("data-tname"); S.teams[i].name = t.value.trim().slice(0, 16) || TEAM_DEF[i].name; save(); render(); }
+  });
+  document.addEventListener("input", function (e) { if (e.target.id === "bf-q") { bankF.q = e.target.value.trim(); var pos = e.target.selectionStart; render(); var el = $("#bf-q"); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (er) {} } } });
+  // «الإجابة» مطولاً: للمقدّم على جهاز واحد
+  var peekEl = null;
+  function peekOn() { var pz = curPz(); if (!pz || peekEl) return; peekEl = document.createElement("div"); peekEl.className = "sw-peek"; peekEl.innerHTML = '<b>' + esc(pz.a) + "</b><small>" + esc(pz.x || "") + "</small>"; document.body.appendChild(peekEl); }
+  function peekOff() { if (peekEl) { peekEl.remove(); peekEl = null; } }
+  document.addEventListener("pointerdown", function (e) { if (e.target.closest && e.target.closest("[data-peek]")) { e.preventDefault(); peekOn(); } });
+  ["pointerup", "pointercancel", "contextmenu", "blur"].forEach(function (ev) { document.addEventListener(ev, peekOff, true); });
+  document.addEventListener("keydown", function (e) {
+    if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.key === "Escape" && modal) { modal = modal === "bankedit" ? "bank" : null; ed = null; render(); }
+  });
+
+  var toastT;
+  function toast(msg) { var t = $("#toast"); if (!t) return; t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, 3000); }
+
+  /* ---------------- sound & confetti ---------------- */
+  var AC = null;
+  function ac() { if (!S.settings.sound) return null; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); return AC.state === "running" ? AC : null; } catch (e) { return null; } }
+  document.addEventListener("pointerdown", function () { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) {} });
+  function tone(f, d, at, type, vol) { var a = ac(); if (!a) return; var o = a.createOscillator(), g = a.createGain(), t = a.currentTime + (at || 0); o.type = type || "sine"; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(vol || .15, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d + .02); }
+  function slide(f1, f2, d, type, vol) { var a = ac(); if (!a) return; var o = a.createOscillator(), g = a.createGain(), t = a.currentTime; o.type = type || "sine"; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(vol || .12, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d + .02); }
+  var sfx = {
+    join: function () { tone(660, .12, 0, "triangle"); tone(990, .15, .08, "triangle"); },
+    start: function () { [523, 659, 784].forEach(function (f, i) { tone(f, .18, i * .1, "triangle", .18); }); },
+    whoosh: function () { slide(300, 1200, .3, "sawtooth", .05); },
+    buzz: function () { tone(880, .1, 0, "square", .16); tone(1320, .12, .08, "square", .14); tone(1760, .25, .17, "triangle", .16); },
+    truth: function () { [523, 659, 784, 1047, 1319].forEach(function (f, i) { tone(f, .3, i * .09, "triangle", .2); }); },
+    wrong: function () { slide(500, 180, .5, "sawtooth", .09); tone(140, .3, .45, "square", .08); },
+    pop: function () { tone(880, .08, 0, "square", .06); },
+    tick: function () { tone(1200, .05, 0, "square", .05); },
+    win: function () { [523, 659, 784, 1047, 784, 1047, 1319].forEach(function (f, i) { tone(f, .35, i * .14, "triangle", .2); }); }
+  };
+  function confetti(big) {
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var cv = $("#confetti"); if (!cv) return; var cx = cv.getContext("2d"); cv.width = innerWidth; cv.height = innerHeight;
+    var cols = ["#fbbf24", "#10b981", "#ef4444", "#3b82f6", "#ffffff", "#ec4899"], P = [];
+    for (var i = 0; i < (big ? 240 : 120); i++) P.push({ x: innerWidth / 2 + (Math.random() - .5) * innerWidth * .4, y: innerHeight * .4, vx: (Math.random() - .5) * 18, vy: -Math.random() * 16 - 4, s: 6 + Math.random() * 8, r: Math.random() * 6, c: cols[i % cols.length] });
+    var t0 = performance.now(), dur = big ? 4500 : 2600;
+    (function f(now) { var k = (now - t0) / dur; cx.clearRect(0, 0, cv.width, cv.height); if (k >= 1) return; P.forEach(function (p) { p.vy += .4; p.x += p.vx; p.y += p.vy; p.r += .1; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.globalAlpha = 1 - k; cx.fillStyle = p.c; cx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * .6); cx.restore(); }); requestAnimationFrame(f); })(t0);
+  }
+
+  /* ---------------- start ---------------- */
+  if (S.timer && !S.paused && S.timer.endsAt < Date.now() && S.phase === "play" && (S.st === "think" || S.st === "steal" || S.st === "buzzed")) S.timer.endsAt = Date.now() + 10000;
+  S.players.forEach(function (p) { p.online = false; });
+  startNet(); render();
+  setInterval(tick, 250);
+  window.SW_HOST = { state: function () { return S; }, exec: exec, render: render, bank: bank };
+})();
