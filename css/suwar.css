@@ -302,3 +302,6 @@ body.sw-host .btn { width: auto; } body.sw-host .sw-hctl .btn { width: 100%; }
 }
 @media (max-width: 900px) { .sw-info { grid-template-columns: minmax(0, 1fr); } .sw-note { max-height: 28vh; } }
 @media (max-height: 520px) { .sw-info { grid-template-columns: minmax(0, 1fr) minmax(0, 46%); } .sw-note { max-height: none; } .sn-paper { font-size: 12px; line-height: 1.5; padding: .5em .6em; } .sn-t { display: none; } .sw-info .ring { height: 24px; } .sw-info .ring b { font-size: 16px; } }
+
+/* الإشعار ما يغطّي أزرار شريط التحكم */
+.toast { pointer-events: none; }

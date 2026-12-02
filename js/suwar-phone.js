@@ -93,7 +93,7 @@
     var pics = pz ? (pz.dbl ? pz.dbl.map(function (g) { return '<div class="hp">' + g.pics.map(function (p) { return p.img ? '<img src="' + esc(p.img) + '" alt="">' : "<span>" + esc(p.e) + "</span>"; }).join("") + "<small>→ " + esc(g.a) + "</small></div>"; }).join("") : '<div class="hp">' + pz.pics.map(function (p) { return (p.img ? '<img src="' + esc(p.img) + '" alt="">' : "<span>" + esc(p.e) + "</span>") + "<small>" + esc(p.d) + "</small>"; }).join("") + "</div>") : "";
     var stLabel = { think: "⏳ يفكرون", buzzed: V.buzz ? "🔔 " + esc(V.buzz.name) + " — " + esc(T[V.buzz.team].name) + " حجز" : "", steal: "🎯 فرصة سرقة لـ" + (V.steal >= 0 ? esc(T[V.steal].name) : ""), reveal: "✔ انكشفت" }[st] || "";
     var hints = pz ? pz.h.map(function (h, i) { return '<li class="' + (i < V.hints ? "on" : "") + '">' + (i < V.hints ? "💡" : "🔒") + " " + esc(h) + "</li>"; }).join("") : "";
-    var ctl = [], mo = [], hb = function (full) { if (V.maxHints > 0) ctl.push(btn("hint", "💡 تلميح" + (full ? " (" + V.hints + "/" + V.maxHints + ")" : ""), "", null, V.hints >= V.maxHints || V.cd > 0)); };
+    var ctl = [], mo = [], hb = function (full) { if (V.maxHints > 0) ctl.push(btn("hint", "💡 تلميح" + (full ? " (" + V.hints + "/" + V.maxHints + ")" : ""), "", null, V.hints >= V.maxHints || V.cd > 0 || !!V.buzz || V.steal >= 0)); };
     if (st === "think") {
       [0, 1].forEach(function (t) { if (V.locked.indexOf(t) < 0 && !(V.cd > 0)) ctl.push(btn("buzzm", "🔔 " + esc(T[t].name), "tm", t)); });
       hb(true); if (V.mode === "progressive") ctl.push(btn("pic", "🖼 الصورة التالية")); ctl.push(btn("reveal", "🏳️ اكشف الإجابة"));

@@ -22,10 +22,10 @@
     nohints: { icon: "🧠", name: "بلا تلميحات", hint: "اعتمدوا على ذكائكم وربطكم للصور" },
     double: { icon: "✌️", name: "التحدي المزدوج", hint: "لغزان في شاشة وحدة (أربع صور): الإجابة كلمتان، وتنحسب لهم مرة وحدة" }
   };
-  var ANS_MS = 12000, MAXH = 5;
+  var ANS_MS = 7000, MAXH = 5;
   var CD_MS = window.__SW_CD === 0 ? 0 : 3000;                                   // العدّ التنازلي قبل كل لغز (الصفر للاختبارات)
   var NEXT_MS = window.__SW_NEXT_MS != null ? window.__SW_NEXT_MS : 5000;        // عرض الإجابة ثم اللغز التالي تلقائياً (≤0 يعطّله)
-  var DEF = { n: 10, rounds: 1, play: "device", level: 0, sec: 30, hints: 3, sound: true, cats: [], mode: "classic", finalRound: true, pts: { first: 100, steal: 50, hint: 15 }, joinBase: "" };
+  var DEF = { n: 10, rounds: 1, play: "device", level: 0, sec: 30, hints: 3, sound: true, cats: [], mode: "classic", finalRound: true, pts: { first: 100, steal: 50, hint: 15, wrong: 25 }, joinBase: "" };
 
   /* ---------------- bank (built-in + custom) ---------------- */
   var BK = "sw_bank_v1";
@@ -195,7 +195,7 @@
   function loadPuzzle() {
     var id = S.queue[S.idx], pz = byId(id);
     if (!pz) { next(); return; }
-    S.pz = id; S.st = "think"; S.hints = 0; S.buzz = null; S.locked = []; S.stealTeam = -1; S.result = null; S.paused = false; S.openAt = Date.now();
+    S.pz = id; S.pen = [0, 0]; S.st = "think"; S.hints = 0; S.buzz = null; S.locked = []; S.stealTeam = -1; S.result = null; S.paused = false; S.openAt = Date.now();
     S.picsShown = mode() === "progressive" ? 1 : pz.pics.length;
     if (S.used.indexOf(id) < 0) S.used.push(id);
     setTimer(secFor()); S.nextAt = 0; S.hold = false; S.cdLeft = 0; S.cdEnd = CD_MS > 0 ? Date.now() + CD_MS : 0;
@@ -231,10 +231,15 @@
     S.result = { ok: true, team: team, pts: pts, how: how }; S.log.push({ id: S.pz, team: team, pts: pts, how: how, hints: S.hints || 0 });
     S.st = "reveal"; S.timer = null; S.buzz = null; armNext(); sfx.truth(); confetti(false); save(); render(); broadcast();
   }
+  function wrongPts() { var w = S.settings.pts.wrong; return w == null ? 25 : +w; }
+  function penalize(t) {
+    var w = wrongPts(), cut = Math.min(w, S.scores[t]); if (w <= 0) return;
+    S.scores[t] -= cut; S.pen = S.pen || [0, 0]; S.pen[t] += cut; toast("❌ −" + w + " لفريق " + S.teams[t].name + " (إجابة خاطئة)");
+  }
   function reject() {
-    if (S.st === "steal" && S.phase === "play") { var stl = S.stealTeam; if (stl >= 0) { S.stats.wrong[stl]++; if (S.locked.indexOf(stl) < 0) S.locked.push(stl); } sfx.wrong(); revealNow(); return; }
+    if (S.st === "steal" && S.phase === "play") { var stl = S.stealTeam; if (stl >= 0) { S.stats.wrong[stl]++; if (S.locked.indexOf(stl) < 0) S.locked.push(stl); penalize(stl); } sfx.wrong(); revealNow(); return; }
     if (S.st !== "buzzed" || !S.buzz) return;
-    var t = S.buzz.team, from = S.buzzFrom; S.stats.wrong[t]++; S.locked.push(t); S.buzz = null; sfx.wrong();
+    var t = S.buzz.team, from = S.buzzFrom; S.stats.wrong[t]++; S.locked.push(t); S.buzz = null; sfx.wrong(); penalize(t);
     if (from === "steal" || S.locked.length >= 2) { revealNow(); return; }
     giveSteal(1 - t, true);
   }
@@ -251,6 +256,7 @@
   function revealNow() { if (S.st === "reveal") return; S.result = S.result && S.result.ok ? S.result : { ok: false }; S.st = "reveal"; S.timer = null; S.buzz = null; armNext(); save(); render(); broadcast(); }
   function skip() { S.stats.skipped++; next(); }
   function redo() {
+    if (S.pen) { S.scores[0] += S.pen[0] || 0; S.scores[1] += S.pen[1] || 0; S.pen = [0, 0]; }
     var r = S.result; if (r && r.ok) { S.scores[r.team] = Math.max(0, S.scores[r.team] - r.pts); S.stats.correct[r.team] = Math.max(0, S.stats.correct[r.team] - 1); if (r.how === "steal") S.stats.steals[r.team] = Math.max(0, S.stats.steals[r.team] - 1); S.log.pop(); }
     loadPuzzle(); toast("أُعيد اللغز من البداية");
   }
@@ -273,6 +279,7 @@
   }
   function hint() {
     if (inCd()) return;
+    if (S.st === "buzzed" || S.st === "steal") { toast("التلميحات تتوقف بعد ما أحد يحجز الإجابة"); return; }
     if (S.phase !== "play" || S.st === "reveal" || (S.hints || 0) >= hintsMax()) { if (hintsMax() === 0) toast("التلميحات مقفلة في هذا الوضع"); return; }
     S.hints = (S.hints || 0) + 1; sfx.pop(); save(); render(); broadcast();
   }
@@ -486,7 +493,7 @@
     var st = S.st, main = [], more = [], mk = function (a, label, cls, ex) { return '<button class="btn sm ' + (cls || "") + '" data-a="' + a + '"' + (ex || "") + ">" + label + "</button>"; };
     var M = function (a, label, cls, ex) { main.push(mk(a, label, cls, ex)); }, O = function (a, label, cls, ex) { more.push(mk(a, label, cls, ex)); };
     var peek = '<button class="btn sm" data-peek="1">👁 الإجابة (اضغط مطولاً)</button>';
-    var hintBtn = function (full) { if (hintsMax() > 0) M("hint", "💡 تلميح" + (full ? " (" + (S.hints || 0) + "/" + hintsMax() + ")" : ""), "", (S.hints || 0) >= hintsMax() || inCd() ? " disabled" : ""); };
+    var hintBtn = function (full) { if (hintsMax() > 0) M("hint", "💡 تلميح" + (full ? " (" + (S.hints || 0) + "/" + hintsMax() + ")" : ""), "", (S.hints || 0) >= hintsMax() || inCd() || S.st === "buzzed" || S.st === "steal" ? " disabled" : ""); };
     if (st === "think") {
       [0, 1].forEach(function (t) { if (canBuzzTeam(t)) M("buzzm", "🔔 " + esc(S.teams[t].name), "tm", ' data-v="' + t + '" style="--c:' + S.teams[t].color + '"'); });
       hintBtn(true); if (mode() === "progressive") M("pic", "🖼 الصورة التالية"); main.push(peek); M("reveal", "🏳️ اكشف الإجابة");
@@ -524,6 +531,7 @@
         '<div class="field wide fmode"><span class="label">نمط اللعب</span><div class="chips">' + Object.keys(MODES).map(function (k) { return chip("mode", k, st.mode === k, MODES[k].icon + " " + MODES[k].name); }).join("") + "</div></div>" +
         '<div class="field"><span class="label">إجابة صحيحة من أول محاولة</span><div class="chips">' + [50, 100, 150, 200].map(function (n) { return chip("p-first", n, st.pts.first === n, n); }).join("") + "</div></div>" +
         '<div class="field"><span class="label">نقاط سرقة الإجابة</span><div class="chips">' + [25, 50, 75, 100].map(function (n) { return chip("p-steal", n, st.pts.steal === n, n); }).join("") + "</div></div>" +
+        '<div class="field"><span class="label">خصم الإجابة الخاطئة</span><div class="chips">' + [0, 10, 25, 50].map(function (n) { return chip("p-wrong", n, wrongPts() === n, n); }).join("") + "</div></div>" +
         '<div class="field"><span class="label">خصم كل تلميح</span><div class="chips">' + [5, 10, 15, 25].map(function (n) { return chip("p-hint", n, st.pts.hint === n, n); }).join("") + "</div></div>" +
         '<div class="field"><span class="label">خيارات</span><div class="chips">' + chip("sound", st.sound ? 0 : 1, st.sound, "🔊 الأصوات والمؤثرات") + chip("final", st.finalRound ? 0 : 1, st.finalRound, "🔥 الجولة النهائية ×٢") + "</div></div>" +
         (compact ? "" : '<div class="field wide"><span class="label">رابط الدخول للجوالات <small>(اتركه فارغاً للتلقائي)</small></span><input id="join-base" value="' + esc(st.joinBase) + '" placeholder="' + esc(location.origin + location.pathname) + '"></div>') + '</div>';
@@ -537,7 +545,7 @@
     } else if (modal === "howto") {
       inner = '<h2>❓ طريقة اللعب</h2><div class="howto"><h3>الفكرة</h3><p>كل صورة تدل على كلمة. الإجابة تتركّب من <b>بداية</b> كلمة الصورة الأولى + <b>نهاية</b> كلمة الصورة الأخيرة (وجزء من وسط الصور اللي بينهم).</p><p>مثال: 🪡 «ابرة» ناخذ منها «ابر» · 👥 «فريق» ناخذ منها «يق» ← <b>ابريق</b>. إذا ما اتضحت لكم الصورة، افتحوا التلميحات.</p>' +
         "<h3>الحجز</h3><ol><li>تناقشون مع فريقكم.</li><li>أول لاعب يضغط «احجز الإجابة» من جواله يحجز لفريقه، وتتوقف أزرار الكل.</li><li>يقول الإجابة بصوت عالٍ، والمقدّم يحكم بصح أو خطأ.</li><li>الغلط يعطي الفريق الثاني فرصة سرقة بنصف النقاط.</li></ol>" +
-        "<h3>النقاط</h3><p>" + st.pts.first + " من أول محاولة، ينقص " + st.pts.hint + " لكل تلميح، والسرقة " + st.pts.steal + "، والجولة الأخيرة ×٢.</p><h3>الأنماط</h3><ul>" + Object.keys(MODES).map(function (k) { return "<li><b>" + MODES[k].icon + " " + MODES[k].name + ":</b> " + MODES[k].hint + "</li>"; }).join("") + "</ul>" +
+        "<h3>النقاط</h3><p>" + st.pts.first + " من أول محاولة، ينقص " + st.pts.hint + " لكل تلميح، والسرقة " + st.pts.steal + "، وينقص " + wrongPts() + " لكل إجابة خاطئة، ولكل إجابة " + (ANS_MS / 1000) + " ثواني، والجولة الأخيرة ×٢.</p><h3>الأنماط</h3><ul>" + Object.keys(MODES).map(function (k) { return "<li><b>" + MODES[k].icon + " " + MODES[k].name + ":</b> " + MODES[k].hint + "</li>"; }).join("") + "</ul>" +
         "<h3>المقدّم</h3><p>الإجابة وشرحها مخفيين عن التلفزيون. افتحوا «لوحة المقدّم» من جوال المقدّم (رمز QR) ليشوف الإجابة والتلميحات ويتحكم بكل شي، أو اضغطوا «👁 الإجابة» مطولاً على التلفزيون.</p></div><div class=\"row\"><button class=\"btn go\" data-a=\"close\">فهمت</button></div>";
     } else if (modal === "end") inner = '<h2>إنهاء اللعبة؟</h2><p>تنعرض النتيجة النهائية الآن.</p><div class="row"><button class="btn go" data-a="end-yes">إنهاء وعرض النتائج</button><button class="btn" data-a="close">إلغاء</button></div>';
     else if (modal === "pts") {
@@ -635,6 +643,7 @@
       case "p-first": st.pts.first = +v; save(); render(); return;
       case "p-steal": st.pts.steal = +v; save(); render(); return;
       case "p-hint": st.pts.hint = +v; save(); render(); return;
+      case "p-wrong": st.pts.wrong = +v; save(); render(); return;
       case "sound": st.sound = v === undefined ? !st.sound : v === "1"; save(); render(); return;
       case "final": st.finalRound = v === "1"; save(); render(); return;
       case "fs": try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function () {}); } catch (err) {} return;
