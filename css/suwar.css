@@ -312,3 +312,9 @@ body.sw-host .btn { width: auto; } body.sw-host .sw-hctl .btn { width: 100%; }
 .sw-reveal .sw-res { padding: .15em 1.1em; margin-top: clamp(2px, .6vh, 8px); line-height: 1.5; }
 .sw-reveal .sw-nx { margin-top: clamp(2px, .6vh, 8px); }
 @media (max-height: 520px) { .sw-reveal { gap: 4px; } .sw-reveal .sw-res { padding: 0 .8em; margin-top: 0; } }
+
+/* كؤوس الجولات على بطاقة الفريق */
+.sw-team .rw { display: flex; gap: .15em; justify-content: center; font-size: clamp(14px, min(1.6vw, 3vh), 30px); line-height: 1; min-height: 1.1em; }
+.sw-team .rw i { font-style: normal; opacity: .45; font-weight: 800; color: var(--ink); }
+.sw-team .rw i.on { opacity: 1; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .3)); animation: swpop .5s backwards; }
+@media (max-height: 520px) { .sw-team .rw { font-size: 12px; } }

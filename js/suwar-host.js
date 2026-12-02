@@ -63,6 +63,7 @@
   }
   S.settings = Object.assign({}, DEF, S.settings || {}); S.settings.pts = Object.assign({}, DEF.pts, S.settings.pts || {});
   if (!Array.isArray(S.settings.cats)) S.settings.cats = [];
+  S.settings.rounds = +S.settings.rounds >= 4 ? 5 : +S.settings.rounds >= 2 ? 3 : 1; // ١ أو ٣ أو ٥ (الأول لـ٢ أو ٣)
   if (typeof S.code !== "string" || !/^\d{5}$/.test(S.code)) S.code = newCode();
   if (!S.hostKey) S.hostKey = newKey();
   if (!Array.isArray(S.teams) || S.teams.length !== 2) S.teams = JSON.parse(JSON.stringify(TEAM_DEF));
@@ -138,7 +139,7 @@
   function baseView() {
     return { phase: S.phase, st: S.st || "", code: S.code, paused: !!S.paused, idx: S.idx, total: S.queue.length, scores: S.scores.slice(),
       teams: S.teams.map(function (t) { return { name: t.name, color: t.color, icon: t.icon }; }), left: timeLeft(), tot: S.timer ? S.timer.total : 0,
-      buzz: S.buzz ? { name: S.buzz.name, team: S.buzz.team } : null, steal: S.st === "steal" ? S.stealTeam : -1, locked: S.locked.slice(), result: S.result || null, mode: mode(), final: isFinalRound(), round: S.round || 1, rtotal: S.rtotal || 1, rscores: S.rscores || [], cd: Math.ceil(cdLeft() / 1000) };
+      buzz: S.buzz ? { name: S.buzz.name, team: S.buzz.team } : null, steal: S.st === "steal" ? S.stealTeam : -1, locked: S.locked.slice(), result: S.result || null, mode: mode(), final: isFinalRound(), round: S.round || 1, rtotal: S.rtotal || 1, rscores: S.rscores || [], rwins: S.rwins || [0, 0], cd: Math.ceil(cdLeft() / 1000) };
   }
   function viewFor(p) {
     var v = baseView(); v.t = "state"; v.me = { name: p.name, av: p.av, team: p.team }; v.can = canBuzzTeam(p.team);
@@ -188,7 +189,7 @@
     if (!manual && S.players.length < 2) { toast("يلزم لاعبان على الأقل — أو اختاروا «بدون جوالات»"); return; }
     var q = buildQueue(); if (!q.length) { toast(bank().length ? "ما فيه ألغاز بهالإعدادات — غيّروا الفئات أو المستوى" : "بنك الألغاز فاضي — أضيفوا ألغاز من «إدارة الألغاز»"); return; }
     ui = null; moreOpen = false;
-    S.queue = q; S.idx = 0; S.scores = [0, 0]; S.round = 1; S.rtotal = S.settings.rounds || 1; S.rbase = [0, 0]; S.rscores = []; S.stats = freshStats(); S.log = []; S.tie = null; S.tbr = 0; S.gameUid = Date.now(); S.phase = "play"; S.paused = false;
+    S.queue = q; S.idx = 0; S.scores = [0, 0]; S.round = 1; S.rtotal = S.settings.rounds || 1; S.rbase = [0, 0]; S.rscores = []; S.rwins = [0, 0]; S.stats = freshStats(); S.log = []; S.tie = null; S.tbr = 0; S.gameUid = Date.now(); S.phase = "play"; S.paused = false;
     S.players.forEach(function (p) { p.right = 0; });
     sfx.start(); loadPuzzle();
   }
@@ -257,18 +258,23 @@
   }
   function next() {
     S.idx++;
-    if (S.idx >= S.queue.length) { if (!S.tbr && (S.rtotal || 1) > S.round) roundEnd(); else finish(); return; }
+    if (S.idx >= S.queue.length) { if ((S.rtotal || 1) > 1) roundEnd(); else finish(); return; }
     loadPuzzle();
   }
   /* نهاية جولة (مو آخر جولة): شاشة نتيجة الجولة ثم «الجولة التالية» */
+  function needWins() { return Math.floor((S.rtotal || 1) / 2) + 1; }
   function roundEnd() {
-    var rb = S.rbase || [0, 0]; S.rscores = (S.rscores || []).concat([[S.scores[0] - rb[0], S.scores[1] - rb[1]]]);
+    var a = S.scores[0], b = S.scores[1];
+    if (a === b && (S.tbr || 0) < 3) { var n0 = S.tbr || 0; tieRound(); if ((S.tbr || 0) > n0) return; } // تعادل بالجولة: لغز حسم
+    S.rscores = (S.rscores || []).concat([[a, b]]); S.rwins = S.rwins || [0, 0];
+    var w = a === b ? -1 : a > b ? 0 : 1; if (w >= 0) S.rwins[w]++;
+    if (S.rwins[0] >= needWins() || S.rwins[1] >= needWins() || S.round >= S.rtotal) { finish(); return; }
     S.phase = "roundend"; S.st = "roundend"; S.timer = null; S.paused = false; S.pz = null; S.buzz = null; S.result = null;
     sfx.win(); save(); render(); broadcast();
   }
   function nextRound() {
     if (S.phase !== "roundend") return;
-    S.round = (S.round || 1) + 1; S.rbase = S.scores.slice(); S.queue = buildQueue();
+    S.round = (S.round || 1) + 1; S.scores = [0, 0]; S.rbase = [0, 0]; S.tbr = 0; S.queue = buildQueue();
     if (!S.queue.length) { toast("ما بقي ألغاز كافية"); finish(); return; }
     S.idx = 0; S.phase = "play"; S.paused = false; sfx.start(); loadPuzzle();
   }
@@ -288,7 +294,15 @@
   }
 
   /* ---------------- end of game ---------------- */
-  function leaders() { var top = Math.max(S.scores[0], S.scores[1]); return top > 0 ? [0, 1].filter(function (i) { return S.scores[i] === top; }) : []; }
+  function totals() { var t = [0, 0]; (S.rscores || []).forEach(function (r) { t[0] += r[0]; t[1] += r[1]; }); return t; }
+  function leaders() {
+    if ((S.rtotal || 1) > 1 && (S.rscores || []).length) {
+      var w = S.rwins || [0, 0], t = totals();
+      if (w[0] !== w[1]) return [w[0] > w[1] ? 0 : 1];
+      if (t[0] !== t[1]) return [t[0] > t[1] ? 0 : 1];
+      return t[0] > 0 ? [0, 1] : [];
+    }
+    var top = Math.max(S.scores[0], S.scores[1]); return top > 0 ? [0, 1].filter(function (i) { return S.scores[i] === top; }) : []; }
   function finish() {
     S.phase = "final"; S.st = "end"; S.timer = null; S.paused = false; S.pz = null; S.buzz = null;
     recordHonor(); save(); render(); broadcast(); if (!(leaders().length > 1)) { sfx.win(); confetti(true); }
@@ -301,7 +315,7 @@
     var star = H.top(Object.keys(st.right).map(function (n) { return { name: n, c: st.right[n] }; }), function (x) { return x.name; }, function (x) { return x.c; }, 0);
     var aw = [a1 && { icon: "🧠", title: "ألمع فريق", who: a1.who, note: a1.v + " من أول محاولة" }, a2 && { icon: "🥷", title: "سرّاق الإجابات", who: a2.who, note: a2.v + " سرقة" }, fast && { icon: "⚡", title: "أسرع حجز", who: fast.who, note: (fast.v / 1000).toFixed(1) + " ث" }, star && { icon: "🌟", title: "نجم اللعبة", who: star.who, note: star.v + " إجابة" }].filter(Boolean);
     S.awardsCache = aw;
-    H.record({ game: "sw", uid: "sw" + S.gameUid, winner: S.tie && S.tie.win != null ? S.teams[S.tie.win].name : null, standings: S.teams.map(function (t, i) { return { name: t.name, score: S.scores[i] }; }), awards: aw });
+    H.record({ game: "sw", uid: "sw" + S.gameUid, winner: S.tie && S.tie.win != null ? S.teams[S.tie.win].name : null, standings: S.teams.map(function (t, i) { return { name: t.name, score: (S.rtotal || 1) > 1 ? totals()[i] : S.scores[i] }; }), awards: aw });
   }
   function tieRound() {
     if ((S.tbr || 0) >= 3) return;
@@ -388,10 +402,16 @@
     var h = pics.map(function (p, i) { return (i ? '<span class="sw-op">+</span>' : "") + picHtml(p, i, cap, i >= shown); }).join("");
     return '<div class="sw-row n' + (pics.length + 1) + '">' + h + '<span class="sw-op eq">=</span><div class="sw-pic q' + (mark ? " ok" : "") + '"><span class="e">' + (mark ? "✔" : "؟") + "</span></div></div>";
   }
+  function medals(i) {
+    var m = S.rtotal || 1; if (m < 2) return "";
+    var need = needWins(), w = (S.rwins || [0, 0])[i], h = "";
+    for (var k = 0; k < need; k++) h += '<i class="' + (k < w ? "on" : "") + '">' + (k < w ? "🏆" : "○") + "</i>";
+    return '<div class="rw" title="الجولات اللي فازوا فيها">' + h + "</div>";
+  }
   function teamCard(i) {
     var t = S.teams[i], buzzed = S.buzz && S.buzz.team === i, steal = S.st === "steal" && S.stealTeam === i, locked = S.locked.indexOf(i) >= 0 && S.st !== "reveal";
     var won = S.result && S.result.ok && S.result.team === i;
-    return '<div class="sw-team' + (buzzed ? " buzz" : "") + (steal ? " steal" : "") + (locked && !buzzed ? " locked" : "") + (won ? " won" : "") + '" style="--c:' + t.color + '"><span class="ti">' + t.icon + '</span><b class="tn">' + esc(t.name) + '</b><div class="ts">' + S.scores[i] + '</div><small>' + teamMembers(i).length + " لاعبين</small>" +
+    return '<div class="sw-team' + (buzzed ? " buzz" : "") + (steal ? " steal" : "") + (locked && !buzzed ? " locked" : "") + (won ? " won" : "") + '" style="--c:' + t.color + '"><span class="ti">' + t.icon + '</span><b class="tn">' + esc(t.name) + '</b>' + medals(i) + '<div class="ts">' + S.scores[i] + '</div><small>' + teamMembers(i).length + " لاعبين</small>" +
       (buzzed ? '<span class="tag">🔔 حجز</span>' : steal ? '<span class="tag">🎯 دوره</span>' : locked ? '<span class="tag off">❌ أخطأ</span>' : "") + "</div>";
   }
   function topbar() {
@@ -456,23 +476,24 @@
     var teams = [0, 1].map(function (t) { var T = S.teams[t]; return '<label class="tcard" style="--c:' + T.color + '"><span class="ti">' + T.icon + '</span><input class="tname" data-tname="' + t + '" maxlength="16" value="' + esc(T.name) + '" aria-label="اسم الفريق ' + (t + 1) + '"></label>'; }).join("");
     return '<section class="screen sw-setup"><div class="head"><h2>إعداد المباراة</h2><button class="btn" data-a="ui-home">→ رجوع</button></div>' +
       '<div class="sw-sbody"><div class="panel sw-steams"><span class="sec-t">الفريقان</span>' + teams + "</div>" + settingsFields(true) + "</div>" +
-      '<div class="setup-foot"><button class="btn go huge" data-a="go">' + (st.play === "phones" ? "التالي: ربط الجوالات ▶" : "ابدأ المباراة ▶") + '</button><span class="summary">' + esc(S.teams[0].name) + " ضد " + esc(S.teams[1].name) + " · " + MODES[st.mode].name + " · " + (st.rounds || 1) + (st.rounds === 1 ? " جولة" : " جولات") + " × " + st.n + " ألغاز · " + (st.level ? lvlName(st.level) : "صعوبة تدريجية") + " · " + cats + " · " + st.sec + " ث</span></div></section>";
+      '<div class="setup-foot"><button class="btn go huge" data-a="go">' + (st.play === "phones" ? "التالي: ربط الجوالات ▶" : "ابدأ المباراة ▶") + '</button><span class="summary">' + esc(S.teams[0].name) + " ضد " + esc(S.teams[1].name) + " · " + MODES[st.mode].name + " · " + (st.rounds === 1 ? "جولة واحدة" : "أفضل من " + st.rounds) + " × " + st.n + " ألغاز · " + (st.level ? lvlName(st.level) : "صعوبة تدريجية") + " · " + cats + " · " + st.sec + " ث</span></div></section>";
   }
   function vRoundEnd() {
-    var k = S.round || 1, m = S.rtotal || 1, last = (S.rscores || [])[k - 1] || [0, 0], lead = S.scores[0] === S.scores[1] ? -1 : S.scores[0] > S.scores[1] ? 0 : 1;
+    var k = S.round || 1, last = (S.rscores || [])[k - 1] || [0, 0], W = S.rwins || [0, 0];
     var rwin = last[0] === last[1] ? -1 : last[0] > last[1] ? 0 : 1;
-    var row = function (i) { var T = S.teams[i]; return '<div class="sw-rk' + (rwin === i ? " first" : "") + '" style="--c:' + T.color + '"><span class="ti">' + T.icon + "</span><b>" + esc(T.name) + '</b><em>+' + last[i] + '</em><small>المجموع <b>' + S.scores[i] + "</b></small></div>"; };
+    var row = function (i) { var T = S.teams[i]; return '<div class="sw-rk' + (rwin === i ? " first" : "") + '" style="--c:' + T.color + '"><span class="ti">' + T.icon + "</span><b>" + esc(T.name) + '</b><em>' + last[i] + '</em><small>' + (rwin === i ? "🏆 " : "") + "الجولات: <b>" + W[i] + "</b> من " + needWins() + "</small></div>"; };
     var hist = (S.rscores || []).length > 1 ? '<p class="sw-sum">' + S.rscores.map(function (r, i) { return "الجولة " + (i + 1) + ": " + r[0] + " – " + r[1]; }).join(" · ") + "</p>" : "";
-    return '<section class="stage final sw-final sw-rend"><h2 class="stitle">🏁 انتهت الجولة ' + k + " من " + m + "</h2>" +
-      '<p class="sw-sum">' + (rwin < 0 ? "تعادل في هذي الجولة" : "فاز بالجولة: <b>" + esc(S.teams[rwin].name) + "</b>") + " · " + (lead < 0 ? "النتيجة متعادلة" : "المتقدّم: <b>" + esc(S.teams[lead].name) + "</b>") + "</p>" +
+    return '<section class="stage final sw-final sw-rend"><h2 class="stitle">🏁 انتهت الجولة ' + k + "</h2>" +
+      '<p class="sw-sum">' + (rwin < 0 ? "تعادل في هذي الجولة" : "فاز بالجولة: <b>" + esc(S.teams[rwin].name) + "</b>") + " · الفائز بالمباراة أول من يفوز بـ" + needWins() + " جولات</p>" +
       '<div class="sw-rks">' + [0, 1].map(row).join("") + "</div>" + hist +
-      '<div class="row"><button class="btn go huge" data-a="nextround">الجولة التالية ▶</button><button class="btn" data-a="pts">± نقاط</button><button class="btn bad" data-a="end">✕ إنهاء</button></div></section>' + "";
+      '<p class="sw-sum">النقاط تبدأ من الصفر في الجولة التالية</p>' +
+      '<div class="row"><button class="btn go huge" data-a="nextround">الجولة التالية ▶</button><button class="btn bad" data-a="end">✕ إنهاء</button></div></section>' + "";
   }
   function vFinal() {
     var L = leaders(), tied = L.length > 1, tie = S.tie, win = tie && tie.win != null ? tie.win : (L.length === 1 ? L[0] : -1);
-    var st = S.stats, solved = st.correct[0] + st.correct[1];
-    var row = function (i) { var T = S.teams[i]; return '<div class="sw-rk' + (win === i ? " first" : "") + '" style="--c:' + T.color + '"><span class="ti">' + T.icon + "</span><b>" + esc(T.name) + '</b><em>' + S.scores[i] + '</em><small>✔ ' + st.correct[i] + " · ✘ " + st.wrong[i] + "</small></div>"; };
-    var order = S.scores[0] >= S.scores[1] ? [0, 1] : [1, 0];
+    var st = S.stats, solved = st.correct[0] + st.correct[1], multi = (S.rtotal || 1) > 1, tot = multi ? totals() : S.scores, W = S.rwins || [0, 0];
+    var row = function (i) { var T = S.teams[i]; return '<div class="sw-rk' + (win === i ? " first" : "") + '" style="--c:' + T.color + '"><span class="ti">' + T.icon + "</span><b>" + esc(T.name) + '</b><em>' + (multi ? "🏆 " + W[i] : S.scores[i]) + '</em><small>' + (multi ? "نقاط " + tot[i] + " · " : "") + '✔ ' + st.correct[i] + " · ✘ " + st.wrong[i] + "</small></div>"; };
+    var order = multi ? (W[0] * 1e6 + tot[0] >= W[1] * 1e6 + tot[1] ? [0, 1] : [1, 0]) : (S.scores[0] >= S.scores[1] ? [0, 1] : [1, 0]);
     var title = win >= 0 ? "🏆 الفريق الفائز: " + esc(S.teams[win].name) : tied && !tie ? "⚔️ تعادل!" : tie ? "🤝 فوز مشترك" : "لا أحد سجل نقاطاً";
     var tieHtml = tied && !tie ? MAJLIS_TIE.panel({ names: L.map(function (i) { return S.teams[i].name; }), attr: "data-a", round: (S.tbr || 0) < 3, roundLabel: "لغز حسم", stat: "أكثر إجابات من أول محاولة", cls: { go: "btn go big", ghost: "btn" } }) : tie ? MAJLIS_TIE.note(tie.note) : "";
     var aw = window.MAJLIS_HONOR && !(tied && !tie) ? MAJLIS_HONOR.awardsHTML(S.awardsCache || [], false) : "";
@@ -517,7 +538,7 @@
     return '<div class="sgrid">' +
         '<div class="field wide"><span class="label">المجالات <small>(بدون اختيار = عشوائي من الكل)</small></span><div class="chips">' + CATS.map(function (c) { return chip("cat", c.id, st.cats.indexOf(c.id) >= 0, c.icon + " " + c.name); }).join("") + '<button class="chip ghost" data-a="cats-none">كل المجالات 🎲</button></div></div>' +
         '<div class="field fmode"><span class="label">طريقة اللعب</span><div class="chips">' + chip("playmode", "device", st.play !== "phones", "🖥️ جهاز واحد (أزرار الشاشة)") + chip("playmode", "phones", st.play === "phones", "📱 بجوالات اللاعبين") + "</div></div>" +
-        '<div class="field"><span class="label">عدد الجولات</span><div class="chips">' + [1, 2, 3].map(function (n) { return chip("rounds", n, st.rounds === n, n === 1 ? "جولة واحدة" : n === 2 ? "جولتين" : "٣ جولات"); }).join("") + "</div></div>" +
+        '<div class="field"><span class="label">عدد الجولات</span><div class="chips">' + [1, 3, 5].map(function (n) { return chip("rounds", n, st.rounds === n, n === 1 ? "جولة واحدة" : n === 3 ? "أفضل من ٣" : "أفضل من ٥"); }).join("") + "</div></div>" +
         '<div class="field"><span class="label">ألغاز كل جولة</span><div class="chips">' + [5, 10, 15, 20].map(function (n) { return chip("n", n, st.n === n, n); }).join("") + "</div></div>" +
         '<div class="field"><span class="label">مستوى الصعوبة</span><div class="chips">' + chip("level", 0, !st.level, "مختلط (يصعب تدريجياً)") + LEVELS.map(function (l) { return chip("level", l.id, st.level === l.id, l.name); }).join("") + "</div></div>" +
         '<div class="field"><span class="label">مدة الإجابة</span><div class="chips">' + [15, 30, 45, 60].map(function (n) { return chip("sec", n, st.sec === n, n + " ث"); }).join("") + "</div></div>" +
