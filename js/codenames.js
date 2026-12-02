@@ -45,6 +45,17 @@
   if (!Array.isArray(st.cats)) st.cats = [];
   if (!Array.isArray(st.pl)) st.pl = [];
   if (!Array.isArray(st.asg)) st.asg = [];
+  (function sanitize() {
+    var n = parseInt(st.n, 10); st.n = n >= 2 && n <= 12 ? n : 6;
+    if (!MODES[st.mode]) st.mode = "normal";
+    if (!LEVELS[st.level]) st.level = "medium";
+    ["r", "b"].forEach(function (t) { if (st.sm[t] !== "player" && st.sm[t] !== "auto") st.sm[t] = "player"; if (typeof st.names[t] !== "string") st.names[t] = TEAM[t].name; st.names[t] = st.names[t].slice(0, 18); var q = parseInt(st.spy[t], 10); st.spy[t] = q >= 0 && q < 12 ? q : -1; });
+    st.pl = st.pl.slice(0, 12).map(function (x) { return typeof x === "string" ? x.slice(0, 14) : ""; });
+    st.asg = st.asg.slice(0, 12).map(function (x) { return x === "r" || x === "b" ? x : ""; });
+    st.cats = st.cats.filter(function (c) { return D.CATS.some(function (k) { return k.id === c; }); });
+    var tc = +st.tClue, tg = +st.tGuess; st.tClue = tc >= 10 && tc <= 300 ? tc : 45; st.tGuess = tg >= 10 && tg <= 600 ? tg : 90;
+    st.confirm = st.confirm !== false; st.sound = st.sound !== false; st.write = st.write !== false;
+  })();
   function saveSet() { sv(KEYS.set, st); }
   function mini() { return st.n <= 3; }
   function plName(i) { return String(st.pl[i] || "").trim() || "لاعب " + (i + 1); }
@@ -55,11 +66,23 @@
 
   /* ---------- اللعبة (الحالة) ---------- */
   var S = ld(KEYS.game, null);
-  if (S && (!Array.isArray(S.words) || S.words.length !== 25 || !S.key || S.key.length !== 25)) S = null;
+  function validGame(g) {
+    try {
+      if (!g || typeof g !== "object" || !Array.isArray(g.words) || g.words.length !== 25 || typeof g.key !== "string" || g.key.length !== 25 || /[^rbna]/.test(g.key)) return false;
+      if (!g.words.every(function (x) { return Number.isInteger(x) && x >= 0 && x < ALL.length; }) || new Set(g.words).size !== 25) return false;
+      if (!Array.isArray(g.rev) || g.rev.length !== 25 || !g.cfg || !g.cfg.names || !g.cfg.sm || !g.stats || !g.stats.r || !g.stats.b || !Array.isArray(g.log) || !Array.isArray(g.usedClues)) return false;
+      if (g.turn !== "r" && g.turn !== "b") return false;
+      if (["brief", "clue", "guess", "over"].indexOf(g.phase) < 0) return false;
+      if (g.phase === "guess" && (!g.clue || typeof g.clue.w !== "string" || !g.log.length)) return false;
+      if (g.phase === "over" && g.winner !== "r" && g.winner !== "b") return false;
+      return true;
+    } catch (e) { return false; }
+  }
+  if (!validGame(S)) S = null;
   var ui = "home";   // home | setup | settings | how | hist | game
   var ov = null;     // warn | map | link | quit
   var sel = -1;      // بطاقة محددة بانتظار التأكيد
-  var tick = null, mapTimer = null, mapLeft = 0, toast = "", aiBusy = false;
+  var pendingToast = "", tick = null, mapTimer = null, mapLeft = 0, toast = "", aiBusy = false;
 
   /* ---------- الصوت (مولّد بالكود بدون ملفات) ---------- */
   var AC = null;
@@ -136,7 +159,7 @@
 
   /* ---------- قائد التجسس الآلي ---------- */
   var CAP = { easy: 2, medium: 3, hard: 4, challenge: 5 };
-  function autoClue(t) {
+  function autoClue(t, relax) {
     var lv = S.cfg.level, board = {}, i;
     for (i = 0; i < 25; i++) board[bw(i)] = i;
     var mine = [], tier = [[], [], [], []];
@@ -149,12 +172,16 @@
         var kind = S.key.charAt(ix);
         if (kind === t) A.push(ix); else if (kind === "n") badN++; else if (kind === "a") badA++; else badE++;
       });
-      if (!A.length || usedC.indexOf(c.clue) >= 0 || clueError(c.clue)) return;
+      if (!A.length || (!relax && usedC.indexOf(c.clue) >= 0) || clueError(c.clue)) return;
       var tr = badA ? 3 : badE ? 2 : badN ? 1 : 0;
       tier[tr].push({ clue: c.clue, A: A, cat: !!c.cat, members: c.m.filter(function (w) { return board[w] != null && !S.rev[board[w]]; }).map(function (w) { return board[w]; }) });
     });
     var pool = null; for (var ti = 0; ti < 4 && !pool; ti++) if (tier[ti].length) pool = tier[ti];
-    if (!pool) { var f = mine[0]; return { clue: "حرف " + bw(f).charAt(0), n: 1, int: [f], auto: true }; }
+    if (!pool && !relax) return autoClue(t, true);
+    if (!pool) {
+      var f = mine[0], alts = ["لمحة", "رمز", "فكرة", "اسم", "شيء"].filter(function (c) { return !clueError(c); });
+      return { clue: alts[0] || "كلمة", n: 1, int: f != null ? [f] : [], auto: true };
+    }
     var cap = CAP[lv] || 3;
     pool.forEach(function (x) { x.s = Math.min(x.A.length, cap) - (x.cat ? .6 : 0) + Math.random() * .45; });
     pool.sort(function (a, b) { return b.s - a.s; });
@@ -195,8 +222,8 @@
   function autoTeam(t) { return S.cfg.sm[t] === "auto" || (S.cfg.ai && t === "b"); }
 
   function beginTurn(t) {
-    clearLater(); aiBusy = false; sel = -1; toast = "";
-    S.turn = t; S.phase = "clue"; S.clue = null; S.left = 0; S.made = 0; S.stats[t].turns++;
+    clearLater(); aiBusy = false; sel = -1; toast = pendingToast; pendingToast = "";
+    S.turn = t; S.phase = "clue"; S.clue = null; S.left = 0; S.made = 0; S.lock = false; clueW = ""; S.stats[t].turns++;
     S.deadline = timed() ? Date.now() + S.cfg.tClue * 1000 : 0;
     save(); banner(t); SFX.turn(); render();
     if (autoTeam(t)) later(function () { var c = autoClue(t); giveClue(c.clue, c.n, true, c.int); }, 1500);
@@ -217,6 +244,7 @@
   function reveal(i) {
     if (S.phase !== "guess" || S.rev[i]) return;
     var t = S.turn, kind = S.key.charAt(i), e = S.log[S.log.length - 1];
+    if (S.lock) return;
     S.rev[i] = 1; S.last = i; S.made++; sel = -1; toast = "";
     if (S.left !== INF) S.left--;
     var win = "", end = false;
@@ -229,6 +257,7 @@
       S.stats[t].gave++; e.bad = "enemy"; SFX.enemy(); end = true;
       if (left(kind) === 0) { win = kind; S.reason = "all"; }
     }
+    if (end) S.lock = true;
     save();
     if (win) { finish(win); return; }
     render();
@@ -240,7 +269,7 @@
       var hist = ld(KEYS.hist, []); if (!Array.isArray(hist)) hist = [];
       hist.push({ id: S.id, date: new Date().toISOString(), win: win, reason: S.reason, names: S.cfg.names, found: { r: S.stats.r.found, b: S.stats.b.found }, turns: S.log.length, mode: S.cfg.mode, level: S.cfg.level, dur: Math.round((S.tEnd - S.t0) / 1000) });
       sv(KEYS.hist, hist.slice(-60));
-      if (window.MAJLIS_HONOR) window.MAJLIS_HONOR.record({ game: "cn", uid: "cn" + S.id, winner: tname(win), allowZero: true, standings: [{ name: tname("r"), score: S.stats.r.found }, { name: tname("b"), score: S.stats.b.found }] });
+      if (window.MAJLIS_HONOR) window.MAJLIS_HONOR.record({ game: "cn", uid: "cn" + S.id, winner: tname2(win), allowZero: true, standings: [{ name: tname2("r"), score: S.stats.r.found }, { name: tname2("b"), score: S.stats.b.found }] });
     } catch (e) {}
     SFX.win(); render(); confetti(win);
   }
@@ -250,6 +279,7 @@
   var ACC = { easy: .62, medium: .78, hard: .9, challenge: .9 };
   function aiStep() {
     if (!S || S.phase !== "guess" || !(S.cfg.ai && S.turn === "b")) return;
+    if (S.lock || S.left <= 0) { aiBusy = false; later(endTurn, 300); return; }
     aiBusy = true;
     var intended = (S.clue.int || []).filter(function (i) { return !S.rev[i] && S.key.charAt(i) === "b"; });
     var any = []; for (var i = 0; i < 25; i++) if (!S.rev[i]) any.push(i);
@@ -265,13 +295,14 @@
     if (tick) clearInterval(tick);
     tick = setInterval(function () {
       if (ui !== "game" || !S || !S.deadline || S.phase === "over") return;
+      if (ov) { S.deadline += 250; return; } // المؤقت يتجمّد أثناء أي نافذة (خريطة، QR، خروج)
       var rem = Math.max(0, Math.ceil((S.deadline - Date.now()) / 1000)), tot = S.phase === "clue" ? S.cfg.tClue : S.cfg.tGuess;
       var el = document.getElementById("cn-t"), bar = document.getElementById("cn-tb");
       if (el) el.textContent = rem + " ث";
       if (bar) bar.style.width = Math.max(0, 100 * (S.deadline - Date.now()) / (tot * 1000)) + "%";
       if (el) el.classList.toggle("hot", rem <= 10);
       if (rem <= 10 && rem > 0 && !(ov === "map")) SFX.tick();
-      if (rem <= 0 && !aiBusy && !(S.cfg.ai && S.turn === "b") && !autoTeam(S.turn)) { S.deadline = 0; if (S.phase === "clue" || S.phase === "guess") { toast = S.phase === "clue" ? "انتهى وقت التلميح!" : "انتهى وقت التخمين!"; endTurn(); } }
+      if (rem <= 0 && !aiBusy && !(S.cfg.ai && S.turn === "b") && !autoTeam(S.turn)) { S.deadline = 0; if (S.phase === "clue" || S.phase === "guess") { pendingToast = S.phase === "clue" ? "⏰ انتهى وقت التلميح! الدور للفريق الثاني" : "⏰ انتهى وقت التخمين! الدور للفريق الثاني"; endTurn(); } }
     }, 250);
   }
 
@@ -285,7 +316,9 @@
     if (!code || code.charAt(0) !== D.VER || code.length !== 77) return null;
     var start = code.charAt(1), key = code.slice(2, 27), words = [];
     if ((start !== "r" && start !== "b") || /[^rbna]/.test(key)) return null;
-    for (var i = 0; i < 25; i++) { var ix = parseInt(code.slice(27 + i * 2, 29 + i * 2), 36); if (!(ix >= 0 && ix < ALL.length)) return null; words.push(ix); }
+    var cnt = { r: 0, b: 0, n: 0, a: 0 }; key.split("").forEach(function (c) { cnt[c]++; });
+    if (!(cnt[start] === 9 && cnt[other(start)] === 8 && cnt.n === 7 && cnt.a === 1)) return null;
+    for (var i = 0; i < 25; i++) { var part = code.slice(27 + i * 2, 29 + i * 2); if (!/^[0-9a-z]{2}$/.test(part)) return null; var ix = parseInt(part, 36); if (!(ix >= 0 && ix < ALL.length) || words.indexOf(ix) >= 0) return null; words.push(ix); }
     return { start: start, key: key, words: words };
   }
   function spyUrl() { var base = location.href.split("#")[0]; return base + "#spy=" + spyCode(); }
@@ -341,7 +374,7 @@
       (ai ? '<p class="note">لاعبين إلى ٣: وضع مصغّر — أنتم فريق واحد والحاسب يلعب الفريق المنافس.</p>' : '<div class="chips"><button class="chip" data-a="shuf">🎲 وزّعوا الفرق عشوائياً</button></div><p class="note">اضغط الدائرة جنب الاسم لتبديل فريق اللاعب.</p>') +
       '<div class="cn-pls">' + pl + "</div></div></div>" +
       '<div class="col"><div class="panel field"><span class="sec-t">الفريقان</span>' + teams + "</div></div>" +
-      '<div class="col"><div class="panel field"><span class="sec-t">أسلوب اللعب</span><span class="lbl">وضع اللعب</span>' + chips(Object.keys(MODES).map(function (k) { return [k, MODES[k]]; }), st.mode, "mode") + '<p class="note">' + MODE_NOTE[st.mode] + '</p>' +
+      '<div class="col"><div class="panel field"><span class="sec-t">أسلوب اللعب</span><span class="lbl">وضع اللعب</span>' + chips(Object.keys(MODES).map(function (k) { return [k, MODES[k]]; }), st.mode, "mode") + '<p class="note">' + (MODE_NOTE[st.mode] || "") + '</p>' +
       '<span class="lbl">مستوى الكلمات' + (st.mode === "challenge" ? " (التحدي يفرض الصعب)" : "") + '</span>' + chips([["easy", "سهل"], ["medium", "متوسط"], ["hard", "صعب"]], st.mode === "challenge" ? "hard" : st.level, "level") +
       '<span class="lbl">المجالات</span><div class="chips">' + catBtns + "</div></div></div></div>" +
       '<div class="setup-foot"><button class="btn go huge" data-a="go">ابدأ الجولة ▶</button><span class="summary">' + esc(st.names.r) + " ضد " + esc(st.names.b) + " · " + MODES[st.mode] + " · " + (st.mode === "challenge" ? "صعب" : LEVELS[st.level]) + "</span></div>" +
@@ -373,9 +406,10 @@
 
   function vHist() {
     var h = ld(KEYS.hist, []); if (!Array.isArray(h)) h = [];
+    h = h.filter(function (g) { return g && typeof g === "object" && (g.win === "r" || g.win === "b") && g.found && typeof g.date === "string"; });
     var rows = h.slice().reverse().slice(0, 20).map(function (g) {
       var d = new Date(g.date), nm = g.names || {};
-      return '<div class="cn-hrow ' + g.win + '"><span>' + TEAM[g.win].ic + " <b>" + esc(nm[g.win] || TEAM[g.win].name) + "</b> فاز " + (g.reason === "assassin" ? "(الخصم لمس القاتل 💀)" : "(كشف كل كلماته)") + '<small> ' + esc(nm.r || "") + " " + g.found.r + " – " + g.found.b + " " + esc(nm.b || "") + " · " + g.turns + " تلميح · " + Math.floor(g.dur / 60) + " د</small></span><small>" + d.getDate() + "/" + (d.getMonth() + 1) + "</small></div>";
+      return '<div class="cn-hrow ' + g.win + '"><span>' + TEAM[g.win].ic + " <b>" + esc(nm[g.win] || TEAM[g.win].name) + "</b> فاز " + (g.reason === "assassin" ? "(الخصم لمس القاتل 💀)" : "(كشف كل كلماته)") + '<small> ' + esc(nm.r || "") + " " + (+g.found.r || 0) + " – " + (+g.found.b || 0) + " " + esc(nm.b || "") + " · " + (+g.turns || 0) + " تلميح · " + Math.floor((+g.dur || 0) / 60) + " د</small></span><small>" + d.getDate() + "/" + (d.getMonth() + 1) + "</small></div>";
     }).join("");
     return '<section class="screen"><div class="head"><h2>سجل الجولات</h2><button class="btn" data-a="home">→ رجوع</button></div><div class="panel">' + (rows || '<p class="note">ما لعبتوا جولات للحين. أول جولة تخلص تنحفظ هنا.</p>') + '</div>' +
       (h.length ? '<div class="row"><button class="btn sm" data-a="hist-clear">' + (histArm ? "اضغط مرة ثانية للمسح" : "مسح السجل") + "</button></div>" : "") + "</section>";
@@ -418,8 +452,9 @@
       var canEnd = S.phase === "guess" && S.made >= 1 && !(S.cfg.ai && S.turn === "b");
       foot = '<div class="cn-ctl">' + (S.phase === "guess" && !(S.cfg.ai && S.turn === "b") ? '<button class="btn gold" data-a="end" ' + (canEnd ? "" : "disabled") + ">⏭ إنهاء الدور</button>" : "") + '<span class="cn-toast" role="status">' + esc(toast) + "</span></div>";
     }
+    if (S.phase === "clue" && toast) foot = '<span class="cn-toast" role="status">' + esc(toast) + "</span>" + foot;
     var tools = '<div class="cn-tools"><button class="btn sm" data-a="map" aria-label="خريطة القادة">🕵️<span class="tx"> خريطة القادة</span></button><button class="btn sm" data-a="link" aria-label="شاشة القادة">📱<span class="tx"> شاشة القادة</span></button><button class="btn sm" data-a="mute" aria-label="الصوت" aria-pressed="' + st.sound + '">' + (st.sound ? "🔊" : "🔇") + '</button><button class="btn sm" data-a="quit" aria-label="خروج">⛔<span class="tx"> خروج</span></button></div>';
-    return '<section class="screen cn-game" data-phase="' + S.phase + '">' + '<div class="cn-top">' + teamPanel("r") + midPanel() + teamPanel("b") + '</div>' +
+    return '<section class="screen cn-game" data-free-scroll data-phase="' + S.phase + '">' + '<div class="cn-top">' + teamPanel("r") + midPanel() + teamPanel("b") + '</div>' +
       '<div class="cn-board' + (S.phase === "guess" ? " live" : "") + '" role="grid" aria-label="لوحة الكلمات">' + cards + "</div>" + (over ? "" : tools) + '<div class="cn-foot">' + foot + "</div>" + vOverlay() + "</section>";
   }
   var clueN = 1, clueW = "";
@@ -496,7 +531,7 @@
   });
   function act(a, v, t) {
     switch (a) {
-      case "home": if (S && ui === "game") clearLater(); ui = "home"; ov = null; render(); break;
+      case "home": if (S && ui === "game") clearLater(); clearInterval(mapTimer); mapTimer = null; ui = "home"; ov = null; render(); break;
       case "start": ui = "setup"; render(); break;
       case "settings": ui = "settings"; render(); break;
       case "how": ui = "how"; render(); break;
@@ -527,7 +562,7 @@
       case "link": ov = "link"; render(); break;
       case "copy": copyLink(); break;
       case "quit": ov = "quit"; render(); break;
-      case "quit-yes": clearLater(); ov = null; ui = "home"; save(); render(); break;
+      case "quit-yes": clearLater(); clearInterval(mapTimer); mapTimer = null; ov = null; ui = "home"; save(); render(); break;
       case "mute": st.sound = !st.sound; saveSet(); render(); break;
       case "cn": clueN = +v; render(); break;
       case "end": if (S.phase === "guess" && S.made >= 1) { SFX.turn(); endTurn(); } break;
@@ -552,11 +587,12 @@
   }
   function resumeFlow() {
     if (!S) return; startTick();
+    if (S.lock && S.phase === "guess") { later(endTurn, 600); return; }
     if (S.phase === "clue" && autoTeam(S.turn)) later(function () { var c = autoClue(S.turn); giveClue(c.clue, c.n, true, c.int); }, 1200);
     else if (S.phase === "guess" && S.cfg.ai && S.turn === "b") later(aiStep, 1200);
   }
   function pick(i) {
-    if (!S || S.phase !== "guess" || S.rev[i] || ov || (S.cfg.ai && S.turn === "b")) return;
+    if (!S || S.phase !== "guess" || S.lock || S.rev[i] || ov || (S.cfg.ai && S.turn === "b")) return;
     if (!S.cfg.confirm) { reveal(i); return; }
     if (sel === i) { reveal(i); return; }
     sel = i; toast = "اضغطوا مرة ثانية لتأكيد «" + bw(i) + "»"; (S.left === 1 || remaining() <= 8 ? SFX.heart : SFX.sel)(); render();

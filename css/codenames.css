@@ -124,8 +124,23 @@ body.g-cn { --r: #ef4444; --b: #3b82f6; --sand: #e9d8a6; }
   .cn-clueform .chips { order: 3; flex: 1 1 100%; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; }
   .cn-clueform .chip { min-width: 0; min-height: 34px; padding: 0; font-size: .95em; }
 }
+@media (max-width: 900px), (max-height: 700px) {
+  .cn-game[data-phase="over"] { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .cn-game[data-phase="over"] .cn-board { flex: none; min-height: 240px; }
+  .cn-game[data-phase="over"] .cn-foot { flex: none; }
+}
+@media (max-height: 700px) { .cn-board { min-height: 240px; } }
 @media (max-height: 520px) and (orientation: landscape) {
-  .cn-top { padding-top: 0; } .cn-team { padding-block: 0; } .cn-left { font-size: 28px; }
+  #app > .screen.cn-game { display: grid; grid-template-columns: 300px minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; padding-inline: 6px; gap: 6px 10px; padding-top: 6px; overflow-y: auto; }
+  .cn-game .cn-board { grid-column: 2; grid-row: 1 / 5; min-height: 0; align-self: stretch; }
+  .cn-game .cn-top { grid-column: 1; grid-row: 1; grid-template-columns: 1fr 1fr; padding-top: 40px; }
+  .cn-game .cn-tools { grid-column: 1; grid-row: 2; align-self: start; flex-wrap: wrap; }
+  .cn-game .cn-foot { grid-column: 1; grid-row: 3; }
+  .cn-game[data-phase="over"] .cn-board { min-height: 0; flex: initial; }
+  .cn-team { padding-block: 0; } .cn-team.on { transform: none; } .cn-left { font-size: 26px; }
+  .cn-game .cn-mid { grid-column: 1 / -1; }
+  .cn-game .cn-board { height: calc(100vh - 34px); }
+  .cn-game[data-phase="over"] .cn-board { height: calc(100vh - 34px); }
   .cn-tools .btn { min-height: 30px; }
 }
 @media (prefers-reduced-motion: reduce) { .cn-card.rev.just, .cn-card.sel, .cn-banner span, .cn-trophy, .cn-conf { animation: none !important; } .cn-banner { display: none; } }
