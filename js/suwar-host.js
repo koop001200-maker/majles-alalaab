@@ -192,6 +192,7 @@
   function startGame(manual) {
     if (!manual && S.players.length < 2) { toast("يلزم لاعبان على الأقل — أو اختاروا «بدون جوالات»"); return; }
     var q = buildQueue(); if (!q.length) { toast(bank().length ? "ما فيه ألغاز بهالإعدادات — غيّروا الفئات أو المستوى" : "بنك الألغاز فاضي — أضيفوا ألغاز من «إدارة الألغاز»"); return; }
+    ui = null; moreOpen = false;
     S.queue = q; S.idx = 0; S.scores = [0, 0]; S.round = 1; S.rtotal = S.settings.rounds || 1; S.rbase = [0, 0]; S.rscores = []; S.stats = freshStats(); S.log = []; S.tie = null; S.tbr = 0; S.gameUid = Date.now(); S.phase = "play"; S.paused = false;
     S.players.forEach(function (p) { p.right = 0; });
     sfx.start(); loadPuzzle();
@@ -399,9 +400,9 @@
   function topbar() {
     var pz = curPz(), c = pz ? catOf(pz.c) : null;
     return '<header class="bar"><div class="bar-r"><span class="logo-s">تحدي الصور</span>' +
-      (S.phase === "play" ? ((S.rtotal || 1) > 1 ? '<span class="pill">الجولة <b>' + (S.round || 1) + "</b> من " + S.rtotal + "</span>" : "") + '<span class="pill">اللغز <b>' + (S.idx + 1) + "</b> من " + S.queue.length + "</span>" + (c ? '<span class="pill">' + c.icon + " " + esc(c.name) + "</span>" : "") + (pz ? '<span class="pill">' + lvlName(pz.l) + "</span>" : "") +
+      (S.phase === "play" && !ui ? ((S.rtotal || 1) > 1 ? '<span class="pill">الجولة <b>' + (S.round || 1) + "</b> من " + S.rtotal + "</span>" : "") + '<span class="pill">اللغز <b>' + (S.idx + 1) + "</b> من " + S.queue.length + "</span>" + (c ? '<span class="pill">' + c.icon + " " + esc(c.name) + "</span>" : "") + (pz ? '<span class="pill">' + lvlName(pz.l) + "</span>" : "") +
         (S.tbr ? '<span class="pill hot">⚔️ لغز الحسم</span>' : isFinalRound() ? '<span class="pill hot">🔥 الجولة النهائية · نقاط ×٢</span>' : "") + '<span class="pill">' + MODES[mode()].icon + " " + MODES[mode()].name + "</span>" : "") +
-      '</div><div class="bar-l"><span class="pill code" title="رمز الغرفة">🔑 ' + S.code + "</span>" +
+      '</div><div class="bar-l">' + (!ui && (S.phase === "play" || S.phase === "roundend") ? '<button class="pill backp" data-a="ui-home">→ رجوع</button>' : "") + '<span class="pill code" title="رمز الغرفة">🔑 ' + S.code + "</span>" +
       '<button class="btn sm" data-a="sound" aria-label="الصوت" aria-pressed="' + (S.settings.sound ? "true" : "false") + '">' + (S.settings.sound ? "🔊" : "🔇") + '</button><button class="btn sm" data-a="fs" aria-label="ملء الشاشة">⛶</button></div></header>';
   }
   function vLobby() {
@@ -444,11 +445,11 @@
   }
   /* ---------- الرئيسية وصفحة الإعداد (نفس تدفّق «حروف وألوف») ---------- */
   function vHome() {
-    var cont = S.queue.length && S.phase === "lobby" ? "" : "";
+    var inGame = S.phase === "play" || S.phase === "roundend";
     return '<section class="screen home sw-home"><div class="emoji-row" aria-hidden="true"><span>🖼️</span><span>🧩</span></div>' +
       '<h1 class="logo">تحدي الصور<small>اربطوا الصور وركّبوا الكلمة</small></h1>' +
-      '<p class="sub">فريقان وصور! كل صورة تدل على كلمة، خذوا بداية الأولى ونهاية الأخيرة وركّبوا الإجابة، واحجزوا قبل المنافس من جوالكم.</p>' +
-      '<div class="stack"><button class="btn go huge" data-a="go">ابدأ اللعب 🎮</button>' +
+      '<p class="sub">فريقان وصور! كل صورة تدل على كلمة، خذوا بداية الأولى ونهاية الأخيرة وركّبوا الإجابة، واحجزوا الإجابة قبل المنافس.</p>' +
+      '<div class="stack">' + (inGame ? '<button class="btn go huge" data-a="resume">▶ كمّل المباراة (' + (S.phase === "roundend" ? "بين الجولتين" : "اللغز " + (S.idx + 1) + " من " + S.queue.length) + ")</button>" : "") + '<button class="btn ' + (inGame ? "" : "go ") + 'huge" data-a="go">' + (inGame ? "لعبة جديدة 🎮" : "ابدأ اللعب 🎮") + "</button>" +
       '<div class="row"><button class="btn big ghost" data-a="start-manual">تجربة سريعة</button><button class="btn big ghost" data-a="howto">طريقة اللعب</button></div>' +
       '<div class="row"><button class="btn big" data-a="ui-setup">الإعدادات</button><button class="btn big" data-a="bank">🗂 إدارة الألغاز</button></div></div></section>';
   }
@@ -480,9 +481,11 @@
     return '<section class="stage final sw-final"><h2 class="stitle">' + title + "</h2>" + tieHtml + '<div class="sw-rks">' + order.map(row).join("") + '</div><p class="sw-sum">حُلّ <b>' + solved + "</b> من " + S.queue.length + " لغز · " + (S.stats.skipped ? "تجاوزتم " + S.stats.skipped + " · " : "") + "عدد ما حلّه كل فريق بالأعلى</p>" + aw +
       '<div class="row"><button class="btn go big" data-a="again">🔁 لعبة جديدة بنفس اللاعبين</button><button class="btn" data-a="lobby">⚙️ الإعدادات واللاعبين</button></div></section>';
   }
+  function goHome() { if (S.phase === "play" && !S.paused) { S.homePause = true; togglePause(); } ui = "home"; modal = null; render(); }
+  function resumeGame() { ui = null; modal = null; if (S.homePause) { S.homePause = false; if (S.paused) { togglePause(); return; } } render(); broadcast(); }
   var moreOpen = false;
   function hostbar() {
-    if (S.phase !== "play") return "";
+    if (S.phase !== "play" || ui) return "";
     var st = S.st, main = [], more = [], mk = function (a, label, cls, ex) { return '<button class="btn sm ' + (cls || "") + '" data-a="' + a + '"' + (ex || "") + ">" + label + "</button>"; };
     var M = function (a, label, cls, ex) { main.push(mk(a, label, cls, ex)); }, O = function (a, label, cls, ex) { more.push(mk(a, label, cls, ex)); };
     var peek = '<button class="btn sm" data-peek="1">👁 الإجابة (اضغط مطولاً)</button>';
@@ -509,7 +512,7 @@
   }
 
   /* ---------------- modals ---------------- */
-  var ui = S.phase === "lobby" ? "home" : null, modal = null, ed = null, bankF = { cat: "", lvl: 0, q: "" };
+  var ui = S.phase === "final" ? null : "home", modal = null, ed = null, bankF = { cat: "", lvl: 0, q: "" };
   function chip(a, v, on, label) { return '<button class="chip" data-a="' + a + '" data-v="' + v + '" aria-pressed="' + on + '">' + label + "</button>"; }
   function settingsFields(compact) {
     var st = S.settings;
@@ -605,8 +608,8 @@
 
   var errMsg = "";
   function render() {
-    var v = S.phase === "play" ? vPlay : S.phase === "final" ? vFinal : S.phase === "roundend" ? vRoundEnd : ui === "home" ? vHome : ui === "setup" ? vSetup : vLobby, html;
-    try { html = topbar() + '<main class="screen">' + v() + "</main>" + hostbar() + vModal() + (S.paused ? '<div class="paused">⏸ متوقف مؤقتاً<button class="btn go big" data-a="pause">▶ استئناف</button></div>' : ""); }
+    var v = ui === "home" ? vHome : ui === "setup" ? vSetup : S.phase === "play" ? vPlay : S.phase === "final" ? vFinal : S.phase === "roundend" ? vRoundEnd : vLobby, html;
+    try { html = topbar() + '<main class="screen">' + v() + "</main>" + hostbar() + vModal() + (S.paused && !ui ? '<div class="paused">⏸ متوقف مؤقتاً<button class="btn go big" data-a="pause">▶ استئناف</button></div>' : ""); }
     catch (e) { console.error(e); S.phase = "lobby"; html = topbar() + '<main class="screen">' + vLobby() + "</main>"; }
     var f = document.activeElement, fid = f && (f.id || f.getAttribute && f.getAttribute("data-tname") != null && "t" + f.getAttribute("data-tname")), ss = f && f.selectionStart;
     $("#app").innerHTML = html;
@@ -629,7 +632,7 @@
       case "cat": var i = st.cats.indexOf(v); if (i >= 0) st.cats.splice(i, 1); else st.cats.push(v); save(); render(); return;
       case "cats-none": st.cats = []; save(); render(); return;
       case "playmode": st.play = v === "phones" ? "phones" : "device"; save(); render(); return;
-      case "go": modal = null; ui = null; if (st.play === "phones") { render(); } else startGame(true); return;
+      case "go": modal = null; ui = null; if (st.play === "phones") { S.phase = "lobby"; S.timer = null; S.pz = null; S.homePause = false; S.paused = false; save(); render(); broadcast(); } else { S.homePause = false; startGame(true); } return;
       case "n": case "sec": case "hints": case "rounds": st[a] = +v; save(); render(); return;
       case "level": st.level = +v; save(); render(); return;
       case "p-first": st.pts.first = +v; save(); render(); return;
@@ -641,7 +644,8 @@
       case "swap": var p = player(b.dataset.id); if (p) { p.team = 1 - p.team; save(); render(); broadcast(); } return;
       case "kick": var id = b.dataset.id; S.players = S.players.filter(function (x) { return x.id !== id; }); S.kicked = (S.kicked || []).concat(id); if (net) net.send(id, { t: "kicked" }); save(); render(); return;
       case "lobby": S.phase = "lobby"; S.timer = null; S.pz = null; ui = null; save(); render(); broadcast(); return;
-      case "ui-home": ui = "home"; render(); return;
+      case "ui-home": goHome(); return;
+      case "resume": resumeGame(); return;
       case "ui-setup": ui = "setup"; render(); return;
       case "ui-lobby": ui = null; render(); return;
       case "bank": modal = "bank"; render(); return;
@@ -710,6 +714,7 @@
   if (S.timer && !S.paused && S.timer.endsAt < Date.now() && S.phase === "play" && (S.st === "think" || S.st === "steal" || S.st === "buzzed")) S.timer.endsAt = Date.now() + 10000;
   S.players.forEach(function (p) { p.online = false; });
   startNet(); render();
+  if (S.phase === "play" && !S.paused) { S.homePause = true; togglePause(); }   // فتح اللعبة: الرئيسية أولاً مع «كمّل المباراة» واللغز موقوف
   setInterval(tick, 250);
   window.SW_HOST = { state: function () { return S; }, exec: exec, render: render, bank: bank };
 })();
