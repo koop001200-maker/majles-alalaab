@@ -195,7 +195,7 @@ main > h1 { margin-top: clamp(12px, 3vh, 36px); }
 .fam .f-hero { text-align: center; background: #fef3c7; border: 3px solid var(--ink); border-radius: 18px; padding: .5em .8em; }
 .fam .f-crown { font-size: 2.4em; line-height: 1; }
 .fam .f-tabs button { font-size: 14px; padding: .35em .8em; box-shadow: 2px 2px 0 var(--ink); }
-.fam .f-board span { min-width: 0; } .fam .f-board b { white-space: nowrap; }
+.fam .f-board span { min-width: 0; overflow-wrap: anywhere; } .fam .f-big, .fam .f-hero, .f-games span { overflow-wrap: anywhere; } .fam .f-board b { white-space: nowrap; }
 .fam .f-tabs button[aria-pressed="true"] { background: var(--yellow); }
 .fam .f-err { color: #b91c1c; font-weight: 800; }
 .fam .f-big { font: 400 clamp(30px, 5vh, 56px)/1.15 var(--display); margin: 0; }
@@ -400,7 +400,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
 <button class="fs gear" id="gear" type="button" aria-label="إعدادات المطورين" title="إعدادات المطورين">⚙</button>
 <button class="fs gear darkbtn" id="darkbtn" type="button" aria-label="الوضع الداكن" title="الوضع الداكن">🌙</button>
 <div class="sp-names devbox" id="devbox" hidden role="dialog" aria-label="للمطورين"><div class="box">
-    <li><b>نسخة 0.67:</b> إصلاحات كود نيمز من فحص الجربوع: قفل بعد البطاقة القاضية للدور، تجميد المؤقت أثناء النوافذ، تحقق أقوى من البيانات المحفوظة ورمز شاشة القائد، وتخطيط الجوال والأفقي (أزرار نهاية الجولة صارت مرئية/قابلة للتمرير).</li><li><b>نسخة 0.66:</b> 🕵️ لعبة جديدة «كود نيمز»: فريقان، قائد تجسس يعطي تلميح (كلمة + رقم) والفريق يخمّن ٢٥ كلمة عربية على لوحة ٥×٥، مع «خريطة القادة» السرية، وقائد تجسس آلي لو ما فيكم قائد، ولعب مصغر ضد الحاسب لـ٢–٣ لاعبين، وشاشة قادة ثانية برابط/QR، وأوضاع (عادي/سريع/بدون مؤقت/تحدي).</li>
+    <li><b>نسخة 0.68:</b> فحص الجربوع الشامل: إصلاح الوضع الداكن في كود نيمز (نص مقروء)، وفيضان شاشة التجهيز على الجوال الضيق، وحماية صفحات المختبر وتحدي الصور وجولة العائلة وبطل المجلس من البيانات المحفوظة التالفة.</li><li><b>نسخة 0.67:</b> إصلاحات كود نيمز من فحص الجربوع: قفل بعد البطاقة القاضية للدور، تجميد المؤقت أثناء النوافذ، تحقق أقوى من البيانات المحفوظة ورمز شاشة القائد، وتخطيط الجوال والأفقي (أزرار نهاية الجولة صارت مرئية/قابلة للتمرير).</li><li><b>نسخة 0.66:</b> 🕵️ لعبة جديدة «كود نيمز»: فريقان، قائد تجسس يعطي تلميح (كلمة + رقم) والفريق يخمّن ٢٥ كلمة عربية على لوحة ٥×٥، مع «خريطة القادة» السرية، وقائد تجسس آلي لو ما فيكم قائد، ولعب مصغر ضد الحاسب لـ٢–٣ لاعبين، وشاشة قادة ثانية برابط/QR، وأوضاع (عادي/سريع/بدون مؤقت/تحدي).</li>
     <li><b>نسخة 0.65:</b> 👑 «بطل المجلس» بدل لوحة الشرف: بطل الأسبوع/الشهر/كل الوقت، ترتيب اللاعبين بنسبة الفوز وأطول سلسلة انتصارات، وجولات العائلة، وآخر الفايزين.</li>
   <h2>🛠️ للمطورين</h2>
   <p class="dv-note" id="dvnote">الألعاب الجديدة (برا السالفة) مقفلة حالياً. اكتب الرمز لفتحها.</p>
@@ -767,9 +767,9 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   var FAM_KEY = "majlis_fam", HONOR_KEY = "majlis_honor";
   var famDlg = document.getElementById("famdlg"), famBox = document.getElementById("fambox"), honorDlg = document.getElementById("honordlg"), honorBox = document.getElementById("honorbox"), famBar = document.getElementById("fambar");
   function fesc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  function famGet() { try { var f = JSON.parse(localStorage.getItem(FAM_KEY) || "null"); return f && Array.isArray(f.teams) && Array.isArray(f.games) ? f : null; } catch (e) { return null; } }
+  function famGet() { try { var f = JSON.parse(localStorage.getItem(FAM_KEY) || "null"); if (!(f && Array.isArray(f.teams) && Array.isArray(f.games))) return null; f.teams = f.teams.filter(function (t) { return t && typeof t === "object"; }).map(function (t) { t.name = String(t.name == null ? "" : t.name).slice(0, 20); t.pts = isFinite(+t.pts) ? +t.pts : 0; return t; }); if (f.teams.length < 2) return null; var ix = parseInt(f.idx, 10); f.idx = ix >= 0 ? ix : 0; return f; } catch (e) { return null; } }
   function famSet(f) { try { if (f) localStorage.setItem(FAM_KEY, JSON.stringify(f)); else localStorage.removeItem(FAM_KEY); } catch (e) {} paintFamBar(); }
-  function honorGet() { try { var h = JSON.parse(localStorage.getItem(HONOR_KEY) || "[]"); return Array.isArray(h) ? h.filter(function (x) { return x && typeof x.winner === "string"; }) : []; } catch (e) { return []; } }
+  function honorGet() { try { var h = JSON.parse(localStorage.getItem(HONOR_KEY) || "[]"); return Array.isArray(h) ? h.filter(function (x) { return x && typeof x.winner === "string"; }).map(function (x) { x.gname = typeof x.gname === "string" && x.gname ? x.gname : (typeof x.game === "string" ? x.game : "لعبة"); x.winner = x.winner.slice(0, 60); if (!Array.isArray(x.rows)) x.rows = []; x.rows = x.rows.filter(function (r) { return r && typeof r.n === "string"; }).map(function (r) { r.n = r.n.slice(0, 24); return r; }); return x; }) : []; } catch (e) { return []; } }
   function honorAdd(rec) { var h = []; try { h = JSON.parse(localStorage.getItem(HONOR_KEY) || "[]"); if (!Array.isArray(h)) h = []; } catch (e) { h = []; } h.push(rec); try { localStorage.setItem(HONOR_KEY, JSON.stringify(h.slice(-400))); } catch (e) {} } // نفس سقف MAJLIS_HONOR (400) ومن غير ما نفلتر السجلات
   var FAM_SKIP = ["bara.html", "wsh.html", "suwar.html", "codenames.html"]; // ألعاب فردية: ما تنفع لجولة فرق
   function gameList() { return [].filter.call(document.querySelectorAll("a.game:not(.locked)"), function (a) { return FAM_SKIP.indexOf(a.getAttribute("href")) < 0; }).map(function (a) { return { href: a.getAttribute("href"), name: a.querySelector("h2").textContent.trim() }; }); }

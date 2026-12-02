@@ -56,6 +56,7 @@
   function newKey() { return Math.random().toString(36).slice(2, 10); }
   var S = Store.get(KEY, null);
   if (!S || typeof S !== "object" || !Array.isArray(S.players)) S = null;
+  else S.players = S.players.filter(function (p) { return p && typeof p === "object"; });
   if (!S) {
     var teams = JSON.parse(JSON.stringify(TEAM_DEF)), W = window.MAJLIS_WHO && MAJLIS_WHO();
     if (W && W.kind === "teams" && W.names.length >= 2) { teams[0].name = W.names[0]; teams[1].name = W.names[1]; }

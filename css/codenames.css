@@ -66,7 +66,7 @@ body.g-cn { --r: #ef4444; --b: #3b82f6; --sand: #e9d8a6; }
 .cn-clueform { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; background: #fff; border: var(--line); border-radius: 22px; box-shadow: var(--shadow); padding: 8px 14px; }
 .cn-clueform input { border: var(--line); border-radius: 14px; padding: .3em .7em; font: 800 1.2em var(--font); min-width: 11em; background: #fffdf5; }
 .cn-clueform .chip { min-width: 40px; padding: .1em .6em; }
-.cn-brief { text-align: center; background: #fff; border: var(--line); border-radius: 22px; box-shadow: var(--shadow); padding: 10px 14px; display: grid; gap: 8px; font-weight: 800; }
+.cn-brief { min-width: 0; max-width: 100%; text-align: center; background: #fff; border: var(--line); border-radius: 22px; box-shadow: var(--shadow); padding: 10px 14px; display: grid; gap: 8px; font-weight: 800; }
 
 /* نافذات (تحذير، خريطة القادة، QR) */
 .cn-ov { position: fixed; inset: 0; z-index: 50; background: rgba(17, 24, 39, .78); display: grid; place-items: center; padding: 12px; overflow: auto; }
@@ -144,3 +144,10 @@ body.g-cn { --r: #ef4444; --b: #3b82f6; --sand: #e9d8a6; }
   .cn-tools .btn { min-height: 30px; }
 }
 @media (prefers-reduced-motion: reduce) { .cn-card.rev.just, .cn-card.sel, .cn-banner span, .cn-trophy, .cn-conf { animation: none !important; } .cn-banner { display: none; } }
+
+.cn-brief .btn { white-space: normal; min-width: 0; max-width: 100%; }
+/* الوضع الداكن */
+html[data-mode="dark"] :is(.cn-card:not(.rev), .cn-team, .cn-mid, .cn-clueform, .cn-brief, .cn-box, .cn-over, .cn-hrow, .cn-toast, .cn-tm, .cn-dot, .cn-pl input, .cn-tm input, .cn-clueform input) { background-color: var(--dk-card, #382e24) !important; color: #e2d4b8 !important; border-color: var(--dk-line, #8f7a5c) !important; }
+html[data-mode="dark"] :is(.cn-card:not(.rev) span, .cn-tn, .cn-turn, .cn-sub, .cn-brief p, .cn-box p, .cn-over p, .cn-over h2) { color: #e2d4b8 !important; }
+html[data-mode="dark"] .cn-over.r h2, html[data-mode="dark"] .cn-turn.r { color: #f08a7e !important; }
+html[data-mode="dark"] .cn-over.b h2, html[data-mode="dark"] .cn-turn.b { color: #8fb4f5 !important; }

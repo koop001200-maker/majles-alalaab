@@ -21,6 +21,10 @@
   /* ---------- الإعداد المحفوظ ---------- */
   var cfg = { mode: "tri", T: 3, names: DEFN.slice(), knock: true, level: "mixed" };
   try { var sv = JSON.parse(localStorage.getItem("hulab_cfg") || "null"); if (sv && typeof sv === "object") Object.assign(cfg, sv); } catch (e) {}
+  if (!Array.isArray(cfg.names)) cfg.names = DEFN.slice();
+  cfg.names = cfg.names.map(function (x, i) { return typeof x === "string" && x ? x.slice(0, 18) : DEFN[i % DEFN.length]; });
+  while (cfg.names.length < 4) cfg.names.push(DEFN[cfg.names.length % DEFN.length]);
+  cfg.T = Math.max(2, Math.min(6, parseInt(cfg.T, 10) || 3));
   if (!MODES.some(function (m) { return m.id === cfg.mode; })) cfg.mode = "tri";
   (function () { var q = new URLSearchParams(location.search).get("mode"); if (q && MODES.some(function (m) { return m.id === q; })) cfg.mode = q; })(); // جاي من زر الوضع في حروف وألوف
   (function () { var W = window.MAJLIS_WHO && MAJLIS_WHO(); if (W && W.kind === "teams" && W.names.length >= 2 && !localStorage.getItem("hulab_cfg")) { cfg.names = W.names.concat(DEFN).slice(0, 4); cfg.T = Math.max(2, Math.min(4, W.names.length)); } })();

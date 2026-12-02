@@ -25,7 +25,7 @@ window.WSH_LEVELS = [{ id: 1, name: "متوسط" }, { id: 2, name: "صعب" }, {
 window.WSH_AVATARS = { "@dabb": "ضب", "@jerboa": "جربوع", "@dove": "حمامة", "@dukhal": "دخل" };
 window.WSH_AV = function (av) {
   av = String(av == null ? "" : av);
-  var name = window.WSH_AVATARS[av];
+  var name = Object.prototype.hasOwnProperty.call(window.WSH_AVATARS, av) ? window.WSH_AVATARS[av] : "";
   if (name) return '<img class="avimg" src="img/av/' + av.slice(1) + '.svg" alt="' + name + '" title="' + name + '">';
   return av.replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }) || "🙂";
 };
