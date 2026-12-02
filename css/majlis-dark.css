@@ -105,3 +105,9 @@ html[data-mode="dark"] .mp .vcard { background: linear-gradient(135deg, #5a4a35,
 /* نافذة المطورين: ملاحظات التحديثات */
 html[data-mode="dark"] :is(.devbox details, .devbox summary, .devbox ul, .devbox .notes, details.dvnotes, .dv-notes, .dv-notes summary, .dv-notes ul, #devbox details) { background-color: var(--dk-card-2) !important; color: #e2d4b8 !important; border-color: #8f7a5c !important; }
 html[data-mode="dark"] .devbox li, html[data-mode="dark"] .devbox li b { color: #e2d4b8 !important; }
+/* بطاقات الجوائز في نهاية كل لعبة (mj-aw) + ملاحظة لوحة الشرف */
+html[data-mode="dark"] .mj-aw { background-color: var(--dk-card-2) !important; color: #e2d4b8 !important; border-color: #8f7a5c !important; box-shadow: 3px 3px 0 #1b150f !important; }
+html[data-mode="dark"] .mj-aw b { color: #e2d4b8 !important; }
+html[data-mode="dark"] .mj-aw i { color: #d6a944 !important; }
+html[data-mode="dark"] .mj-aw small { color: #bfa684 !important; }
+html[data-mode="dark"] .mj-note { color: #bfa684 !important; }
