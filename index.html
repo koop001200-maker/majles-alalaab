@@ -354,10 +354,31 @@ main { gap: clamp(8px, 1.8vh, 24px); }
 .game .art { flex: 1 1 auto; min-height: 56%; }
 @media (min-width: 641px) { .hexes { font-size: clamp(20px, min(2.1vw, 5vh), 60px); } .tiles { font-size: clamp(18px, min(1.9vw, 4.6vh), 54px); } .emo { font-size: clamp(20px, min(2.1vw, 5vh), 62px); } .qmark { font-size: clamp(50px, min(5.4vw, 11vh), 150px); } .game { flex-direction: row; align-items: center; gap: .5em; } .game .art { flex: 0 0 50%; height: 100%; min-height: 0; } .game h2 { flex: 1; white-space: normal; text-align: center; font-size: clamp(20px, min(1.9vw, 4.2vh), 46px); } }
 @media (max-width: 640px) { .games { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; grid-template-rows: auto repeat(3, minmax(0, 1fr)) auto minmax(0, 1fr) !important; } .grp-t small { display: none; } .game, .g5 { grid-column: auto; } .game h2 { font-size: clamp(22px, 5.4vw, 30px); } }
-@media (orientation: portrait) and (min-width: 641px) and (min-height: 900px) { .games { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; grid-template-rows: auto repeat(3, minmax(0, 1fr)) auto minmax(0, 1fr) !important; } .game, .g5 { grid-column: auto; } }
+@media (orientation: portrait) and (min-width: 641px) and (min-height: 900px) { .games { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; grid-template-rows: auto repeat(4, minmax(0, 1fr)) auto minmax(0, 1fr) !important; } .game, .g5 { grid-column: auto; } }
 @media (max-height: 520px) { .grp-t small { display: none; } }
 /* «مين بيلعب؟» على اللابتوب/التلفزيون: النافذة أعرض عشان الأسماء الجاهزة تبان كلها بدون نزول */
 @media (min-width: 901px) { .sp-names .box { width: min(1000px, 94vw); } .sp-names .who-chips button { font-size: 14px; padding: .22em .8em; } }
+/* الجوال: الصفحة تنزل (سكرول) والبطاقات بحجم كافي تبان فيها الصور والأسماء */
+@media (max-width: 640px), (max-height: 520px) {
+  html, body { height: auto; min-height: 100%; }
+  body { overflow-x: hidden; overflow-y: auto; }
+  main { height: auto; min-height: 100dvh; padding-bottom: 32px; }
+  .games { flex: none !important; height: auto !important; width: 100% !important; grid-template-rows: none !important; grid-auto-rows: auto !important; }
+  .grp-t { grid-row: auto; }
+  .game { min-height: clamp(150px, 38vw, 200px); }
+  .game .art { flex: 1 0 auto !important; min-height: 96px !important; height: auto; }
+  .game h2 { white-space: normal; font-size: clamp(20px, 5.4vw, 30px); }
+  .soonrow { height: auto !important; min-height: 44px; }
+}
+@media (max-height: 520px) and (min-width: 641px) {
+  html[data-theme="sadu"] body .games { display: flex !important; flex-wrap: wrap; align-items: stretch; gap: 10px !important; width: 96% !important; height: auto !important; flex: none !important; }
+  html[data-theme="sadu"] body .grp-t { display: block !important; flex: 0 0 100%; font-size: 15px; }
+  html[data-theme="sadu"] body .game { flex: 1 1 calc(25% - 12px); max-width: calc(25% - 8px); min-height: 150px; grid-column: auto !important; flex-direction: column !important; padding: 8px !important; }
+  html[data-theme="sadu"] body .game .art { display: grid !important; flex: 1 1 auto !important; width: 100% !important; min-height: 70px !important; }
+  html[data-theme="sadu"] body .game h2 { font-size: clamp(15px, 2.4vw, 20px) !important; }
+  html[data-theme="sadu"] body .game .subonly { display: block !important; font-size: 10px; top: 4px !important; bottom: auto !important; inset-inline-start: 4px; }
+}
+}
 </style>
 </head>
 <body data-hub>
@@ -378,6 +399,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   <form id="dvform" autocomplete="off"><input id="dvcode" type="password" inputmode="numeric" maxlength="12" placeholder="الرمز" aria-label="رمز المطورين"><button type="submit" class="done">فتح</button></form>
   <p class="dv-err" id="dverr" role="alert" hidden>الرمز غير صحيح</p>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
+    <li><b>نسخة 0.58:</b> 📱 إصلاح الرئيسية على الجوال: البطاقات كانت تنضغط فوق بعض ويختفي الاسم والصورة. الحين الصفحة تنزل بالسكرول والبطاقات بحجمها الكامل (جوال طول وعرض وآيباد).</li>
     <li><b>نسخة 0.57:</b> 🖼️ «تحدي الصور»: ضبط الإعدادات — المجالات تظهر بعدد ألغازها (والفاضية مخفية)، «وقت التفكير قبل الحجز» بدل «مدة الإجابة»، التلميحات تختفي خياراتها في نمطي السريع وبلا تلميحات، وتنبيه لو الألغاز المطلوبة أكثر من المتاحة.</li>
     <li><b>نسخة 0.56:</b> 🖼️ «تحدي الصور»: الجولات صارت جولة واحدة أو أفضل من ٣ أو أفضل من ٥ (الأول يفوز بجولتين أو ثلاث جولات وتنتهي المباراة)، والنقاط تبدأ من الصفر في كل جولة، وكأس 🏆 على بطاقة الفريق لكل جولة فاز فيها. تعادل الجولة ينحسم بلغز حسم.</li>
     <li><b>نسخة 0.55:</b> 🖼️ «تحدي الصور»: شلت من الشريط العلوي (الوضع والصعوبة ورقم اللغز/الجولة)، وشلت كلمات «سرقة» و«احجزوها» و«العلاقة» من الشاشة، وفكّيت ازدحام الكلمات في شاشة النتيجة.</li>
