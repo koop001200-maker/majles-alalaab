@@ -73,7 +73,7 @@
     }
     if (V.st === "buzzed" && V.buzz) { label = V.buzz.team === mt ? "🔔 فريقك حجز! (" + esc(V.buzz.name) + ")" : "🔒 " + esc(T[V.buzz.team].name) + " حجز الإجابة"; cls = V.buzz.team === mt ? "mine" : "other"; }
     else if (V.paused) label = "⏸ متوقف مؤقتاً";
-    else if (V.st === "steal") label = V.steal === mt ? "🎯 فرصة السرقة لك!" : "⏳ فرصة السرقة للفريق الثاني";
+    else if (V.st === "steal") label = V.steal === mt ? "🎯 دورك — جاوب صح وخذ بونص!" : "⏳ دور الفريق الثاني";
     else if (can) label = "احجز الإجابة"; else if (V.locked.indexOf(mt) >= 0) label = "❌ فريقكم أخطأ — انتظروا";
     else label = "…";
     var tot = V.tot || 1, left = Math.max(0, endsAt ? endsAt - Date.now() : V.left || 0);
@@ -91,7 +91,7 @@
     if (V.phase === "final") return '<div class="msg big">🏁 انتهت اللعبة</div>' + sc + (V.scores[0] === V.scores[1] && V.scores[0] > 0 ? btn("tie-round", "⚡ لغز حسم", "go big") + btn("tie-stat", "🏅 بالإحصاء") + btn("tie-share", "🤝 نخليها تعادل") : "") + btn("again", "🔁 لعبة جديدة", "big") + status();
     var pz = V.pz, st = V.st, left = Math.max(0, endsAt ? endsAt - Date.now() : V.left || 0);
     var pics = pz ? (pz.dbl ? pz.dbl.map(function (g) { return '<div class="hp">' + g.pics.map(function (p) { return p.img ? '<img src="' + esc(p.img) + '" alt="">' : "<span>" + esc(p.e) + "</span>"; }).join("") + "<small>→ " + esc(g.a) + "</small></div>"; }).join("") : '<div class="hp">' + pz.pics.map(function (p) { return (p.img ? '<img src="' + esc(p.img) + '" alt="">' : "<span>" + esc(p.e) + "</span>") + "<small>" + esc(p.d) + "</small>"; }).join("") + "</div>") : "";
-    var stLabel = { think: "⏳ يفكرون", buzzed: V.buzz ? "🔔 " + esc(V.buzz.name) + " — " + esc(T[V.buzz.team].name) + " حجز" : "", steal: "🎯 فرصة سرقة لـ" + (V.steal >= 0 ? esc(T[V.steal].name) : ""), reveal: "✔ انكشفت" }[st] || "";
+    var stLabel = { think: "⏳ يفكرون", buzzed: V.buzz ? "🔔 " + esc(V.buzz.name) + " — " + esc(T[V.buzz.team].name) + " حجز" : "", steal: "🎯 دور " + (V.steal >= 0 ? esc(T[V.steal].name) : ""), reveal: "✔ انكشفت" }[st] || "";
     var hints = pz ? pz.h.map(function (h, i) { return '<li class="' + (i < V.hints ? "on" : "") + '">' + (i < V.hints ? "💡" : "🔒") + " " + esc(h) + "</li>"; }).join("") : "";
     var ctl = [], mo = [], hb = function (full) { if (V.maxHints > 0) ctl.push(btn("hint", "💡 تلميح" + (full ? " (" + V.hints + "/" + V.maxHints + ")" : ""), "", null, V.hints >= V.maxHints || V.cd > 0 || !!V.buzz || V.steal >= 0)); };
     if (st === "think") {
@@ -103,7 +103,7 @@
       mo.push(btn("skip", "⏭ تجاوز اللغز"));
     } else if (st === "buzzed") {
       ctl.push(btn("accept", "✔ صحيحة (+" + V.pts[V.steal >= 0 ? "steal" : "first"] + ")", "go big"), btn("reject", "✘ خاطئة", "bad big")); hb(false);
-      mo.push(btn("steal", "🎯 فرصة سرقة للفريق الآخر"), btn("reopen", "🔓 إعادة فتح الحجز"));
+      mo.push(btn("steal", "🎯 دور الفريق الآخر"), btn("reopen", "🔓 إعادة فتح الحجز"));
     } else if (st === "reveal") {
       ctl.push(btn("next", V.idx + 1 >= V.total ? "🏁 النتيجة النهائية" : "➡ اللغز التالي", "go big"));
       if (!(V.result && V.result.ok)) [0, 1].forEach(function (t) { ctl.push(btn("award", "منح لـ " + esc(T[t].name), "tm", t)); });

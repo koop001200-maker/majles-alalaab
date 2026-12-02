@@ -392,13 +392,12 @@
     var t = S.teams[i], buzzed = S.buzz && S.buzz.team === i, steal = S.st === "steal" && S.stealTeam === i, locked = S.locked.indexOf(i) >= 0 && S.st !== "reveal";
     var won = S.result && S.result.ok && S.result.team === i;
     return '<div class="sw-team' + (buzzed ? " buzz" : "") + (steal ? " steal" : "") + (locked && !buzzed ? " locked" : "") + (won ? " won" : "") + '" style="--c:' + t.color + '"><span class="ti">' + t.icon + '</span><b class="tn">' + esc(t.name) + '</b><div class="ts">' + S.scores[i] + '</div><small>' + teamMembers(i).length + " لاعبين</small>" +
-      (buzzed ? '<span class="tag">🔔 حجز</span>' : steal ? '<span class="tag">🎯 فرصة السرقة</span>' : locked ? '<span class="tag off">❌ أخطأ</span>' : "") + "</div>";
+      (buzzed ? '<span class="tag">🔔 حجز</span>' : steal ? '<span class="tag">🎯 دوره</span>' : locked ? '<span class="tag off">❌ أخطأ</span>' : "") + "</div>";
   }
   function topbar() {
     var pz = curPz(), c = pz ? catOf(pz.c) : null;
     return '<header class="bar"><div class="bar-r"><span class="logo-s">تحدي الصور</span>' +
-      (S.phase === "play" && !ui ? ((S.rtotal || 1) > 1 ? '<span class="pill">الجولة <b>' + (S.round || 1) + "</b> من " + S.rtotal + "</span>" : "") + '<span class="pill">اللغز <b>' + (S.idx + 1) + "</b> من " + S.queue.length + "</span>" + (pz ? '<span class="pill">' + lvlName(pz.l) + "</span>" : "") +
-        (S.tbr ? '<span class="pill hot">⚔️ لغز الحسم</span>' : isFinalRound() ? '<span class="pill hot">🔥 الجولة النهائية · نقاط ×٢</span>' : "") + '<span class="pill">' + MODES[mode()].icon + " " + MODES[mode()].name + "</span>" : "") +
+      (S.phase === "play" && !ui ? (S.tbr ? '<span class="pill hot">⚔️ لغز الحسم</span>' : isFinalRound() ? '<span class="pill hot">🔥 الجولة النهائية · نقاط ×٢</span>' : "") : "") +
       '</div><div class="bar-l">' + (!ui && (S.phase === "play" || S.phase === "roundend") ? '<button class="pill backp" data-a="ui-home">→ رجوع</button>' : "") + '<span class="pill code" title="رمز الغرفة">🔑 ' + S.code + "</span>" +
       '<button class="btn sm" data-a="sound" aria-label="الصوت" aria-pressed="' + (S.settings.sound ? "true" : "false") + '">' + (S.settings.sound ? "🔊" : "🔇") + '</button><button class="btn sm" data-a="fs" aria-label="ملء الشاشة">⛶</button></div></header>';
   }
@@ -426,14 +425,14 @@
     var info = "";
     if (S.cdEnd && !rev) { var cn = Math.max(1, Math.ceil(cdLeft() / 1000)); puz = '<div class="sw-cd" role="timer" aria-live="assertive"><span class="cd-n" key="' + cn + '">' + cn + "</span></div>"; }
     if (rev) {
-      var r = S.result, who = r && r.ok ? "🎉 " + esc(S.teams[r.team].name) + " +" + r.pts + (r.how === "steal" ? " (سرقة)" : "") : "ما أحد جاوب 🤷";
-      info = '<div class="sw-reveal"><div class="sw-answer">' + esc(pz.a) + '</div><p class="sw-rel">🔗 ' + esc(pz.r || "") + "</p><p class=\"sw-x\">" + esc(pz.x || "") + '</p><div class="sw-res ' + (r && r.ok ? "ok" : "no") + '">' + who + '</div>' + (S.nextAt && !S.hold ? '<p class="sw-nx" id="nx">اللغز التالي بعد <b>' + Math.max(1, Math.ceil((S.paused ? S.nxLeft || 0 : S.nextAt - Date.now()) / 1000)) + '</b> ث</p>' : S.hold ? '<p class="sw-nx">⏸ مثبّت — اضغطوا «اللغز التالي» وقت ما تبون</p>' : '') + '</div>';
+      var r = S.result, who = r && r.ok ? "🎉 " + esc(S.teams[r.team].name) + " +" + r.pts + (r.how === "steal" ? " (بونص)" : "") : "ما أحد جاوب 🤷";
+      info = '<div class="sw-reveal"><div class="sw-answer">' + esc(pz.a) + '</div><p class="sw-x">' + esc(pz.x || "") + '</p><div class="sw-res ' + (r && r.ok ? "ok" : "no") + '">' + who + '</div>' + (S.nextAt && !S.hold ? '<p class="sw-nx" id="nx">اللغز التالي بعد <b>' + Math.max(1, Math.ceil((S.paused ? S.nxLeft || 0 : S.nextAt - Date.now()) / 1000)) + '</b> ث</p>' : S.hold ? '<p class="sw-nx">⏸ مثبّت — اضغطوا «اللغز التالي» وقت ما تبون</p>' : '') + '</div>';
     } else {
       var hs = (pz.h || []).slice(0, S.hints || 0);
       var ring = '<div class="ring" id="ring" style="--p:' + (left / tot).toFixed(4) + '"><b>' + Math.ceil(left / 1000) + "</b></div>";
       var mid;
       if (S.st === "buzzed" && S.buzz) mid = '<div class="sw-banner" style="--c:' + S.teams[S.buzz.team].color + '"><span class="bell">🔔</span><div><b>' + esc(S.buzz.name) + '</b><small>من فريق ' + esc(S.teams[S.buzz.team].name) + ' حجز الإجابة — قولوها بصوت عالٍ!</small></div></div>';
-      else if (S.st === "steal") mid = '<div class="sw-banner steal" style="--c:' + S.teams[S.stealTeam].color + '"><span class="bell">🎯</span><div><b>فرصة السرقة لفريق ' + esc(S.teams[S.stealTeam].name) + '</b><small>جاوبوا صح وتاخذون بونص +' + bonusPts() + ' — احجزوها!</small></div></div>';
+      else if (S.st === "steal") mid = '<div class="sw-banner steal" style="--c:' + S.teams[S.stealTeam].color + '"><span class="bell">🎯</span><div><b>دور فريق ' + esc(S.teams[S.stealTeam].name) + '</b><small>جاوبوا صح وتاخذون بونص +' + bonusPts() + '</small></div></div>';
       else mid = '<p class="kicker sw-k">' + (S.cdEnd ? "استعدّوا… اللغز ينكشف بعد العدّ ⏳" : S.players.length ? "ناقشوا مع فريقكم ثم احجزوا الإجابة من جوالكم 📱" : "ناقشوا مع فريقكم… أول فريق يجاوب، والمقدّم يضغط «🔔 اسم الفريق»") + (prog ? " · الصور تنكشف مع الوقت" : "") + "</p>";
       var note = '<aside class="sw-note" aria-label="دفتر التلميحات"><div class="sn-spiral" aria-hidden="true">' + new Array(15).join("<i></i>") + '</div><div class="sn-paper"><div class="sn-t">✎ التلميحات <small>' + hs.length + "/" + hintsMax() + "</small></div>" +
         (hs.length ? '<ol class="sn-l">' + hs.map(function (h, i) { return '<li class="hchip" style="--i:' + i + '"><b>' + (i + 1) + ".</b> <span>" + esc(h) + "</span></li>"; }).join("") + "</ol>" : '<p class="sn-e">لما يطلب المقدّم تلميح ينكتب هنا…</p>') + "</div></aside>";
@@ -495,7 +494,7 @@
       O("skip", "⏭ تجاوز اللغز");
     } else if (st === "buzzed") {
       M("accept", "✔ صحيحة", "go"); M("reject", "✘ خاطئة", "bad"); hintBtn(false); main.push(peek);
-      O("steal", "🎯 فرصة سرقة للفريق الثاني"); O("reopen", "🔓 إعادة فتح الحجز");
+      O("steal", "🎯 دور الفريق الثاني"); O("reopen", "🔓 إعادة فتح الحجز");
     } else if (st === "steal") {
       M("accept", "✔ صحيحة (" + esc(S.teams[S.stealTeam].name) + ")", "go", ' data-v="' + S.stealTeam + '"'); M("reject", "✘ خاطئة", "bad"); hintBtn(false); main.push(peek); M("reveal", "🏳️ اكشف الإجابة");
       O("skip", "⏭ تجاوز اللغز");

@@ -305,3 +305,10 @@ body.sw-host .btn { width: auto; } body.sw-host .sw-hctl .btn { width: 100%; }
 
 /* الإشعار ما يغطّي أزرار شريط التحكم */
 .toast { pointer-events: none; }
+
+/* شاشة النتيجة: مسافات واضحة بين الإجابة والشرح وإعلان النتيجة */
+.sw-reveal { gap: clamp(8px, 1.9vh, 22px); padding-bottom: clamp(4px, 1vh, 12px); }
+.sw-reveal .sw-x { line-height: 1.5; }
+.sw-reveal .sw-res { padding: .15em 1.1em; margin-top: clamp(2px, .6vh, 8px); line-height: 1.5; }
+.sw-reveal .sw-nx { margin-top: clamp(2px, .6vh, 8px); }
+@media (max-height: 520px) { .sw-reveal { gap: 4px; } .sw-reveal .sw-res { padding: 0 .8em; margin-top: 0; } }
