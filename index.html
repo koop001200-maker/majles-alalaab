@@ -112,7 +112,7 @@ h1 span { display: inline-block; color: #fff; background: var(--green); border: 
 .fs { position: fixed; top: clamp(10px, 1.6vh, 20px); left: max(12px, env(safe-area-inset-left, 0px)); z-index: 5; font: 800 clamp(13px, min(1vw, 1.9vh), 20px)/1 var(--body); color: var(--ink); background: #fff; border: var(--line); border-radius: 999px; padding: .55em 1em; box-shadow: 4px 4px 0 var(--ink); cursor: pointer; }
 .fs:hover { background: var(--yellow); }
 .hm { left: auto; right: calc(max(12px, env(safe-area-inset-right, 0px)) + 54px); }
-.fs.gear.darkbtn { right: auto; left: calc(max(12px, env(safe-area-inset-left, 0px)) + clamp(124px, 10.5vw, 190px)); } /* جنب «شاشة كاملة» */
+.fs.gear.darkbtn { right: auto; left: max(12px, env(safe-area-inset-left, 0px)); } #fs { left: calc(max(12px, env(safe-area-inset-left, 0px)) + clamp(34px, 3vw, 46px) + 8px); } /* 🌙 أول الصف، و«شاشة كاملة» بعده (ويتمدد يمين لما يطول نصه) */
 .gear { left: auto; right: max(12px, env(safe-area-inset-right, 0px)); width: clamp(34px, 3vw, 46px); height: clamp(34px, 3vw, 46px); padding: 0; display: grid; place-items: center; font-size: clamp(16px, 1.6vw, 24px); box-shadow: 3px 3px 0 var(--ink); }
 .game.locked { cursor: not-allowed; }
 .game.locked .art > :not(.soonbadge), .game.locked h2, .game.locked p { filter: grayscale(.75) saturate(.6); opacity: .75; }
@@ -881,7 +881,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   }
   function exitFs() { var f = document.exitFullscreen || document.webkitExitFullscreen; if (f && isFs()) { try { var pr = f.call(document); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} } }
   function tellFrame() { try { if (frame) frame.contentWindow.postMessage({ majlisFs: isFs() }, "*"); } catch (e) {} }
-  function paintFs() { fsBtn.textContent = isFs() ? "✕ خروج من الشاشة الكاملة" : "⛶ شاشة كاملة"; tellFrame(); }
+  function paintFs() { fsBtn.textContent = isFs() ? "✕ خروج" : "⛶ شاشة كاملة"; tellFrame(); }
   ["fullscreenchange", "webkitfullscreenchange"].forEach(function (ev) { document.addEventListener(ev, paintFs); });
   fsBtn.addEventListener("click", function () { if (isFs()) exitFs(); else enterFs(); });
 
