@@ -25,6 +25,17 @@
   (function () { var q = new URLSearchParams(location.search).get("mode"); if (q && MODES.some(function (m) { return m.id === q; })) cfg.mode = q; })(); // جاي من زر الوضع في حروف وألوف
   (function () { var W = window.MAJLIS_WHO && MAJLIS_WHO(); if (W && W.kind === "teams" && W.names.length >= 2 && !localStorage.getItem("hulab_cfg")) { cfg.names = W.names.concat(DEFN).slice(0, 4); cfg.T = Math.max(2, Math.min(4, W.names.length)); } })();
   function save() { try { localStorage.setItem("hulab_cfg", JSON.stringify(cfg)); } catch (e) {} }
+  /* الإعدادات المشتركة مع «حروف وألوف» الأساسية (الأسماء/المستوى/الوقت/التصنيفات) فما تتغير لما تبدّلون الوضع */
+  var HSK = "hu_settings_v1";
+  function hs() { try { var v = JSON.parse(localStorage.getItem(HSK) || "null"); return v && typeof v === "object" ? v : {}; } catch (e) { return {}; } }
+  function hsSave(p) { var v = hs(); Object.keys(p).forEach(function (k) { v[k] = p[k]; }); try { localStorage.setItem(HSK, JSON.stringify(v)); } catch (e) {} }
+  function shared() {
+    var h = hs(); if (h.level) cfg.level = h.level;
+    if (h.teams && h.teams.length >= 2) { cfg.names[0] = String(h.teams[0].name || cfg.names[0]).slice(0, 18); cfg.names[1] = String(h.teams[1].name || cfg.names[1]).slice(0, 18); }
+  }
+  function cats() { var c = hs().cats; return Array.isArray(c) ? c : []; }
+  function secs() { var t = +hs().time; return t >= 5 && t <= 20 ? t : 10; }
+  shared();
   function modeOf(id) { return MODES.filter(function (m) { return m.id === id; })[0]; }
   function teamCount() {
     var m = modeOf(cfg.mode), n = Math.max(m.T[0], Math.min(m.T[1], cfg.T));
@@ -59,7 +70,7 @@
   var PAIRS = { lr: ["L", "R"], tb: ["T", "B"], x: ["xp", "xn"], y: ["yp", "yn"], z: ["zp", "zn"] };
 
   function newGame() {
-    var m = cfg.mode, T = fixedT(m) || teamCount();
+    ANS_MS = secs() * 1000; var m = cfg.mode, T = fixedT(m) || teamCount();
     var kind = m === "tri" || m === "colony" ? "tri" : "sq", B = buildBoard(kind);
     var g = { mode: m, T: T, names: cfg.names.slice(0, T), B: B, letters: E.makeLetters(B.N), used: {}, dead: [], out: [], log: [], knocked: [], phase: "pick", turn: 0, cur: null, msg: "", win: null, matchNo: 1, shared: m !== "race", spoil: m === "spoiler" ? 2 : -1, blocks: 0, asked: 0 };
     for (var k = 0; k < B.N; k++) g.dead.push(false);
@@ -162,7 +173,7 @@
   function pick(i) {
     if (view !== "game" || G.phase !== "pick" || G.win) return;
     if (!choosable(G.turn, i)) return;
-    var q = E.pickQuestion(D, G.letters[i], { level: cfg.level, cats: [] }, G.used, false);
+    var q = E.pickQuestion(D, G.letters[i], { level: cfg.level, cats: cats() }, G.used, false);
     if (!q) { G.msg = "ما فيه سؤال لهذا الحرف"; render(); return; }
     G.asked++; G.used[q.id] = 1; G.cur = { i: i, q: q, locked: [], buzz: -1, result: null, placed: -1, openLeft: OPEN_MS, ansLeft: ANS_MS, readyLeft: READY_MS };
     G.phase = "ready"; G.msg = ""; render();
@@ -184,7 +195,7 @@
   function giveUp() { G.cur.result = { ok: false }; G.phase = "result"; G.cur.resLeft = RES_MS; render(); }
   function skipQ() {
     if (!G.cur || ["ready", "open"].indexOf(G.phase) < 0) return;
-    var q = E.pickQuestion(D, G.letters[G.cur.i], { level: cfg.level, cats: [] }, G.used, false);
+    var q = E.pickQuestion(D, G.letters[G.cur.i], { level: cfg.level, cats: cats() }, G.used, false);
     if (!q) return giveUp();
     G.used[q.id] = 1; G.cur.q = q; G.cur.locked = []; G.cur.openLeft = OPEN_MS; G.cur.readyLeft = READY_MS; G.phase = "ready"; render();
   }
@@ -392,16 +403,27 @@
   }
 
   function vSetup() {
-    var m = modeOf(cfg.mode), T = fixedT(m.id) || teamCount();
-    var twoSides = '<a class="mode" href="hurouf.html" aria-pressed="false"><span class="ic">👥</span><b>جهتان</b><span class="tg">فريقان</span><small>اللوحة الكلاسيكية: كل فريق يربط جهتين متقابلتين</small></a>';
-    var cards = twoSides + MODES.map(function (x) { return '<button class="mode" data-a="mode" data-v="' + x.id + '" aria-pressed="' + (x.id === cfg.mode) + '"><span class="ic">' + x.icon + "</span><b>" + x.name + '</b><span class="tg">' + x.tag + "</span><small>" + x.desc + "</small></button>"; }).join("");
-    var names = ""; for (var i = 0; i < T; i++) names += '<label style="--c:' + (m.id === "spoiler" && i === 2 ? "#6b7280" : COL[i]) + '"><span class="dot"></span><input data-n="' + i + '" maxlength="18" value="' + esc(cfg.names[i] || DEFN[i]) + '" aria-label="اسم الفريق ' + (i + 1) + '"></label>';
-    var stepper = m.T[0] !== m.T[1] && !fixedT(m.id) ? '<div class="field"><span class="lbl">عدد الفرق</span><div class="chips">' + [2, 3, 4, 5, 6].filter(function (n) { return n >= m.T[0] && n <= m.T[1] && (!m.only || m.only.indexOf(n) >= 0); }).map(function (n) { return '<button class="chip" data-a="T" data-v="' + n + '" aria-pressed="' + (T === n) + '">' + n + "</button>"; }).join("") + "</div></div>" : "";
+    var m = modeOf(cfg.mode), T = fixedT(m.id) || teamCount(), H = hs(), cs = cats(), lvl = H.level || cfg.level || "mixed", tm = secs();
+    var chips = function (list, cur, a) { return '<div class="chips">' + list.map(function (v) { return '<button class="chip" data-a="' + a + '" data-v="' + v[0] + '" aria-pressed="' + (String(cur) === String(v[0])) + '">' + v[1] + "</button>"; }).join("") + "</div>"; };
+    var dis = function (list, cur) { return '<div class="chips">' + list.map(function (v) { return '<button class="chip" disabled aria-pressed="' + (String(cur) === String(v[0])) + '">' + v[1] + "</button>"; }).join("") + "</div>"; };
+    var role = function (i) { return m.id === "colony" ? "يكبّر كتلته المتصلة" : ["يربط الضلعين الأزرقين", "يربط الضلعين البرتقاليين", "يربط الضلعين الخضر"][i] || ""; };
+    var teams = ""; for (var i = 0; i < T; i++) teams += '<div class="tcard" style="--c:' + COL[i] + '"><div class="tbar"></div><span class="lbl">الفريق ' + ["الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس"][i] + " — " + role(i) + '</span><input data-n="' + i + '" maxlength="18" value="' + esc(cfg.names[i] || DEFN[i]) + '" aria-label="اسم الفريق ' + (i + 1) + '"></div>';
+    var modeChips = '<div class="chips"><a class="chip" style="text-decoration:none;color:inherit" href="hurouf.html">👥 فريقان</a>' + MODES.map(function (x) { return '<button class="chip" data-a="mode" data-v="' + x.id + '" aria-pressed="' + (x.id === cfg.mode) + '">' + x.icon + " " + x.name + " (" + x.tag + ")</button>"; }).join("") + "</div>";
+    var teamN = '<span class="lbl">عدد الفرق</span>' + (fixedT(m.id) ? dis([[3, "٣ فرق (ثابت في هذا الوضع)"]], 3) : chips([3, 4, 5, 6].filter(function (n) { return n >= m.T[0] && n <= m.T[1]; }).map(function (n) { return [n, n]; }), T, "T"));
+    var catBtns = '<button class="chip" data-a="cat-all" aria-pressed="' + (cs.length === 0) + '">كل التصنيفات</button>' + Object.keys(D.cats || {}).map(function (c) { return '<button class="chip" data-a="cat" data-v="' + c + '" aria-pressed="' + (cs.indexOf(c) >= 0) + '">' + esc(D.cats[c]) + "</button>"; }).join("");
+    var tog = function (title, note, on) { return '<button class="toggle" disabled aria-pressed="' + on + '"><i>' + (on ? "✓" : "") + "</i><span><b>" + title + "</b><small>" + note + "</small></span></button>"; };
     var knock = m.id === "race" ? '<button class="toggle" data-a="knock-opt" aria-pressed="' + cfg.knock + '"><i>' + (cfg.knock ? "✓" : "") + "</i><span><b>🥊 شيل خلية</b><small>كل فريق مرة وحدة يشيل خلية من المتصدر</small></span></button>" : "";
-    var lv = '<div class="field"><span class="lbl">مستوى الأسئلة</span><div class="chips">' + [["mixed", "مختلط"], ["medium", "متوسط"], ["hard", "صعب"]].map(function (l) { return '<button class="chip" data-a="level" data-v="' + l[0] + '" aria-pressed="' + (cfg.level === l[0]) + '">' + l[1] + "</button>"; }).join("") + "</div></div>";
-    return '<section class="screen"><div class="lab-top"><div class="grp"><a class="btn sm" href="hurouf.html">→ حروف وألوف</a><span class="modechip">👥 ٣ فرق أو أكثر</span></div></div>' +
-      '<div class="lab-setup"><h2>اختاروا وضع اللعب</h2><div class="modes">' + cards + '</div><div class="lab-cols"><div class="panel field"><span class="sec-t">الفرق</span>' + stepper + '<div class="lab-names">' + names + "</div>" + lv + knock + '</div><div class="panel"><span class="sec-t">' + m.icon + " " + m.name + '</span><ul class="rules">' + m.rules.map(function (r) { return "<li>" + r + "</li>"; }).join("") + "</ul></div></div>" +
-      '<div class="setup-foot"><button class="btn go huge" data-a="start">ابدأ ' + m.icon + "</button></div></div></section>";
+    var lvName = { medium: "متوسط", hard: "صعب", mixed: "مختلط" }[lvl];
+    return '<section class="screen"><div class="head"><h2>إعداد المباراة</h2><a class="btn" href="hurouf.html">→ رجوع</a></div>' +
+      '<div class="setup"><div class="col"><div class="panel field"><span class="sec-t">' + (m.id === "colony" ? "الفرق" : "الفرق الثلاثة") + "</span>" + teams + "</div></div>" +
+      '<div class="col"><div class="panel field"><span class="sec-t">اللوحة والقواعد</span><span class="lbl">وضع اللعب</span>' + modeChips + teamN +
+      '<span class="lbl">حجم اللوحة</span>' + dis([[37, "٣٧ خلية"]], 37) + '<span class="lbl">الفوز بالمباراة بـ</span>' + dis([[1, "جولة واحدة"]], 1) +
+      '<span class="lbl">مستوى الأسئلة</span>' + chips([["medium", "متوسط"], ["hard", "صعب"], ["mixed", "مختلط"]], lvl, "level") +
+      '<span class="lbl">وقت الإجابة</span>' + chips([[5, "5 ث"], [10, "10 ث"], [15, "15 ث"], [20, "20 ث"]], tm, "time") + "</div></div>" +
+      '<div class="col"><div class="panel field"><span class="sec-t">الطريقة والتصنيفات</span><span class="lbl">طريقة اللعب</span>' + dis([["device", "🖥️ جهاز واحد (أزرار الشاشة)"], ["phones", "📱 بجوالات اللاعبين"]], "device") +
+      '<span class="lbl">التحكيم</span>' + dis([["auto", "تلقائي — الإجابة مخفية، الحكم يطّلع مطولاً"]], "auto") +
+      '<span class="lbl">التصنيفات</span><div class="chips">' + catBtns + "</div>" + knock + tog("المؤثرات الصوتية", "غير متاحة في هذا الوضع", false) + "</div></div></div>" +
+      '<div class="setup-foot"><button class="btn go huge" data-a="start">ابدأ المباراة ▶</button><span class="summary">' + esc(cfg.names.slice(0, T).join(" ضد ")) + " · " + m.name + " · أسئلة " + lvName + " · " + tm + " ثانية · " + (cs.length ? cs.length + " تصنيفات" : "كل التصنيفات") + "</span></div></section>";
   }
 
   function render() {
@@ -411,13 +433,20 @@
   }
 
   /* ---------- الأحداث ---------- */
-  function collectNames() { [].forEach.call(document.querySelectorAll("[data-n]"), function (inp) { cfg.names[+inp.getAttribute("data-n")] = inp.value.trim().slice(0, 18) || DEFN[+inp.getAttribute("data-n")]; }); }
+  function collectNames() {
+    [].forEach.call(document.querySelectorAll("[data-n]"), function (inp) { cfg.names[+inp.getAttribute("data-n")] = inp.value.trim().slice(0, 18) || DEFN[+inp.getAttribute("data-n")]; });
+    var h = hs(), tm = (h.teams && h.teams.length >= 2) ? h.teams.slice() : [{ name: DEFN[0], color: "#3B82F6", players: 2 }, { name: DEFN[1], color: "#F97316", players: 2 }];
+    tm[0] = Object.assign({}, tm[0], { name: cfg.names[0] }); tm[1] = Object.assign({}, tm[1], { name: cfg.names[1] }); hsSave({ teams: tm });
+  }
   function act(a, el) {
     var v = el && el.getAttribute("data-v");
     switch (a) {
       case "mode": collectNames(); cfg.mode = v; save(); render(); break;
       case "T": collectNames(); cfg.T = +v; save(); render(); break;
-      case "level": collectNames(); cfg.level = v; save(); render(); break;
+      case "level": collectNames(); cfg.level = v; hsSave({ level: v }); save(); render(); break;
+      case "time": collectNames(); hsSave({ time: +v }); render(); break;
+      case "cat-all": collectNames(); hsSave({ cats: [] }); render(); break;
+      case "cat": collectNames(); { var cc = cats().slice(), ix = cc.indexOf(v); if (ix >= 0) cc.splice(ix, 1); else cc.push(v); hsSave({ cats: cc }); } render(); break;
       case "knock-opt": collectNames(); cfg.knock = !cfg.knock; save(); render(); break;
       case "start": case "again": if (view === "setup") collectNames(); save(); G = newGame(); view = "game"; render(); break;
       case "setup": view = "setup"; render(); break;
