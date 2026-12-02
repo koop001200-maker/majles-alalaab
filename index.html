@@ -191,6 +191,11 @@ main > h1 { margin-top: clamp(12px, 3vh, 36px); }
 .fam .f-board div { display: flex; justify-content: space-between; gap: 10px; align-items: center; border: 3px solid var(--ink); border-radius: 14px; padding: .25em .8em; font-weight: 800; background: #fff; }
 .fam .f-board div.top { background: #fef3c7; }
 .fam .f-board b { font: 400 1.5em/1 var(--display); }
+.fam .f-hero { text-align: center; background: #fef3c7; border: 3px solid var(--ink); border-radius: 18px; padding: .5em .8em; }
+.fam .f-crown { font-size: 2.4em; line-height: 1; }
+.fam .f-tabs button { font-size: 14px; padding: .35em .8em; box-shadow: 2px 2px 0 var(--ink); }
+.fam .f-board span { min-width: 0; } .fam .f-board b { white-space: nowrap; }
+.fam .f-tabs button[aria-pressed="true"] { background: var(--yellow); }
 .fam .f-err { color: #b91c1c; font-weight: 800; }
 .fam .f-big { font: 400 clamp(30px, 5vh, 56px)/1.15 var(--display); margin: 0; }
 .fam .f-muted { color: #6b7280; font-weight: 700; font-size: 14px; }
@@ -394,6 +399,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
 <button class="fs gear" id="gear" type="button" aria-label="إعدادات المطورين" title="إعدادات المطورين">⚙</button>
 <button class="fs gear darkbtn" id="darkbtn" type="button" aria-label="الوضع الداكن" title="الوضع الداكن">🌙</button>
 <div class="sp-names devbox" id="devbox" hidden role="dialog" aria-label="للمطورين"><div class="box">
+    <li><b>نسخة 0.65:</b> 👑 «بطل المجلس» بدل لوحة الشرف: بطل الأسبوع/الشهر/كل الوقت، ترتيب اللاعبين بنسبة الفوز وأطول سلسلة انتصارات، وجولات العائلة، وآخر الفايزين.</li>
   <h2>🛠️ للمطورين</h2>
   <p class="dv-note" id="dvnote">الألعاب الجديدة (برا السالفة) مقفلة حالياً. اكتب الرمز لفتحها.</p>
   <form id="dvform" autocomplete="off"><input id="dvcode" type="password" inputmode="numeric" maxlength="12" placeholder="الرمز" aria-label="رمز المطورين"><button type="submit" class="done">فتح</button></form>
@@ -423,7 +429,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     <li><b>نسخة 0.43:</b> برا السالفة: شريط الأزرار ثابت فوق أثناء اللعب، وخيار جديد (افتراضي) «🗣️ كل واحد يسأل الثاني»: بعد ما يشوف الكل دوره يطلع ترتيب أسئلة عشوائي — كل مرة اثنين مختلفين، وكل واحد يسأل مرة ويجاوب مرة — وبعدها الوقت المفتوح والتصويت. وش الصح؟: أزرار المقدّم صارت تحت، والسؤال والخيارات والترتيب في نص الشاشة، والوضع الافتراضي «كل واحد لنفسه».</li>
     <li><b>نسخة 0.42:</b> ⚔️ لحظة الحسم: لما يتعادل المتصدرين في وش الصح؟ وسين جيم وخمّن وبرا السالفة ولخبطة حروف تطلع لوحة بثلاث خيارات: جولة حسم من روح اللعبة (كلمة/سؤال/دور للمتعادلين بس، وفي برا السالفة «برا السالفة» واحد منهم)، أو كسر التعادل بالإحصاء (مثل أكثر واحد خدع غيره)، أو نخليها تعادل. لوحة الشرف تسجّل الفايز بعد الحسم. وش الصح؟ ما عادت تعطي الذهبية للمتعادل الأول بالصدفة.</li>
     <li><b>نسخة 0.41:</b> مراجعة جودة شاملة بخمسة مراجعين: أزرار نهاية سين جيم صارت ظاهرة، تباين ثيم سدو ونافذة الاشتراك، جوال أفقي صغير، زر «اكشفوا الكلمة» في لخبطة حروف، لوحة الشرف أمتن (٤٠٠ سجل وتتحمل البيانات التالفة)، مهلة أطول لعودة جولة العائلة، شاشة «جارٍ فتح اللعبة» فورية وتسخين ملفات الألعاب.</li>
-    <li><b>نسخة 0.40:</b> 🏅 لوحة الشرف تشتغل مع كل الألعاب: أول ما تخلص أي لعبة ينسجل الفايز والمراكز تلقائياً (اللاعب · اللعبة · المركز) مع إحصائية لكل لاعب، وفي نهاية كل لعبة جوائز مثل «الأسرع» و«الأدق» و«أمهر متنكّر». جولة العائلة صارت نفس أسماء «مين بيلعب؟» (فرق أو أفراد) وأي تعديل ينعكس بالاتجاهين. حروف وألوف وسين جيم للمشتركين فقط، وشلنا زر «العب آخر لعبة». وحروف وألوف وسين جيم مقفلة (🔒) لين يشترك المستخدم، حتى لو فتحوا الرابط مباشرة، وفي الجوال صفحات الإعداد تتمرر عادي. وزر الأسماء انتقل تحت «يلا نلعب» باسم «سجّلوا أسماءكم»، وعنوان «مجلس الألعاب» نزل شوي عن حافة الشاشة. وشلنا نافذة الأسماء بعد «يلا نلعب» وزر «قفل الألعاب الجديدة». ولخبطة حروف تكتب رقم الجولة قبل كل كلمة («الجولة الأولى»، «الثانية»…) وعدّ تنازلي متحرك 3 2 1 وبعده تنفتح الكلمة. وشلنا اختصارات الكيبورد وكلامها من لخبطة حروف. وشلنا أزرار «الصفحة الأولى» و«الإعدادات» و«ملء الشاشة» و«الجولة التالية» من أسفل الشاشة؛ بعد كل جولة تظهر الكلمة الصح 5 ثواني (مع عدّاد) وتبدأ الجولة التالية تلقائياً، و«⏸ إيقاف مؤقت» يوقف اللعبة حتى بين الجولات. والمؤقت نزل تحت جنب الأزرار وشلنا صوت دقّاته. وفي حروف وألوف وسين جيم صار فيه «↩ تراجع عن الفائز» وتعديل النقاط يدوياً (+/−). وكل لعبة لها زخرفة منطقة باهتة بالخلفية (نجد للرئيسية، عسير للخبطة حروف، حجاز لخمّن، الأحساء لرتّب وفوز، حائل لمن أنا؟، العلا لبرا السالفة، تهامة لسين جيم، نجران لحروف وألوف، جازان لوش الصح)، وشلنا رمز 🔤 من شاشة حروف وألوف، وشاشة بداية وش الصح؟ صارت تنسحب على الجوال بالعرض عشان زر «ابدأ اللعب» يبان. برا السالفة: الشاشات تنسحب على الجوال بالعرض فما ينقص زر «الجولة التالية»، وصيغة الإعلان صارت تناسب الأولاد والبنات. ومن أنا؟ ورتّب وفوز وخمّن ما تقبل اسمين متشابهين. لخبطة حروف: عدّاد «الجولة التالية بعد» صار فوق جنب اسم الجولة. كل الصفحات تتسع على شاشة التلفزيون واللابتوب بدون نزول: مسافة أوضح بين صفوف الألعاب، شاشات لخبطة حروف بطول الشاشة بالضبط، نتايج برا السالفة بعمودين لما يكثر اللاعبين، صفحة منظّم لخبطة حروف تتصغّر لين تتسع، ونافذة «مين بيلعب؟» أعرض. وصار شكل الموقع كله «سدو» (رمل وقهوة وأحمر وأخضر مع شريط سدو) بدل البنفسجي، وصور الألعاب بألوانها. وشلنا من مختبر حروف وألوف أوضاع «التحالفين» و«ملك الحلبة» و«المشاغب».</li>
+    <li><b>نسخة 0.40:</b> 👑 بطل المجلس تشتغل مع كل الألعاب: أول ما تخلص أي لعبة ينسجل الفايز والمراكز تلقائياً (اللاعب · اللعبة · المركز) مع إحصائية لكل لاعب، وفي نهاية كل لعبة جوائز مثل «الأسرع» و«الأدق» و«أمهر متنكّر». جولة العائلة صارت نفس أسماء «مين بيلعب؟» (فرق أو أفراد) وأي تعديل ينعكس بالاتجاهين. حروف وألوف وسين جيم للمشتركين فقط، وشلنا زر «العب آخر لعبة». وحروف وألوف وسين جيم مقفلة (🔒) لين يشترك المستخدم، حتى لو فتحوا الرابط مباشرة، وفي الجوال صفحات الإعداد تتمرر عادي. وزر الأسماء انتقل تحت «يلا نلعب» باسم «سجّلوا أسماءكم»، وعنوان «مجلس الألعاب» نزل شوي عن حافة الشاشة. وشلنا نافذة الأسماء بعد «يلا نلعب» وزر «قفل الألعاب الجديدة». ولخبطة حروف تكتب رقم الجولة قبل كل كلمة («الجولة الأولى»، «الثانية»…) وعدّ تنازلي متحرك 3 2 1 وبعده تنفتح الكلمة. وشلنا اختصارات الكيبورد وكلامها من لخبطة حروف. وشلنا أزرار «الصفحة الأولى» و«الإعدادات» و«ملء الشاشة» و«الجولة التالية» من أسفل الشاشة؛ بعد كل جولة تظهر الكلمة الصح 5 ثواني (مع عدّاد) وتبدأ الجولة التالية تلقائياً، و«⏸ إيقاف مؤقت» يوقف اللعبة حتى بين الجولات. والمؤقت نزل تحت جنب الأزرار وشلنا صوت دقّاته. وفي حروف وألوف وسين جيم صار فيه «↩ تراجع عن الفائز» وتعديل النقاط يدوياً (+/−). وكل لعبة لها زخرفة منطقة باهتة بالخلفية (نجد للرئيسية، عسير للخبطة حروف، حجاز لخمّن، الأحساء لرتّب وفوز، حائل لمن أنا؟، العلا لبرا السالفة، تهامة لسين جيم، نجران لحروف وألوف، جازان لوش الصح)، وشلنا رمز 🔤 من شاشة حروف وألوف، وشاشة بداية وش الصح؟ صارت تنسحب على الجوال بالعرض عشان زر «ابدأ اللعب» يبان. برا السالفة: الشاشات تنسحب على الجوال بالعرض فما ينقص زر «الجولة التالية»، وصيغة الإعلان صارت تناسب الأولاد والبنات. ومن أنا؟ ورتّب وفوز وخمّن ما تقبل اسمين متشابهين. لخبطة حروف: عدّاد «الجولة التالية بعد» صار فوق جنب اسم الجولة. كل الصفحات تتسع على شاشة التلفزيون واللابتوب بدون نزول: مسافة أوضح بين صفوف الألعاب، شاشات لخبطة حروف بطول الشاشة بالضبط، نتايج برا السالفة بعمودين لما يكثر اللاعبين، صفحة منظّم لخبطة حروف تتصغّر لين تتسع، ونافذة «مين بيلعب؟» أعرض. وصار شكل الموقع كله «سدو» (رمل وقهوة وأحمر وأخضر مع شريط سدو) بدل البنفسجي، وصور الألعاب بألوانها. وشلنا من مختبر حروف وألوف أوضاع «التحالفين» و«ملك الحلبة» و«المشاغب».</li>
     <li><b>نسخة 0.39:</b> مراجعة شاملة للمعلومات بأربعة مراجعين (دين وتاريخ، علوم وجغرافيا، ملاءمة للعائلة، رتّب وفوز): صححنا علم قبرص وسؤال أول مسجد وجبل أحد وبعض الصياغات، واستبدلنا أسئلة أنمي وفيلم ما تناسب الصغار، وحذفنا من «خمّن» عناصر محرجة (مايوه، سروال، الكعبة، مرحاض…) وصلحنا إيموجي «كاسة» وكلمات متشابهة بين العناصر. وشلنا أسئلة ظلال القرآن وفيروز والسامبا والطبل من حروف وألوف، وفي لخبطة الحروف تظهر الكلمات اللي تنقبل بترتيب ثاني بعد كشف الجواب. وحروف وألوف وسين جيم انتقلتا لصف «على شاشة وحدة»، وفتحنا حروف وألوف وسين جيم وبرا السالفة للجميع (أول ٣ مباريات مجاناً وبعدها للمشتركين) بدون «قريباً» ولا «للمطورين»، وبرا السالفة «ابدأ اللعب» تبدأ على طول بأسماء المجلس (حتى لو كانت فرق، من ٣ أسماء)، وشلنا خانة «موسوعة الأسئلة».</li>
     <li><b>نسخة 0.38:</b> حروف وألوف: طبّقنا حركة وظهور السؤال من المختبر بالضبط — «جاهزين» برسالة بس والسؤال يظهر لما تفتح الأجراس، الشريط بنفس المقاسات وبدون «بوب»، والخلية الجديدة بس هي اللي تتلوّن (قبل كانت كل الخلايا تلمع عند كل مرحلة).</li>
     <li><b>نسخة 0.37:</b> حروف وألوف: صار السؤال يظهر في شريط سفلي مريح (الحرف + السؤال + شريط وقت رفيع + أجراس كبيرة ملوّنة) واللوحة تبقى ظاهرة فوق، بدل ما يغطيها. وعلى الجوال بالعرض اللوحة جنب السؤال.</li>
@@ -456,7 +462,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     <li><b>نسخة 0.10:</b> برا السالفة: اللي برا السالفة يخمّن الموضوع دايماً، حتى لو ما انكشف (صح ٣ نقاط، غلط نقطة).</li>
     <li><b>نسخة 0.9:</b> جولة العائلة: لما تخلص اللعبة وتظهر النتيجة، يرجع تلقائياً لجدول النقاط بعد 6 ثوانٍ (مع زر «خلّونا هنا»).</li>
     <li><b>نسخة 0.8:</b> زر «تصفير الجلسة» للمطورين · فرق جولة العائلة تنتقل تلقائياً لكل لعبة.</li>
-    <li><b>نسخة 0.7:</b> 🏆 جولة العائلة و🏅 لوحة الشرف · مشاركة أسئلة سين جيم برابط · محتوى جديد: سين جيم 342 سؤالاً (+ رمضان واليوم الوطني)، حروف وألوف 776، من أنا؟ 128 بطاقة · «تحدي الحروف» صارت «لخبطة حروف».</li>
+    <li><b>نسخة 0.7:</b> 🏆 جولة العائلة و👑 بطل المجلس · مشاركة أسئلة سين جيم برابط · محتوى جديد: سين جيم 342 سؤالاً (+ رمضان واليوم الوطني)، حروف وألوف 776، من أنا؟ 128 بطاقة · «تحدي الحروف» صارت «لخبطة حروف».</li>
     <li><b>نسخة 0.6:</b> ضبط المجلس والألعاب للآيباد (صفّين بالطول وخط أكبر).</li>
     <li><b>نسخة 0.5:</b> إصلاحات الجربوع: زر الرئيسية في سين جيم، شارة «قريباً» ما تغطي الاسم، أزرار ▲▼ في رتّب وفوز، أزرار الإعداد بحجم اللمس.</li>
     <li><b>نسخة 0.4:</b> الألعاب الجديدة (برا السالفة، حروف وألوف، سين جيم) في المجلس بعلامة «قريباً» ومقفلة برمز المطورين.</li>
@@ -541,10 +547,10 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     </a>
   </nav>
   <div class="subrow"><button class="subbtn" id="sub" type="button"></button></div>
-  <div class="subrow"><button class="subbtn alt fambtn" id="fambtn" type="button">🏆 جولة العائلة</button><button class="subbtn alt" id="honorbtn" type="button">🏅 لوحة الشرف</button></div>
+  <div class="subrow"><button class="subbtn alt fambtn" id="fambtn" type="button">🏆 جولة العائلة</button><button class="subbtn alt" id="honorbtn" type="button">👑 بطل المجلس</button></div>
 </main>
 <div class="sp-names fam" id="famdlg" hidden role="dialog" aria-label="جولة العائلة"><div class="box" id="fambox"></div></div>
-<div class="sp-names fam" id="honordlg" hidden role="dialog" aria-label="لوحة الشرف"><div class="box" id="honorbox"></div></div>
+<div class="sp-names fam" id="honordlg" hidden role="dialog" aria-label="بطل المجلس"><div class="box" id="honorbox"></div></div>
 <div class="fambar" id="fambar" hidden></div>
 <div id="play" hidden></div>
 <script src="js/majlis-pass.js"></script>
@@ -828,7 +834,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     var top = Math.max.apply(null, f.teams.map(function (t) { return t.pts; })), win = f.teams.filter(function (t) { return t.pts === top; }).map(function (t) { return t.name; });
     if (!f.saved) { honorAdd({ date: new Date().toISOString(), winner: win.join(" و "), teams: f.teams.map(function (t) { return t.name; }), games: f.games.map(gameName) }); f.saved = true; famSet(f); }
     famBox.innerHTML = '<h2>🏆 بطل جولة العائلة</h2><p class="f-big">' + (win.length > 1 ? "تعادل: " : "") + fesc(win.join(" و ")) + " 🎉</p>" + famBoardHTML(f) + famGamesHTML(f) +
-      '<p class="f-muted">انحفظ في لوحة الشرف 🏅</p><div class="f-row"><button type="button" class="f-go" data-f="again">جولة جديدة بنفس الأسماء 🔁</button><button type="button" data-f="done">تم</button></div>';
+      '<p class="f-muted">انحفظ في «بطل المجلس» 👑</p><div class="f-row"><button type="button" class="f-go" data-f="again">جولة جديدة بنفس الأسماء 🔁</button><button type="button" data-f="done">تم</button></div>';
   }
   function paintFamBar() {
     var f = famGet();
@@ -884,35 +890,42 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   function famAfterGame() { var f = famGet(); if (f && f.waiting && f.idx < f.games.length) { famResult(); openDlg(famDlg); var ok = famBox.querySelector('[data-f="famok"]'); if (ok && !ok.disabled) setTimeout(function () { ok.focus(); }, 30); } }
 
   function honorPaint() {
-    try { honorPaintInner(); } catch (err) { honorBox.innerHTML = '<h2>🏅 لوحة الشرف</h2><p>صار خلل في قراءة السجل. تقدرون تمسحونه وتبدأون من جديد.</p><div class="f-row"><button type="button" class="f-go" data-h="close">تم</button><button type="button" class="f-link" data-h="clear">مسح السجل</button></div>'; }
+    try { honorPaintInner(); } catch (err) { honorBox.innerHTML = '<h2>👑 بطل المجلس</h2><p>صار خلل في قراءة السجل. تقدرون تمسحونه وتبدأون من جديد.</p><div class="f-row"><button type="button" class="f-go" data-h="close">تم</button><button type="button" class="f-link" data-h="clear">مسح السجل</button></div>'; }
   }
+  var honorPeriod = "week";
   function honorPaintInner() {
-    var h = honorGet(), now = new Date(), ym = now.getFullYear() + "-" + (now.getMonth() + 1);
-    var games = h.filter(function (r) { return r.kind === "game" && Array.isArray(r.rows); }), fam = h.filter(function (r) { return r.kind !== "game"; });
+    var h = honorGet(), now = Date.now(), DAY = 864e5;
     var MEDAL = { 1: "🥇", 2: "🥈", 3: "🥉" };
-    // إحصائية لكل لاعب: ألعاب، فوز، أفضل لعبة
+    var all = h.filter(function (g) { return g && g.kind === "game" && Array.isArray(g.rows) && g.rows.length && g.rows.every(function (x) { return x && typeof x.n === "string" && typeof x.s === "number"; }) && g.rows.some(function (x) { return x.r === 1; }); });
+    var from = honorPeriod === "week" ? now - 7 * DAY : honorPeriod === "month" ? now - 30 * DAY : 0;
+    var games = all.filter(function (g) { var t = +new Date(g.date); return !from || (t >= from && t <= now + DAY); }).sort(function (a, b) { return +new Date(a.date) - +new Date(b.date); });
     var P = Object.create(null);
-    games = games.filter(function (g) { return g && Array.isArray(g.rows) && g.rows.length && g.rows.every(function (x) { return x && typeof x.n === "string" && typeof x.s === "number"; }) && g.rows.some(function (x) { return x.r === 1; }); });
-    games.forEach(function (g) { g.rows.forEach(function (x) { var p = P[x.n] || (P[x.n] = { n: x.n, g: 0, w: 0, by: Object.create(null) }); p.g++; if (x.r === 1) { p.w++; p.by[g.gname] = (p.by[g.gname] || 0) + 1; } }); });
-    var players = Object.keys(P).map(function (k) { return P[k]; }).sort(function (a, b) { return b.w - a.w || b.g - a.g; });
+    games.forEach(function (g) { g.rows.forEach(function (x) { var p = P[x.n] || (P[x.n] = { n: x.n, g: 0, w: 0, run: 0, best: 0, by: Object.create(null) }); p.g++; if (x.r === 1) { p.w++; p.run++; if (p.run > p.best) p.best = p.run; p.by[g.gname] = (p.by[g.gname] || 0) + 1; } else p.run = 0; }); });
+    var players = Object.keys(P).map(function (k) { return P[k]; }).sort(function (a, b) { return b.w - a.w || (b.w / b.g) - (a.w / a.g) || b.g - a.g; });
+    var fam = h.filter(function (r) { var t = +new Date(r.date); return r && r.kind !== "game" && typeof r.winner === "string" && (!from || (t >= from && t <= now + DAY)); }), fc = Object.create(null);
+    fam.forEach(function (r) { r.winner.split(" و ").forEach(function (w) { fc[w] = (fc[w] || 0) + 1; }); });
+    var famAll = Object.keys(fc).map(function (k) { return { n: k, c: fc[k] }; }).sort(function (x, y) { return y.c - x.c; });
+    var famRow = function (x, i, arr) { var lead = x.c === arr[0].c; return '<div class="' + (lead ? "top" : "") + '"><span>' + (lead ? "👑 " : "") + fesc(x.n) + "</span><b>" + x.c + "</b></div>"; };
+    var tabs = [["week", "هذا الأسبوع"], ["month", "هذا الشهر"], ["all", "كل الوقت"]].map(function (t) { return '<button type="button" data-hp="' + t[0] + '" aria-pressed="' + (honorPeriod === t[0]) + '">' + t[1] + "</button>"; }).join("");
+    var champ = players.length && players[0].w ? players[0] : null, ties = champ ? players.filter(function (p) { return p.w === champ.w; }) : [];
+    var fav = function (p) { return Object.keys(p.by).sort(function (a, b) { return p.by[b] - p.by[a]; })[0]; };
+    var hero = champ ? '<div class="f-hero"><div class="f-crown">👑</div><div class="f-big">' + fesc(ties.map(function (p) { return p.n; }).join(" و ")) + '</div><p class="f-muted">' + (ties.length > 1 ? "متعادلون بـ " : "") + champ.w + " فوز من " + champ.g + " لعبة" + (ties.length === 1 && champ.run >= 2 ? " · 🔥 " + champ.run + " انتصارات ورا بعض" : "") + (ties.length === 1 && fav(champ) ? " · أحسن لعبة: " + fesc(fav(champ)) : "") + "</p></div>" : '<p class="f-muted">' + ((all.length || fam.length) ? "ما فيه ألعاب في هذي الفترة. العبوا وخلوا الكل يتنافس 👑" : "ما فيه بطل للحين. أي لعبة تخلص ينحسب فايزها هنا تلقائياً، ومن يجمع أكثر فوز يصير «بطل المجلس» 👑") + "</p>";
     var pRow = function (p, i) {
-      var fav = Object.keys(p.by).sort(function (a, b) { return p.by[b] - p.by[a]; })[0];
-      return '<div class="' + (i === 0 && p.w ? "top" : "") + '"><span>' + (i === 0 && p.w ? "👑 " : "") + fesc(p.n) + ' <small class="f-muted">' + p.g + " لعبة" + (fav ? " · أحسن لعبة: " + fesc(fav) : "") + "</small></span><b>🥇 " + p.w + "</b></div>";
+      var rate = p.g ? Math.round(100 * p.w / p.g) : 0;
+      return '<div class="' + (champ && p.w === champ.w ? "top" : "") + '"><span>' + (MEDAL[i + 1] || (i + 1) + ".") + " " + fesc(p.n) + ' <small class="f-muted">' + p.g + " لعبة · " + rate + "%" + (p.best >= 2 ? " · 🔥 أطول سلسلة " + p.best : "") + "</small></span><b>" + p.w + ' <small class="f-muted">فوز</small></b></div>';
     };
     var gRow = function (g) {
       var d = new Date(g.date), top3 = g.rows.filter(function (x) { return x.r <= 3; }), win = g.rows.filter(function (x) { return x.r === 1; });
-      return "<div><span>" + MEDAL[1] + " <b>" + fesc(win.map(function (x) { return x.n; }).join(" و ")) + "</b> · " + fesc(g.gname) + ' <small class="f-muted">' + win[0].s + " " + (win[0].s === 2 ? "نقطتان" : win[0].s >= 3 && win[0].s <= 10 ? "نقاط" : "نقطة") + (top3.length > win.length ? " — " + top3.filter(function (x) { return x.r > 1; }).map(function (x) { return (MEDAL[x.r] || x.r) + " " + fesc(x.n); }).join(" ") : "") + '</small></span><small class="f-muted">' + d.getDate() + "/" + (d.getMonth() + 1) + "</small></div>";
+      return "<div><span>" + MEDAL[1] + " <b>" + fesc(win.map(function (x) { return x.n; }).join(" و ")) + "</b> · " + fesc(g.gname) + ' <small class="f-muted">' + (top3.length > win.length ? top3.filter(function (x) { return x.r > 1; }).map(function (x) { return (MEDAL[x.r] || x.r) + " " + fesc(x.n); }).join(" ") : "") + '</small></span><small class="f-muted">' + d.getDate() + "/" + (d.getMonth() + 1) + "</small></div>";
     };
-    function tally(list) { var c = Object.create(null); list.forEach(function (r) { r.winner.split(" و ").forEach(function (w) { c[w] = (c[w] || 0) + 1; }); }); return Object.keys(c).map(function (k) { return { n: k, c: c[k] }; }).sort(function (a, b) { return b.c - a.c; }); }
-    var famAll = tally(fam);
-    var row = function (x, i, arr) { var lead = x.c === arr[0].c; return '<div class="' + (lead ? "top" : "") + '"><span>' + (lead ? "👑 " : "") + fesc(x.n) + "</span><b>" + x.c + "</b></div>"; };
-    honorBox.innerHTML = '<h2>🏅 لوحة الشرف</h2>' + (h.length ? "" : '<p>ما فيه أبطال للحين. أي لعبة تخلص يطلع فايزها هنا تلقائياً 🏆</p>') +
-      (games.length ? '<p class="f-step">آخر الفايزين (اللاعب · اللعبة · المركز)</p><div class="f-board">' + games.slice(-4).reverse().map(gRow).join("") + "</div>" : "") +
-      (players.length ? '<p class="f-step">إحصائية اللاعبين (الفوز من كل الألعاب)</p><div class="f-board">' + players.slice(0, 5).map(pRow).join("") + "</div>" : "") +
-      (famAll.length ? '<p class="f-step">جولات العائلة (فوز كل فريق)</p><div class="f-board">' + famAll.slice(0, 3).map(row).join("") + "</div>" : "") +
+    honorBox.innerHTML = '<h2>👑 بطل المجلس</h2><div class="f-row f-n f-tabs">' + tabs + "</div>" + hero +
+      (players.length ? '<p class="f-step">الترتيب (الفوز من كل الألعاب)</p><div class="f-board">' + players.slice(0, 6).map(pRow).join("") + "</div>" : "") +
+      (famAll.length ? '<p class="f-step">جولات العائلة (فوز كل اسم)</p><div class="f-board">' + famAll.slice(0, 4).map(famRow).join("") + "</div>" : "") +
+      (games.length ? '<p class="f-step">آخر الفايزين</p><div class="f-board">' + games.slice(-4).reverse().map(gRow).join("") + "</div>" : "") +
       '<div class="f-row"><button type="button" class="f-go" data-h="close">تم</button>' + (h.length ? '<button type="button" class="f-link" data-h="clear">' + (honorBox.getAttribute("data-arm") ? "اضغط مرة ثانية لمسح السجل" : "مسح السجل") + "</button>" : "") + "</div>";
   }
   honorBox.addEventListener("click", function (e) {
+    var tb = e.target.closest && e.target.closest("[data-hp]"); if (tb) { honorPeriod = tb.getAttribute("data-hp"); honorPaint(); return; }
     var b = e.target.closest("[data-h]"); if (!b) return;
     if (b.getAttribute("data-h") === "close") { honorBox.removeAttribute("data-arm"); closeDlg(honorDlg); return; }
     if (honorBox.getAttribute("data-arm")) { try { localStorage.removeItem(HONOR_KEY); } catch (er) {} honorBox.removeAttribute("data-arm"); }
