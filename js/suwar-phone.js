@@ -64,6 +64,7 @@
   function vPlayer() {
     if (!V || V.t !== "state") return '<section class="pjoin"><div class="msg big">⏳ بانتظار التلفزيون…</div>' + status() + "</section>";
     if (V.phase === "lobby") return head() + '<div class="pbody"><div class="msg">أنت داخل! 🎉<br><small>اختر فريقك، وانتظر المقدّم يبدأ اللعبة</small></div>' + teamBtns() + "</div>" + status();
+    if (V.phase === "roundend") return head() + '<div class="pbody"><div class="msg big">🏁 انتهت الجولة ' + V.round + " من " + V.rtotal + '</div><div class="msg">' + V.teams.map(function (t, i) { return t.icon + " " + esc(t.name) + ": <b>" + V.scores[i] + "</b>"; }).join("<br>") + "</div><div class=\"msg\"><small>بانتظار المقدّم يبدأ الجولة التالية…</small></div></div>" + status();
     if (V.phase === "final") return head() + '<div class="pbody"><div class="msg big">🏁 انتهت اللعبة</div><div class="msg">' + V.teams.map(function (t, i) { return t.icon + " " + esc(t.name) + ": <b>" + V.scores[i] + "</b>"; }).join("<br>") + "</div></div>" + status();
     var mt = V.me.team, T = V.teams, can = V.can && !sentBuzz, label, cls = "";
     if (V.st === "reveal") {
@@ -86,6 +87,7 @@
     if (!V || V.t !== "hstate") return '<section class="pjoin"><div class="msg big">⏳ جاري الاتصال بالتلفزيون…</div>' + status() + "</section>";
     var T = V.teams, sc = '<div class="sw-hs">' + [0, 1].map(function (i) { return '<div class="hc" style="--c:' + T[i].color + '"><b>' + T[i].icon + " " + esc(T[i].name) + "</b><em>" + V.scores[i] + "</em><span>" + [-50, -10, 10, 50].map(function (d) { return '<button class="btn sm" data-c="adj" data-v="' + i + ":" + d + '">' + (d > 0 ? "+" : "") + d + "</button>"; }).join("") + "</span></div>"; }).join("") + "</div>";
     if (V.phase === "lobby") return '<div class="msg big">لوحة المقدّم 🎤</div><div class="msg">اللاعبون: ' + V.members.map(function (n, i) { return esc(T[i].name) + " " + n; }).join(" · ") + "</div>" + btn("start", "ابدأ اللعب ▶", "go big") + status();
+    if (V.phase === "roundend") return '<div class="msg big">🏁 انتهت الجولة ' + V.round + " من " + V.rtotal + "</div>" + sc + btn("nextround", "الجولة التالية ▶", "go big") + status();
     if (V.phase === "final") return '<div class="msg big">🏁 انتهت اللعبة</div>' + sc + (V.scores[0] === V.scores[1] && V.scores[0] > 0 ? btn("tie-round", "⚡ لغز حسم", "go big") + btn("tie-stat", "🏅 بالإحصاء") + btn("tie-share", "🤝 نخليها تعادل") : "") + btn("again", "🔁 لعبة جديدة", "big") + status();
     var pz = V.pz, st = V.st, left = Math.max(0, endsAt ? endsAt - Date.now() : V.left || 0);
     var pics = pz ? (pz.dbl ? pz.dbl.map(function (g) { return '<div class="hp">' + g.pics.map(function (p) { return p.img ? '<img src="' + esc(p.img) + '" alt="">' : "<span>" + esc(p.e) + "</span>"; }).join("") + "<small>→ " + esc(g.a) + "</small></div>"; }).join("") : '<div class="hp">' + pz.pics.map(function (p) { return (p.img ? '<img src="' + esc(p.img) + '" alt="">' : "<span>" + esc(p.e) + "</span>") + "<small>" + esc(p.d) + "</small>"; }).join("") + "</div>") : "";

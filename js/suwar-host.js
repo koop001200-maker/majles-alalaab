@@ -28,7 +28,7 @@
     double: { icon: "✌️", name: "التحدي المزدوج", hint: "لغزان في شاشة وحدة (أربع صور): الإجابة كلمتان، وتنحسب لهم مرة وحدة" }
   };
   var ANS_MS = 12000, MAXH = 5;
-  var DEF = { n: 10, level: 0, sec: 30, hints: 3, sound: true, cats: [], mode: "classic", finalRound: true, pts: { first: 100, steal: 50, hint: 15 }, joinBase: "" };
+  var DEF = { n: 5, rounds: 2, level: 0, sec: 30, hints: 3, sound: true, cats: [], mode: "classic", finalRound: true, pts: { first: 100, steal: 50, hint: 15 }, joinBase: "" };
 
   /* ---------------- bank (built-in + custom) ---------------- */
   var BK = "sw_bank_v1";
@@ -88,7 +88,7 @@
   function mode() { return S.settings.mode; }
   function player(id) { for (var i = 0; i < S.players.length; i++) if (S.players[i].id === id) return S.players[i]; return null; }
   function curPz() { return S.pz ? byId(S.pz) : null; }
-  function isFinalRound() { return S.settings.finalRound && S.queue.length > 1 && S.idx === S.queue.length - 1 && !S.tbr && mode() !== "double"; }
+  function isFinalRound() { return S.settings.finalRound && S.queue.length > 1 && (!S.rtotal || S.round >= S.rtotal) && S.idx === S.queue.length - 1 && !S.tbr && mode() !== "double"; }
   function hintsMax() { return (mode() === "speed" || mode() === "nohints") ? 0 : Math.min(MAXH, S.settings.hints); }
   function secFor() { return mode() === "speed" ? Math.min(S.settings.sec, 15) : S.settings.sec; }
   function teamMembers(t) { return S.players.filter(function (p) { return p.team === t; }); }
@@ -139,7 +139,7 @@
   function baseView() {
     return { phase: S.phase, st: S.st || "", code: S.code, paused: !!S.paused, idx: S.idx, total: S.queue.length, scores: S.scores.slice(),
       teams: S.teams.map(function (t) { return { name: t.name, color: t.color, icon: t.icon }; }), left: timeLeft(), tot: S.timer ? S.timer.total : 0,
-      buzz: S.buzz ? { name: S.buzz.name, team: S.buzz.team } : null, steal: S.st === "steal" ? S.stealTeam : -1, locked: S.locked.slice(), result: S.result || null, mode: mode(), final: isFinalRound() };
+      buzz: S.buzz ? { name: S.buzz.name, team: S.buzz.team } : null, steal: S.st === "steal" ? S.stealTeam : -1, locked: S.locked.slice(), result: S.result || null, mode: mode(), final: isFinalRound(), round: S.round || 1, rtotal: S.rtotal || 1, rscores: S.rscores || [] };
   }
   function viewFor(p) {
     var v = baseView(); v.t = "state"; v.me = { name: p.name, av: p.av, team: p.team }; v.can = canBuzzTeam(p.team);
@@ -188,7 +188,7 @@
   function startGame(manual) {
     if (!manual && S.players.length < 2) { toast("يلزم لاعبان على الأقل — أو اختاروا «بدون جوالات»"); return; }
     var q = buildQueue(); if (!q.length) { toast(bank().length ? "ما فيه ألغاز بهالإعدادات — غيّروا الفئات أو المستوى" : "بنك الألغاز فاضي — أضيفوا ألغاز من «إدارة الألغاز»"); return; }
-    S.queue = q; S.idx = 0; S.scores = [0, 0]; S.stats = freshStats(); S.log = []; S.tie = null; S.tbr = 0; S.gameUid = Date.now(); S.phase = "play"; S.paused = false;
+    S.queue = q; S.idx = 0; S.scores = [0, 0]; S.round = 1; S.rtotal = S.settings.rounds || 1; S.rbase = [0, 0]; S.rscores = []; S.stats = freshStats(); S.log = []; S.tie = null; S.tbr = 0; S.gameUid = Date.now(); S.phase = "play"; S.paused = false;
     S.players.forEach(function (p) { p.right = 0; });
     sfx.start(); loadPuzzle();
   }
@@ -251,8 +251,21 @@
     loadPuzzle(); toast("أُعيد اللغز من البداية");
   }
   function next() {
-    S.idx++; if (S.idx >= S.queue.length) { finish(); return; }
+    S.idx++;
+    if (S.idx >= S.queue.length) { if (!S.tbr && (S.rtotal || 1) > S.round) roundEnd(); else finish(); return; }
     loadPuzzle();
+  }
+  /* نهاية جولة (مو آخر جولة): شاشة نتيجة الجولة ثم «الجولة التالية» */
+  function roundEnd() {
+    var rb = S.rbase || [0, 0]; S.rscores = (S.rscores || []).concat([[S.scores[0] - rb[0], S.scores[1] - rb[1]]]);
+    S.phase = "roundend"; S.st = "roundend"; S.timer = null; S.paused = false; S.pz = null; S.buzz = null; S.result = null;
+    sfx.win(); save(); render(); broadcast();
+  }
+  function nextRound() {
+    if (S.phase !== "roundend") return;
+    S.round = (S.round || 1) + 1; S.rbase = S.scores.slice(); S.queue = buildQueue();
+    if (!S.queue.length) { toast("ما بقي ألغاز كافية"); finish(); return; }
+    S.idx = 0; S.phase = "play"; S.paused = false; sfx.start(); loadPuzzle();
   }
   function hint() {
     if (S.phase !== "play" || S.st === "reveal" || (S.hints || 0) >= hintsMax()) { if (hintsMax() === 0) toast("التلميحات مقفلة في هذا الوضع"); return; }
@@ -301,6 +314,7 @@
       case "start": startGame(false); break;
       case "start-manual": startGame(true); break;
       case "pause": if (S.phase === "play") togglePause(); break;
+      case "nextround": nextRound(); break;
       case "hint": hint(); break;
       case "pic": nextPic(); break;
       case "accept": accept(v == null || v === "" ? null : +v); break;
@@ -364,7 +378,7 @@
   function topbar() {
     var pz = curPz(), c = pz ? catOf(pz.c) : null;
     return '<header class="bar"><div class="bar-r"><span class="logo-s">تحدي الصور</span>' +
-      (S.phase === "play" ? '<span class="pill">اللغز <b>' + (S.idx + 1) + "</b> من " + S.queue.length + "</span>" + (c ? '<span class="pill">' + c.icon + " " + esc(c.name) + "</span>" : "") + (pz ? '<span class="pill">' + lvlName(pz.l) + "</span>" : "") +
+      (S.phase === "play" ? ((S.rtotal || 1) > 1 ? '<span class="pill">الجولة <b>' + (S.round || 1) + "</b> من " + S.rtotal + "</span>" : "") + '<span class="pill">اللغز <b>' + (S.idx + 1) + "</b> من " + S.queue.length + "</span>" + (c ? '<span class="pill">' + c.icon + " " + esc(c.name) + "</span>" : "") + (pz ? '<span class="pill">' + lvlName(pz.l) + "</span>" : "") +
         (S.tbr ? '<span class="pill hot">⚔️ لغز الحسم</span>' : isFinalRound() ? '<span class="pill hot">🔥 الجولة النهائية · نقاط ×٢</span>' : "") + '<span class="pill">' + MODES[mode()].icon + " " + MODES[mode()].name + "</span>" : "") +
       '</div><div class="bar-l"><span class="pill code" title="رمز الغرفة">🔑 ' + S.code + "</span>" +
       '<button class="btn sm" data-a="sound" aria-label="الصوت" aria-pressed="' + (S.settings.sound ? "true" : "false") + '">' + (S.settings.sound ? "🔊" : "🔇") + '</button><button class="btn sm" data-a="fs" aria-label="ملء الشاشة">⛶</button></div></header>';
@@ -379,10 +393,10 @@
     var st = S.settings, cats = st.cats.length ? st.cats.length + " مجالات" : "كل المجالات";
     return '<section class="lobby sw-lobby"><div class="join"><h1 class="title">تحدي <em>الصور</em></h1><p class="sub">اربطوا بين الصور… واحجزوا الإجابة قبل الفريق الثاني!</p>' +
       '<div class="qr">' + qrSvg(url) + '</div><p class="howjoin">امسح الرمز بكاميرا الجوال، أو افتح الرابط واكتب الرمز</p><div class="codebig">' + S.code.split("").map(function (c) { return "<i>" + c + "</i>"; }).join("") + '</div><p class="url" dir="ltr">' + esc(url) + '</p><p class="net" id="net">' + statusText() + "</p></div>" +
-      '<div class="side"><div class="modes">' + Object.keys(MODES).map(function (k) { return '<button class="mode' + (st.mode === k ? " on" : "") + '" data-a="mode" data-v="' + k + '"><span>' + MODES[k].icon + "</span><b>" + MODES[k].name + "</b><small>" + MODES[k].hint + "</small></button>"; }).join("") + "</div>" +
+      '<div class="side"><div class="lhead"><button class="btn" data-a="ui-setup">→ رجوع للإعدادات</button></div>' +
       '<div class="sw-teams2">' + pl + "</div>" +
       '<div class="lfoot"><span class="summary">' + MODES[st.mode].name + " · " + st.n + " ألغاز · " + (st.level ? lvlName(st.level) : "صعوبة تدريجية") + " · " + cats + " · " + st.sec + " ث · تلميحات " + (st.mode === "speed" || st.mode === "nohints" ? "٠" : st.hints) + "</span>" +
-      '<div class="row"><button class="btn" data-a="settings">⚙️ الإعدادات</button><button class="btn" data-a="bank">🗂 إدارة الألغاز</button><button class="btn" data-a="hostlink">📱 لوحة المقدّم</button><button class="btn" data-a="howto">❓ طريقة اللعب</button><button class="btn go big" data-a="start"' + (n < 2 ? " disabled" : "") + '>ابدأ اللعب ▶</button><button class="btn sm ghost" data-a="start-manual">▶ بدون جوالات (حجز يدوي)</button></div></div></div></section>';
+      '<div class="row"><button class="btn" data-a="settings">⚙️ إعدادات سريعة</button><button class="btn" data-a="bank">🗂 إدارة الألغاز</button><button class="btn" data-a="hostlink">📱 لوحة المقدّم</button><button class="btn" data-a="howto">❓ طريقة اللعب</button><button class="btn go big" data-a="start"' + (n < 2 ? " disabled" : "") + '>ابدأ اللعب ▶</button><button class="btn sm ghost" data-a="start-manual">▶ بدون جوالات (حجز يدوي)</button></div></div></div></section>';
   }
   function vPlay() {
     var pz = curPz(); if (!pz) return '<section class="stage"><p class="kicker">…</p></section>';
@@ -405,6 +419,33 @@
     }
     var seg = ""; for (var i = 0; i < S.queue.length; i++) seg += '<i class="' + (i < S.idx || (i === S.idx && rev) ? "done" : i === S.idx ? "cur" : "") + '"></i>';
     return '<section class="sw-play"><div class="sw-grid">' + teamCard(0) + '<div class="sw-center">' + puz + info + "</div>" + teamCard(1) + '</div><div class="sw-prog" aria-label="تقدم الجولة">' + seg + "</div></section>";
+  }
+  /* ---------- الرئيسية وصفحة الإعداد (نفس تدفّق «حروف وألوف») ---------- */
+  function vHome() {
+    var cont = S.queue.length && S.phase === "lobby" ? "" : "";
+    return '<section class="screen home sw-home"><div class="emoji-row" aria-hidden="true"><span>🖼️</span><span>🧩</span></div>' +
+      '<h1 class="logo">تحدي الصور<small>اربطوا الصور وركّبوا الكلمة</small></h1>' +
+      '<p class="sub">فريقان وصور! كل صورة تدل على كلمة، خذوا بداية الأولى ونهاية الأخيرة وركّبوا الإجابة، واحجزوا قبل المنافس من جوالكم.</p>' +
+      '<div class="stack"><button class="btn go huge" data-a="ui-lobby">ابدأ اللعب 🎮</button>' +
+      '<div class="row"><button class="btn big ghost" data-a="start-manual">تجربة سريعة</button><button class="btn big ghost" data-a="howto">طريقة اللعب</button></div>' +
+      '<div class="row"><button class="btn big" data-a="ui-setup">الإعدادات</button><button class="btn big" data-a="bank">🗂 إدارة الألغاز</button></div></div></section>';
+  }
+  function vSetup() {
+    var st = S.settings, cats = st.cats.length ? st.cats.length + " مجالات" : "كل المجالات";
+    var teams = [0, 1].map(function (t) { var T = S.teams[t]; return '<label class="tcard" style="--c:' + T.color + '"><span class="ti">' + T.icon + '</span><input class="tname" data-tname="' + t + '" maxlength="16" value="' + esc(T.name) + '" aria-label="اسم الفريق ' + (t + 1) + '"></label>'; }).join("");
+    return '<section class="screen sw-setup"><div class="head"><h2>إعداد المباراة</h2><button class="btn" data-a="ui-home">→ رجوع</button></div>' +
+      '<div class="sw-sbody"><div class="panel sw-steams"><span class="sec-t">الفريقان</span>' + teams + "</div>" + settingsFields(true) + "</div>" +
+      '<div class="setup-foot"><button class="btn go huge" data-a="ui-lobby">التالي: ربط الجوالات ▶</button><span class="summary">' + esc(S.teams[0].name) + " ضد " + esc(S.teams[1].name) + " · " + MODES[st.mode].name + " · " + (st.rounds || 1) + (st.rounds === 1 ? " جولة" : " جولات") + " × " + st.n + " ألغاز · " + (st.level ? lvlName(st.level) : "صعوبة تدريجية") + " · " + cats + " · " + st.sec + " ث</span></div></section>";
+  }
+  function vRoundEnd() {
+    var k = S.round || 1, m = S.rtotal || 1, last = (S.rscores || [])[k - 1] || [0, 0], lead = S.scores[0] === S.scores[1] ? -1 : S.scores[0] > S.scores[1] ? 0 : 1;
+    var rwin = last[0] === last[1] ? -1 : last[0] > last[1] ? 0 : 1;
+    var row = function (i) { var T = S.teams[i]; return '<div class="sw-rk' + (rwin === i ? " first" : "") + '" style="--c:' + T.color + '"><span class="ti">' + T.icon + "</span><b>" + esc(T.name) + '</b><em>+' + last[i] + '</em><small>المجموع <b>' + S.scores[i] + "</b></small></div>"; };
+    var hist = (S.rscores || []).length > 1 ? '<p class="sw-sum">' + S.rscores.map(function (r, i) { return "الجولة " + (i + 1) + ": " + r[0] + " – " + r[1]; }).join(" · ") + "</p>" : "";
+    return '<section class="stage final sw-final sw-rend"><h2 class="stitle">🏁 انتهت الجولة ' + k + " من " + m + "</h2>" +
+      '<p class="sw-sum">' + (rwin < 0 ? "تعادل في هذي الجولة" : "فاز بالجولة: <b>" + esc(S.teams[rwin].name) + "</b>") + " · " + (lead < 0 ? "النتيجة متعادلة" : "المتقدّم: <b>" + esc(S.teams[lead].name) + "</b>") + "</p>" +
+      '<div class="sw-rks">' + [0, 1].map(row).join("") + "</div>" + hist +
+      '<div class="row"><button class="btn go huge" data-a="nextround">الجولة التالية ▶</button><button class="btn" data-a="pts">± نقاط</button><button class="btn bad" data-a="end">✕ إنهاء</button></div></section>' + "";
   }
   function vFinal() {
     var L = leaders(), tied = L.length > 1, tie = S.tie, win = tie && tie.win != null ? tie.win : (L.length === 1 ? L[0] : -1);
@@ -441,24 +482,29 @@
   }
 
   /* ---------------- modals ---------------- */
-  var modal = null, ed = null, bankF = { cat: "", lvl: 0, q: "" };
+  var ui = S.phase === "lobby" ? "home" : null, modal = null, ed = null, bankF = { cat: "", lvl: 0, q: "" };
   function chip(a, v, on, label) { return '<button class="chip" data-a="' + a + '" data-v="' + v + '" aria-pressed="' + on + '">' + label + "</button>"; }
-  function vModal() {
-    if (!modal) return "";
-    var st = S.settings, inner = "";
-    if (modal === "settings") {
-      inner = '<h2>⚙️ إعدادات اللعبة</h2><div class="sgrid">' +
+  function settingsFields(compact) {
+    var st = S.settings;
+    return '<div class="sgrid">' +
         '<div class="field wide"><span class="label">المجالات <small>(بدون اختيار = عشوائي من الكل)</small></span><div class="chips">' + CATS.map(function (c) { return chip("cat", c.id, st.cats.indexOf(c.id) >= 0, c.icon + " " + c.name); }).join("") + '<button class="chip ghost" data-a="cats-none">كل المجالات 🎲</button></div></div>' +
-        '<div class="field"><span class="label">عدد الألغاز</span><div class="chips">' + [5, 10, 15, 20].map(function (n) { return chip("n", n, st.n === n, n); }).join("") + "</div></div>" +
-        '<div class="field"><span class="label">مستوى الصعوبة</span><div class="chips">' + chip("level", 0, !st.level, "مختلط (يصعب تدريجياً)") + LEVELS.map(function (l) { return chip("level", l.id, st.level === l.id, l.name + " (" + l.pics + " صور)"); }).join("") + "</div></div>" +
+        '<div class="field"><span class="label">عدد الجولات</span><div class="chips">' + [1, 2, 3].map(function (n) { return chip("rounds", n, st.rounds === n, n === 1 ? "جولة واحدة" : n === 2 ? "جولتين" : "٣ جولات"); }).join("") + "</div></div>" +
+        '<div class="field"><span class="label">ألغاز كل جولة</span><div class="chips">' + [5, 10, 15, 20].map(function (n) { return chip("n", n, st.n === n, n); }).join("") + "</div></div>" +
+        '<div class="field"><span class="label">مستوى الصعوبة</span><div class="chips">' + chip("level", 0, !st.level, "مختلط (يصعب تدريجياً)") + LEVELS.map(function (l) { return chip("level", l.id, st.level === l.id, l.name); }).join("") + "</div></div>" +
         '<div class="field"><span class="label">مدة الإجابة</span><div class="chips">' + [15, 30, 45, 60].map(function (n) { return chip("sec", n, st.sec === n, n + " ث"); }).join("") + "</div></div>" +
         '<div class="field"><span class="label">عدد التلميحات لكل لغز</span><div class="chips">' + [0, 1, 2, 3, 4, 5].map(function (n) { return chip("hints", n, st.hints === n, n); }).join("") + "</div></div>" +
-        '<div class="field wide"><span class="label">نمط اللعب</span><div class="chips">' + Object.keys(MODES).map(function (k) { return chip("mode", k, st.mode === k, MODES[k].icon + " " + MODES[k].name); }).join("") + "</div></div>" +
+        '<div class="field wide fmode"><span class="label">نمط اللعب</span><div class="chips">' + Object.keys(MODES).map(function (k) { return chip("mode", k, st.mode === k, MODES[k].icon + " " + MODES[k].name); }).join("") + "</div></div>" +
         '<div class="field"><span class="label">إجابة صحيحة من أول محاولة</span><div class="chips">' + [50, 100, 150, 200].map(function (n) { return chip("p-first", n, st.pts.first === n, n); }).join("") + "</div></div>" +
         '<div class="field"><span class="label">نقاط سرقة الإجابة</span><div class="chips">' + [25, 50, 75, 100].map(function (n) { return chip("p-steal", n, st.pts.steal === n, n); }).join("") + "</div></div>" +
         '<div class="field"><span class="label">خصم كل تلميح</span><div class="chips">' + [5, 10, 15, 25].map(function (n) { return chip("p-hint", n, st.pts.hint === n, n); }).join("") + "</div></div>" +
         '<div class="field"><span class="label">خيارات</span><div class="chips">' + chip("sound", st.sound ? 0 : 1, st.sound, "🔊 الأصوات والمؤثرات") + chip("final", st.finalRound ? 0 : 1, st.finalRound, "🔥 الجولة النهائية ×٢") + "</div></div>" +
-        '<div class="field wide"><span class="label">رابط الدخول للجوالات <small>(اتركه فارغاً للتلقائي)</small></span><input id="join-base" value="' + esc(st.joinBase) + '" placeholder="' + esc(location.origin + location.pathname) + '"></div></div>' +
+        (compact ? "" : '<div class="field wide"><span class="label">رابط الدخول للجوالات <small>(اتركه فارغاً للتلقائي)</small></span><input id="join-base" value="' + esc(st.joinBase) + '" placeholder="' + esc(location.origin + location.pathname) + '"></div>') + '</div>';
+  }
+  function vModal() {
+    if (!modal) return "";
+    var st = S.settings, inner = "";
+    if (modal === "settings") {
+      inner = '<h2>⚙️ إعدادات اللعبة</h2>' + settingsFields() +
         '<div class="row"><button class="btn go" data-a="close">تم ✓</button></div>';
     } else if (modal === "howto") {
       inner = '<h2>❓ طريقة اللعب</h2><div class="howto"><h3>الفكرة</h3><p>كل صورة تدل على كلمة. الإجابة تتركّب من <b>بداية</b> كلمة الصورة الأولى + <b>نهاية</b> كلمة الصورة الأخيرة (وجزء من وسط الصور اللي بينهم).</p><p>مثال: 🪡 «ابرة» ناخذ منها «ابر» · 👥 «فريق» ناخذ منها «يق» ← <b>ابريق</b>. إذا ما اتضحت لكم الصورة، افتحوا التلميحات.</p>' +
@@ -531,7 +577,7 @@
 
   var errMsg = "";
   function render() {
-    var v = S.phase === "play" ? vPlay : S.phase === "final" ? vFinal : vLobby, html;
+    var v = S.phase === "play" ? vPlay : S.phase === "final" ? vFinal : S.phase === "roundend" ? vRoundEnd : ui === "home" ? vHome : ui === "setup" ? vSetup : vLobby, html;
     try { html = topbar() + '<main class="screen">' + v() + "</main>" + hostbar() + vModal() + (S.paused ? '<div class="paused">⏸ متوقف مؤقتاً<button class="btn go big" data-a="pause">▶ استئناف</button></div>' : ""); }
     catch (e) { console.error(e); S.phase = "lobby"; html = topbar() + '<main class="screen">' + vLobby() + "</main>"; }
     var f = document.activeElement, fid = f && (f.id || f.getAttribute && f.getAttribute("data-tname") != null && "t" + f.getAttribute("data-tname")), ss = f && f.selectionStart;
@@ -552,7 +598,7 @@
       case "mode": st.mode = v; save(); render(); return;
       case "cat": var i = st.cats.indexOf(v); if (i >= 0) st.cats.splice(i, 1); else st.cats.push(v); save(); render(); return;
       case "cats-none": st.cats = []; save(); render(); return;
-      case "n": case "sec": case "hints": st[a] = +v; save(); render(); return;
+      case "n": case "sec": case "hints": case "rounds": st[a] = +v; save(); render(); return;
       case "level": st.level = +v; save(); render(); return;
       case "p-first": st.pts.first = +v; save(); render(); return;
       case "p-steal": st.pts.steal = +v; save(); render(); return;
@@ -562,7 +608,10 @@
       case "fs": try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function () {}); } catch (err) {} return;
       case "swap": var p = player(b.dataset.id); if (p) { p.team = 1 - p.team; save(); render(); broadcast(); } return;
       case "kick": var id = b.dataset.id; S.players = S.players.filter(function (x) { return x.id !== id; }); S.kicked = (S.kicked || []).concat(id); if (net) net.send(id, { t: "kicked" }); save(); render(); return;
-      case "lobby": S.phase = "lobby"; S.timer = null; S.pz = null; save(); render(); broadcast(); return;
+      case "lobby": S.phase = "lobby"; S.timer = null; S.pz = null; ui = null; save(); render(); broadcast(); return;
+      case "ui-home": ui = "home"; render(); return;
+      case "ui-setup": ui = "setup"; render(); return;
+      case "ui-lobby": ui = null; render(); return;
       case "bank": modal = "bank"; render(); return;
       case "bf-lvl": bankF.lvl = +v; render(); return;
       case "bank-new": ed = { isNew: true, c: "prov", l: 2, a: "", alt: [], pics: [{ e: "", w: "", f: "" }, { e: "", w: "", f: "" }], x: "", r: "", t: "", h: ["", "", "", "", ""] }; modal = "bankedit"; render(); return;

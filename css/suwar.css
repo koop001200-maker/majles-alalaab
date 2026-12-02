@@ -172,3 +172,50 @@ body.sw-host .btn { width: auto; } body.sw-host .sw-hctl .btn { width: 100%; }
 }
 @media (max-height: 520px) { .g-sw #app { overflow: hidden; } .g-sw main.screen { min-height: 0; flex: 1; display: flex; flex-direction: column; } }
 @media (max-height: 520px) { body.g-sw:not(.phone) #app { height: 100dvh; min-height: 0; overflow: hidden; } }
+
+/* ===== الرئيسية + صفحة الإعداد + نهاية الجولة (نفس تدفق «حروف وألوف») ===== */
+.btn.huge { font-size: clamp(20px, min(2vw, 4vh), 40px); padding: .5em 1.8em; }
+.sw-home { flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: clamp(10px, 2.2vh, 30px); }
+.sw-home .emoji-row { font-size: clamp(36px, 8vh, 90px); display: flex; gap: .3em; }
+.sw-home .logo { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(56px, min(10vw, 18vh), 220px); line-height: 1; text-shadow: .05em .05em 0 var(--yellow); }
+.sw-home .logo small { display: block; font-family: var(--body); font-size: .2em; font-weight: 800; margin-top: .6em; text-shadow: none; }
+.sw-home .sub { max-width: 36em; }
+.sw-home .stack { display: flex; flex-direction: column; align-items: center; gap: clamp(8px, 1.8vh, 22px); }
+.sw-home .stack .row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.sw-setup { flex-direction: column; gap: clamp(6px, 1.2vh, 14px); }
+.sw-setup .head { display: flex; align-items: center; justify-content: space-between; flex: none; }
+.sw-setup .head h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(24px, min(2.4vw, 4.4vh), 52px); }
+.sw-sbody { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: clamp(10px, 1.6vw, 28px); align-items: start; }
+.sw-sbody .sgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--paper); border: var(--line); border-radius: 22px; box-shadow: var(--sh); padding: clamp(8px, 1.4vh, 20px) clamp(10px, 1.4vw, 24px); }
+.sw-steams { background: var(--paper); border: var(--line); border-radius: 22px; box-shadow: var(--sh); padding: clamp(8px, 1.4vh, 20px); display: grid; gap: 10px; }
+.sw-steams .sec-t { font-family: var(--display); font-size: 1.15em; }
+.sw-steams .tcard { display: flex; align-items: center; gap: 8px; border: 3px solid var(--c); border-radius: 16px; padding: 4px 8px; background: #fff; }
+.sw-steams .tcard .ti { font-size: 1.6em; } .sw-steams .tcard input { flex: 1; min-width: 0; border: 0; background: transparent; font-weight: 800; font-size: 1.05em; }
+.sw-setup .setup-foot { display: flex; align-items: center; justify-content: center; gap: 18px; flex: none; flex-wrap: wrap; }
+.sw-lobby .lhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: none; }
+.sw-rend .row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.sw-rk small b { font-size: 1.15em; }
+@media (max-width: 1100px) { .sw-sbody { grid-template-columns: 1fr; } .sw-sbody .sgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ارفعوا الصور فوق على التلفزيون */
+.sw-center { justify-content: flex-start; padding-top: clamp(4px, 2vh, 28px); }
+.sw-team { align-self: start; }
+
+/* الصور فوق وأكبر (للشاشات العادية) */
+@media (min-height: 521px) and (min-width: 901px) {
+  .sw-row { flex: none; align-items: flex-start; --s: min(19vw, 41vh); }
+  .sw-row.n4 { --s: min(14vw, 38vh); } .sw-row.n5 { --s: min(11vw, 35vh); }
+  .sw-dbl .sw-row { --s: min(9vw, 19vh); } .sw-dbl .sw-row.n4 { --s: min(8vw, 18vh); } .sw-dbl .sw-row.n5 { --s: min(6.6vw, 17vh); }
+  .sw-dbl { justify-content: flex-start; } .sw-dbl .sw-g { flex: none; }
+}
+/* صفحة الإعداد: صف الفريقين فوق ثم الإعدادات بأربعة أعمدة */
+.sw-sbody { grid-template-columns: 1fr; gap: clamp(6px, 1.2vh, 14px); align-content: start; }
+.sw-steams { display: flex; align-items: center; gap: 12px; padding: clamp(6px, 1vh, 12px) clamp(10px, 1.2vw, 20px); }
+.sw-steams .tcard { flex: 1; min-width: 0; }
+.sw-sbody .sgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(6px, 1.1vh, 12px) clamp(10px, 1.4vw, 22px); }
+.sw-sbody .field.fmode { grid-column: span 2; }
+.sw-sbody .chip { font-size: clamp(11px, min(.85vw, 1.6vh), 16px); padding: .1em .65em; }
+.sw-sbody .label { font-size: clamp(12px, min(.9vw, 1.7vh), 17px); }
+@media (max-width: 1100px) { .sw-sbody .sgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.sw-sbody { overflow-y: auto; overflow-x: hidden; padding-bottom: 4px; }
+@media (max-height: 700px) { .sw-sbody .sgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px 14px; padding: 8px 12px; } .sw-steams .tcard input { min-height: 0; } .sw-sbody .chips { gap: 4px; } .sw-sbody .chip { padding: 0 .55em; } .sw-setup .head h2 { font-size: 22px; } .sw-steams { padding: 4px 10px; } .sw-setup .setup-foot .btn.huge { font-size: 18px; padding: .3em 1.2em; } }
