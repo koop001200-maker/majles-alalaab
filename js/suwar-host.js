@@ -25,7 +25,7 @@
     speed: { icon: "⚡", name: "تحدي سريع", hint: "وقت قصير وبدون تلميحات، وأول فريق يحجز ياخذ الفرصة" },
     progressive: { icon: "🖼️", name: "صور تدريجية", hint: "صورة وحدة بالبداية وتنكشف الباقي، وكل ما أجبتوا مبكر نقاطكم أكثر" },
     nohints: { icon: "🧠", name: "بلا تلميحات", hint: "اعتمدوا على ذكائكم وربطكم للصور" },
-    double: { icon: "✌️", name: "التحدي المزدوج", hint: "لغز بمجموعتين من الصور: اكتشفوا إجابتين مترابطتين" }
+    double: { icon: "✌️", name: "التحدي المزدوج", hint: "لغزان في شاشة وحدة (أربع صور): الإجابة كلمتان، وتنحسب لهم مرة وحدة" }
   };
   var ANS_MS = 12000, MAXH = 5;
   var DEF = { n: 10, level: 0, sec: 30, hints: 3, sound: true, cats: [], mode: "classic", finalRound: true, pts: { first: 100, steal: 50, hint: 15 }, joinBase: "" };
@@ -36,12 +36,19 @@
   function saveBank(b) { var ok = Store.set(BK, b); if (!ok) toast("ما قدرنا نحفظ (المساحة ممتلئة؟) — جرّبوا صور أصغر"); return ok; }
   function fixPz(p) {
     p.alt = Array.isArray(p.alt) ? p.alt : []; p.pics = Array.isArray(p.pics) ? p.pics : [];
+    if (window.SW_FINISH) window.SW_FINISH(p);
     if (!Array.isArray(p.h) || p.h.length < 5) { var auto = window.SW_MAKE_HINTS(p); p.h = (p.h || []).concat(auto.slice((p.h || []).length)).slice(0, 5); }
     return p;
   }
   function allPuzzles() { var b = loadBank(), over = {}; b.add.forEach(function (p) { over[p.id] = 1; }); return BUILTIN.filter(function (p) { return !over[p.id]; }).concat(b.add.map(fixPz)); }
   function bank() { var h = {}; loadBank().hide.forEach(function (id) { h[id] = 1; }); return allPuzzles().filter(function (p) { return !h[p.id]; }); }
-  function byId(id) { var a = allPuzzles(); for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i]; return null; }
+  function pairOf(id) {
+    var m = /^d:(.+)~(.+)$/.exec(id); if (!m) return null; var a = byId(m[1]), b = byId(m[2]); if (!a || !b) return null;
+    return { id: id, c: a.c, l: Math.max(a.l, b.l), a: a.a + " + " + b.a, alt: [], t: "كلمتان", pics: a.pics.concat(b.pics), r: "لغزان منفصلان — كل لغز كلمة", x: a.x + "\n" + b.x, m: "",
+      dbl: [{ pics: a.pics, a: a.a, alt: a.alt }, { pics: b.pics, a: b.a, alt: b.alt }],
+      h: ["لغزان منفصلان، كل واحد كلمة", "الأول: " + a.h[2], "الثاني: " + b.h[2], "الأول: " + a.h[3], "الثاني: " + b.h[3]] };
+  }
+  function byId(id) { if (id.indexOf("d:") === 0) return pairOf(id); var a = allPuzzles(); for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i]; return null; }
   function catOf(id) { for (var i = 0; i < CATS.length; i++) if (CATS[i].id === id) return CATS[i]; return { id: id, name: id, icon: "❔" }; }
   function lvlName(l) { return l === 2 ? "متوسط" : l === 3 ? "صعب" : "خبير"; }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -157,6 +164,11 @@
     return bank().filter(function (p) { return (!!p.dbl) === dbl && (!cats.length || cats.indexOf(p.c) >= 0) && (!lv || dbl || p.l === lv); });
   }
   function buildQueue() {
+    if (mode() === "double") {
+      var cs = S.settings.cats, singles = shuffle(bank().filter(function (p) { return !p.dbl && (!cs.length || cs.indexOf(p.c) >= 0); })), prs = [];
+      for (var k = 0; k + 1 < singles.length && prs.length < S.settings.n; k += 2) prs.push("d:" + singles[k].id + "~" + singles[k + 1].id);
+      return prs;
+    }
     var n = S.settings.n, all = pool(), fresh = all.filter(function (p) { return S.used.indexOf(p.id) < 0; });
     if (fresh.length < n) { S.used = S.used.filter(function (id) { return !all.some(function (p) { return p.id === id; }); }); fresh = all.slice(); }
     var pick = [];
@@ -449,7 +461,7 @@
         '<div class="field wide"><span class="label">رابط الدخول للجوالات <small>(اتركه فارغاً للتلقائي)</small></span><input id="join-base" value="' + esc(st.joinBase) + '" placeholder="' + esc(location.origin + location.pathname) + '"></div></div>' +
         '<div class="row"><button class="btn go" data-a="close">تم ✓</button></div>';
     } else if (modal === "howto") {
-      inner = '<h2>❓ طريقة اللعب</h2><div class="howto"><h3>الفكرة</h3><p>كل لغز فيه صور، وكل صورة تمثّل جزءاً من المعنى. اربطوا بين الصور كلها لتطلع إجابة وحدة: مثل، اسم، مدينة، أكلة…</p>' +
+      inner = '<h2>❓ طريقة اللعب</h2><div class="howto"><h3>الفكرة</h3><p>كل صورة تدل على كلمة. الإجابة تتركّب من <b>بداية</b> كلمة الصورة الأولى + <b>نهاية</b> كلمة الصورة الأخيرة (وجزء من وسط الصور اللي بينهم).</p><p>مثال: 🪡 «ابرة» ناخذ منها «ابر» · 👥 «فريق» ناخذ منها «يق» ← <b>ابريق</b>. إذا ما اتضحت لكم الصورة، افتحوا التلميحات.</p>' +
         "<h3>الحجز</h3><ol><li>تناقشون مع فريقكم.</li><li>أول لاعب يضغط «احجز الإجابة» من جواله يحجز لفريقه، وتتوقف أزرار الكل.</li><li>يقول الإجابة بصوت عالٍ، والمقدّم يحكم بصح أو خطأ.</li><li>الغلط يعطي الفريق الثاني فرصة سرقة بنصف النقاط.</li></ol>" +
         "<h3>النقاط</h3><p>" + st.pts.first + " من أول محاولة، ينقص " + st.pts.hint + " لكل تلميح، والسرقة " + st.pts.steal + "، والجولة الأخيرة ×٢.</p><h3>الأنماط</h3><ul>" + Object.keys(MODES).map(function (k) { return "<li><b>" + MODES[k].icon + " " + MODES[k].name + ":</b> " + MODES[k].hint + "</li>"; }).join("") + "</ul>" +
         "<h3>المقدّم</h3><p>الإجابة وشرحها مخفيين عن التلفزيون. افتحوا «لوحة المقدّم» من جوال المقدّم (رمز QR) ليشوف الإجابة والتلميحات ويتحكم بكل شي، أو اضغطوا «👁 الإجابة» مطولاً على التلفزيون.</p></div><div class=\"row\"><button class=\"btn go\" data-a=\"close\">فهمت</button></div>";
@@ -477,21 +489,22 @@
   function vBankEdit() {
     var e = ed; if (!e) return "";
     var pics = e.pics.map(function (p, i) {
-      return '<div class="bp-row"><div class="bp-prev">' + (p.img ? '<img src="' + esc(p.img) + '" alt="">' : esc(p.e || "❔")) + '</div><input data-ep-e="' + i + '" placeholder="إيموجي" value="' + esc(p.e || "") + '" maxlength="12"><input data-ep-d="' + i + '" placeholder="وش تدل عليه الصورة؟" value="' + esc(p.d || "") + '"><label class="btn sm up">📷<input type="file" accept="image/*" data-ep-f="' + i + '" hidden></label>' + (e.pics.length > 2 ? '<button class="btn sm bad" data-a="ed-delpic" data-v="' + i + '">✕</button>' : "") + "</div>";
+      return '<div class="bp-row"><div class="bp-prev">' + (p.img ? '<img src="' + esc(p.img) + '" alt="">' : esc(p.e || "❔")) + '</div><input data-ep-e="' + i + '" placeholder="إيموجي" value="' + esc(p.e || "") + '" maxlength="12"><input data-ep-d="' + i + '" placeholder="كلمة الصورة (مثل: ابرة)" value="' + esc(p.w || "") + '"><input data-ep-p="' + i + '" placeholder="' + (i === 0 ? "الجزء من البداية" : i === e.pics.length - 1 ? "الجزء من النهاية" : "جزء من الوسط") + '" value="' + esc(p.f || "") + '"><label class="btn sm up">📷<input type="file" accept="image/*" data-ep-f="' + i + '" hidden></label>' + (e.pics.length > 2 ? '<button class="btn sm bad" data-a="ed-delpic" data-v="' + i + '">✕</button>' : "") + "</div>";
     }).join("");
     var hs = [0, 1, 2, 3, 4].map(function (i) { return '<input data-eh="' + i + '" placeholder="التلميح ' + (i + 1) + (i === 0 ? " (النوع)" : i === 1 ? " (عدد الكلمات)" : i === 2 ? " (العلاقة)" : i === 3 ? " (أول حرف)" : " (معلومة)") + '" value="' + esc(e.h[i] || "") + '">'; }).join("");
     return '<h2>' + (e.isNew ? "＋ لغز جديد" : "✏️ تعديل اللغز") + '</h2><div class="sw-ef"><div class="f2"><label>المجال<select id="ed-c">' + CATS.map(function (c) { return '<option value="' + c.id + '"' + (e.c === c.id ? " selected" : "") + ">" + c.icon + " " + c.name + "</option>"; }).join("") + '</select></label><label>الصعوبة<select id="ed-l">' + LEVELS.map(function (l) { return '<option value="' + l.id + '"' + (e.l === l.id ? " selected" : "") + ">" + l.name + "</option>"; }).join("") + "</select></label></div>" +
       '<label>الإجابة الصحيحة<input id="ed-a" value="' + esc(e.a) + '" maxlength="60"></label><label>إجابات بديلة وتهجئات مقبولة <small>(افصلوا بفاصلة)</small><input id="ed-alt" value="' + esc(e.alt.join("، ")) + '"></label>' +
-      '<div class="lb">الصور (٢ إلى ٤) — إيموجي أو صورة مرفوعة (من غير علامة مائية)</div>' + pics + (e.pics.length < 4 ? '<button class="btn sm" data-a="ed-addpic">＋ صورة</button>' : "") +
-      '<label>شرح العلاقة بين الصور والإجابة <small>(يظهر للمقدّم وبعد الكشف)</small><textarea id="ed-x" rows="2">' + esc(e.x) + '</textarea></label><label>وصف العلاقة <small>(تلميح)</small><input id="ed-r" value="' + esc(e.r) + '"></label><label>نوع الإجابة <small>(مثل، مدينة، أكلة…)</small><input id="ed-t" value="' + esc(e.t) + '"></label>' +
-      '<div class="lb">التلميحات الخمسة <small>(الفارغ يتولّد تلقائياً)</small></div><div class="hs">' + hs + '</div></div><p class="error" id="ed-err"></p><div class="row"><button class="btn go" data-a="ed-save">حفظ ✓</button><button class="btn" data-a="ed-cancel">رجوع</button></div>';
+      '<div class="lb">الصور (٢ إلى ٤): كل صورة لها كلمة، والإجابة = بداية الأولى + نهاية الأخيرة (والوسطى جزء من وسطها)</div>' + pics + (e.pics.length < 4 ? '<button class="btn sm" data-a="ed-addpic">＋ صورة</button>' : "") +
+      '<label>وصف العلاقة <small>(تلميح)</small><input id="ed-r" value="' + esc(e.r) + '"></label><label>نوع الإجابة <small>(مثل، مدينة، أكلة…)</small><input id="ed-t" value="' + esc(e.t) + '"></label>' +
+      '<div class="lb">التلميحات الخمسة <small>(الفارغ يتولّد تلقائياً من الكلمات)</small></div><div class="hs">' + hs + '</div></div><p class="error" id="ed-err"></p><div class="row"><button class="btn go" data-a="ed-save">حفظ ✓</button><button class="btn" data-a="ed-cancel">رجوع</button></div>';
   }
   function edSync() {
     if (!ed || !$("#ed-a")) return;
     ed.c = $("#ed-c").value; ed.l = +$("#ed-l").value; ed.a = $("#ed-a").value.trim(); ed.alt = $("#ed-alt").value.split(/[,،]/).map(function (x) { return x.trim(); }).filter(Boolean);
-    ed.x = $("#ed-x").value.trim(); ed.r = $("#ed-r").value.trim(); ed.t = $("#ed-t").value.trim();
+    ed.r = $("#ed-r").value.trim(); ed.t = $("#ed-t").value.trim();
     [].forEach.call(document.querySelectorAll("[data-ep-e]"), function (el) { ed.pics[+el.getAttribute("data-ep-e")].e = el.value.trim(); });
-    [].forEach.call(document.querySelectorAll("[data-ep-d]"), function (el) { ed.pics[+el.getAttribute("data-ep-d")].d = el.value.trim(); });
+    [].forEach.call(document.querySelectorAll("[data-ep-d]"), function (el) { ed.pics[+el.getAttribute("data-ep-d")].w = el.value.trim(); });
+    [].forEach.call(document.querySelectorAll("[data-ep-p]"), function (el) { ed.pics[+el.getAttribute("data-ep-p")].f = el.value.trim(); });
     [].forEach.call(document.querySelectorAll("[data-eh]"), function (el) { ed.h[+el.getAttribute("data-eh")] = el.value.trim(); });
   }
   function edSave() {
@@ -499,7 +512,9 @@
     if (!e.a) { err.textContent = "اكتبوا الإجابة الصحيحة."; return; }
     var pics = e.pics.filter(function (p) { return p.e || p.img; });
     if (pics.length < 2) { err.textContent = "لازم صورتين على الأقل."; return; }
-    var p = { id: e.id || "u-" + Date.now().toString(36), c: e.c, l: e.l, a: e.a, alt: e.alt, pics: pics.map(function (q) { var o = { e: q.e || "🖼️", d: q.d || "" }; if (q.img) o.img = q.img; return o; }), t: e.t, r: e.r, x: e.x, m: "" };
+    var ck = window.SW_CHECK(e.a, pics); if (ck) { err.textContent = ck; return; }
+    var p = { id: e.id || "u-" + Date.now().toString(36), c: e.c, l: e.l, a: e.a, alt: e.alt, pics: pics.map(function (q) { var o = { e: q.e || "🖼️", w: q.w, f: q.f, d: "" }; if (q.img) o.img = q.img; return o; }), t: e.t, r: e.r, x: "", m: "" };
+    window.SW_FINISH(p);
     var auto = window.SW_MAKE_HINTS(p); p.h = [0, 1, 2, 3, 4].map(function (i) { return e.h[i] || auto[i]; });
     var b = loadBank(); b.add = b.add.filter(function (x) { return x.id !== p.id; }); b.add.push(p); b.hide = b.hide.filter(function (id) { return id !== p.id; });
     if (!saveBank(b)) return; modal = "bank"; ed = null; render(); toast("انحفظ اللغز ✅");
@@ -550,12 +565,12 @@
       case "lobby": S.phase = "lobby"; S.timer = null; S.pz = null; save(); render(); broadcast(); return;
       case "bank": modal = "bank"; render(); return;
       case "bf-lvl": bankF.lvl = +v; render(); return;
-      case "bank-new": ed = { isNew: true, c: "prov", l: 2, a: "", alt: [], pics: [{ e: "", d: "" }, { e: "", d: "" }], x: "", r: "", t: "", h: ["", "", "", "", ""] }; modal = "bankedit"; render(); return;
-      case "bank-edit": var pz = byId(b.dataset.id); if (pz) { ed = JSON.parse(JSON.stringify(pz)); ed.isNew = false; ed.h = (pz.h || []).slice(); modal = "bankedit"; render(); } return;
+      case "bank-new": ed = { isNew: true, c: "prov", l: 2, a: "", alt: [], pics: [{ e: "", w: "", f: "" }, { e: "", w: "", f: "" }], x: "", r: "", t: "", h: ["", "", "", "", ""] }; modal = "bankedit"; render(); return;
+      case "bank-edit": var pz = byId(b.dataset.id); if (pz) { ed = JSON.parse(JSON.stringify(pz)); ed.isNew = false; ed.h = ["", "", "", "", ""]; modal = "bankedit"; render(); } return;
       case "bank-del": var bk = loadBank(), pid = b.dataset.id, inCustom = bk.add.some(function (x) { return x.id === pid; }), inBuiltin = BUILTIN.some(function (x) { return x.id === pid; });
         if (bk.hide.indexOf(pid) >= 0) bk.hide = bk.hide.filter(function (x) { return x !== pid; }); else if (inCustom && !inBuiltin) bk.add = bk.add.filter(function (x) { return x.id !== pid; }); else bk.hide.push(pid);
         saveBank(bk); render(); return;
-      case "ed-addpic": edSync(); if (ed.pics.length < 4) ed.pics.push({ e: "", d: "" }); render(); return;
+      case "ed-addpic": edSync(); if (ed.pics.length < 4) ed.pics.push({ e: "", w: "", f: "" }); render(); return;
       case "ed-delpic": edSync(); ed.pics.splice(+v, 1); render(); return;
       case "ed-save": edSave(); return;
       case "ed-cancel": modal = "bank"; ed = null; render(); return;
