@@ -297,7 +297,7 @@
   };
   /* «مين بيلعب؟» من المجلس: {kind: "teams"|"players", names:[...]} — تنعكس على كل الألعاب. جولة العائلة تتقدّم عليها */
   window.MAJLIS_WHO = function () {
-    var ft = window.MAJLIS_FAM_TEAMS && MAJLIS_FAM_TEAMS(); if (ft) return { kind: "teams", names: ft, fam: true };
+    var ft = window.MAJLIS_FAM_TEAMS && MAJLIS_FAM_TEAMS(); if (ft) { var fk = "teams"; try { fk = JSON.parse(localStorage.getItem("majlis_fam") || "{}").kind === "players" ? "players" : "teams"; } catch (e) {} return { kind: fk, names: ft, fam: true }; }
     try {
       var w = JSON.parse(localStorage.getItem("majlis_who") || "null"); if (!w || !Array.isArray(w.names)) return null;
       var n = w.names.map(function (x) { return String(x || "").trim().slice(0, 18); }).filter(Boolean);

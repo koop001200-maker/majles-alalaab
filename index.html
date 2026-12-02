@@ -399,6 +399,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   <form id="dvform" autocomplete="off"><input id="dvcode" type="password" inputmode="numeric" maxlength="12" placeholder="الرمز" aria-label="رمز المطورين"><button type="submit" class="done">فتح</button></form>
   <p class="dv-err" id="dverr" role="alert" hidden>الرمز غير صحيح</p>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
+    <li><b>نسخة 0.63:</b> 🏆 جولة العائلة: تقدرون تختارون «👥 فرق» أو «🙋 أشخاص» (حتى ٦ أسماء)، والأسماء تنعكس على كل الألعاب وعلى «مين بيلعب؟».</li>
     <li><b>نسخة 0.62:</b> 🖼️ «تحدي الصور»: زدنا الألغاز من ٣٩ إلى ٨٠ لغز، كلها محققة آلياً (الأجزاء تركّب الإجابة حرفاً بحرف).</li>
     <li><b>نسخة 0.61:</b> ⚙️ إعدادات حروف وألوف صارت بنفس التركيبة (٣ أعمدة) في كل الأوضاع: فريقان / ثلاث جهات / مستعمرات، والأسماء والمستوى والوقت والتصنيفات مشتركة بينها.</li>
     <li><b>نسخة 0.60:</b> ⬡ حروف وألوف «ثلاث جهات»: صار على جهتي كل فريق خلايا إطار بلون الفريق (مثل لوحة الفريقين)، ورجع خيار «جهتان» في شاشة الأوضاع بدل ما يختفي.</li>
@@ -762,8 +763,9 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   var famDraft = null;
   /* الفرق = نفس «مين بيلعب؟» (فرق أو أفراد) والعكس: أي تعديل هنا ينعكس هناك */
   function famMax(w) { return w && w.kind === "players" ? 6 : 4; }
-  function famSyncWho(names) {
-    var w = whoGet(), clean = names.map(function (x) { return String(x || "").trim().slice(0, 18); });
+  function famSyncWho(names, kind) {
+    var w = whoGet(); if (kind && (!w || w.kind !== kind)) w = { kind: kind, names: [] };
+    var clean = names.map(function (x) { return String(x || "").trim().slice(0, 18); });
     if (clean.length < 2 || clean.some(function (x) { return !x; }) || clean.some(function (x, i) { return clean.indexOf(x) !== i; })) return;
     var tail = w && w.names.length > clean.length && w.names.length > famMax(w) ? w.names.slice(famMax(w)) : [];
     var all = clean.concat(tail.filter(function (x) { return clean.indexOf(x) < 0; }));
@@ -775,12 +777,13 @@ main { gap: clamp(8px, 1.8vh, 24px); }
       // الفرق من «مين بيلعب؟» لو كانت فرق
       var w = whoGet();
       var t0 = w ? w.names.slice(0, famMax(w)) : (typeof funTeams === "function" ? funTeams(2) : ["فريق الصقور", "فريق النخيل"]);
-      famDraft = { teams: t0, n: 3, dbl: false, games: gameList().slice(0, 3).map(function (g) { return g.href; }), err: "" };
+      famDraft = { kind: w ? w.kind : "teams", teams: t0, n: 3, dbl: false, games: gameList().slice(0, 3).map(function (g) { return g.href; }), err: "" };
     }
     var d = famDraft, list = gameList(), N = Math.min(d.n, list.length);
     famBox.innerHTML = '<h2>🏆 جولة العائلة</h2><p>فرقكم تلعب ألعاب ورا بعض، والنقاط تتجمع لين يطلع بطل الجولة. (الفايز 3 نقاط، والتعادل نقطة لكل متعادل)</p>' +
-      '<p class="f-step">١) الفرق</p><div class="f-teams">' + d.teams.map(function (t, i) { return '<input data-ft="' + i + '" maxlength="20" value="' + fesc(t) + '" aria-label="اسم الفريق ' + (i + 1) + '">'; }).join("") + '</div>' +
-      '<div class="f-row">' + (d.teams.length < famMax(whoGet()) ? '<button type="button" data-f="addteam">➕ فريق</button>' : "") + (d.teams.length > 2 ? '<button type="button" data-f="delteam">➖ فريق</button>' : "") + '</div>' +
+      '<p class="f-step">١) مين يلعب؟</p><div class="f-row f-kind"><button type="button" data-f-kind="teams" aria-pressed="' + (d.kind !== "players") + '">👥 فرق</button><button type="button" data-f-kind="players" aria-pressed="' + (d.kind === "players") + '">🙋 أشخاص</button></div>' +
+      '<div class="f-teams">' + d.teams.map(function (t, i) { return '<input data-ft="' + i + '" maxlength="20" value="' + fesc(t) + '" placeholder="' + (d.kind === "players" ? "اسم اللاعب " : "اسم الفريق ") + (i + 1) + '" aria-label="' + (d.kind === "players" ? "اسم اللاعب " : "اسم الفريق ") + (i + 1) + '">'; }).join("") + '</div>' +
+      '<div class="f-row">' + (d.teams.length < famMax(d) ? '<button type="button" data-f="addteam">➕ ' + (d.kind === "players" ? "لاعب" : "فريق") + '</button>' : "") + (d.teams.length > 2 ? '<button type="button" data-f="delteam">➖ ' + (d.kind === "players" ? "لاعب" : "فريق") + '</button>' : "") + '</div>' +
       '<p class="f-step">٢) كم لعبة؟</p><div class="f-row f-n">' + [2, 3, 4, 5].filter(function (k) { return k <= list.length; }).map(function (k) { return '<button type="button" data-fn="' + k + '" aria-pressed="' + (d.n === k) + '">' + k + "</button>"; }).join("") + "</div>" +
       '<p class="f-step">٣) اختاروا ' + N + " ألعاب بالترتيب (" + d.games.length + " من " + N + ') <button type="button" class="f-link" data-f="randgames">🎲 اختاروا لنا</button></p><div class="f-pick">' +
       list.map(function (g) { var k = d.games.indexOf(g.href), on = k >= 0; return '<button type="button" data-fg="' + fesc(g.href) + '" aria-pressed="' + on + '"' + (!on && d.games.length >= N ? " disabled" : "") + ">" + (on ? (k + 1) + ". " : "") + fesc(g.name) + "</button>"; }).join("") + '</div>' +
@@ -810,7 +813,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     // نختار مسبقاً حسب نتيجة اللعبة (لو قدرنا نقراها)، والمقدّم يعتمد أو يغيّر
     if (famPick.length === 0 && famSuggest) famPick = f.teams.map(function (t, i) { return famSuggest.indexOf(String(t.name).trim()) >= 0 ? i : -1; }).filter(function (i) { return i >= 0; });
     var sug = famSuggest && famPick.length ? '<p class="f-muted">📊 حسب نتيجة اللعبة: <b>' + fesc(famPick.map(function (i) { return f.teams[i].name; }).join(" و ")) + "</b> — تقدرون تغيّرون</p>" : "";
-    famBox.innerHTML = '<h2>🏆 مين فاز في «' + fesc(gameName(f.games[f.idx])) + '»؟</h2><p class="f-muted">اختاروا الفايز (3 نقاط). لو تعادل أكثر من فريق اختاروهم كلهم: نقطة لكل متعادل.</p>' + sug +
+    famBox.innerHTML = '<h2>🏆 مين فاز في «' + fesc(gameName(f.games[f.idx])) + '»؟</h2><p class="f-muted">اختاروا الفايز (3 نقاط). لو تعادل أكثر من واحد اختاروهم كلهم: نقطة لكل متعادل.</p>' + sug +
       '<div class="f-row f-win">' + f.teams.map(function (t, i) { return '<button type="button" data-fw="' + i + '" aria-pressed="' + (famPick.indexOf(i) >= 0) + '">' + fesc(t.name) + "</button>"; }).join("") + "</div>" +
       '<div class="f-row"><button type="button" class="f-go" data-f="famok"' + (famPick.length ? "" : " disabled") + ">" + (famPick.length > 1 ? "اعتماد التعادل 🤝" : "اعتماد ✔") + "</button></div>" +
       famBoardHTML(f) + '<div class="f-row"><button type="button" class="f-link" data-f="replay">ما خلصنا، رجعونا للعبة</button></div>';
@@ -824,7 +827,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     var top = Math.max.apply(null, f.teams.map(function (t) { return t.pts; })), win = f.teams.filter(function (t) { return t.pts === top; }).map(function (t) { return t.name; });
     if (!f.saved) { honorAdd({ date: new Date().toISOString(), winner: win.join(" و "), teams: f.teams.map(function (t) { return t.name; }), games: f.games.map(gameName) }); f.saved = true; famSet(f); }
     famBox.innerHTML = '<h2>🏆 بطل جولة العائلة</h2><p class="f-big">' + (win.length > 1 ? "تعادل: " : "") + fesc(win.join(" و ")) + " 🎉</p>" + famBoardHTML(f) + famGamesHTML(f) +
-      '<p class="f-muted">انحفظ في لوحة الشرف 🏅</p><div class="f-row"><button type="button" class="f-go" data-f="again">جولة جديدة بنفس الفرق 🔁</button><button type="button" data-f="done">تم</button></div>';
+      '<p class="f-muted">انحفظ في لوحة الشرف 🏅</p><div class="f-row"><button type="button" class="f-go" data-f="again">جولة جديدة بنفس الأسماء 🔁</button><button type="button" data-f="done">تم</button></div>';
   }
   function paintFamBar() {
     var f = famGet();
@@ -836,6 +839,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     var b = e.target.closest("button"); if (!b) return;
     var f = famGet();
     if (b.hasAttribute("data-fg")) { famReadTeams(); var h = b.getAttribute("data-fg"), k = famDraft.games.indexOf(h); if (k >= 0) famDraft.games.splice(k, 1); else if (famDraft.games.length < famDraft.n) famDraft.games.push(h); famDraft.err = ""; famSetup(); return; }
+    if (b.hasAttribute("data-f-kind")) { famReadTeams(); var nk = b.getAttribute("data-f-kind"); if (nk !== famDraft.kind) { famDraft.alt = famDraft.alt || {}; famDraft.alt[famDraft.kind] = famDraft.teams; var wq = whoGet(); famDraft.kind = nk; famDraft.teams = famDraft.alt[nk] || (wq && wq.kind === nk ? wq.names.slice(0, famMax({ kind: nk })) : nk === "players" ? ["", ""] : funTeams(2)); famDraft.err = ""; } famSetup(); return; }
     if (b.hasAttribute("data-fn")) { famReadTeams(); famDraft.n = +b.getAttribute("data-fn"); famDraft.games = famDraft.games.slice(0, famDraft.n); famDraft.err = ""; famSetup(); return; }
     if (b.hasAttribute("data-fw")) {
       if (!f) return; var w = +b.getAttribute("data-fw"), k = famPick.indexOf(w);
@@ -849,24 +853,24 @@ main { gap: clamp(8px, 1.8vh, 24px); }
         if (famPick.length === 1) f.teams[famPick[0]].pts += 3 * mult; else famPick.forEach(function (i) { f.teams[i].pts += 1 * mult; });
         (f.results = f.results || [])[f.idx] = { w: famPick.map(function (i) { return f.teams[i].name; }), mult: mult };
         famPick = []; famSuggest = null; f.idx++; f.waiting = false; famSet(f); famStage(); break;
-      case "addteam": famReadTeams(); famDraft.teams.push(whoGet() && whoGet().kind === "players" ? "" : (funTeams(1, famDraft.teams)[0] || "فريق " + (famDraft.teams.length + 1))); famSetup(); break;
+      case "addteam": famReadTeams(); famDraft.teams.push(famDraft.kind === "players" ? "" : (funTeams(1, famDraft.teams)[0] || "فريق " + (famDraft.teams.length + 1))); famSetup(); break;
       case "delteam": famReadTeams(); famDraft.teams.pop(); famSetup(); break;
       case "close": closeDlg(famDlg); break;
       case "start":
         famReadTeams();
         var names = famDraft.teams.map(function (t) { return String(t).trim().slice(0, 20); });
-        if (names.some(function (n) { return !n; })) { famDraft.err = "اكتبوا اسم لكل فريق"; famSetup(); break; }
-        if (names.some(function (n, i) { return names.indexOf(n) !== i; })) { famDraft.err = "أسماء الفرق لازم تكون مختلفة"; famSetup(); break; }
+        if (names.some(function (n) { return !n; })) { famDraft.err = "اكتبوا اسم لكل " + (famDraft.kind === "players" ? "لاعب" : "فريق"); famSetup(); break; }
+        if (names.some(function (n, i) { return names.indexOf(n) !== i; })) { famDraft.err = "الأسماء لازم تكون مختلفة"; famSetup(); break; }
         var need = Math.min(famDraft.n, gameList().length);
         if (famDraft.games.length !== need) { famDraft.err = "اختاروا " + need + " ألعاب"; famSetup(); break; }
-        famSyncWho(names);
-        famSet({ teams: names.map(function (n) { return { name: n, pts: 0 }; }), games: famDraft.games.slice(), idx: 0, waiting: false, started: Date.now(), dbl: !!famDraft.dbl, results: [] }); famStage(); break;
+        famSyncWho(names, famDraft.kind);
+        famSet({ kind: famDraft.kind, teams: names.map(function (n) { return { name: n, pts: 0 }; }), games: famDraft.games.slice(), idx: 0, waiting: false, started: Date.now(), dbl: !!famDraft.dbl, results: [] }); famStage(); break;
       case "randgames": famReadTeams(); var pool = gameList().map(function (g) { return g.href; }); for (var q = pool.length - 1; q > 0; q--) { var z = Math.floor(Math.random() * (q + 1)), tmp = pool[q]; pool[q] = pool[z]; pool[z] = tmp; } famDraft.games = pool.slice(0, Math.min(famDraft.n, pool.length)); famDraft.err = ""; famSetup(); break;
       case "play": if (!f) break; f.waiting = true; famSet(f); closeDlg(famDlg); open(f.games[f.idx], true); break;
       case "replay": if (!f) break; famPick = []; famSuggest = null; f.waiting = true; famSet(f); closeDlg(famDlg); open(f.games[f.idx], true); break;
       case "skipgame": if (!f) break; (f.results = f.results || [])[f.idx] = { skipped: true }; f.idx++; famSet(f); famStage(); break;
       case "quit": famSet(null); closeDlg(famDlg); break;
-      case "again": if (!f) break; famSet({ teams: f.teams.map(function (t) { return { name: t.name, pts: 0 }; }), games: f.games.slice(), idx: 0, waiting: false, started: Date.now(), dbl: !!f.dbl, results: [] }); famStage(); break;
+      case "again": if (!f) break; famSet({ kind: f.kind, teams: f.teams.map(function (t) { return { name: t.name, pts: 0 }; }), games: f.games.slice(), idx: 0, waiting: false, started: Date.now(), dbl: !!f.dbl, results: [] }); famStage(); break;
       case "done": famSet(null); closeDlg(famDlg); break;
     }
   });
