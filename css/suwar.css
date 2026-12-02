@@ -243,3 +243,23 @@ body.sw-host .btn { width: auto; } body.sw-host .sw-hctl .btn { width: 100%; }
 .sw-home .btn.big { font-size: clamp(15px, min(1.3vw, 2.6vh), 26px); padding: .3em 1.2em; }
 @media (max-height: 720px) { .sw-home .sub { display: none; } }
 @media (max-height: 520px) { .sw-home .emoji-row, .sw-home .sub { display: none; } .sw-home .logo { font-size: clamp(34px, 12vh, 60px); } .sw-home .logo small { margin-top: .2em; } .sw-home { gap: 6px; } .sw-home .stack { gap: 6px; } }
+
+/* الصور تتكيّف مع المساحة المتبقية: كل ما زادت التلميحات تصغر الصور بدل ما يضيع شي من الشاشة */
+@media (min-height: 521px) and (min-width: 901px) {
+  .sw-center { display: grid; grid-template-rows: minmax(0, 1fr) auto; align-content: stretch; gap: clamp(4px, 1vh, 14px); padding-top: clamp(2px, 1vh, 14px); }
+  .sw-center > .sw-row, .sw-center > .sw-dbl { min-height: 0; }
+  .sw-center > .sw-cd { min-height: 0; }
+  .sw-row { flex: none; height: 100%; width: 100%; container-type: size; align-items: center; }
+  .sw-row .sw-pic, .sw-row .sw-op { --s: min(27cqw, 98cqh); }
+  .sw-row.n4 .sw-pic, .sw-row.n4 .sw-op { --s: min(21cqw, 98cqh); }
+  .sw-row.n5 .sw-pic, .sw-row.n5 .sw-op { --s: min(17cqw, 98cqh); }
+  .sw-dbl { display: grid; grid-template-rows: 1fr 1fr; gap: clamp(2px, .6vh, 8px); }
+  .sw-dbl .sw-g { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; gap: 2px; }
+  .sw-dbl .sw-row .sw-pic, .sw-dbl .sw-row .sw-op { --s: min(15cqw, 96cqh); }
+  .sw-dbl .sw-row.n4 .sw-pic, .sw-dbl .sw-row.n4 .sw-op { --s: min(12cqw, 96cqh); }
+  .sw-info { align-self: end; }
+  .sw-info .ring { width: clamp(54px, min(6vw, 10vh), 120px); }
+  .sw-hints { max-width: min(100%, 70vw); gap: 4px 6px; }
+  .hchip { font-size: clamp(12px, min(1.15vw, 2.1vh), 24px); box-shadow: 2px 2px 0 var(--ink); border-width: 2px; }
+}
+@media (min-height: 521px) and (min-width: 901px) { .sw-dbl { grid-template-columns: minmax(0, 1fr); } .sw-dbl .sw-g { width: 100%; } }

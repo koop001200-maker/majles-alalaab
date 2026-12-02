@@ -1,6 +1,6 @@
 /* «تحدي الصور» — شاشة التلفزيون + لوحة المقدّم + إدارة الألغاز.
    فريقان يربطون بين صور اللغز ليوصلوا للإجابة، ويحجزون الإجابة من جوالاتهم، والمقدّم يحكم (من جواله أو من التلفزيون).
-   للمطورين فقط حالياً. نفس نظام الغرف والجوالات اللي في «وش الصح؟». */
+   للمشتركين (القفل في majlis-pass.js). نفس نظام الغرف والجوالات اللي في «وش الصح؟». */
 (function () {
   "use strict";
   var params = new URLSearchParams(location.search);
@@ -11,11 +11,6 @@
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
   };
-  function devOn() { try { return localStorage.getItem("majlis_dev") === "1"; } catch (e) { return false; } }
-  if (!devOn()) {
-    $("#app").innerHTML = '<div class="sw-lock"><div class="box"><div class="lk" aria-hidden="true">🔒</div><h1>تحدي الصور</h1><p>هذي اللعبة للمطورين فقط حالياً.</p><a class="btn go big" href="index.html">→ الرئيسية</a></div></div>';
-    return;
-  }
 
   var CATS = window.SW_CATS, LEVELS = window.SW_LEVELS, BUILTIN = window.SW_PUZZLES;
   var TEAM_DEF = [{ name: "الصقور", color: "#ef4444", icon: "🦅" }, { name: "النخيل", color: "#10b981", icon: "🌴" }];

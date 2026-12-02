@@ -14,7 +14,7 @@
   var FILES = { mak: "min-akoon.html", kh: "khammen.html", hf: "huruf.html", rt: "rattebha.html", wsh: "wsh.html", br: "bara.html", hu: "hurouf.html", sj: "seenjeem.html" };
   var FREE_SETS = 3; // sets that open before subscribing; after subscribing every set in the bank is open
   var SIZE = { mak: 8, kh: 12, rt: 8, hf: 15, wsh: 8, br: 5, hu: 1, sj: 1 }; // حروف وألوف وسين جيم: «المجموعة» = مباراة كاملة
-  var NAMES = { mak: "من أنا؟", kh: "خمّن وش هو؟", rt: "رتّب وفوز", hf: "لخبطة حروف", wsh: "وش الصح؟", br: "برا السالفة", hu: "حروف وألوف", sj: "سين جيم" };
+  var NAMES = { mak: "من أنا؟", kh: "خمّن وش هو؟", rt: "رتّب وفوز", hf: "لخبطة حروف", wsh: "وش الصح؟", br: "برا السالفة", hu: "حروف وألوف", sj: "سين جيم", sw: "تحدي الصور" };
   var DEFAULT_TOTAL = { mak: 128, kh: 411, rt: 192, hf: 582, wsh: 152, br: 192, hu: 772, sj: 354 }; // shown on the hub before a game has ever been opened
   var PLANS = {
     day: { id: "day", name: "اشتراك يوم واحد", price: "9.99", unit: "لليوم", ms: 864e5 },
@@ -43,7 +43,7 @@
   function subscribe(planId, name) { var p = PLANS[planId] || PLANS.month; set(SUB_KEY, { plan: p.id, at: Date.now(), until: Date.now() + p.ms, name: name ? arabicName(String(name).trim().split(/\s+/)[0]) : "" }); changed(); placeBadge(); }
   function unsubscribe() { try { localStorage.removeItem(SUB_KEY); } catch (e) {} changed(); placeBadge(); }
   function freeUsed(game) { var f = get(FREE_KEY, {}); return (f && +f[game]) || 0; }
-  var SUB_ONLY = { hu: 1, sj: 1 }; // للمشتركين فقط: بدون مباريات مجانية
+  var SUB_ONLY = { hu: 1, sj: 1, sw: 1 }; // للمشتركين فقط: بدون مباريات مجانية
   function freeRounds(game) { return SUB_ONLY[game] ? 0 : FREE_SETS * (SIZE[game] || 8); }
   function gate(game) {
     if (isSub()) return true;
@@ -383,7 +383,8 @@
   };
   /* ألعاب للمشتركين فقط: لو فتحها أحد من الرابط مباشرة نقفل الصفحة بشاشة اشتراك لين يشترك */
   (function () {
-    var pg = location.pathname.split("/").pop(), g = pg === "hurouf.html" || pg === "hurouf-lab.html" ? "hu" : pg === "seenjeem.html" ? "sj" : null;
+    var pg = location.pathname.split("/").pop(), g = pg === "hurouf.html" || pg === "hurouf-lab.html" ? "hu" : pg === "seenjeem.html" ? "sj" : pg === "suwar.html" ? "sw" : null;
+    if (g === "sw" && /[?&](room|join)=/.test(location.search)) return; // جوالات اللاعبين تدخل بدون اشتراك
     if (!g || !SUB_ONLY[g]) return;
     var gate = null;
     function home() { try { if (window.name === "majlis-play" && window.parent !== window) { window.parent.postMessage({ majlis: "home" }, "*"); return; } } catch (e) {} location.href = "index.html"; }
