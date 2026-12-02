@@ -93,26 +93,29 @@
     var pics = pz ? (pz.dbl ? pz.dbl.map(function (g) { return '<div class="hp">' + g.pics.map(function (p) { return p.img ? '<img src="' + esc(p.img) + '" alt="">' : "<span>" + esc(p.e) + "</span>"; }).join("") + "<small>→ " + esc(g.a) + "</small></div>"; }).join("") : '<div class="hp">' + pz.pics.map(function (p) { return (p.img ? '<img src="' + esc(p.img) + '" alt="">' : "<span>" + esc(p.e) + "</span>") + "<small>" + esc(p.d) + "</small>"; }).join("") + "</div>") : "";
     var stLabel = { think: "⏳ يفكرون", buzzed: V.buzz ? "🔔 " + esc(V.buzz.name) + " — " + esc(T[V.buzz.team].name) + " حجز" : "", steal: "🎯 فرصة سرقة لـ" + (V.steal >= 0 ? esc(T[V.steal].name) : ""), reveal: "✔ انكشفت" }[st] || "";
     var hints = pz ? pz.h.map(function (h, i) { return '<li class="' + (i < V.hints ? "on" : "") + '">' + (i < V.hints ? "💡" : "🔒") + " " + esc(h) + "</li>"; }).join("") : "";
-    var ctl = [btn("pause", V.paused ? "▶ استئناف" : "⏸ إيقاف")];
-    if (st === "think" || st === "steal") {
-      if (V.maxHints > 0) ctl.push(btn("hint", "💡 كشف التلميح (" + V.hints + "/" + V.maxHints + ")", "", null, V.hints >= V.maxHints));
-      if (V.mode === "progressive") ctl.push(btn("pic", "🖼 الصورة التالية"));
-      [0, 1].forEach(function (t) { if (st === "think" ? V.locked.indexOf(t) < 0 : V.steal === t) ctl.push(btn("buzzm", "🔔 " + esc(T[t].name), "tm", t)); });
-      if (st === "steal") ctl.push(btn("accept", "✔ صحيحة (+" + V.pts.steal + ")", "go big", V.steal), btn("reject", "✘ خاطئة", "bad big"));
-      ctl.push(btn("reveal", "🏳️ اكشف الإجابة"), btn("skip", "⏭ تجاوز"));
+    var ctl = [], mo = [], hb = function (full) { if (V.maxHints > 0) ctl.push(btn("hint", "💡 تلميح" + (full ? " (" + V.hints + "/" + V.maxHints + ")" : ""), "", null, V.hints >= V.maxHints || V.cd > 0)); };
+    if (st === "think") {
+      [0, 1].forEach(function (t) { if (V.locked.indexOf(t) < 0 && !(V.cd > 0)) ctl.push(btn("buzzm", "🔔 " + esc(T[t].name), "tm", t)); });
+      hb(true); if (V.mode === "progressive") ctl.push(btn("pic", "🖼 الصورة التالية")); ctl.push(btn("reveal", "🏳️ اكشف الإجابة"));
+      mo.push(btn("skip", "⏭ تجاوز اللغز"));
+    } else if (st === "steal") {
+      ctl.push(btn("accept", "✔ صحيحة (+" + V.pts.steal + ")", "go big", V.steal), btn("reject", "✘ خاطئة", "bad big")); hb(false); ctl.push(btn("reveal", "🏳️ اكشف الإجابة"));
+      mo.push(btn("skip", "⏭ تجاوز اللغز"));
     } else if (st === "buzzed") {
-      ctl.push(btn("accept", "✔ صحيحة (+" + V.pts[V.steal >= 0 ? "steal" : "first"] + ")", "go big"), btn("reject", "✘ خاطئة", "bad big"), btn("steal", "🎯 فرصة سرقة للفريق الآخر"), btn("reopen", "🔓 إعادة فتح الحجز"));
-      if (V.maxHints > 0) ctl.push(btn("hint", "💡 تلميح (" + V.hints + "/" + V.maxHints + ")", "", null, V.hints >= V.maxHints));
+      ctl.push(btn("accept", "✔ صحيحة (+" + V.pts[V.steal >= 0 ? "steal" : "first"] + ")", "go big"), btn("reject", "✘ خاطئة", "bad big")); hb(false);
+      mo.push(btn("steal", "🎯 فرصة سرقة للفريق الآخر"), btn("reopen", "🔓 إعادة فتح الحجز"));
     } else if (st === "reveal") {
       ctl.push(btn("next", V.idx + 1 >= V.total ? "🏁 النتيجة النهائية" : "➡ اللغز التالي", "go big"));
-      if (!(V.result && V.result.ok)) [0, 1].forEach(function (t) { ctl.push(btn("award", "منح النقاط لـ " + esc(T[t].name), "tm", t)); });
-      ctl.push(btn("redo", "🔁 إعادة اللغز"));
+      if (!(V.result && V.result.ok)) [0, 1].forEach(function (t) { ctl.push(btn("award", "منح لـ " + esc(T[t].name), "tm", t)); });
+      mo.push(btn("redo", "🔁 إعادة اللغز"));
     }
-    ctl.push(btn("end", "✕ إنهاء اللعبة", "bad sm"));
+    mo.push(btn("pause", V.paused ? "▶ استئناف" : "⏸ إيقاف مؤقت"), btn("end", "✕ إنهاء اللعبة", "bad sm"));
+    ctl.push('<button class="btn ghost" data-more="1">' + (moreOpen ? "✕ إغلاق" : "⋯ المزيد") + "</button>");
     var card = pz ? '<div class="sw-hp">' + pics + '<div class="ha"><small>الإجابة</small><b>' + esc(pz.a) + "</b>" + (pz.alt.length ? "<small>تُقبل أيضاً: " + esc(pz.alt.join("، ")) + "</small>" : "") + "</div><p class=\"hr\">🔗 " + esc(pz.r || "") + "</p><p class=\"hx\">" + esc(pz.x || "") + "</p></div>" : "";
-    return '<div class="sw-hh"><span>اللغز <b>' + (V.idx + 1) + "/" + V.total + "</b></span><span>" + stLabel + '</span><span class="ptimer-s" id="hts">' + Math.ceil(left / 1000) + "s</span></div>" + card + '<div class="sw-hctl">' + ctl.join("") + "</div>" + (pz ? '<ol class="sw-hl">' + hints + "</ol>" : "") + sc + status();
+    return '<div class="sw-hh"><span>اللغز <b>' + (V.idx + 1) + "/" + V.total + "</b></span><span>" + stLabel + '</span><span class="ptimer-s" id="hts">' + Math.ceil(left / 1000) + "s</span></div>" + card + '<div class="sw-hctl">' + ctl.join("") + "</div>" + (moreOpen ? '<div class="sw-hctl more">' + mo.join("") + "</div>" + sc : "") + (pz ? '<ol class="sw-hl">' + hints + "</ol>" : "") + status();
   }
 
+  var moreOpen = false;
   function render() {
     var app = $("#app"), f = document.activeElement, id = f && f.id, h;
     if (hostKey) h = vHost(); else h = (joined && !kicked) ? vPlayer() : vJoin();
@@ -124,7 +127,8 @@
     var a = e.target.closest(".avb");
     if (a) { me.av = a.getAttribute("data-av"); saveMe(); [].forEach.call(document.querySelectorAll(".avb"), function (x) { x.setAttribute("aria-pressed", x === a); }); return; }
     var tb = e.target.closest("[data-team]"); if (tb) { send({ t: "team", team: +tb.getAttribute("data-team") }); me.team = +tb.getAttribute("data-team"); saveMe(); return; }
-    var c = e.target.closest("[data-c]"); if (c) { send({ t: "cmd", a: c.getAttribute("data-c"), v: c.getAttribute("data-v") }); if (navigator.vibrate) try { navigator.vibrate(20); } catch (er) {} return; }
+    if (e.target.closest("[data-more]")) { moreOpen = !moreOpen; render(); return; }
+    var c = e.target.closest("[data-c]"); if (c) { if (moreOpen && c.getAttribute("data-c") !== "adj") { moreOpen = false; setTimeout(render, 0); } send({ t: "cmd", a: c.getAttribute("data-c"), v: c.getAttribute("data-v") }); if (navigator.vibrate) try { navigator.vibrate(20); } catch (er) {} return; }
     var bz = e.target.closest("#buzz"); if (bz && !bz.disabled) { sentBuzz = true; send({ t: "buzz" }); if (navigator.vibrate) try { navigator.vibrate([60, 40, 60]); } catch (er) {} bz.disabled = true; bz.classList.remove("on"); }
   });
   document.addEventListener("submit", function (e) {
