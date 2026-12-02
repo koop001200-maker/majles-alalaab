@@ -175,7 +175,7 @@
   }
   function startGame(manual) {
     if (!manual && S.players.length < 2) { toast("يلزم لاعبان على الأقل — أو اختاروا «بدون جوالات»"); return; }
-    var q = buildQueue(); if (!q.length) { toast("ما فيه ألغاز بهالإعدادات — غيّروا الفئات أو المستوى"); return; }
+    var q = buildQueue(); if (!q.length) { toast(bank().length ? "ما فيه ألغاز بهالإعدادات — غيّروا الفئات أو المستوى" : "بنك الألغاز فاضي — أضيفوا ألغاز من «إدارة الألغاز»"); return; }
     S.queue = q; S.idx = 0; S.scores = [0, 0]; S.stats = freshStats(); S.log = []; S.tie = null; S.tbr = 0; S.gameUid = Date.now(); S.phase = "play"; S.paused = false;
     S.players.forEach(function (p) { p.right = 0; });
     sfx.start(); loadPuzzle();
