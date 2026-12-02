@@ -105,11 +105,12 @@
   function firstLetter(a) {
     var w = words(a)[0] || ""; if (/^ال./.test(w) && w.length > 3) return "تبدأ بـ«ال» وبعدها حرف «" + w.charAt(2) + "»"; return "أول حرف: «" + w.charAt(0) + "»";
   }
+  function catName(id) { for (var i = 0; i < CATS.length; i++) if (CATS[i].id === id) return CATS[i].icon + " " + CATS[i].name; return "عام"; }
   function makeHints(p) {
     var letters = p.a.replace(/\s+/g, "").length, P = p.pics || [], rebus = P.length > 1 && P.every(function (q) { return q.w && q.f; });
     if (!rebus) return [p.t ? "النوع: " + p.t : "اسمٌ أو عبارة مألوفة", words(p.a).length === 1 ? "كلمة واحدة (" + letters + " حروف)" : words(p.a).length + " كلمات", p.r ? "العلاقة: " + p.r : "اجمعوا معنى الصور كلها", firstLetter(p.a), "آخر حرف من الإجابة: «" + p.a.replace(/\s+/g, "").slice(-1) + "»"];
     return [
-      "كلمة من " + letters + " حروف",
+      "المجال: " + catName(p.c),
       "كل صورة تدل على كلمة — خذوا " + (P.length === 2 ? "بداية كلمة الصورة الأولى ونهاية كلمة الثانية" : "بداية الأولى ونهاية الأخيرة وجزءاً من وسط الباقي") + " وركّبوها",
       "الصورة الأولى = «" + P[0].w + "»",
       "الصورة الأخيرة = «" + P[P.length - 1].w + "»",
