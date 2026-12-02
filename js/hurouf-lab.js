@@ -277,7 +277,26 @@
     var poly = pts.join(" "), h = "";
     // أشرطة الأضلاع بألوان المجموعات (لو أكثر من اثنين على نفس الضلع نخليه محايد: وضع السباق)
     var marks = {}; if (G.mode !== "colony") G.groups.forEach(function (g, gi) { g.pair.forEach(function (s) { (marks[s] = marks[s] || []).push(gi); }); });
-    Object.keys(marks).forEach(function (s) {
+    var frameKeys = {};
+    if (G.mode === "tri") { // خلايا إطار بلون الفريق على جهتيه (مثل لوحة الفريقين)
+      var NV = [[1, 0], [-1, 0], [.5, R3], [-.5, -R3], [.5, -R3], [-.5, R3]];
+      Object.keys(marks).forEach(function (s) {
+        var o = B.out[s], perp = [-o[1], o[0]], cand = {}, lst = [];
+        B.side[s].forEach(function (ci) {
+          var p0 = B.pos[ci], v = NV.slice().sort(function (a, b) { return (b[0] * o[0] + b[1] * o[1]) - (a[0] * o[0] + a[1] * o[1]); }).slice(0, 2);
+          v.forEach(function (d) { var x = p0[0] + d[0], y = p0[1] + d[1], k = x.toFixed(2) + "," + y.toFixed(2); if (!cand[k]) { cand[k] = 1; lst.push([x, y]); } });
+        });
+        lst.sort(function (a, b) { return (a[0] * perp[0] + a[1] * perp[1]) - (b[0] * perp[0] + b[1] * perp[1]); });
+        if (lst.length > B.side[s].length) lst.pop();
+        lst.forEach(function (q) {
+          var k = q[0].toFixed(2) + "," + q[1].toFixed(2); if (frameKeys[k]) return; frameKeys[k] = 1;
+          minX = Math.min(minX, q[0]); maxX = Math.max(maxX, q[0]); minY = Math.min(minY, q[1]); maxY = Math.max(maxY, q[1]);
+          h += '<g class="hxc frame" transform="translate(' + q[0].toFixed(3) + "," + q[1].toFixed(3) + ')"><polygon class="fc" points="' + poly + '" style="fill:' + gColor(marks[s][0]) + '"/></g>';
+        });
+      });
+      vb = [minX - 1.0, minY - 1.0, maxX - minX + 2.0, maxY - minY + 2.0];
+    }
+    Object.keys(G.mode === "tri" ? {} : marks).forEach(function (s) {
       var o = B.out[s], perp = [-o[1], o[0]], cells = B.side[s].slice().sort(function (a, b) { return (B.pos[a][0] * perp[0] + B.pos[a][1] * perp[1]) - (B.pos[b][0] * perp[0] + B.pos[b][1] * perp[1]); });
       var list = marks[s].length > 2 ? [-1] : marks[s];
       list.forEach(function (gi, k) {
@@ -374,7 +393,8 @@
 
   function vSetup() {
     var m = modeOf(cfg.mode), T = fixedT(m.id) || teamCount();
-    var cards = MODES.map(function (x) { return '<button class="mode" data-a="mode" data-v="' + x.id + '" aria-pressed="' + (x.id === cfg.mode) + '"><span class="ic">' + x.icon + "</span><b>" + x.name + '</b><span class="tg">' + x.tag + "</span><small>" + x.desc + "</small></button>"; }).join("");
+    var twoSides = '<a class="mode" href="hurouf.html" aria-pressed="false"><span class="ic">👥</span><b>جهتان</b><span class="tg">فريقان</span><small>اللوحة الكلاسيكية: كل فريق يربط جهتين متقابلتين</small></a>';
+    var cards = twoSides + MODES.map(function (x) { return '<button class="mode" data-a="mode" data-v="' + x.id + '" aria-pressed="' + (x.id === cfg.mode) + '"><span class="ic">' + x.icon + "</span><b>" + x.name + '</b><span class="tg">' + x.tag + "</span><small>" + x.desc + "</small></button>"; }).join("");
     var names = ""; for (var i = 0; i < T; i++) names += '<label style="--c:' + (m.id === "spoiler" && i === 2 ? "#6b7280" : COL[i]) + '"><span class="dot"></span><input data-n="' + i + '" maxlength="18" value="' + esc(cfg.names[i] || DEFN[i]) + '" aria-label="اسم الفريق ' + (i + 1) + '"></label>';
     var stepper = m.T[0] !== m.T[1] && !fixedT(m.id) ? '<div class="field"><span class="lbl">عدد الفرق</span><div class="chips">' + [2, 3, 4, 5, 6].filter(function (n) { return n >= m.T[0] && n <= m.T[1] && (!m.only || m.only.indexOf(n) >= 0); }).map(function (n) { return '<button class="chip" data-a="T" data-v="' + n + '" aria-pressed="' + (T === n) + '">' + n + "</button>"; }).join("") + "</div></div>" : "";
     var knock = m.id === "race" ? '<button class="toggle" data-a="knock-opt" aria-pressed="' + cfg.knock + '"><i>' + (cfg.knock ? "✓" : "") + "</i><span><b>🥊 شيل خلية</b><small>كل فريق مرة وحدة يشيل خلية من المتصدر</small></span></button>" : "";

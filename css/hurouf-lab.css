@@ -95,3 +95,7 @@ body.lab { --c0: #3b82f6; --c1: #f97316; --c2: #16a34a; --c3: #a855f7; }
 .hxc.cur .lift { transform: translate(0, -.09px) scale(1.07); }
 .hxc.cur polygon.shd { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .hxc .lift { transition: none; } }
+
+.hxc.frame { pointer-events: none; }
+.hxc.frame polygon.fc { stroke-width: .05; }
+a.mode { text-decoration: none; color: inherit; cursor: pointer; }
