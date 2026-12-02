@@ -36,16 +36,16 @@ body.lab { --c0: #3b82f6; --c1: #f97316; --c2: #16a34a; --c3: #a855f7; }
 .boardwrap svg { width: 100%; height: 100%; max-height: 100%; display: block; }
 .hxc { cursor: default; }
 .hxc.free { cursor: pointer; }
-.hxc polygon { stroke: var(--ink); stroke-width: .05; fill: var(--soft); transition: fill .25s; }
-.hxc.free:hover polygon { fill: var(--soft2); }
+.hxc polygon.fc, .hxc > polygon { stroke: var(--ink); stroke-width: .05; fill: var(--soft); transition: fill .25s; }
+.hxc.free:hover polygon.fc { fill: var(--soft2); }
 .hxc.free:hover { transform-box: fill-box; }
-.hxc.cur polygon { fill: var(--yellow); }
-.hxc.dead polygon { fill: #9ca3af; }
+.hxc.cur polygon.fc { fill: var(--yellow); }
+.hxc.dead polygon.fc { fill: #9ca3af; }
 .hxc text.lt { font-family: var(--display); font-size: .5px; fill: var(--ink); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 .hxc.owned text.lt { fill: #fff; }
 .hxc.dead text.lt { fill: #374151; }
-.hxc.won polygon { stroke-width: .12; }
-.hxc.no polygon { opacity: .5; }
+.hxc.won polygon.fc { stroke-width: .12; }
+.hxc.no polygon.fc { opacity: .5; }
 .edgem { stroke: var(--ink); stroke-width: .04; }
 .winpath { fill: none; stroke: var(--ink); stroke-width: .13; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: .35 .3; animation: dash 1s linear infinite; pointer-events: none; }
 .dock { display: grid; gap: 6px; justify-items: center; align-content: center; min-height: clamp(86px, 17vh, 190px); background: var(--paper); border: var(--line); border-radius: 22px; padding: clamp(6px, 1.2vh, 14px) clamp(10px, 1.6vw, 26px); box-shadow: var(--shadow); text-align: center; }
@@ -86,3 +86,12 @@ body.lab { --c0: #3b82f6; --c1: #f97316; --c2: #16a34a; --c3: #a855f7; }
   .dock .btn.big { font-size: 1em; min-height: 44px; padding: .2em 1em; } .dock { gap: 4px; padding: 6px 10px; }
   .lab-top .btn.sm { min-height: 34px; }
 }
+
+/* رفعة ثلاثية الأبعاد عند اللمس: نفس إحساس لوحة الفريقين */
+.hxc .lift { transition: transform .15s ease; }
+.hxc polygon.shd { fill: var(--ink); stroke: none; opacity: 0; transform: translate(.04px, .1px); transition: opacity .15s; }
+.hxc.free:hover .lift, .hxc.free:active .lift { transform: translate(0, -.09px) scale(1.07); }
+.hxc.free:hover polygon.shd, .hxc.free:active polygon.shd { opacity: 1; }
+.hxc.cur .lift { transform: translate(0, -.09px) scale(1.07); }
+.hxc.cur polygon.shd { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .hxc .lift { transition: none; } }

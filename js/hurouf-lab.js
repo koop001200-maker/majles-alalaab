@@ -12,8 +12,8 @@
   var SP_BLOCKS = 3, SP_CAP = 24, HEXR = 3, OPEN_MS = 20000, ANS_MS = 10000, READY_MS = 1200, RES_MS = 2600;
 
   var MODES = [
-    { id: "tri", icon: "⬡", name: "ثلاث جهات", T: [3, 6], only: [3, 6], tag: "٣ أو ٦ فرق", desc: "٣ فرق (أو ٦ بتحالفات ثنائية) على لوحة سداسية، كل جهة تربط ضلعين متقابلين",
-      rules: ["اللوحة سداسية، وكل فريق يربط ضلعين متقابلين (أزرق/برتقالي/أخضر).", "المسارات تتقاطع، فأول فريق يربط يسد على الباقين.", "الفريق اللي ينسد طريقه بالكامل يطلع (خلاياه تبقى جدران).", "آخر فريق يبقى يفوز، وإذا انسدت اللوحة فالأقرب للفوز. البداية بقرعة.", "٦ فرق: كل ضلعين متقابلين لفريقين متحالفين (٢+٢+٢)."] },
+    { id: "tri", icon: "⬡", name: "ثلاث جهات", T: [3, 3], only: [3], tag: "٣ فرق", desc: "٣ فرق على لوحة سداسية، كل فريق يربط ضلعين متقابلين",
+      rules: ["اللوحة سداسية، وكل فريق يربط ضلعين متقابلين (أزرق/برتقالي/أخضر).", "المسارات تتقاطع، فأول فريق يربط يسد على الباقين.", "الفريق اللي ينسد طريقه بالكامل يطلع (خلاياه تبقى جدران).", "آخر فريق يبقى يفوز، وإذا انسدت اللوحة فالأقرب للفوز. البداية بقرعة."]  },
     { id: "colony", icon: "🧫", name: "مستعمرات", T: [3, 6], tag: "٣–٦ فرق", desc: "لوحة مشتركة: كل فريق يكبّر كتلته المتصلة، والأول يوصل ٥ خلايا يفوز",
       rules: ["لوحة سداسية مشتركة (٣٧ خلية)، واللي يجاوب أول ياخذ الخلية لنفسه.", "الهدف: كتلة متصلة من ٥ خلايا (٤ فرق أو أقل) أو ٦ خلايا (٥–٦ فرق).", "الخلايا تسد على بعض طبيعياً: اختاروا خلية تكبّركم أو تقفل على المتصدر.", "لو امتلأت اللوحة: الأكبر كتلة يفوز، وإذا تعادلوا فالأكثر خلايا."] },
   ];
@@ -31,7 +31,7 @@
     if (m.only && m.only.indexOf(n) < 0) n = m.only.filter(function (x) { return x >= n; })[0] || m.only[m.only.length - 1];
     return n;
   }
-  function fixedT(id) { return id === "alliance" ? 4 : id === "spoiler" ? 3 : null; }
+  function fixedT(id) { return id === "alliance" ? 4 : id === "spoiler" || id === "tri" ? 3 : null; }
 
   /* ---------- اللوحات ---------- */
   function buildBoard(kind) {
@@ -295,7 +295,7 @@
         if (owners.length) { dots = owners.map(function (gi) { var big = G.groups.length > 4, x = big ? ((gi % 3) - 1) * .27 : (gi - 1.5) * .26, y = big ? .2 + Math.floor(gi / 3) * .21 : .3; return '<circle cx="' + x.toFixed(2) + '" cy="' + y.toFixed(2) + '" r="' + (big ? ".095" : ".11") + '" fill="' + gColor(gi) + '" stroke="#111827" stroke-width=".03"/>'; }).join(""); }
       }
       if (free) cls += " free"; if (i === curI) cls += " cur"; if (wonSet.indexOf(i) >= 0) cls += " won";
-      h += '<g class="' + cls + '" data-i="' + i + '" transform="translate(' + p[0].toFixed(3) + "," + p[1].toFixed(3) + ')"><polygon points="' + poly + '"' + fill + '/><text class="lt" y="' + (dots ? (G.groups.length > 4 ? "-.16" : "-.08") : "0") + '">' + G.letters[i] + "</text>" + dots + "</g>";
+      h += '<g class="' + cls + '" data-i="' + i + '" transform="translate(' + p[0].toFixed(3) + "," + p[1].toFixed(3) + ')"><g class="lift"><polygon class="shd" points="' + poly + '"/><polygon class="fc" points="' + poly + '"' + fill + '/><text class="lt" y="' + (dots ? (G.groups.length > 4 ? "-.16" : "-.08") : "0") + '">' + G.letters[i] + "</text>" + dots + "</g></g>";
     }
     if (G.win && G.win.path && G.win.path.length > 1) h += '<polyline class="winpath" points="' + G.win.path.map(function (ci) { return B.pos[ci][0].toFixed(2) + "," + B.pos[ci][1].toFixed(2); }).join(" ") + '"/>';
     return '<svg viewBox="' + vb.map(function (x) { return x.toFixed(2); }).join(" ") + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="اللوحة">' + h + "</svg>";
