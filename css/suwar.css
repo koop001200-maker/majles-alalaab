@@ -219,3 +219,12 @@ body.sw-host .btn { width: auto; } body.sw-host .sw-hctl .btn { width: 100%; }
 @media (max-width: 1100px) { .sw-sbody .sgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .sw-sbody { overflow-y: auto; overflow-x: hidden; padding-bottom: 4px; }
 @media (max-height: 700px) { .sw-sbody .sgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px 14px; padding: 8px 12px; } .sw-steams .tcard input { min-height: 0; } .sw-sbody .chips { gap: 4px; } .sw-sbody .chip { padding: 0 .55em; } .sw-setup .head h2 { font-size: 22px; } .sw-steams { padding: 4px 10px; } .sw-setup .setup-foot .btn.huge { font-size: 18px; padding: .3em 1.2em; } }
+
+/* العدّ التنازلي قبل كل لغز + عدّاد اللغز التالي (مثل لخبطة الحروف) */
+.sw-cd { flex: 1; min-height: 0; display: grid; place-items: center; }
+.cd-n { font-family: var(--display); font-size: clamp(7rem, 36vmin, 24rem); line-height: 1; color: #fff; -webkit-text-stroke: .03em var(--ink); paint-order: stroke fill; text-shadow: .04em .05em 0 var(--ink); animation: swcdpop .95s cubic-bezier(.2,.9,.3,1) both; }
+@keyframes swcdpop { 0% { transform: scale(.4); opacity: 0; } 35% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+.sw-nx { margin: 0; font-weight: 800; font-size: clamp(14px, min(1.4vw, 2.6vh), 28px); color: var(--deep); }
+.sw-nx b { display: inline-block; min-width: 1.2em; padding: 0 .3em; background: var(--yellow); border: 2px solid var(--ink); border-radius: 999px; }
+@media (prefers-reduced-motion: reduce) { .cd-n { animation: none; } }
+@media (max-height: 520px) { .cd-n { font-size: 34vh; } }

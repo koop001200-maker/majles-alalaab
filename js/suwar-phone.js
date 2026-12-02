@@ -98,6 +98,7 @@
       if (V.maxHints > 0) ctl.push(btn("hint", "💡 كشف التلميح (" + V.hints + "/" + V.maxHints + ")", "", null, V.hints >= V.maxHints));
       if (V.mode === "progressive") ctl.push(btn("pic", "🖼 الصورة التالية"));
       [0, 1].forEach(function (t) { if (st === "think" ? V.locked.indexOf(t) < 0 : V.steal === t) ctl.push(btn("buzzm", "🔔 " + esc(T[t].name), "tm", t)); });
+      if (st === "steal") ctl.push(btn("accept", "✔ صحيحة (+" + V.pts.steal + ")", "go big", V.steal), btn("reject", "✘ خاطئة", "bad big"));
       ctl.push(btn("reveal", "🏳️ اكشف الإجابة"), btn("skip", "⏭ تجاوز"));
     } else if (st === "buzzed") {
       ctl.push(btn("accept", "✔ صحيحة (+" + V.pts[V.steal >= 0 ? "steal" : "first"] + ")", "go big"), btn("reject", "✘ خاطئة", "bad big"), btn("steal", "🎯 فرصة سرقة للفريق الآخر"), btn("reopen", "🔓 إعادة فتح الحجز"));

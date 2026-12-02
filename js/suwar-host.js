@@ -28,7 +28,9 @@
     double: { icon: "✌️", name: "التحدي المزدوج", hint: "لغزان في شاشة وحدة (أربع صور): الإجابة كلمتان، وتنحسب لهم مرة وحدة" }
   };
   var ANS_MS = 12000, MAXH = 5;
-  var DEF = { n: 5, rounds: 2, level: 0, sec: 30, hints: 3, sound: true, cats: [], mode: "classic", finalRound: true, pts: { first: 100, steal: 50, hint: 15 }, joinBase: "" };
+  var CD_MS = window.__SW_CD === 0 ? 0 : 3000;                                   // العدّ التنازلي قبل كل لغز (الصفر للاختبارات)
+  var NEXT_MS = window.__SW_NEXT_MS != null ? window.__SW_NEXT_MS : 5000;        // عرض الإجابة ثم اللغز التالي تلقائياً (≤0 يعطّله)
+  var DEF = { n: 10, rounds: 1, play: "device", level: 0, sec: 30, hints: 3, sound: true, cats: [], mode: "classic", finalRound: true, pts: { first: 100, steal: 50, hint: 15 }, joinBase: "" };
 
   /* ---------------- bank (built-in + custom) ---------------- */
   var BK = "sw_bank_v1";
@@ -133,13 +135,15 @@
   }, 5000);
 
   /* ---------------- views sent to phones ---------------- */
-  function timeLeft() { if (!S.timer) return 0; return S.paused ? S.timer.left : Math.max(0, S.timer.endsAt - Date.now()); }
+  function cdLeft() { if (!S.cdEnd) return 0; return S.paused ? (S.cdLeft || 0) : Math.max(0, S.cdEnd - Date.now()); }
+  function inCd() { return !!S.cdEnd && (S.paused ? (S.cdLeft || 0) > 0 : Date.now() < S.cdEnd); }
+  function timeLeft() { if (!S.timer) return 0; return Math.max(0, (S.paused ? S.timer.left : Math.max(0, S.timer.endsAt - Date.now())) - cdLeft()); }
   function setTimer(sec) { S.timer = { endsAt: Date.now() + sec * 1000, total: sec * 1000, left: sec * 1000 }; }
-  function canBuzzTeam(t) { return S.phase === "play" && !S.paused && ((S.st === "think" && S.locked.indexOf(t) < 0) || (S.st === "steal" && S.stealTeam === t)); }
+  function canBuzzTeam(t) { return S.phase === "play" && !S.paused && !inCd() && ((S.st === "think" && S.locked.indexOf(t) < 0) || (S.st === "steal" && S.stealTeam === t)); }
   function baseView() {
     return { phase: S.phase, st: S.st || "", code: S.code, paused: !!S.paused, idx: S.idx, total: S.queue.length, scores: S.scores.slice(),
       teams: S.teams.map(function (t) { return { name: t.name, color: t.color, icon: t.icon }; }), left: timeLeft(), tot: S.timer ? S.timer.total : 0,
-      buzz: S.buzz ? { name: S.buzz.name, team: S.buzz.team } : null, steal: S.st === "steal" ? S.stealTeam : -1, locked: S.locked.slice(), result: S.result || null, mode: mode(), final: isFinalRound(), round: S.round || 1, rtotal: S.rtotal || 1, rscores: S.rscores || [] };
+      buzz: S.buzz ? { name: S.buzz.name, team: S.buzz.team } : null, steal: S.st === "steal" ? S.stealTeam : -1, locked: S.locked.slice(), result: S.result || null, mode: mode(), final: isFinalRound(), round: S.round || 1, rtotal: S.rtotal || 1, rscores: S.rscores || [], cd: Math.ceil(cdLeft() / 1000) };
   }
   function viewFor(p) {
     var v = baseView(); v.t = "state"; v.me = { name: p.name, av: p.av, team: p.team }; v.can = canBuzzTeam(p.team);
@@ -198,7 +202,9 @@
     S.pz = id; S.st = "think"; S.hints = 0; S.buzz = null; S.locked = []; S.stealTeam = -1; S.result = null; S.paused = false; S.openAt = Date.now();
     S.picsShown = mode() === "progressive" ? 1 : pz.pics.length;
     if (S.used.indexOf(id) < 0) S.used.push(id);
-    setTimer(secFor()); sfx.whoosh(); save(); render(); broadcast();
+    setTimer(secFor()); S.nextAt = 0; S.hold = false; S.cdLeft = 0; S.cdEnd = CD_MS > 0 ? Date.now() + CD_MS : 0;
+    if (S.cdEnd) { S.timer.endsAt += CD_MS; S.timer.left += CD_MS; S.openAt = S.cdEnd; tick.cdn = 0; } else sfx.whoosh();
+    save(); render(); broadcast();
   }
   function ptsNow(how) {
     var P = S.settings.pts, pz = curPz(), base;
@@ -227,9 +233,10 @@
     S.stats.hints[team] += S.hints || 0;
     if (S.buzz && S.buzz.pid) { var p = player(S.buzz.pid); if (p) { p.right = (p.right || 0) + 1; S.stats.right[p.name] = (S.stats.right[p.name] || 0) + 1; } }
     S.result = { ok: true, team: team, pts: pts, how: how }; S.log.push({ id: S.pz, team: team, pts: pts, how: how, hints: S.hints || 0 });
-    S.st = "reveal"; S.timer = null; S.buzz = null; sfx.truth(); confetti(false); save(); render(); broadcast();
+    S.st = "reveal"; S.timer = null; S.buzz = null; armNext(); sfx.truth(); confetti(false); save(); render(); broadcast();
   }
   function reject() {
+    if (S.st === "steal" && S.phase === "play") { var stl = S.stealTeam; if (stl >= 0) { S.stats.wrong[stl]++; if (S.locked.indexOf(stl) < 0) S.locked.push(stl); } sfx.wrong(); revealNow(); return; }
     if (S.st !== "buzzed" || !S.buzz) return;
     var t = S.buzz.team, from = S.buzzFrom; S.stats.wrong[t]++; S.locked.push(t); S.buzz = null; sfx.wrong();
     if (from === "steal" || S.locked.length >= 2) { revealNow(); return; }
@@ -244,7 +251,8 @@
     S.st = S.buzzFrom || "think"; S.buzz = null; S.timer = { endsAt: Date.now() + (S.thinkLeft || 10000), total: S.timer ? Math.max(S.timer.total, S.thinkLeft || 10000) : (S.thinkLeft || 10000), left: S.thinkLeft || 10000 };
     sfx.pop(); save(); render(); broadcast();
   }
-  function revealNow() { if (S.st === "reveal") return; S.result = S.result && S.result.ok ? S.result : { ok: false }; S.st = "reveal"; S.timer = null; S.buzz = null; save(); render(); broadcast(); }
+  function armNext() { S.cdEnd = 0; S.hold = false; S.nextAt = NEXT_MS > 0 && S.idx + 1 < S.queue.length ? Date.now() + NEXT_MS : 0; }
+  function revealNow() { if (S.st === "reveal") return; S.result = S.result && S.result.ok ? S.result : { ok: false }; S.st = "reveal"; S.timer = null; S.buzz = null; armNext(); save(); render(); broadcast(); }
   function skip() { S.stats.skipped++; next(); }
   function redo() {
     var r = S.result; if (r && r.ok) { S.scores[r.team] = Math.max(0, S.scores[r.team] - r.pts); S.stats.correct[r.team] = Math.max(0, S.stats.correct[r.team] - 1); if (r.how === "steal") S.stats.steals[r.team] = Math.max(0, S.stats.steals[r.team] - 1); S.log.pop(); }
@@ -268,13 +276,15 @@
     S.idx = 0; S.phase = "play"; S.paused = false; sfx.start(); loadPuzzle();
   }
   function hint() {
+    if (inCd()) return;
     if (S.phase !== "play" || S.st === "reveal" || (S.hints || 0) >= hintsMax()) { if (hintsMax() === 0) toast("التلميحات مقفلة في هذا الوضع"); return; }
     S.hints = (S.hints || 0) + 1; sfx.pop(); save(); render(); broadcast();
   }
   function nextPic() { var pz = curPz(); if (pz && S.st !== "reveal" && S.picsShown < pz.pics.length) { S.picsShown++; sfx.whoosh(); save(); render(); broadcast(); } }
   function adjust(t, d) { S.scores[t] = Math.max(0, S.scores[t] + d); save(); render(); broadcast(); }
   function togglePause() {
-    if (!S.timer) { S.paused = !S.paused; save(); render(); broadcast(); return; }
+    if (!S.timer) { if (!S.paused) S.nxLeft = S.nextAt ? Math.max(0, S.nextAt - Date.now()) : 0; else if (S.nextAt) S.nextAt = Date.now() + (S.nxLeft || 0); S.paused = !S.paused; save(); render(); broadcast(); return; }
+    if (!S.paused) S.cdLeft = S.cdEnd ? Math.max(0, S.cdEnd - Date.now()) : 0; else if (S.cdLeft) { S.cdEnd = Date.now() + S.cdLeft; S.cdLeft = 0; }
     if (S.paused) { S.paused = false; S.timer.endsAt = Date.now() + S.timer.left; } else { S.timer.left = Math.max(0, S.timer.endsAt - Date.now()); S.paused = true; }
     save(); render(); broadcast();
   }
@@ -315,6 +325,7 @@
       case "start-manual": startGame(true); break;
       case "pause": if (S.phase === "play") togglePause(); break;
       case "nextround": nextRound(); break;
+      case "hold": if (S.phase === "play" && S.st === "reveal") { S.hold = !S.hold; S.nextAt = S.hold || NEXT_MS <= 0 || S.idx + 1 >= S.queue.length ? 0 : Date.now() + NEXT_MS; save(); render(); broadcast(); } break;
       case "hint": hint(); break;
       case "pic": nextPic(); break;
       case "accept": accept(v == null || v === "" ? null : +v); break;
@@ -336,7 +347,17 @@
     }
   }
   function tick() {
+    if (S.phase === "play" && S.st === "reveal" && S.nextAt && !S.paused && !S.hold) {
+      var nl = S.nextAt - Date.now(); if (nl <= 0) { S.nextAt = 0; next(); return; }
+      var nb = $("#nx b"); if (nb) nb.textContent = Math.ceil(nl / 1000); return;
+    }
     if (S.phase !== "play" || S.paused || !S.timer) return;
+    if (S.cdEnd) {
+      var cl = S.cdEnd - Date.now();
+      if (cl <= 0) { S.cdEnd = 0; S.openAt = Date.now(); sfx.whoosh(); save(); render(); broadcast(); return; }
+      var cn = Math.ceil(cl / 1000); if (cn !== tick.cdn) { tick.cdn = cn; sfx.tick(); render(); }
+      return;
+    }
     var left = timeLeft();
     if (mode() === "progressive" && S.st === "think") {
       var pz = curPz(), n = pz ? pz.pics.length : 1, el = S.timer.total - left, sh = Math.min(n, 1 + Math.floor(el / (S.timer.total / n)));
@@ -405,16 +426,17 @@
     if (pz.dbl) puz = '<div class="sw-dbl">' + pz.dbl.map(function (g, gi) { return '<div class="sw-g">' + rowHtml(g.pics, shown, rev, rev) + (rev ? '<div class="sw-gans">' + esc(g.a) + "</div>" : "") + "</div>"; }).join("") + "</div>";
     else puz = rowHtml(pz.pics, shown, rev, rev);
     var info = "";
+    if (S.cdEnd && !rev) { var cn = Math.max(1, Math.ceil(cdLeft() / 1000)); puz = '<div class="sw-cd" role="timer" aria-live="assertive"><span class="cd-n" key="' + cn + '">' + cn + "</span></div>"; }
     if (rev) {
       var r = S.result, who = r && r.ok ? "🎉 " + esc(S.teams[r.team].name) + " +" + r.pts + (r.how === "steal" ? " (سرقة)" : "") : "ما أحد جاوب 🤷";
-      info = '<div class="sw-reveal"><div class="sw-answer">' + esc(pz.a) + '</div><p class="sw-rel">🔗 ' + esc(pz.r || "") + "</p><p class=\"sw-x\">" + esc(pz.x || "") + '</p><div class="sw-res ' + (r && r.ok ? "ok" : "no") + '">' + who + "</div></div>";
+      info = '<div class="sw-reveal"><div class="sw-answer">' + esc(pz.a) + '</div><p class="sw-rel">🔗 ' + esc(pz.r || "") + "</p><p class=\"sw-x\">" + esc(pz.x || "") + '</p><div class="sw-res ' + (r && r.ok ? "ok" : "no") + '">' + who + '</div>' + (S.nextAt && !S.hold ? '<p class="sw-nx" id="nx">اللغز التالي بعد <b>' + Math.max(1, Math.ceil((S.paused ? S.nxLeft || 0 : S.nextAt - Date.now()) / 1000)) + '</b> ث</p>' : S.hold ? '<p class="sw-nx">⏸ مثبّت — اضغطوا «اللغز التالي» وقت ما تبون</p>' : '') + '</div>';
     } else {
       var hs = (pz.h || []).slice(0, S.hints || 0);
       var ring = '<div class="ring" id="ring" style="--p:' + (left / tot).toFixed(4) + '"><b>' + Math.ceil(left / 1000) + "</b></div>";
       var mid;
       if (S.st === "buzzed" && S.buzz) mid = '<div class="sw-banner" style="--c:' + S.teams[S.buzz.team].color + '"><span class="bell">🔔</span><div><b>' + esc(S.buzz.name) + '</b><small>من فريق ' + esc(S.teams[S.buzz.team].name) + ' حجز الإجابة — قولوها بصوت عالٍ!</small></div></div>';
       else if (S.st === "steal") mid = '<div class="sw-banner steal" style="--c:' + S.teams[S.stealTeam].color + '"><span class="bell">🎯</span><div><b>فرصة السرقة لفريق ' + esc(S.teams[S.stealTeam].name) + '</b><small>الإجابة بنصف النقاط — احجزوها!</small></div></div>';
-      else mid = '<p class="kicker sw-k">ناقشوا مع فريقكم ثم احجزوا الإجابة من جوالكم 📱' + (prog ? " · الصور تنكشف مع الوقت" : "") + "</p>";
+      else mid = '<p class="kicker sw-k">' + (S.cdEnd ? "استعدّوا… اللغز ينكشف بعد العدّ ⏳" : S.players.length ? "ناقشوا مع فريقكم ثم احجزوا الإجابة من جوالكم 📱" : "ناقشوا مع فريقكم… أول فريق يجاوب، والمقدّم يضغط «🔔 اسم الفريق»") + (prog ? " · الصور تنكشف مع الوقت" : "") + "</p>";
       info = '<div class="sw-info">' + ring + '<div class="sw-mid">' + mid + '<div class="sw-hints">' + hs.map(function (h, i) { return '<span class="hchip" style="--i:' + i + '">💡 ' + (i + 1) + " · " + esc(h) + "</span>"; }).join("") + "</div></div></div>";
     }
     var seg = ""; for (var i = 0; i < S.queue.length; i++) seg += '<i class="' + (i < S.idx || (i === S.idx && rev) ? "done" : i === S.idx ? "cur" : "") + '"></i>';
@@ -426,7 +448,7 @@
     return '<section class="screen home sw-home"><div class="emoji-row" aria-hidden="true"><span>🖼️</span><span>🧩</span></div>' +
       '<h1 class="logo">تحدي الصور<small>اربطوا الصور وركّبوا الكلمة</small></h1>' +
       '<p class="sub">فريقان وصور! كل صورة تدل على كلمة، خذوا بداية الأولى ونهاية الأخيرة وركّبوا الإجابة، واحجزوا قبل المنافس من جوالكم.</p>' +
-      '<div class="stack"><button class="btn go huge" data-a="ui-lobby">ابدأ اللعب 🎮</button>' +
+      '<div class="stack"><button class="btn go huge" data-a="go">ابدأ اللعب 🎮</button>' +
       '<div class="row"><button class="btn big ghost" data-a="start-manual">تجربة سريعة</button><button class="btn big ghost" data-a="howto">طريقة اللعب</button></div>' +
       '<div class="row"><button class="btn big" data-a="ui-setup">الإعدادات</button><button class="btn big" data-a="bank">🗂 إدارة الألغاز</button></div></div></section>';
   }
@@ -435,7 +457,7 @@
     var teams = [0, 1].map(function (t) { var T = S.teams[t]; return '<label class="tcard" style="--c:' + T.color + '"><span class="ti">' + T.icon + '</span><input class="tname" data-tname="' + t + '" maxlength="16" value="' + esc(T.name) + '" aria-label="اسم الفريق ' + (t + 1) + '"></label>'; }).join("");
     return '<section class="screen sw-setup"><div class="head"><h2>إعداد المباراة</h2><button class="btn" data-a="ui-home">→ رجوع</button></div>' +
       '<div class="sw-sbody"><div class="panel sw-steams"><span class="sec-t">الفريقان</span>' + teams + "</div>" + settingsFields(true) + "</div>" +
-      '<div class="setup-foot"><button class="btn go huge" data-a="ui-lobby">التالي: ربط الجوالات ▶</button><span class="summary">' + esc(S.teams[0].name) + " ضد " + esc(S.teams[1].name) + " · " + MODES[st.mode].name + " · " + (st.rounds || 1) + (st.rounds === 1 ? " جولة" : " جولات") + " × " + st.n + " ألغاز · " + (st.level ? lvlName(st.level) : "صعوبة تدريجية") + " · " + cats + " · " + st.sec + " ث</span></div></section>";
+      '<div class="setup-foot"><button class="btn go huge" data-a="go">' + (st.play === "phones" ? "التالي: ربط الجوالات ▶" : "ابدأ المباراة ▶") + '</button><span class="summary">' + esc(S.teams[0].name) + " ضد " + esc(S.teams[1].name) + " · " + MODES[st.mode].name + " · " + (st.rounds || 1) + (st.rounds === 1 ? " جولة" : " جولات") + " × " + st.n + " ألغاز · " + (st.level ? lvlName(st.level) : "صعوبة تدريجية") + " · " + cats + " · " + st.sec + " ث</span></div></section>";
   }
   function vRoundEnd() {
     var k = S.round || 1, m = S.rtotal || 1, last = (S.rscores || [])[k - 1] || [0, 0], lead = S.scores[0] === S.scores[1] ? -1 : S.scores[0] > S.scores[1] ? 0 : 1;
@@ -467,6 +489,7 @@
       if (mode() === "progressive") B("pic", "🖼 الصورة التالية");
       b.push('<button class="btn sm" data-peek="1">👁 الإجابة (اضغط مطولاً)</button>');
       [0, 1].forEach(function (t) { if (canBuzzTeam(t)) B("buzzm", "🔔 " + esc(S.teams[t].name), "tm", ' data-v="' + t + '" style="--c:' + S.teams[t].color + '"'); });
+      if (st === "steal") { B("accept", "✔ صحيحة (" + esc(S.teams[S.stealTeam].name) + ")", "go", ' data-v="' + S.stealTeam + '"'); B("reject", "✘ خاطئة", "bad"); }
       B("reveal", "🏳️ اكشف الإجابة"); B("skip", "⏭ تجاوز");
     } else if (st === "buzzed") {
       B("accept", "✔ صحيحة", "go"); B("reject", "✘ خاطئة", "bad"); B("steal", "🎯 فرصة سرقة"); B("reopen", "🔓 إعادة فتح الحجز");
@@ -475,7 +498,7 @@
     } else if (st === "reveal") {
       B("next", S.idx + 1 >= S.queue.length ? "🏁 النتيجة النهائية" : "➡ اللغز التالي", "go");
       if (!(S.result && S.result.ok)) [0, 1].forEach(function (t) { B("award", "منح لـ " + esc(S.teams[t].name), "tm", ' data-v="' + t + '" style="--c:' + S.teams[t].color + '"'); });
-      B("redo", "🔁 إعادة اللغز");
+      B("redo", "🔁 إعادة اللغز"); if (S.nextAt || S.hold) B("hold", S.hold ? "▶ كمّل تلقائي" : "⏸ تثبيت");
     }
     B("pts", "± نقاط"); B("hostlink", "📱 المقدّم"); B("end", "✕ إنهاء", "bad");
     return '<footer class="hostbar">' + b.join("") + "</footer>";
@@ -488,6 +511,7 @@
     var st = S.settings;
     return '<div class="sgrid">' +
         '<div class="field wide"><span class="label">المجالات <small>(بدون اختيار = عشوائي من الكل)</small></span><div class="chips">' + CATS.map(function (c) { return chip("cat", c.id, st.cats.indexOf(c.id) >= 0, c.icon + " " + c.name); }).join("") + '<button class="chip ghost" data-a="cats-none">كل المجالات 🎲</button></div></div>' +
+        '<div class="field fmode"><span class="label">طريقة اللعب</span><div class="chips">' + chip("playmode", "device", st.play !== "phones", "🖥️ جهاز واحد (أزرار الشاشة)") + chip("playmode", "phones", st.play === "phones", "📱 بجوالات اللاعبين") + "</div></div>" +
         '<div class="field"><span class="label">عدد الجولات</span><div class="chips">' + [1, 2, 3].map(function (n) { return chip("rounds", n, st.rounds === n, n === 1 ? "جولة واحدة" : n === 2 ? "جولتين" : "٣ جولات"); }).join("") + "</div></div>" +
         '<div class="field"><span class="label">ألغاز كل جولة</span><div class="chips">' + [5, 10, 15, 20].map(function (n) { return chip("n", n, st.n === n, n); }).join("") + "</div></div>" +
         '<div class="field"><span class="label">مستوى الصعوبة</span><div class="chips">' + chip("level", 0, !st.level, "مختلط (يصعب تدريجياً)") + LEVELS.map(function (l) { return chip("level", l.id, st.level === l.id, l.name); }).join("") + "</div></div>" +
@@ -598,6 +622,8 @@
       case "mode": st.mode = v; save(); render(); return;
       case "cat": var i = st.cats.indexOf(v); if (i >= 0) st.cats.splice(i, 1); else st.cats.push(v); save(); render(); return;
       case "cats-none": st.cats = []; save(); render(); return;
+      case "playmode": st.play = v === "phones" ? "phones" : "device"; save(); render(); return;
+      case "go": modal = null; ui = null; if (st.play === "phones") { render(); } else startGame(true); return;
       case "n": case "sec": case "hints": case "rounds": st[a] = +v; save(); render(); return;
       case "level": st.level = +v; save(); render(); return;
       case "p-first": st.pts.first = +v; save(); render(); return;
