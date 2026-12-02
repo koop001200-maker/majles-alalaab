@@ -228,3 +228,8 @@ body.sw-host .btn { width: auto; } body.sw-host .sw-hctl .btn { width: 100%; }
 .sw-nx b { display: inline-block; min-width: 1.2em; padding: 0 .3em; background: var(--yellow); border: 2px solid var(--ink); border-radius: 999px; }
 @media (prefers-reduced-motion: reduce) { .cd-n { animation: none; } }
 @media (max-height: 520px) { .cd-n { font-size: 34vh; } }
+
+/* شريط التحكم: أزرار رئيسية قليلة + «المزيد» */
+.hostbar { position: relative; }
+.hmore { position: absolute; bottom: calc(100% + 6px); inset-inline-end: clamp(12px, 2vw, 40px); display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; max-width: min(560px, 92vw); padding: 10px; background: var(--paper); border: var(--line); border-radius: 18px; box-shadow: var(--sh); z-index: 30; }
+.hostbar .btn.sm { font-size: clamp(14px, min(1.1vw, 2.1vh), 22px); padding: .35em 1em; }

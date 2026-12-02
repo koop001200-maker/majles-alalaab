@@ -480,28 +480,32 @@
     return '<section class="stage final sw-final"><h2 class="stitle">' + title + "</h2>" + tieHtml + '<div class="sw-rks">' + order.map(row).join("") + '</div><p class="sw-sum">حُلّ <b>' + solved + "</b> من " + S.queue.length + " لغز · " + (S.stats.skipped ? "تجاوزتم " + S.stats.skipped + " · " : "") + "عدد ما حلّه كل فريق بالأعلى</p>" + aw +
       '<div class="row"><button class="btn go big" data-a="again">🔁 لعبة جديدة بنفس اللاعبين</button><button class="btn" data-a="lobby">⚙️ الإعدادات واللاعبين</button></div></section>';
   }
+  var moreOpen = false;
   function hostbar() {
     if (S.phase !== "play") return "";
-    var st = S.st, b = [], B = function (a, label, cls, ex) { b.push('<button class="btn sm ' + (cls || "") + '" data-a="' + a + '"' + (ex || "") + ">" + label + "</button>"); };
-    B("pause", S.paused ? "▶ استئناف" : "⏸ إيقاف");
-    if (st === "think" || st === "steal") {
-      if (hintsMax() > 0) B("hint", "💡 تلميح (" + (S.hints || 0) + "/" + hintsMax() + ")", "", (S.hints || 0) >= hintsMax() ? " disabled" : "");
-      if (mode() === "progressive") B("pic", "🖼 الصورة التالية");
-      b.push('<button class="btn sm" data-peek="1">👁 الإجابة (اضغط مطولاً)</button>');
-      [0, 1].forEach(function (t) { if (canBuzzTeam(t)) B("buzzm", "🔔 " + esc(S.teams[t].name), "tm", ' data-v="' + t + '" style="--c:' + S.teams[t].color + '"'); });
-      if (st === "steal") { B("accept", "✔ صحيحة (" + esc(S.teams[S.stealTeam].name) + ")", "go", ' data-v="' + S.stealTeam + '"'); B("reject", "✘ خاطئة", "bad"); }
-      B("reveal", "🏳️ اكشف الإجابة"); B("skip", "⏭ تجاوز");
+    var st = S.st, main = [], more = [], mk = function (a, label, cls, ex) { return '<button class="btn sm ' + (cls || "") + '" data-a="' + a + '"' + (ex || "") + ">" + label + "</button>"; };
+    var M = function (a, label, cls, ex) { main.push(mk(a, label, cls, ex)); }, O = function (a, label, cls, ex) { more.push(mk(a, label, cls, ex)); };
+    var peek = '<button class="btn sm" data-peek="1">👁 الإجابة (اضغط مطولاً)</button>';
+    var hintBtn = function (full) { if (hintsMax() > 0) M("hint", "💡 تلميح" + (full ? " (" + (S.hints || 0) + "/" + hintsMax() + ")" : ""), "", (S.hints || 0) >= hintsMax() || inCd() ? " disabled" : ""); };
+    if (st === "think") {
+      [0, 1].forEach(function (t) { if (canBuzzTeam(t)) M("buzzm", "🔔 " + esc(S.teams[t].name), "tm", ' data-v="' + t + '" style="--c:' + S.teams[t].color + '"'); });
+      hintBtn(true); if (mode() === "progressive") M("pic", "🖼 الصورة التالية"); main.push(peek); M("reveal", "🏳️ اكشف الإجابة");
+      O("skip", "⏭ تجاوز اللغز");
     } else if (st === "buzzed") {
-      B("accept", "✔ صحيحة", "go"); B("reject", "✘ خاطئة", "bad"); B("steal", "🎯 فرصة سرقة"); B("reopen", "🔓 إعادة فتح الحجز");
-      if (hintsMax() > 0) B("hint", "💡 تلميح", "", (S.hints || 0) >= hintsMax() ? " disabled" : "");
-      b.push('<button class="btn sm" data-peek="1">👁 الإجابة (اضغط مطولاً)</button>');
+      M("accept", "✔ صحيحة", "go"); M("reject", "✘ خاطئة", "bad"); hintBtn(false); main.push(peek);
+      O("steal", "🎯 فرصة سرقة للفريق الثاني"); O("reopen", "🔓 إعادة فتح الحجز");
+    } else if (st === "steal") {
+      M("accept", "✔ صحيحة (" + esc(S.teams[S.stealTeam].name) + ")", "go", ' data-v="' + S.stealTeam + '"'); M("reject", "✘ خاطئة", "bad"); hintBtn(false); main.push(peek); M("reveal", "🏳️ اكشف الإجابة");
+      O("skip", "⏭ تجاوز اللغز");
     } else if (st === "reveal") {
-      B("next", S.idx + 1 >= S.queue.length ? "🏁 النتيجة النهائية" : "➡ اللغز التالي", "go");
-      if (!(S.result && S.result.ok)) [0, 1].forEach(function (t) { B("award", "منح لـ " + esc(S.teams[t].name), "tm", ' data-v="' + t + '" style="--c:' + S.teams[t].color + '"'); });
-      B("redo", "🔁 إعادة اللغز"); if (S.nextAt || S.hold) B("hold", S.hold ? "▶ كمّل تلقائي" : "⏸ تثبيت");
+      M("next", S.idx + 1 >= S.queue.length ? "🏁 النتيجة النهائية" : "➡ اللغز التالي", "go");
+      if (S.nextAt || S.hold) M("hold", S.hold ? "▶ كمّل تلقائي" : "⏸ تثبيت");
+      if (!(S.result && S.result.ok)) [0, 1].forEach(function (t) { M("award", "منح لـ " + esc(S.teams[t].name), "tm", ' data-v="' + t + '" style="--c:' + S.teams[t].color + '"'); });
+      O("redo", "🔁 إعادة اللغز");
     }
-    B("pts", "± نقاط"); B("hostlink", "📱 المقدّم"); B("end", "✕ إنهاء", "bad");
-    return '<footer class="hostbar">' + b.join("") + "</footer>";
+    O("pause", S.paused ? "▶ استئناف" : "⏸ إيقاف مؤقت"); O("pts", "± تعديل النقاط"); O("hostlink", "📱 لوحة المقدّم"); O("end", "✕ إنهاء اللعبة", "bad");
+    M("more", moreOpen ? "✕ إغلاق" : "⋯ المزيد", "ghost", ' aria-expanded="' + moreOpen + '"');
+    return '<footer class="hostbar">' + (moreOpen ? '<div class="hmore" role="menu">' + more.join("") + "</div>" : "") + main.join("") + "</footer>";
   }
 
   /* ---------------- modals ---------------- */
@@ -614,6 +618,8 @@
     var b = e.target.closest("[data-a]"); if (!b) return;
     var a = b.dataset.a, v = b.dataset.v, st = S.settings;
     if (a === "close-back" && e.target !== b) return;
+    if (a === "more") { moreOpen = !moreOpen; render(); return; }
+    if (moreOpen) moreOpen = false;
     switch (a) {
       case "close": case "close-back": if (modal === "bankedit") { modal = "bank"; ed = null; } else modal = null; render(); return;
       case "settings": case "howto": case "pts": case "hostlink": modal = a; render(); return;
