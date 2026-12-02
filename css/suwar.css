@@ -318,3 +318,7 @@ body.sw-host .btn { width: auto; } body.sw-host .sw-hctl .btn { width: 100%; }
 .sw-team .rw i { font-style: normal; opacity: .45; font-weight: 800; color: var(--ink); }
 .sw-team .rw i.on { opacity: 1; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .3)); animation: swpop .5s backwards; }
 @media (max-height: 520px) { .sw-team .rw { font-size: 12px; } }
+
+.fnote { margin: 0; font-weight: 800; color: var(--deep); font-size: clamp(13px, min(1.2vw, 2.2vh), 22px); }
+.fnote.warn { background: #fef3c7; border: 2px solid var(--ink); border-radius: 12px; padding: .3em .8em; }
+.field .label small { font-weight: 700; opacity: .7; }
