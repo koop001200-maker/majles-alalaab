@@ -115,7 +115,9 @@ h1 span { display: inline-block; color: #fff; background: var(--green); border: 
 .fs { position: fixed; top: clamp(10px, 1.6vh, 20px); left: max(12px, env(safe-area-inset-left, 0px)); z-index: 5; font: 800 clamp(13px, min(1vw, 1.9vh), 20px)/1 var(--body); color: var(--ink); background: #fff; border: var(--line); border-radius: 999px; padding: .55em 1em; box-shadow: 4px 4px 0 var(--ink); cursor: pointer; }
 .fs:hover { background: var(--yellow); }
 .hm { left: auto; right: calc(max(12px, env(safe-area-inset-right, 0px)) + 54px); }
-.fs.gear.darkbtn { right: auto; left: max(12px, env(safe-area-inset-left, 0px)); } #fs { left: calc(max(12px, env(safe-area-inset-left, 0px)) + 3 * (clamp(34px, 3vw, 46px) + 8px)); } .fs.gear.zoombtn { right: auto; font: 800 clamp(13px, 1.3vw, 18px)/1 var(--body); } #zout { left: calc(max(12px, env(safe-area-inset-left, 0px)) + clamp(34px, 3vw, 46px) + 8px); } #zin { left: calc(max(12px, env(safe-area-inset-left, 0px)) + 2 * (clamp(34px, 3vw, 46px) + 8px)); } .zoombtn:disabled { opacity: .45; cursor: default; }
+.fs.gear.darkbtn { right: auto; left: max(12px, env(safe-area-inset-left, 0px)); } #fs { left: calc(max(12px, env(safe-area-inset-left, 0px)) + clamp(34px, 3vw, 46px) + 8px); }
+.zoomrow { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; border: 3px solid var(--ink); border-radius: 14px; padding: .4em .8em; background: #f8fafc; }
+.zoomrow b { font-weight: 800; } .zoomrow button { font: 800 18px/1 var(--body); color: var(--ink); background: #fff; border: 3px solid var(--ink); border-radius: 999px; min-width: 2.6em; padding: .35em .8em; box-shadow: 3px 3px 0 var(--ink); cursor: pointer; } .zoomrow button:disabled { opacity: .4; cursor: default; } .zoomrow .zv { min-width: 3.4em; text-align: center; font-weight: 900; }
 html.majlis-zoomed body { overflow-y: auto; } html.majlis-zoomed main { justify-content: flex-start; height: auto; min-height: 100%; padding-bottom: 60px; } /* 🌙 أول الصف، و«شاشة كاملة» بعده (ويتمدد يمين لما يطول نصه) */
 .gear { left: auto; right: max(12px, env(safe-area-inset-right, 0px)); width: clamp(34px, 3vw, 46px); height: clamp(34px, 3vw, 46px); padding: 0; display: grid; place-items: center; font-size: clamp(16px, 1.6vw, 24px); box-shadow: 3px 3px 0 var(--ink); }
 .game.locked { cursor: not-allowed; }
@@ -133,7 +135,7 @@ html.majlis-zoomed body { overflow-y: auto; } html.majlis-zoomed main { justify-
 @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
 .g6 .art { background: repeating-linear-gradient(45deg, #a78bfa 0 18px, #8b5cf6 18px 36px); }
 .g8 .art { background: repeating-linear-gradient(-45deg, #5eead4 0 18px, #2dd4bf 18px 36px); }
-.devbox .dv-note { margin: 0; font-weight: 700; }
+.devbox .dv-note { margin: 0; font-weight: 700; } .devbox .dv-h { margin: .3em 0 0; font-weight: 800; font-size: 1.05em; }
 .devbox form { display: flex; gap: 8px; justify-content: center; margin: 8px 0; }
 .devbox form[hidden] { display: none; }
 .devbox input { font: 800 20px/1.2 var(--body); border: 3px solid var(--ink); border-radius: 14px; padding: .35em .8em; text-align: center; width: 10em; letter-spacing: .3em; }
@@ -396,20 +398,20 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   <p class="hint" id="whochipst"></p><div class="chips who-chips" id="whochips"></div>
   <p class="hint" id="whohint"></p>
   <div class="who-row"><button type="button" class="done" id="namesdone">يلا ✔</button><button type="button" id="whoskip">تخطي</button></div></div></div>
-<button class="fs gear zoombtn" id="zout" type="button" aria-label="تصغير الشاشة" title="تصغير">A−</button>
-<button class="fs gear zoombtn" id="zin" type="button" aria-label="تكبير الشاشة" title="تكبير">A+</button>
 <button class="fs" id="fs" type="button">⛶ شاشة كاملة</button>
 <button class="fs hm" id="hm" type="button">🏠 الرئيسية</button>
 <button class="fs gear" id="gear" type="button" aria-label="إعدادات المطورين" title="إعدادات المطورين">⚙</button>
 <button class="fs gear darkbtn" id="darkbtn" type="button" aria-label="الوضع الداكن" title="الوضع الداكن">🌙</button>
-<div class="sp-names devbox" id="devbox" hidden role="dialog" aria-label="للمطورين"><div class="box">
-    <li><b>نسخة 0.70:</b> 🔍 زرّا «A−» و«A+» في أعلى الرئيسية لتصغير وتكبير الشاشة (٧٠٪ إلى ١٣٠٪)، والنسبة تنحفظ وتنطبق على كل الألعاب. عند التكبير تنزل الرئيسية بالتمرير.</li><li><b>نسخة 0.69:</b> الجربوع صار يفحص المشروع كله (الملفات والبيانات، دخول كل لعبة، تخريب التخزين، التباين فاتح/داكن، وتقلّبات عشوائية للزائر والمشترك والداكن). وإصلاحات منه: اسم «null» في قوائم الأسماء لو كان المخزَّن تالفاً، ونص الأزرار الذهبية في الوضع الداكن صار مقروءاً.</li><li><b>نسخة 0.68:</b> فحص الجربوع الشامل: إصلاح الوضع الداكن في كود نيمز (نص مقروء)، وفيضان شاشة التجهيز على الجوال الضيق، وحماية صفحات المختبر وتحدي الصور وجولة العائلة وبطل المجلس من البيانات المحفوظة التالفة.</li><li><b>نسخة 0.67:</b> إصلاحات كود نيمز من فحص الجربوع: قفل بعد البطاقة القاضية للدور، تجميد المؤقت أثناء النوافذ، تحقق أقوى من البيانات المحفوظة ورمز شاشة القائد، وتخطيط الجوال والأفقي (أزرار نهاية الجولة صارت مرئية/قابلة للتمرير).</li><li><b>نسخة 0.66:</b> 🕵️ لعبة جديدة «كود نيمز»: فريقان، قائد تجسس يعطي تلميح (كلمة + رقم) والفريق يخمّن ٢٥ كلمة عربية على لوحة ٥×٥، مع «خريطة القادة» السرية، وقائد تجسس آلي لو ما فيكم قائد، ولعب مصغر ضد الحاسب لـ٢–٣ لاعبين، وشاشة قادة ثانية برابط/QR، وأوضاع (عادي/سريع/بدون مؤقت/تحدي).</li>
-    <li><b>نسخة 0.65:</b> 👑 «بطل المجلس» بدل لوحة الشرف: بطل الأسبوع/الشهر/كل الوقت، ترتيب اللاعبين بنسبة الفوز وأطول سلسلة انتصارات، وجولات العائلة، وآخر الفايزين.</li>
-  <h2>🛠️ للمطورين</h2>
+<div class="sp-names devbox" id="devbox" hidden role="dialog" aria-label="الإعدادات"><div class="box">
+  <h2>⚙️ الإعدادات</h2>
+  <div class="zoomrow" role="group" aria-label="حجم الشاشة"><b>🔍 حجم الشاشة</b><button type="button" id="zout" aria-label="تصغير">A−</button><span class="zv" id="zval" aria-live="polite">100٪</span><button type="button" id="zin" aria-label="تكبير">A+</button><button type="button" id="zreset" aria-label="الحجم الافتراضي">↺</button></div>
+  <h3 class="dv-h">🛠️ للمطورين</h3>
   <p class="dv-note" id="dvnote">الألعاب الجديدة (برا السالفة) مقفلة حالياً. اكتب الرمز لفتحها.</p>
   <form id="dvform" autocomplete="off"><input id="dvcode" type="password" inputmode="numeric" maxlength="12" placeholder="الرمز" aria-label="رمز المطورين"><button type="submit" class="done">فتح</button></form>
   <p class="dv-err" id="dverr" role="alert" hidden>الرمز غير صحيح</p>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
+    <li><b>نسخة 0.70:</b> 🔍 تصغير وتكبير الشاشة «A−» و«A+» داخل ⚙️ الإعدادات في الرئيسية (٧٠٪ إلى ١٣٠٪)، والنسبة تنحفظ وتنطبق على كل الألعاب. عند التكبير تنزل الرئيسية بالتمرير.</li><li><b>نسخة 0.69:</b> الجربوع صار يفحص المشروع كله (الملفات والبيانات، دخول كل لعبة، تخريب التخزين، التباين فاتح/داكن، وتقلّبات عشوائية للزائر والمشترك والداكن). وإصلاحات منه: اسم «null» في قوائم الأسماء لو كان المخزَّن تالفاً، ونص الأزرار الذهبية في الوضع الداكن صار مقروءاً.</li><li><b>نسخة 0.68:</b> فحص الجربوع الشامل: إصلاح الوضع الداكن في كود نيمز (نص مقروء)، وفيضان شاشة التجهيز على الجوال الضيق، وحماية صفحات المختبر وتحدي الصور وجولة العائلة وبطل المجلس من البيانات المحفوظة التالفة.</li><li><b>نسخة 0.67:</b> إصلاحات كود نيمز من فحص الجربوع: قفل بعد البطاقة القاضية للدور، تجميد المؤقت أثناء النوافذ، تحقق أقوى من البيانات المحفوظة ورمز شاشة القائد، وتخطيط الجوال والأفقي (أزرار نهاية الجولة صارت مرئية/قابلة للتمرير).</li><li><b>نسخة 0.66:</b> 🕵️ لعبة جديدة «كود نيمز»: فريقان، قائد تجسس يعطي تلميح (كلمة + رقم) والفريق يخمّن ٢٥ كلمة عربية على لوحة ٥×٥، مع «خريطة القادة» السرية، وقائد تجسس آلي لو ما فيكم قائد، ولعب مصغر ضد الحاسب لـ٢–٣ لاعبين، وشاشة قادة ثانية برابط/QR، وأوضاع (عادي/سريع/بدون مؤقت/تحدي).</li>
+    <li><b>نسخة 0.65:</b> 👑 «بطل المجلس» بدل لوحة الشرف: بطل الأسبوع/الشهر/كل الوقت، ترتيب اللاعبين بنسبة الفوز وأطول سلسلة انتصارات، وجولات العائلة، وآخر الفايزين.</li>
     <li><b>نسخة 0.64:</b> 📱 فحص حيّ على iPhone وiPad (عمودي وأفقي) واللابتوب: إصلاح إعدادات «تحدي الصور» على الجوال العمودي (كانت تنقص من اليسار)، وعنوان إعداد سين جيم ما عاد يختفي تحت زر «الرئيسية»، وشريط «ابدأ المباراة» بلون الصفحة.</li>
     <li><b>نسخة 0.63:</b> 🏆 جولة العائلة: تقدرون تختارون «👥 فرق» أو «🙋 أشخاص» (حتى ٦ أسماء)، والأسماء تنعكس على كل الألعاب وعلى «مين بيلعب؟».</li>
     <li><b>نسخة 0.62:</b> 🖼️ «تحدي الصور»: زدنا الألغاز من ٣٩ إلى ٨٠ لغز، كلها محققة آلياً (الأجزاء تركّب الإجابة حرفاً بحرف).</li>
@@ -739,7 +741,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     document.getElementById("dvform").hidden = on;
   }
   function closeDev() { devBox.hidden = true; syncInert(); var g = document.getElementById("gear"); if (g) g.focus(); }
-  (function () { var o = document.getElementById("zout"), i = document.getElementById("zin"); if (!o || !i || !window.MAJLIS_ZOOM) return; var paint = function () { var z = MAJLIS_ZOOM.get(); o.disabled = z <= MAJLIS_ZOOM.min + 0.001; i.disabled = z >= MAJLIS_ZOOM.max - 0.001; var t = Math.round(z * 100) + "٪"; o.title = "تصغير (الحين " + t + ")"; i.title = "تكبير (الحين " + t + ")"; }; paint(); o.addEventListener("click", function () { MAJLIS_ZOOM.step(-1); paint(); }); i.addEventListener("click", function () { MAJLIS_ZOOM.step(1); paint(); }); window.addEventListener("storage", paint); })();
+  (function () { var o = document.getElementById("zout"), i = document.getElementById("zin"), r = document.getElementById("zreset"), v = document.getElementById("zval"); if (!o || !i || !window.MAJLIS_ZOOM) return; var paint = function () { var z = MAJLIS_ZOOM.get(); o.disabled = z <= MAJLIS_ZOOM.min + 0.001; i.disabled = z >= MAJLIS_ZOOM.max - 0.001; r.disabled = Math.abs(z - 1) < 0.001; v.textContent = Math.round(z * 100) + "٪"; }; paint(); o.addEventListener("click", function () { MAJLIS_ZOOM.step(-1); paint(); }); i.addEventListener("click", function () { MAJLIS_ZOOM.step(1); paint(); }); r.addEventListener("click", function () { MAJLIS_ZOOM.set(1); paint(); }); window.addEventListener("storage", paint); })();
   (function () { var b = document.getElementById("darkbtn"); if (!b || !window.MAJLIS_DARK) return; var paint = function () { var on = MAJLIS_DARK.on(); b.textContent = on ? "☀️" : "🌙"; b.title = on ? "الوضع الفاتح" : "الوضع الداكن"; b.setAttribute("aria-pressed", on); }; paint(); b.addEventListener("click", function () { MAJLIS_DARK.toggle(); paint(); }); })();
   document.getElementById("gear").addEventListener("click", function () {
     document.getElementById("dverr").hidden = true; document.getElementById("dvcode").value = ""; paintDev(); devBox.hidden = false; syncInert();
