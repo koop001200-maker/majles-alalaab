@@ -111,3 +111,6 @@ html[data-mode="dark"] .mj-aw b { color: #e2d4b8 !important; }
 html[data-mode="dark"] .mj-aw i { color: #d6a944 !important; }
 html[data-mode="dark"] .mj-aw small { color: #bfa684 !important; }
 html[data-mode="dark"] .mj-note { color: #bfa684 !important; }
+
+/* خلفيات ذهبية في الوضع الداكن: النص لازم يكون غامقاً (كان رملي فاتح فوق الذهبي، تباين ≈1.5) — من فحص الجربوع */
+html[data-mode="dark"] :is(.kicker, .lt[aria-pressed="true"], .lt[aria-pressed="true"] small, .qc .lc, .modechip, .tc .turn, .title em) { color: #2b231b !important; }

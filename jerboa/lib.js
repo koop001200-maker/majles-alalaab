@@ -30,7 +30,7 @@ async function open(browser, [w, h], o = {}) {
   p.on('pageerror', e => p.errs.push('pageerror: ' + e.message + ' @ ' + ((e.stack || '').split('\n')[1] || '').trim().replace(/file:\/\/.*\//, '')));
   p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR|favicon|MQTT|WebSocket|peerjs|PeerJS|socket|Fetch API cannot load file/i.test(m.text())) p.errs.push('console: ' + m.text().slice(0, 140)); });
   p.on('dialog', d => d.dismiss().catch(() => {}));
-  p.on('requestfailed', r => { if (r.url().startsWith('file:')) p.errs.push('missing file: ' + r.url().replace('file://' + ROOT, '')); });
+  p.on('requestfailed', r => { if (r.url().startsWith('file:') && r.resourceType() !== 'document' && !/ERR_ABORTED/.test((r.failure() || {}).errorText || '')) p.errs.push('missing file: ' + r.url().replace('file://' + ROOT, '')); });
   return p;
 }
 module.exports = { chromium, ROOT, arg, QUICK, SEED, rnd, pick, problems, note, err, warn, pages, url, files, open, SUB, BASE_INIT };

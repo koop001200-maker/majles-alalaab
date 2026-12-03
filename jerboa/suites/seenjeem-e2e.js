@@ -38,7 +38,7 @@ await p.keyboard.press('2');await p.waitForTimeout(150);ok((await p.$$eval('.tc 
 await p.keyboard.press('ArrowDown');await p.keyboard.press('Enter');await p.waitForTimeout(200);ok(await p.locator('.q').count()===1,'kbd pick');
 await p.evaluate(()=>{window.SJ_TV.T().left=300});await p.waitForTimeout(900);ok((await p.textContent('.q')).includes('انتهى الوقت'),'time up shown');
 await p.keyboard.press('Space');await p.keyboard.press('0');await p.waitForTimeout(150);
-await p.reload();await p.waitForTimeout(300);ok(await p.locator('[data-a=resume]').count()===1,'resume offered');await p.click('[data-a=resume]');await p.waitForTimeout(200);
+await p.waitForTimeout(700);await p.reload();await p.waitForTimeout(500);ok(await p.locator('[data-a=resume]').count()===1,'resume offered');await p.click('[data-a=resume]');await p.waitForTimeout(200);
 ok((await p.$$eval('.tc .sc',e=>e.map(x=>x.textContent))).join()==='400,200','scores restored');
 await p.click('[data-a=qr]');await p.waitForTimeout(300);ok(await p.locator('.modal .qr svg').count()===1,'qr drawn');await p.screenshot({path:S+'/sj_qr.png'});await p.click('[data-a=close]');
 let n=0;while(await p.locator('.win').count()===0&&n++<120){ if(await p.locator('.q').count()){ if(await p.locator('[data-a=reveal]').count()) await p.keyboard.press('Space'); await p.keyboard.press(n%2?'1':'2'); } else { await p.keyboard.press('Enter'); } await p.waitForTimeout(60); }

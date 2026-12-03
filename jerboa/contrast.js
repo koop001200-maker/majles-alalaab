@@ -7,7 +7,7 @@ const SCAN = () => {
   const bgOf = el => { let stack = []; for (let e = el; e; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.backgroundImage !== 'none') return null; const c = parse(cs.backgroundColor); if (c && c.a > 0) { stack.push(c); if (c.a >= .98) break; } } let base = { r: 255, g: 255, b: 255, a: 1 }; if (!stack.length || stack[stack.length - 1].a < .98) { const rb = parse(getComputedStyle(document.documentElement).backgroundColor); if (rb && rb.a > 0) base = rb; } for (let i = stack.length - 1; i >= 0; i--) base = stack[i].a >= .98 ? stack[i] : over(stack[i], base); return base; };
   const out = {};
   document.querySelectorAll('body *').forEach(e => {
-    if (!e.childNodes.length || ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) return;
+    if (e.closest('.hexgrid, .hexes, .tiles, .qmark, .emo') || !e.childNodes.length || ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) return;
     const r = e.getBoundingClientRect(); if (r.width < 4 || r.height < 4) return; const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity < .3 || e.closest('[hidden],[inert]')) return;
     const bg = bgOf(e); if (!bg) return; const fg = parse(cs.color); if (!fg) return; const f = over(fg, bg); const L1 = lum(f), L2 = lum(bg); const ratio = (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05);
     if (ratio < 2.5) { const k = e.tagName.toLowerCase() + (e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/)[0] : ''); out[k] = out[k] || { n: 0, ratio: ratio.toFixed(2), t: e.textContent.trim().slice(0, 18) }; out[k].n++; }

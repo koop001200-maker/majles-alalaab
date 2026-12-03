@@ -1093,7 +1093,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
     commit((s) => s.players.push({ id: uid(), name: n, score: 0 }));
     inp.value = ''; inp.focus();
   });
-  function nmList() { try { let r = JSON.parse(localStorage.getItem('majlis_names') || '[]'); r = Array.isArray(r) ? r.map((x) => clean(x).slice(0, 16)).filter(Boolean) : []; if (r.length) return r; } catch (e) {} const B = ['محمد','أحمد','عبدالله','فهد','خالد','سلطان','سعود','تركي','فيصل','ناصر','يوسف','عمر','بدر','نواف','عبدالعزيز'], G = ['نورة','سارة','ريم','لمى','هيا','منى','مها','العنود','دانة','جود','كادي','ترف','أسماء']; return B.concat(G); }
+  function nmList() { try { let r = JSON.parse(localStorage.getItem('majlis_names') || '[]'); r = Array.isArray(r) ? r.map((x) => clean(x == null || typeof x === 'object' ? '' : x).slice(0, 16)).filter(Boolean) : []; if (r.length) return r; } catch (e) {} const B = ['محمد','أحمد','عبدالله','فهد','خالد','سلطان','سعود','تركي','فيصل','ناصر','يوسف','عمر','بدر','نواف','عبدالعزيز'], G = ['نورة','سارة','ريم','لمى','هيا','منى','مها','العنود','دانة','جود','كادي','ترف','أسماء']; return B.concat(G); }
   function renderNamePick() {
     const box = $('#c-namepick'); if (!box) return;
     box.innerHTML = nmList().map((c) => { const used = S.players.some((p) => p.name === c); return `<button type="button" class="chip" data-pickname="${esc(c)}" aria-pressed="${used}">${used ? '✓ ' : ''}${esc(c)}</button>`; }).join('');
