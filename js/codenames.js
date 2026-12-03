@@ -30,7 +30,7 @@
 
   /* ---------- الإعدادات ---------- */
   function defSettings() {
-    var s = { names: { r: TEAM.r.name, b: TEAM.b.name }, n: 6, pl: [], asg: [], spy: { r: -1, b: -1 }, sm: { r: "player", b: "player" }, mode: "normal", level: "medium", cats: [], confirm: true, sound: true, write: true, tClue: 45, tGuess: 90 };
+    var s = { names: { r: TEAM.r.name, b: TEAM.b.name }, n: 6, pl: [], asg: [], spy: { r: -1, b: -1 }, sm: { r: "player", b: "player" }, mode: "normal", level: "medium", cats: [], confirm: false, sure: false, sound: true, write: true, tClue: 45, tGuess: 90 };
     try {
       var W = window.MAJLIS_WHO && window.MAJLIS_WHO();
       if (W && W.kind === "players") { s.pl = W.names.slice(0, 12); s.n = Math.max(2, Math.min(12, W.names.length)); }
@@ -54,7 +54,7 @@
     st.asg = st.asg.slice(0, 12).map(function (x) { return x === "r" || x === "b" ? x : ""; });
     st.cats = []; // كل المجالات دايماً (اختيار المجالات انشال من الإعدادات)
     var tc = +st.tClue, tg = +st.tGuess; st.tClue = tc >= 10 && tc <= 300 ? tc : 45; st.tGuess = tg >= 10 && tg <= 600 ? tg : 90;
-    st.confirm = st.confirm !== false; st.sound = st.sound !== false; st.write = st.write !== false;
+    st.sure = st.sure === true; st.confirm = false; st.sound = st.sound !== false; st.write = st.write !== false;
   })();
   function saveSet() { sv(KEYS.set, st); }
   function mini() { return st.n <= 3; }
@@ -204,7 +204,7 @@
     S = {
       v: 1, id: Date.now().toString(36), words: words, key: key.join(""), start: start, rev: [], turn: start, phase: "brief", clue: null, left: 0, made: 0,
       cfg: {
-        names: { r: st.names.r, b: st.names.b }, sm: sm, ai: ai, mode: st.mode, level: level, confirm: st.confirm, write: st.write, tClue: +st.tClue || 45, tGuess: +st.tGuess || 90,
+        names: { r: st.names.r, b: st.names.b }, sm: sm, ai: ai, mode: st.mode, level: level, confirm: false, sure: st.sure, write: st.write, tClue: +st.tClue || 45, tGuess: +st.tGuess || 90,
         spy: { r: sm.r === "player" ? plName(spyIdx("r")) : "", b: sm.b === "player" ? plName(spyIdx("b")) : "" }
       },
       stats: { r: newStats(), b: newStats() }, log: [], usedClues: [], winner: "", reason: "", t0: Date.now(), deadline: 0, last: -1
@@ -384,6 +384,7 @@
     var tg = function (a, title, note, on) { return '<button class="toggle" data-a="' + a + '" aria-pressed="' + on + '"><i>' + (on ? "✓" : "") + "</i><span><b>" + title + "</b><small>" + note + "</small></span></button>"; };
     return '<section class="screen"><div class="head"><h2>إعدادات اللعبة</h2><button class="btn" data-a="home">→ رجوع</button></div><div class="setup" style="grid-template-columns:repeat(2,minmax(0,1fr))">' +
       '<div class="col"><div class="panel field"><span class="sec-t">التحكم</span>' +
+      tg("t-sure", "ضغطة قبل التأكيد", "ضغطة تحدّد البطاقة وضغطة ثانية تكشفها (اختياري — الافتراضي ضغطة وحدة تكشف اللون)", st.sure) +
       tg("t-write", "كتابة التلميح", "القائد يكتب التلميح والنظام يرفض المطابق لكلمات اللوحة. لو مطفية: القائد يقول التلميح بصوته ويختار العدد بس", st.write) +
       tg("t-sound", "المؤثرات الصوتية", "أصوات الإجابة الصح والخطأ والقاتل والفوز", st.sound) + "</div></div>" +
       '<div class="col"><div class="panel field"><span class="sec-t">الوقت (في الوضع السريع)</span><span class="lbl">وقت التلميح</span>' + chips([[20, "20 ث"], [30, "30 ث"], [45, "45 ث"], [60, "60 ث"]], st.tClue, "tclue") +
@@ -558,6 +559,7 @@
       case "spy": st.spy[t] = +v; saveSet(); render(); break;
       case "mode": st.mode = v; saveSet(); render(); break;
       case "level": st.level = v; if (st.mode === "challenge") st.mode = "normal"; saveSet(); render(); break;
+      case "t-sure": st.sure = !st.sure; saveSet(); render(); break;
       case "t-write": st.write = !st.write; saveSet(); render(); break;
       case "t-sound": st.sound = !st.sound; saveSet(); render(); break;
       case "tclue": st.tClue = +v; saveSet(); render(); break;
@@ -604,7 +606,9 @@
   }
   function pick(i) {
     if (!S || S.phase !== "guess" || S.lock || S.rev[i] || ov || (S.cfg.ai && S.turn === "b")) return;
-    reveal(i); // ضغطة وحدة تثبّت الاختيار وتكشف اللون (بدون خطوة تأكيد)
+    if (!S.cfg.sure || (S.cfg.ai && S.turn === "b")) { reveal(i); return; } // الافتراضي: ضغطة وحدة تكشف اللون
+    if (sel === i) { reveal(i); return; }
+    sel = i; toast = "اضغطوا مرة ثانية لتأكيد «" + bw(i) + "»"; (S.left === 1 || remaining() <= 8 ? SFX.heart : SFX.sel)(); render();
   }
   function remaining() { var n = 0; for (var i = 0; i < 25; i++) if (!S.rev[i]) n++; return n; }
 
