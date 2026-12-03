@@ -52,7 +52,7 @@
     ["r", "b"].forEach(function (t) { if (st.sm[t] !== "player" && st.sm[t] !== "auto") st.sm[t] = "player"; if (typeof st.names[t] !== "string") st.names[t] = TEAM[t].name; st.names[t] = st.names[t].slice(0, 18); var q = parseInt(st.spy[t], 10); st.spy[t] = q >= 0 && q < 12 ? q : -1; });
     st.pl = st.pl.slice(0, 12).map(function (x) { return typeof x === "string" ? x.slice(0, 14) : ""; });
     st.asg = st.asg.slice(0, 12).map(function (x) { return x === "r" || x === "b" ? x : ""; });
-    st.cats = st.cats.filter(function (c) { return D.CATS.some(function (k) { return k.id === c; }); });
+    st.cats = []; // كل المجالات دايماً (اختيار المجالات انشال من الإعدادات)
     var tc = +st.tClue, tg = +st.tGuess; st.tClue = tc >= 10 && tc <= 300 ? tc : 45; st.tGuess = tg >= 10 && tg <= 600 ? tg : 90;
     st.confirm = st.confirm !== false; st.sound = st.sound !== false; st.write = st.write !== false;
   })();
@@ -367,7 +367,6 @@
           (mode === "player" ? '<div class="chips">' + m.map(function (x) { return '<button class="chip" data-a="spy" data-t="' + t + '" data-v="' + x + '" aria-pressed="' + (x === sp) + '">' + esc(plName(x)) + "</button>"; }).join("") + "</div>" : '<p class="note">النظام يعطي التلميحات من الكلمات السرية — ما تحتاجون قائد.</p>') +
           '<p class="note">' + (m.length ? "اللاعبين: " + m.map(plName).map(esc).join("، ") : "ما فيه لاعبين بعد") + "</p>") + "</div>";
     });
-    var catBtns = '<button class="chip" data-a="cat-all" aria-pressed="' + (st.cats.length === 0) + '">كل المجالات</button>' + D.CATS.map(function (c) { return '<button class="chip" data-a="cat" data-v="' + c.id + '" aria-pressed="' + (st.cats.indexOf(c.id) >= 0) + '">' + c.icon + " " + esc(c.name) + "</button>"; }).join("");
     return '<section class="screen"><div class="head"><h2>إعداد الجولة</h2><button class="btn" data-a="home">→ رجوع</button></div>' +
       '<div class="setup"><div class="col"><div class="panel field"><span class="sec-t">اللاعبون (' + n + ')</span><span class="lbl">عدد اللاعبين</span>' +
       '<div class="chips">' + [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (k) { return '<button class="chip" data-a="n" data-v="' + k + '" aria-pressed="' + (n === k) + '">' + k + "</button>"; }).join("") + "</div>" +
@@ -376,7 +375,7 @@
       '<div class="col"><div class="panel field"><span class="sec-t">الفريقان</span>' + teams + "</div></div>" +
       '<div class="col"><div class="panel field"><span class="sec-t">أسلوب اللعب</span><span class="lbl">وضع اللعب</span>' + chips(Object.keys(MODES).map(function (k) { return [k, MODES[k]]; }), st.mode, "mode") + '<p class="note">' + (MODE_NOTE[st.mode] || "") + '</p>' +
       '<span class="lbl">مستوى الكلمات' + (st.mode === "challenge" ? " (التحدي يفرض الصعب)" : "") + '</span>' + chips([["easy", "سهل"], ["medium", "متوسط"], ["hard", "صعب"]], st.mode === "challenge" ? "hard" : st.level, "level") +
-      '<span class="lbl">المجالات</span><div class="chips">' + catBtns + "</div></div></div></div>" +
+      '</div></div></div>' +
       '<div class="setup-foot"><button class="btn go huge" data-a="go">ابدأ الجولة ▶</button><span class="summary">' + esc(st.names.r) + " ضد " + esc(st.names.b) + " · " + MODES[st.mode] + " · " + (st.mode === "challenge" ? "صعب" : LEVELS[st.level]) + "</span></div>" +
       '<p class="f-err" id="cn-err" role="alert"></p></section>';
   }
@@ -466,7 +465,7 @@
     }
     if (S.phase === "guess" && S.lock) foot = '<span class="cn-toast lock" role="status">🔒 انتهى دورهم — الاختيار مقفل والدور ينتقل للفريق الثاني</span>' + foot;
     if (S.phase === "clue" && toast) foot = '<span class="cn-toast" role="status">' + esc(toast) + "</span>" + foot;
-    var tools = '<div class="cn-tools"><button class="btn sm" data-a="map" aria-label="خريطة القادة">🕵️<span class="tx"> خريطة القادة</span></button><button class="btn sm" data-a="log" aria-label="سجل التلميحات">📜<span class="tx"> سجل التلميحات</span></button><button class="btn sm" data-a="link" aria-label="شاشة القادة">📱<span class="tx"> شاشة القادة</span></button><button class="btn sm" data-a="mute" aria-label="الصوت" aria-pressed="' + st.sound + '">' + (st.sound ? "🔊" : "🔇") + '</button><button class="btn sm" data-a="quit" aria-label="خروج">⛔<span class="tx"> خروج</span></button></div>';
+    var tools = '<div class="cn-tools"><button class="btn sm" data-a="map" aria-label="خريطة القادة">🕵️<span class="tx"> خريطة القادة</span></button><button class="btn sm" data-a="log" aria-label="سجل التلميحات">📜<span class="tx"> سجل التلميحات</span></button><button class="btn sm" data-a="link" aria-label="شاشة القادة">📱<span class="tx"> شاشة القادة</span></button><button class="btn sm" data-a="mute" aria-label="الصوت" aria-pressed="' + st.sound + '">' + (st.sound ? "🔊" : "🔇") + '</button><button class="btn sm cn-back" data-a="quit" aria-label="رجوع">→<span class="tx"> رجوع</span></button></div>';
     return '<section class="screen cn-game" data-free-scroll data-phase="' + S.phase + '">' + '<div class="cn-top">' + teamPanel("r") + midPanel() + teamPanel("b") + '</div>' +
       '<div class="cn-board' + (S.phase === "guess" && !S.lock ? " live" : "") + (S.lock ? " locked" : "") + '" role="grid" aria-label="لوحة الكلمات">' + cards + "</div>" + (over ? "" : tools) + '<div class="cn-foot">' + foot + "</div>" + vOverlay() + "</section>";
   }
@@ -496,7 +495,7 @@
       var url = spyUrl();
       return '<div class="cn-ov" data-free-scroll role="dialog" aria-label="شاشة القادة"><div class="cn-box"><h2>📱 شاشة القادة (جهاز ثاني)</h2><p>افتح هذا الرابط على جوال القائد ليشوف الخريطة بدون ما تظهر على التلفزيون. لكل جولة جديدة رابط جديد.</p><div class="cn-qr" aria-label="رمز QR">' + qrSvg(url) + '</div><div class="row"><button class="btn gold" data-a="copy">نسخ الرابط</button><button class="btn" data-a="ov-close">تم</button></div><p class="note" id="cn-copied" role="status"></p></div></div>';
     }
-    if (ov === "quit") return '<div class="cn-ov" data-free-scroll role="dialog" aria-label="خروج"><div class="cn-box"><h2>تبون تطلعون من الجولة؟</h2><p>الجولة تنحفظ وتقدرون تكملونها من القائمة.</p><div class="row"><button class="btn bad big" data-a="quit-yes">اطلعوا للقائمة</button><button class="btn go big" data-a="ov-close">كملوا اللعب</button></div></div></div>';
+    if (ov === "quit") return '<div class="cn-ov" data-free-scroll role="dialog" aria-label="خروج"><div class="cn-box"><h2>تبون ترجعون للقائمة؟</h2><p>الجولة تنحفظ وتقدرون تكملونها من القائمة.</p><div class="row"><button class="btn bad big" data-a="quit-yes">اطلعوا للقائمة</button><button class="btn go big" data-a="ov-close">كملوا اللعب</button></div></div></div>';
     return "";
   }
 
@@ -559,8 +558,6 @@
       case "spy": st.spy[t] = +v; saveSet(); render(); break;
       case "mode": st.mode = v; saveSet(); render(); break;
       case "level": st.level = v; if (st.mode === "challenge") st.mode = "normal"; saveSet(); render(); break;
-      case "cat-all": st.cats = []; saveSet(); render(); break;
-      case "cat": var ix = st.cats.indexOf(v); if (ix >= 0) st.cats.splice(ix, 1); else st.cats.push(v); saveSet(); render(); break;
       case "t-write": st.write = !st.write; saveSet(); render(); break;
       case "t-sound": st.sound = !st.sound; saveSet(); render(); break;
       case "tclue": st.tClue = +v; saveSet(); render(); break;

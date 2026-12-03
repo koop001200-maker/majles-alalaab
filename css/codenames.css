@@ -166,3 +166,6 @@ html[data-mode="dark"] .cn-over.b h2, html[data-mode="dark"] .cn-turn.b { color:
 .cn-toast.lock { background: #fee2e2; border-color: #b91c1c; color: #7f1d1d; }
 @media (max-width: 900px) { .cn-hist { display: none; } .cn-lcols { grid-template-columns: 1fr; } }
 html[data-mode="dark"] :is(.cn-hc, .cn-lcol) { background-color: var(--dk-card, #382e24) !important; color: #e2d4b8 !important; }
+
+.cn-back { font-weight: 900; }
+@media (max-width: 900px) { .cn-back .tx { display: inline; } }
