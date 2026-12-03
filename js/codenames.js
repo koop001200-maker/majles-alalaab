@@ -385,7 +385,6 @@
     var tg = function (a, title, note, on) { return '<button class="toggle" data-a="' + a + '" aria-pressed="' + on + '"><i>' + (on ? "✓" : "") + "</i><span><b>" + title + "</b><small>" + note + "</small></span></button>"; };
     return '<section class="screen"><div class="head"><h2>إعدادات اللعبة</h2><button class="btn" data-a="home">→ رجوع</button></div><div class="setup" style="grid-template-columns:repeat(2,minmax(0,1fr))">' +
       '<div class="col"><div class="panel field"><span class="sec-t">التحكم</span>' +
-      tg("t-confirm", "تأكيد الاختيار", "ضغطة للتحديد وضغطة ثانية للتأكيد (يمنع الضغط بالغلط من الريموت)", st.confirm) +
       tg("t-write", "كتابة التلميح", "القائد يكتب التلميح والنظام يرفض المطابق لكلمات اللوحة. لو مطفية: القائد يقول التلميح بصوته ويختار العدد بس", st.write) +
       tg("t-sound", "المؤثرات الصوتية", "أصوات الإجابة الصح والخطأ والقاتل والفوز", st.sound) + "</div></div>" +
       '<div class="col"><div class="panel field"><span class="sec-t">الوقت (في الوضع السريع)</span><span class="lbl">وقت التلميح</span>' + chips([[20, "20 ث"], [30, "30 ث"], [45, "45 ث"], [60, "60 ث"]], st.tClue, "tclue") +
@@ -426,7 +425,20 @@
   }
   function teamPanel(t) {
     var c = S.cfg, active = S.turn === t && S.phase !== "over", sp = c.sm[t] === "player" ? c.spy[t] : "", auto = autoTeam(t);
-    return '<div class="cn-team ' + t + (active ? " on" : "") + '"><span class="cn-tn">' + TEAM[t].ic + " " + esc(tname2(t)) + '</span><b class="cn-left" aria-label="المتبقي">' + left(t) + '</b><small>' + (c.ai && t === "b" ? "الحاسب 🤖" : auto ? "قائد آلي 🤖" : sp ? "🕵️ " + esc(sp) : "") + "</small></div>";
+    return '<div class="cn-team ' + t + (active ? " on" : "") + '"><span class="cn-tn">' + TEAM[t].ic + " " + esc(tname2(t)) + '</span><b class="cn-left" aria-label="المتبقي">' + left(t) + '</b><small>' + (c.ai && t === "b" ? "الحاسب 🤖" : auto ? "قائد آلي 🤖" : sp ? "🕵️ " + esc(sp) : "") + "</small>" + histChips(t, 6) + "</div>";
+  }
+  /* سجل التلميحات: كل تلميح مع نتيجته (✓ كلمات صح · ⬜ محايدة · ❌ للخصم · 💀 القاتل) */
+  var BADI = { neutral: "⬜", enemy: "❌", assassin: "💀" };
+  function clueChip(e) { return '<span class="cn-hc ' + e.t + (e.bad ? " bad" : "") + '"><b>' + esc(e.w) + "</b> " + (e.n >= INF ? "∞" : e.n) + (e.hits ? ' <em>✓' + e.hits + "</em>" : "") + (e.bad ? " " + (BADI[e.bad] || "") : "") + "</span>"; }
+  function histChips(t, max) {
+    var rows = S.log.filter(function (e) { return e.t === t; });
+    if (!rows.length) return "";
+    var shown = rows.slice(-max);
+    return '<div class="cn-hist" aria-label="تلميحات سابقة">' + (rows.length > shown.length ? '<span class="cn-hm">…</span>' : "") + shown.map(clueChip).join("") + "</div>";
+  }
+  function logView() {
+    var col = function (t) { var rows = S.log.filter(function (e) { return e.t === t; }); return '<div class="cn-lcol ' + t + '"><h3>' + TEAM[t].ic + " " + esc(tname2(t)) + "</h3>" + (rows.length ? rows.map(function (e, i) { return '<div class="cn-lrow">' + (i + 1) + ". " + clueChip(e) + "</div>"; }).join("") : '<p class="note">ما فيه تلميحات بعد</p>') + "</div>"; };
+    return '<div class="cn-lcols">' + col("r") + col("b") + "</div>";
   }
   function midPanel() {
     var t = S.turn, over = S.phase === "over", clue = S.clue, h;
@@ -449,13 +461,14 @@
       var nums = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return '<button class="chip" data-a="cn" data-v="' + n + '" aria-pressed="' + (clueN === n) + '">' + n + "</button>"; }).join("") + '<button class="chip" data-a="cn" data-v="99" aria-pressed="' + (clueN === 99) + '" title="بلا حد">∞</button>';
       foot = '<form class="cn-clueform" data-form="clue"><b>🕵️ ' + esc(S.cfg.spy[S.turn] || "القائد") + ":</b>" + (S.cfg.write ? '<input id="cn-in" maxlength="20" autocomplete="off" placeholder="كلمة وحدة…" aria-label="التلميح" value="' + esc(clueW) + '">' : '<span class="note">قل التلميح بصوتك واختر العدد</span>') + '<div class="chips">' + nums + '</div><button class="btn go" type="submit">أعطِ التلميح ✔</button></form><p class="f-err" id="cn-err" role="alert"></p>';
     } else {
-      var canEnd = S.phase === "guess" && S.made >= 1 && !(S.cfg.ai && S.turn === "b");
+      var canEnd = S.phase === "guess" && !S.lock && S.made >= 1 && !(S.cfg.ai && S.turn === "b");
       foot = '<div class="cn-ctl">' + (S.phase === "guess" && !(S.cfg.ai && S.turn === "b") ? '<button class="btn gold" data-a="end" ' + (canEnd ? "" : "disabled") + ">⏭ إنهاء الدور</button>" : "") + '<span class="cn-toast" role="status">' + esc(toast) + "</span></div>";
     }
+    if (S.phase === "guess" && S.lock) foot = '<span class="cn-toast lock" role="status">🔒 انتهى دورهم — الاختيار مقفل والدور ينتقل للفريق الثاني</span>' + foot;
     if (S.phase === "clue" && toast) foot = '<span class="cn-toast" role="status">' + esc(toast) + "</span>" + foot;
-    var tools = '<div class="cn-tools"><button class="btn sm" data-a="map" aria-label="خريطة القادة">🕵️<span class="tx"> خريطة القادة</span></button><button class="btn sm" data-a="link" aria-label="شاشة القادة">📱<span class="tx"> شاشة القادة</span></button><button class="btn sm" data-a="mute" aria-label="الصوت" aria-pressed="' + st.sound + '">' + (st.sound ? "🔊" : "🔇") + '</button><button class="btn sm" data-a="quit" aria-label="خروج">⛔<span class="tx"> خروج</span></button></div>';
+    var tools = '<div class="cn-tools"><button class="btn sm" data-a="map" aria-label="خريطة القادة">🕵️<span class="tx"> خريطة القادة</span></button><button class="btn sm" data-a="log" aria-label="سجل التلميحات">📜<span class="tx"> سجل التلميحات</span></button><button class="btn sm" data-a="link" aria-label="شاشة القادة">📱<span class="tx"> شاشة القادة</span></button><button class="btn sm" data-a="mute" aria-label="الصوت" aria-pressed="' + st.sound + '">' + (st.sound ? "🔊" : "🔇") + '</button><button class="btn sm" data-a="quit" aria-label="خروج">⛔<span class="tx"> خروج</span></button></div>';
     return '<section class="screen cn-game" data-free-scroll data-phase="' + S.phase + '">' + '<div class="cn-top">' + teamPanel("r") + midPanel() + teamPanel("b") + '</div>' +
-      '<div class="cn-board' + (S.phase === "guess" ? " live" : "") + '" role="grid" aria-label="لوحة الكلمات">' + cards + "</div>" + (over ? "" : tools) + '<div class="cn-foot">' + foot + "</div>" + vOverlay() + "</section>";
+      '<div class="cn-board' + (S.phase === "guess" && !S.lock ? " live" : "") + (S.lock ? " locked" : "") + '" role="grid" aria-label="لوحة الكلمات">' + cards + "</div>" + (over ? "" : tools) + '<div class="cn-foot">' + foot + "</div>" + vOverlay() + "</section>";
   }
   var clueN = 1, clueW = "";
 
@@ -478,6 +491,7 @@
     if (!ov) return "";
     if (ov === "warn") return '<div class="cn-ov" data-free-scroll role="dialog" aria-label="تنبيه سري"><div class="cn-box warn"><div class="cn-big">🔒</div><h2>معلومات سرية!</h2><p>ستظهر خريطة البطاقات. <b>تأكدوا إن اللاعبين العاديين ما يشوفون الشاشة</b> — يطّلع عليها قادة الفريقين فقط، وتختفي تلقائياً.</p><div class="row"><button class="btn go big" data-a="map-show">أنا قائد، اعرض الخريطة 👁</button><button class="btn big" data-a="ov-close">إلغاء</button></div></div></div>';
     if (ov === "map") return '<div class="cn-ov secret" data-free-scroll role="dialog" aria-label="خريطة القادة"><div class="cn-box wide"><div class="cn-mhead"><h2>🤫 خريطة القادة — سرّي</h2><span class="cn-cd">تختفي بعد <b id="cn-cd">' + mapLeft + "</b> ث</span></div>" + keyMap() + '<p class="cn-leg"><span class="r">🔴 ' + esc(tname2("r")) + '</span><span class="b">🔵 ' + esc(tname2("b")) + '</span><span class="n">⬜ محايد</span><span class="a">💀 القاتل</span></p><div class="row"><button class="btn bad big" data-a="map-hide">إخفاء الآن</button></div></div></div>';
+    if (ov === "log") return '<div class="cn-ov" data-free-scroll role="dialog" aria-label="سجل التلميحات"><div class="cn-box wide"><h2>📜 سجل التلميحات</h2>' + logView() + '<p class="cn-leg"><span>✓ كلمات صح</span><span>⬜ محايدة</span><span>❌ للخصم</span><span>💀 القاتل</span></p><div class="row"><button class="btn go big" data-a="ov-close">تم</button></div></div></div>';
     if (ov === "link") {
       var url = spyUrl();
       return '<div class="cn-ov" data-free-scroll role="dialog" aria-label="شاشة القادة"><div class="cn-box"><h2>📱 شاشة القادة (جهاز ثاني)</h2><p>افتح هذا الرابط على جوال القائد ليشوف الخريطة بدون ما تظهر على التلفزيون. لكل جولة جديدة رابط جديد.</p><div class="cn-qr" aria-label="رمز QR">' + qrSvg(url) + '</div><div class="row"><button class="btn gold" data-a="copy">نسخ الرابط</button><button class="btn" data-a="ov-close">تم</button></div><p class="note" id="cn-copied" role="status"></p></div></div>';
@@ -547,7 +561,6 @@
       case "level": st.level = v; if (st.mode === "challenge") st.mode = "normal"; saveSet(); render(); break;
       case "cat-all": st.cats = []; saveSet(); render(); break;
       case "cat": var ix = st.cats.indexOf(v); if (ix >= 0) st.cats.splice(ix, 1); else st.cats.push(v); saveSet(); render(); break;
-      case "t-confirm": st.confirm = !st.confirm; saveSet(); render(); break;
       case "t-write": st.write = !st.write; saveSet(); render(); break;
       case "t-sound": st.sound = !st.sound; saveSet(); render(); break;
       case "tclue": st.tClue = +v; saveSet(); render(); break;
@@ -560,6 +573,7 @@
       case "map-show": openMap(); break;
       case "map-hide": case "ov-close": closeOv(); break;
       case "link": ov = "link"; render(); break;
+      case "log": ov = "log"; render(); break;
       case "copy": copyLink(); break;
       case "quit": ov = "quit"; render(); break;
       case "quit-yes": clearLater(); clearInterval(mapTimer); mapTimer = null; ov = null; ui = "home"; save(); render(); break;
@@ -593,9 +607,7 @@
   }
   function pick(i) {
     if (!S || S.phase !== "guess" || S.lock || S.rev[i] || ov || (S.cfg.ai && S.turn === "b")) return;
-    if (!S.cfg.confirm) { reveal(i); return; }
-    if (sel === i) { reveal(i); return; }
-    sel = i; toast = "اضغطوا مرة ثانية لتأكيد «" + bw(i) + "»"; (S.left === 1 || remaining() <= 8 ? SFX.heart : SFX.sel)(); render();
+    reveal(i); // ضغطة وحدة تثبّت الاختيار وتكشف اللون (بدون خطوة تأكيد)
   }
   function remaining() { var n = 0; for (var i = 0; i < 25; i++) if (!S.rev[i]) n++; return n; }
 

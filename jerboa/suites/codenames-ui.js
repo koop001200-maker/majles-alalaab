@@ -26,14 +26,17 @@ for(const [dn,d] of DEV){
  ok(await p.locator('.cn-clue b').textContent()==='نجوم','clue displayed');
  ok((await p.textContent('.cn-sub')).includes('3'),dn+': guesses = number+1 (3)');
  ok(await p.locator('[data-a=end]').isDisabled(),dn+': cannot end turn before a guess');
- // confirm-step: first tap selects, second reveals
+ // ضغطة وحدة تكشف البطاقة (بدون تأكيد)
  const t=await p.evaluate(()=>{const S=window.CN_TEST.state();const t=S.turn;return {t,own:[...S.key].map((c,i)=>c===t?i:-1).filter(i=>i>=0),neu:[...S.key].map((c,i)=>c==='n'?i:-1).filter(i=>i>=0)}});
- await tap('.cn-card[data-v="'+t.own[0]+'"]');ok(await p.locator('.cn-card.sel').count()===1&&await p.locator('.cn-card.rev').count()===0,dn+': first tap only selects');
  await tap('.cn-card[data-v="'+t.own[0]+'"]');await p.waitForTimeout(250);
- ok(await p.locator('.cn-card.rev.'+t.t).count()===1,dn+': second tap reveals own card; turn continues');
+ ok(await p.locator('.cn-card.sel').count()===0&&await p.locator('.cn-card.rev.'+t.t).count()===1,dn+': one tap reveals own card; turn continues');
+ ok(await p.locator('.cn-hist .cn-hc').count()>=(dn==='ipadP'||dn==='ipP'||dn==='ipL'?0:1),dn+': clue log chip shown');
  ok(await p.evaluate(()=>window.CN_TEST.state().turn)===t.t,dn+': own card keeps turn');
  await p.screenshot({path:O+dn+'_play.png'});
- await tap('.cn-card[data-v="'+t.neu[0]+'"]');await tap('.cn-card[data-v="'+t.neu[0]+'"]');await p.waitForTimeout(2200);
+ await tap('.cn-card[data-v="'+t.neu[0]+'"]');await p.waitForTimeout(300);
+ ok(await p.locator('.cn-board.locked').count()===1&&await p.locator('.cn-toast.lock').count()===1,dn+': wrong card locks the selection');
+ const lockedBefore=await p.locator('.cn-card.rev').count();await tap('.cn-card[data-v="'+t.own[1]+'"]');ok(await p.locator('.cn-card.rev').count()===lockedBefore,dn+': locked: further taps ignored');
+ await tap('[data-a=log]');ok(await p.locator('.cn-lcol').count()===2&&await p.locator('.cn-lcol .cn-hc').count()>=1,dn+': clue log dialog lists clues');await tap('[data-a=ov-close]');await p.waitForTimeout(2200);
  ok(await p.evaluate(()=>window.CN_TEST.state().turn)!==t.t,dn+': neutral ends turn, other team starts');
  // second device link
  await tap('[data-a=link]');ok(await p.locator('.cn-qr svg').count()===1,dn+': QR shown');

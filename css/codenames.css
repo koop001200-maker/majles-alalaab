@@ -151,3 +151,18 @@ html[data-mode="dark"] :is(.cn-card:not(.rev), .cn-team, .cn-mid, .cn-clueform, 
 html[data-mode="dark"] :is(.cn-card:not(.rev) span, .cn-tn, .cn-turn, .cn-sub, .cn-brief p, .cn-box p, .cn-over p, .cn-over h2) { color: #e2d4b8 !important; }
 html[data-mode="dark"] .cn-over.r h2, html[data-mode="dark"] .cn-turn.r { color: #f08a7e !important; }
 html[data-mode="dark"] .cn-over.b h2, html[data-mode="dark"] .cn-turn.b { color: #8fb4f5 !important; }
+
+/* سجل التلميحات */
+.cn-hist { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; max-height: 3.4em; overflow: hidden; font-size: .8em; }
+.cn-hm { font-weight: 800; color: var(--muted); }
+.cn-hc { display: inline-flex; gap: .3em; align-items: center; border: 2px solid var(--ink); border-radius: 99px; padding: 0 .55em; font-weight: 800; background: #fff; white-space: nowrap; }
+.cn-hc.r { background: #fee2e2; } .cn-hc.b { background: #dbeafe; } .cn-hc.bad { opacity: .85; }
+.cn-hc em { font-style: normal; color: #047857; }
+.cn-lcols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: start; }
+.cn-lcol { border: var(--line); border-radius: 16px; padding: 8px 10px; display: grid; gap: 4px; align-content: start; } .cn-lcol h3 { margin: 0; font: 400 1.2em var(--display); }
+.cn-lcol.r { border-top: 8px solid var(--r); } .cn-lcol.b { border-top: 8px solid var(--b); }
+.cn-lrow { font-weight: 800; }
+.cn-board.locked .cn-card:not(.rev) { cursor: not-allowed; filter: saturate(.7); }
+.cn-toast.lock { background: #fee2e2; border-color: #b91c1c; color: #7f1d1d; }
+@media (max-width: 900px) { .cn-hist { display: none; } .cn-lcols { grid-template-columns: 1fr; } }
+html[data-mode="dark"] :is(.cn-hc, .cn-lcol) { background-color: var(--dk-card, #382e24) !important; color: #e2d4b8 !important; }
