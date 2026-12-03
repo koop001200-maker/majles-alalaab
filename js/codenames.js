@@ -81,7 +81,7 @@
   if (!validGame(S)) S = null;
   var ui = "home";   // home | setup | settings | how | hist | game
   var ov = null;     // warn | map | link | quit
-  var sel = -1;      // بطاقة محددة بانتظار التأكيد
+  var sel = {};      // بطاقات معلَّمة بانتظار التأكيد (أكثر من وحدة)
   var pendingToast = "", tick = null, mapTimer = null, mapLeft = 0, toast = "", aiBusy = false;
 
   /* ---------- الصوت (مولّد بالكود بدون ملفات) ---------- */
@@ -210,7 +210,7 @@
       stats: { r: newStats(), b: newStats() }, log: [], usedClues: [], winner: "", reason: "", t0: Date.now(), deadline: 0, last: -1
     };
     for (i = 0; i < 25; i++) S.rev.push(0);
-    sel = -1; ov = null; toast = "";
+    sel = {}; ov = null; toast = "";
     var humanSpy = S.cfg.sm.r === "player" || (S.cfg.sm.b === "player" && !S.cfg.ai);
     save();
     ui = "game";
@@ -222,7 +222,7 @@
   function autoTeam(t) { return S.cfg.sm[t] === "auto" || (S.cfg.ai && t === "b"); }
 
   function beginTurn(t) {
-    clearLater(); aiBusy = false; sel = -1; toast = pendingToast; pendingToast = "";
+    clearLater(); aiBusy = false; sel = {}; toast = pendingToast; pendingToast = "";
     S.turn = t; S.phase = "clue"; S.clue = null; S.left = 0; S.made = 0; S.lock = false; clueW = ""; S.stats[t].turns++;
     S.deadline = timed() ? Date.now() + S.cfg.tClue * 1000 : 0;
     save(); banner(t); SFX.turn(); render();
@@ -245,7 +245,7 @@
     if (S.phase !== "guess" || S.rev[i]) return;
     var t = S.turn, kind = S.key.charAt(i), e = S.log[S.log.length - 1];
     if (S.lock) return;
-    S.rev[i] = 1; S.last = i; S.made++; sel = -1; toast = "";
+    S.rev[i] = 1; S.last = i; S.made++; delete sel[i]; toast = "";
     if (S.left !== INF) S.left--;
     var win = "", end = false;
     if (kind === "a") { SFX.kill(); S.stats[t].killed = 1; e.bad = "assassin"; win = other(t); S.reason = "assassin"; }
@@ -257,7 +257,7 @@
       S.stats[t].gave++; e.bad = "enemy"; SFX.enemy(); end = true;
       if (left(kind) === 0) { win = kind; S.reason = "all"; }
     }
-    if (end) S.lock = true;
+    if (end) { S.lock = true; sel = {}; }
     save();
     if (win) { finish(win); return; }
     render();
@@ -384,7 +384,7 @@
     var tg = function (a, title, note, on) { return '<button class="toggle" data-a="' + a + '" aria-pressed="' + on + '"><i>' + (on ? "✓" : "") + "</i><span><b>" + title + "</b><small>" + note + "</small></span></button>"; };
     return '<section class="screen"><div class="head"><h2>إعدادات اللعبة</h2><button class="btn" data-a="home">→ رجوع</button></div><div class="setup" style="grid-template-columns:repeat(2,minmax(0,1fr))">' +
       '<div class="col"><div class="panel field"><span class="sec-t">التحكم</span>' +
-      tg("t-sure", "ضغطة قبل التأكيد", "ضغطة تحدّد البطاقة وضغطة ثانية تكشفها (اختياري — الافتراضي ضغطة وحدة تكشف اللون)", st.sure) +
+      tg("t-sure", "ضغطة قبل التأكيد", "الضغطة الأولى تعلّم الكلمة (وتقدرون تعلّمون عدة كلمات) والثانية تكشفها (اختياري — الافتراضي ضغطة وحدة تكشف اللون)", st.sure) +
       tg("t-write", "كتابة التلميح", "القائد يكتب التلميح والنظام يرفض المطابق لكلمات اللوحة. لو مطفية: القائد يقول التلميح بصوته ويختار العدد بس", st.write) +
       tg("t-sound", "المؤثرات الصوتية", "أصوات الإجابة الصح والخطأ والقاتل والفوز", st.sound) + "</div></div>" +
       '<div class="col"><div class="panel field"><span class="sec-t">الوقت (في الوضع السريع)</span><span class="lbl">وقت التلميح</span>' + chips([[20, "20 ث"], [30, "30 ث"], [45, "45 ث"], [60, "60 ث"]], st.tClue, "tclue") +
@@ -419,7 +419,7 @@
     var w = bw(i), rev = S.rev[i], k = S.key.charAt(i), cls = "cn-card";
     if (rev) cls += " rev " + k + (S.last === i ? " just" : "");
     else if (over) cls += " ghost " + k;
-    if (sel === i) cls += " sel";
+    if (sel[i]) cls += " sel";
     var face = rev || over ? (k === "a" ? '<i class="sk">💀</i>' : "") : "";
     return '<button class="' + cls + '" data-a="pick" data-v="' + i + '" ' + (rev || S.phase !== "guess" || over ? 'aria-disabled="true"' : "") + ' aria-label="' + esc(w) + (rev ? " — " + ({ r: "الأحمر", b: "الأزرق", n: "محايدة", a: "القاتل" }[k]) : "") + '">' + face + "<span>" + esc(w) + "</span></button>";
   }
@@ -607,8 +607,8 @@
   function pick(i) {
     if (!S || S.phase !== "guess" || S.lock || S.rev[i] || ov || (S.cfg.ai && S.turn === "b")) return;
     if (!S.cfg.sure || (S.cfg.ai && S.turn === "b")) { reveal(i); return; } // الافتراضي: ضغطة وحدة تكشف اللون
-    if (sel === i) { reveal(i); return; }
-    sel = i; toast = "اضغطوا مرة ثانية لتأكيد «" + bw(i) + "»"; (S.left === 1 || remaining() <= 8 ? SFX.heart : SFX.sel)(); render();
+    if (sel[i]) { reveal(i); return; }
+    sel[i] = 1; toast = "علّمتوا «" + bw(i) + "» — اضغطوها مرة ثانية للتأكيد (تقدرون تعلّمون أكثر من كلمة)"; (S.left === 1 || remaining() <= 8 ? SFX.heart : SFX.sel)(); render();
   }
   function remaining() { var n = 0; for (var i = 0; i < 25; i++) if (!S.rev[i]) n++; return n; }
 
