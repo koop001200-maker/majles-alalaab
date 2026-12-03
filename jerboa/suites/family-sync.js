@@ -1,0 +1,13 @@
+const R=process.env.JROOT||'/home/user/-.';
+const {chromium}=require('playwright');let f=0;const ok=(c,m)=>{if(!c)f++;console.log(c?'ok':'FAIL',m)};
+(async()=>{const b=await chromium.launch();
+const c=await b.newContext({viewport:{width:1366,height:768}});await c.addInitScript(()=>{try{sessionStorage.setItem('majlis_started','1');if(!localStorage.getItem('majlis_who'))localStorage.setItem('majlis_who',JSON.stringify({kind:'players',names:['فهد','نورة','سعد']}))}catch(e){}});
+const p=await c.newPage();const e=[];p.on('pageerror',x=>e.push(x.message));
+await p.goto('file://'+R+'/index.html');await p.waitForTimeout(500);
+await p.click('#fambtn');await p.waitForTimeout(300);
+let vals=await p.$$eval('[data-ft]',a=>a.map(x=>x.value));ok(JSON.stringify(vals)==='["فهد","نورة","سعد"]','family teams = who players '+vals);
+await p.fill('[data-ft="1"]','مها');
+await p.click('[data-f=start]');await p.waitForTimeout(300);
+const who=await p.evaluate(()=>JSON.parse(localStorage.getItem('majlis_who')));ok(who.kind==='players'&&who.names.join()==='فهد,مها,سعد','who updated from family '+JSON.stringify(who));
+ok((await p.textContent('#whobtn')).includes('مها'),'who button shows new name');
+ok(e.length===0,'no errs '+e);await b.close();console.log(f?'FAILS':'ALL OK')})();

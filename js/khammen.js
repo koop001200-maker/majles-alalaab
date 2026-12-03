@@ -156,7 +156,7 @@
   var GIRLS = ["نورة", "سارة", "ريم", "لمى", "هيا", "منى", "مها", "العنود", "دانة", "جود", "كادي", "ترف", "أسماء"];
   function shuf(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   var COMMON = shuf(BOYS).concat(shuf(GIRLS));
-  function regNames() { try { var r = JSON.parse(localStorage.getItem("majlis_names") || "[]"); return Array.isArray(r) ? r.map(function (x) { return String(x).trim().slice(0, 16); }).filter(Boolean).slice(0, 16) : []; } catch (e) { return []; } }
+  function regNames() { try { var r = JSON.parse(localStorage.getItem("majlis_names") || "[]"); return Array.isArray(r) ? r.map(function (x) { return (x == null || typeof x === "object" ? "" : String(x)).trim().slice(0, 16); }).filter(Boolean).slice(0, 16) : []; } catch (e) { return []; } }
   // «مين بيلعب؟» من المجلس: الفرق تلعب كأنها لاعبين (كل فريق دور)، والأفراد قائمة اللاعبين
   (function () { var W = window.MAJLIS_WHO && MAJLIS_WHO(); if (!W) return; var n = W.names.slice(0, 16);
     if (settings.players.join("|") !== n.join("|")) { settings.players = n; settings.teamOf = n.map(function (x, i) { return i % (settings.teamCount || 2); }); }

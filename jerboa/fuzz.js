@@ -7,9 +7,9 @@ function keys() {
   files(ROOT, ['.js', '.html']).filter(f => !/(vendor|jerboa|\.claude)/.test(f)).forEach(f => { const t = fs.readFileSync(f, 'utf8'); [...t.matchAll(/(?:localStorage\.(?:get|set|remove)Item|Store\.(?:get|set)|ld|sv|get|set)\(\s*["']([a-z][a-z0-9_]{2,}(?:_v\d+)?)["']/g)].forEach(m => /_/.test(m[1]) && set.add(m[1])); [...t.matchAll(/\b[A-Z_]*KEY[A-Z_]*\s*[:=]\s*["']([a-z][a-z0-9_]{2,})["']/g)].forEach(m => /_/.test(m[1]) && set.add(m[1])); [...t.matchAll(/\b(?:set|hist|used|game):\s*["']([a-z]{2,4}_[a-z0-9_]+)["']/g)].forEach(m => set.add(m[1])); });
   set.delete('majlis_sub_v1'); return [...set].sort();
 }
-module.exports = async function () {
+const run = async function () {
   const K = keys(), b = await chromium.launch(); let loads = 0;
-  for (const file of pages()) {
+  for (const file of pages().filter(f => !require('./lib').arg('page', null) || f.includes(require('./lib').arg('page', null)))) {
     const p = await open(b, [1366, 768], { sub: true }); const name = file.replace('.html', '');
     await p.goto(url(file)); await p.waitForTimeout(150);
     const attempt = async (map, label) => {
@@ -18,7 +18,7 @@ module.exports = async function () {
       await p.reload({ waitUntil: 'domcontentloaded' }).catch(() => {}); await p.waitForTimeout(220);
       for (const q of ['[data-a=start]', '[data-a=go]', '[data-a=brief-go]', '[data-a=ui-setup]', '.btn.go', '.start']) { const e = await p.$(q).catch(() => null); if (e && await e.isVisible().catch(() => false)) { await e.click({ timeout: 500, noWaitAfter: true }).catch(() => {}); await p.waitForTimeout(120); } }
       const t = await p.evaluate(() => (document.body.innerText || '')).catch(() => '');
-      const m = t.match(/undefined|NaN|\[object Object\]|\bnull\b/); if (m) err('fuzz', `${name} / ${label}`, 'نص خاطئ على الشاشة: ' + m[0]);
+      const m = t.match(/.{0,25}(?:undefined|NaN|\[object Object\]|\bnull\b).{0,25}/); if (m) err('fuzz', `${name} / ${label}`, 'نص خاطئ على الشاشة: «' + m[0].replace(/\n/g, ' ') + '»');
       if (t.trim().length < 5 && !/hurouf-lab|encyclopedia/.test(name)) err('fuzz', `${name} / ${label}`, 'الصفحة صارت فاضية');
       p.errs.slice(0, 2).forEach(e => err('fuzz', `${name} / ${label}`, e));
       await p.evaluate(() => { const sub = localStorage.getItem('majlis_sub_v1'); localStorage.clear(); if (sub) localStorage.setItem('majlis_sub_v1', sub); });
@@ -31,3 +31,4 @@ module.exports = async function () {
   }
   await b.close(); return { keys: K.length, loads };
 };
+module.exports = run; module.exports.keys = keys;
