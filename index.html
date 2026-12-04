@@ -410,6 +410,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   <form id="dvform" autocomplete="off"><input id="dvcode" type="password" inputmode="numeric" maxlength="12" placeholder="الرمز" aria-label="رمز المطورين"><button type="submit" class="done">فتح</button></form>
   <p class="dv-err" id="dverr" role="alert" hidden>الرمز غير صحيح</p>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
+    <li><b>نسخة 0.75:</b> 🏆 جولة العائلة صارت تشمل كل ألعاب الشاشة (زادت كود نيمز وتحدي الصور ووش الصح؟ وبرا السالفة)، والمقفلة بالاشتراك تظهر للمشترك بس. الألعاب اللي ما تحسب الفايز تلقائياً تختارون فايزها بأنفسكم.</li>
     <li><b>نسخة 0.74:</b> 🕵️ كود نيمز (خيار «ضغطة قبل التأكيد»): الضغطة الأولى تعلّم الكلمة وتقدر تعلّم أكثر من كلمة، والضغطة الثانية على أي كلمة معلَّمة تكشفها.</li>
     <li><b>نسخة 0.73:</b> 🕵️ كود نيمز: خيار «ضغطة قبل التأكيد» في الإعدادات (اختياري): ضغطة تحدّد البطاقة وضغطة ثانية تكشفها. الافتراضي ضغطة وحدة تكشف اللون.</li>
     <li><b>نسخة 0.72:</b> 🕵️ كود نيمز: شلنا «المجالات» من الإعدادات (الكلمات من كل المجالات دايماً)، وزر «→ رجوع» ظاهر أثناء اللعب (يحفظ الجولة ويرجّع للقائمة بعد تأكيد).</li>
@@ -781,8 +782,8 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   function famSet(f) { try { if (f) localStorage.setItem(FAM_KEY, JSON.stringify(f)); else localStorage.removeItem(FAM_KEY); } catch (e) {} paintFamBar(); }
   function honorGet() { try { var h = JSON.parse(localStorage.getItem(HONOR_KEY) || "[]"); return Array.isArray(h) ? h.filter(function (x) { return x && typeof x.winner === "string"; }).map(function (x) { x.gname = typeof x.gname === "string" && x.gname ? x.gname : (typeof x.game === "string" ? x.game : "لعبة"); x.winner = x.winner.slice(0, 60); if (!Array.isArray(x.rows)) x.rows = []; x.rows = x.rows.filter(function (r) { return r && typeof r.n === "string"; }).map(function (r) { r.n = r.n.slice(0, 24); return r; }); return x; }) : []; } catch (e) { return []; } }
   function honorAdd(rec) { var h = []; try { h = JSON.parse(localStorage.getItem(HONOR_KEY) || "[]"); if (!Array.isArray(h)) h = []; } catch (e) { h = []; } h.push(rec); try { localStorage.setItem(HONOR_KEY, JSON.stringify(h.slice(-400))); } catch (e) {} } // نفس سقف MAJLIS_HONOR (400) ومن غير ما نفلتر السجلات
-  var FAM_SKIP = ["bara.html", "wsh.html", "suwar.html", "codenames.html"]; // ألعاب فردية: ما تنفع لجولة فرق
-  function gameList() { return [].filter.call(document.querySelectorAll("a.game:not(.locked)"), function (a) { return FAM_SKIP.indexOf(a.getAttribute("href")) < 0; }).map(function (a) { return { href: a.getAttribute("href"), name: a.querySelector("h2").textContent.trim() }; }); }
+  /* كل ألعاب الشاشة تدخل الجولة؛ المقفل بالاشتراك (.locked) يطلع للمشترك فقط. اللي ما تقرا نتيجتها تلقائياً يختارون فايزها يدوياً */
+  function gameList() { return [].slice.call(document.querySelectorAll("a.game:not(.locked)")).map(function (a) { return { href: a.getAttribute("href"), name: a.querySelector("h2").textContent.trim() }; }); }
   function gameName(href) { var a = document.querySelector('a.game[href="' + href + '"]'); return a ? a.querySelector("h2").textContent.trim() : href; }
   function openDlg(d) { d.hidden = false; syncInert(); setTimeout(function () { var b = d.querySelector("input, .f-go, button"); if (b) b.focus(); }, 30); }
   function closeDlg(d) { d.hidden = true; syncInert(); }
