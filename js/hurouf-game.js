@@ -178,7 +178,7 @@
     /* ---------- الوقت ---------- */
     function tick(dt) {
       if (st.paused) return;
-      if (st.phase === "ready") { st.readyLeft -= dt; if (st.readyLeft <= 0) { st.phase = "open"; st.openLeft = OPEN_MS; if (st.cur) st.cur.openAt = now(); say("open"); changed(); } }
+      if (st.phase === "ready") { st.readyLeft -= dt; if (st.readyLeft <= 0 && S.qmode === "turns" && st.cur && !st.cur.tiebreak) { st.cur.openAt = now(); st.cur.buzz = { team: st.turn, pid: null, name: "", t: now(), rival: true, assigned: true }; st.cur.note = "سؤال هذا الفريق"; st.phase = "answering"; st.timeLeft = answerSecs() * 1000; say("open"); changed(); } else if (st.readyLeft <= 0) { st.phase = "open"; st.openLeft = OPEN_MS; if (st.cur) st.cur.openAt = now(); say("open"); changed(); } }
       else if (st.phase === "open") { st.openLeft -= dt; if (st.openLeft <= 0) giveUp("nobody"); else hooks.emitTime && hooks.emitTime(); }
       else if (st.phase === "answering") {
         st.timeLeft -= dt;

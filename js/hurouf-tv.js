@@ -19,7 +19,7 @@
   var CATS = D.cats;
   var DEF = {
     teams: [{ name: "الأزرق", color: "#3B82F6", players: 2 }, { name: "البرتقالي", color: "#F97316", players: 2 }],
-    n: 5, target: 2, level: "mixed", cats: [], time: 10, final7: true, sound: true, mode: "device", judge: "auto"
+    n: 5, target: 2, level: "mixed", cats: [], time: 10, final7: true, sound: true, mode: "device", judge: "auto", qmode: "fast"
   };
   var settings = Object.assign({}, DEF, Store.get(K.settings, {}) || {});
   (function () { var P = window.MAJLIS_PREFS && MAJLIS_PREFS(); if (!P) return; var pick = function (k, m) { return m[P[k]]; }; if (P.teams && settings.teams) { settings.teams = settings.teams.map(function (t, i) { return i < 2 ? Object.assign({}, t, { name: P.teams[i] }) : t; }); } settings.level = pick("level", { easy: "medium", mix: "mixed", hard: "hard" }); settings.target = pick("length", { short: 1, normal: 2, long: 3 }); settings.time = pick("time", { fast: 7, normal: 10, slow: 15 }); })(); // إعدادات المجلس
@@ -37,7 +37,7 @@
     if ([5, 10, 15, 20].indexOf(+settings.time) < 0) settings.time = 10; settings.time = +settings.time;
     if (!Array.isArray(settings.cats)) settings.cats = []; settings.cats = settings.cats.filter(function (c) { return CATS[c]; });
     var gm = null; try { gm = localStorage.getItem("majlis_mode"); } catch (e) {} if (gm) settings.mode = gm;
-    settings.mode = settings.mode === "phones" ? "phones" : "device"; settings.judge = settings.judge === "host" ? "host" : "auto";
+    settings.qmode = settings.qmode === "turns" ? "turns" : "fast"; settings.mode = settings.mode === "phones" ? "phones" : "device"; settings.judge = settings.judge === "host" ? "host" : "auto";
     settings.final7 = settings.final7 !== false; settings.sound = settings.sound !== false;
   })();
   function saveSettings() { Store.set(K.settings, settings); }
@@ -51,7 +51,7 @@
   function saveUsed() { if (M) Store.set(K.used, Object.keys(M.used)); }
 
   /* ---------- المباراة ---------- */
-  function ctxSettings() { return { n: settings.n, time: settings.time, level: settings.level, cats: settings.cats, target: settings.target, final7: settings.final7 }; }
+  function ctxSettings() { return { n: settings.n, time: settings.time, level: settings.level, cats: settings.cats, target: settings.target, final7: settings.final7, qmode: settings.qmode }; }
   function hooks() {
     return {
       sfx: function (name) { A.play(name, M && M.state.cur && M.state.cur.buzz ? M.state.cur.buzz.team : 0); if (name === "win" || name === "champion") celebrate(); },
@@ -187,7 +187,7 @@
   function toggle(a, on, title, note) { return '<button class="toggle" data-a="' + a + '" aria-pressed="' + on + '"><i>' + (on ? "✓" : "") + "</i><span><b>" + title + "</b><small>" + note + "</small></span></button>"; }
   function summaryText() {
     var s = settings, lv = { medium: "متوسط", hard: "صعب", mixed: "مختلط" }[s.level];
-    return esc(s.teams[0].name) + " ضد " + esc(s.teams[1].name) + " · لوحة " + s.n + "×" + s.n + " · الفوز بـ " + s.target + " " + (s.target === 1 ? "جولة" : "جولات") + " · أسئلة " + lv + " · " + s.time + " ثانية · " + (s.mode === "phones" ? "بالجوالات" : "جهاز واحد") + (s.cats.length ? " · " + s.cats.length + " تصنيفات" : " · كل التصنيفات");
+    return esc(s.teams[0].name) + " ضد " + esc(s.teams[1].name) + " · لوحة " + s.n + "×" + s.n + " · الفوز بـ " + s.target + " " + (s.target === 1 ? "جولة" : "جولات") + " · أسئلة " + lv + " · " + (s.qmode === "turns" ? "سؤال لكل فريق" : "الأسرع") + " · " + s.time + " ثانية · " + (s.mode === "phones" ? "بالجوالات" : "جهاز واحد") + (s.cats.length ? " · " + s.cats.length + " تصنيفات" : " · كل التصنيفات");
   }
   function vSetup() {
     var s = settings, teams = s.teams.map(function (t, i) {
@@ -201,7 +201,7 @@
       '<div class="col"><div class="panel field"><span class="sec-t">اللوحة والقواعد</span><span class="lbl">وضع اللعب</span><div class="chips"><button class="chip" aria-pressed="true">👥 فريقان</button><a class="chip" style="text-decoration:none;color:inherit" href="hurouf-lab.html?mode=tri">⬡ ثلاث جهات (٣ فرق)</a><a class="chip" style="text-decoration:none;color:inherit" href="hurouf-lab.html?mode=colony">🧫 مستعمرات (٣–٦ فرق)</a></div><span class="lbl">حجم اللوحة</span>' + chips([[4, "4×4"], [5, "5×5"], [6, "6×6"]], s.n, "n") +
       '<span class="lbl">الفوز بالمباراة بـ</span>' + chips([[1, "جولة واحدة"], [2, "جولتين"], [3, "3 جولات"]], s.target, "target") +
       '<span class="lbl">مستوى الأسئلة</span>' + chips([["medium", "متوسط"], ["hard", "صعب"], ["mixed", "مختلط"]], s.level, "level") +
-      '<span class="lbl">وقت الإجابة</span>' + chips([[5, "5 ث"], [10, "10 ث"], [15, "15 ث"], [20, "20 ث"]], s.time, "time") + "</div></div>" +
+      '<span class="lbl">نظام الأسئلة</span>' + chips([["fast", "⚡ الأسرع يجاوب (جرس)"], ["turns", "🔁 لكل فريق سؤال (بالدور)"]], s.qmode, "qmode") + '<span class="lbl">وقت الإجابة</span>' + chips([[5, "5 ث"], [10, "10 ث"], [15, "15 ث"], [20, "20 ث"]], s.time, "time") + "</div></div>" +
       '<div class="col"><div class="panel field"><span class="sec-t">الطريقة والتصنيفات</span><span class="lbl">طريقة اللعب</span>' + chips([["device", "🖥️ جهاز واحد (أزرار الشاشة)"], ["phones", "📱 بجوالات اللاعبين"]], s.mode, "mode") +
       '<span class="lbl">التحكيم</span>' + chips([["auto", "تلقائي — الإجابة مخفية، الحكم يطّلع مطولاً"], ["host", "🎤 مقدم من جواله"]], s.judge, "judge") +
       '<span class="lbl">التصنيفات</span><div class="chips">' + cats + "</div>" +
@@ -386,6 +386,7 @@
       case "n": settings.n = +el.getAttribute("data-v"); saveSettings(); render(); break;
       case "target": settings.target = +el.getAttribute("data-v"); saveSettings(); render(); break;
       case "level": settings.level = el.getAttribute("data-v"); saveSettings(); render(); break;
+      case "qmode": settings.qmode = el.getAttribute("data-v") === "turns" ? "turns" : "fast"; saveSettings(); render(); break;
       case "time": settings.time = +el.getAttribute("data-v"); saveSettings(); render(); break;
       case "cat-all": settings.cats = []; saveSettings(); render(); break;
       case "cat": var v = el.getAttribute("data-v"), i = settings.cats.indexOf(v); if (i >= 0) settings.cats.splice(i, 1); else settings.cats.push(v); if (settings.cats.length === Object.keys(CATS).length) settings.cats = []; saveSettings(); render(); break;
