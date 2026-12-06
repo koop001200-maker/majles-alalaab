@@ -320,3 +320,21 @@ a.btn { text-decoration: none; }
 /* لما تطلع الخيارات: الدائرة أصغر وسطر «اسأل…» يختفي، عشان الخيارات تبان كاملة */
 .g-kh .ring:has(~ .hint-box .hint-opts) { width: clamp(80px, 15vh, 150px); }
 .g-kh .ring:has(~ .hint-box .hint-opts) ~ .feedback:not(.bad):not(.good) { display: none; }
+
+/* المسرح: لو المحتوى أطول من المساحة (التلميح بالخيارات الست، جوال أفقي) ما ينقص من فوق وتحت — ينزل بالتمرير ويبقى بالنص لو يكفي */
+.stage { justify-content: flex-start; overflow-y: auto; }
+.stage > :first-child { margin-top: auto; }
+.stage > :last-child { margin-bottom: auto; }
+/* مع الخيارات الست: اسم المخمّن والدائرة أصغر عشان الخيارات والوقت يبانون كاملين */
+.g-kh .stage:has(.hint-opts) .who { font-size: clamp(18px, 3.4vh, 40px) !important; }
+.g-kh .stage:has(.hint-opts) .ring span { font-size: clamp(26px, 6vh, 64px); }
+@media (max-height: 560px) {
+  .g-kh .stage:has(.hint-opts) { gap: 4px; padding-block: 6px; }
+  .g-kh .stage:has(.hint-opts) .who, .g-kh .stage:has(.hint-opts) .hint-row, .g-kh .stage:has(.hint-opts) .guess-list { display: none; }
+  .g-kh .stage:has(.hint-opts) .ring { width: 64px; }
+  .g-kh .stage:has(.hint-opts) .hearts { font-size: 16px; }
+  .g-kh .hint-opts .chip { min-height: 38px; padding-block: .1em; }
+}
+@media (max-width: 520px) {
+  .g-kh .stage:has(.hint-opts) .hint-row { font-size: .85em; }
+}

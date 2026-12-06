@@ -35,7 +35,10 @@
     send("hello");
     /* بطولة المجلس: لما تخلص اللعبة وتظهر النتيجة، نرجع تلقائياً لجدول البطولة بعد ثوانٍ */
     (function () {
-      var done = false;
+      var done = false, SKIP = /^majlis|_used|_bank|_settings|_custom|_img/, snap = {};
+      // صورة من التخزين لحظة فتح اللعبة: النتيجة نقراها بس من الحفظ اللي تغيّر خلال هذي اللعبة
+      // (كل ألعاب البطولة بنفس الأسماء، فحفظ لعبة سابقة كان ينقرا بدل نتيجة اللعبة الحالية)
+      try { for (var si = 0; si < localStorage.length; si++) { var sk = localStorage.key(si); if (!SKIP.test(sk)) snap[sk] = localStorage.getItem(sk); } } catch (e) {}
       function over() {
         var pg = location.pathname.split("/").pop();
         var st = function (k) { try { return JSON.parse(localStorage.getItem(k) || "null") || {}; } catch (e) { return {}; } };
@@ -76,11 +79,14 @@
           }
           Object.keys(o).forEach(function (k) { walk(o[k], d + 1); });
         }
-        for (var i = 0; i < localStorage.length && !best; i++) { var k = localStorage.key(i); if (/^majlis|_used|_bank|_settings|_custom|_img/.test(k)) continue; try { walk(JSON.parse(localStorage.getItem(k)), 0); } catch (e) {} }
+        for (var i = 0; i < localStorage.length && !best; i++) { var k = localStorage.key(i), v; if (SKIP.test(k)) continue; v = localStorage.getItem(k); if (snap[k] === v) continue; try { walk(JSON.parse(v), 0); } catch (e) {} }
         if (!best) return null;
         return best.map(function (x) { return { n: x.name.trim(), s: x.score }; }); // الترتيب الكامل (المجلس يرتّب المراكز منه)
       }
-      setInterval(function () { if (!done && window.MAJLIS_FAM_TEAMS && MAJLIS_FAM_TEAMS() && over()) { var w = null; try { w = winners(); } catch (e) {} if (w) send({ famscores: w }); back(); } }, 1000);
+      // نهاية لعبة سابقة محفوظة (بطولة جديدة بنفس الألعاب) ما تنحسب: لازم شي يتغيّر في الحفظ خلال هذي الجلسة
+      var moved = false;
+      function touched() { if (moved) return true; try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (!SKIP.test(k) && localStorage.getItem(k) !== snap[k]) return (moved = true); } } catch (e) {} return false; }
+      setInterval(function () { if (!done && window.MAJLIS_FAM_TEAMS && MAJLIS_FAM_TEAMS() && touched() && over()) { var w = null; try { w = winners(); } catch (e) {} if (w) send({ famscores: w }); back(); } }, 1000);
     })();
     // links to the hub close the frame instead of loading the hub inside it
     document.addEventListener("click", function (e) {

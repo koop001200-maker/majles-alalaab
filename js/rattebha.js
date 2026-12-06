@@ -513,7 +513,7 @@
 
   function summary() {
     var n = teamCount();
-    return (settings.format === "pvp" ? "لاعب ضد لاعب" : n === 2 ? "فريقان" : n + " فرق") + " · " + settings.perTeam + " أدوار لكل فريق · مستوى " + lvlName(settings.level) + " · " + (settings.timer ? settings.timer + " ثانية" : "بدون مؤقت") + " · " + (settings.host === "host" ? "مع مضيف" : "تلقائي");
+    return (settings.format === "pvp" ? "لاعب ضد لاعب" : n === 2 ? "فريقان" : n + " فرق") + " · " + (settings.perTeam === 1 ? "دور واحد" : settings.perTeam === 2 ? "دوران" : settings.perTeam + " أدوار") + " لكل فريق · مستوى " + lvlName(settings.level) + " · " + (settings.timer ? settings.timer + " ثانية" : "بدون مؤقت") + " · " + (settings.host === "host" ? "مع مضيف" : "تلقائي");
   }
 
   function vHome() {
@@ -777,14 +777,19 @@
     if (view !== "game" || !game) return;
     var ph = game.phase;
     if (ph === "pick") {
+      // زر مركّز بالشريط العلوي (± النقاط، الموسيقى، إنهاء…): Enter والأسهم له هو — كان Enter عليه يفتح رقم من اللوحة
+      var onTile = e.target.closest && e.target.closest("[data-tile]");
+      if (!onTile && e.target.tagName === "BUTTON") return;
+      if (onTile) focusTile = +onTile.dataset.tile; // وصلوا لرقم بـTab: Enter يفتح نفس الرقم المركّز عليه
       var n = game.tiles.length, cols = Math.min(n, Math.max(3, Math.ceil(Math.sqrt(n * 1.9)))), d = 0;
       if (k === "ArrowLeft") d = 1; else if (k === "ArrowRight") d = -1; else if (k === "ArrowDown") d = cols; else if (k === "ArrowUp") d = -cols;
-      if (d) { e.preventDefault(); var nx = focusTile + d; if (nx >= 0 && nx < n) { focusTile = nx; var t = document.getElementById("tile-" + nx); if (t) t.focus(); SFX.tick(); } return; }
+      // نتخطى الأرقام المفتوحة؛ وعند طرف اللوحة نخلي السهم لتنقّل الريموت العام عشان يوصل لأزرار فوق
+      if (d) { var nx = focusTile + d; while (nx >= 0 && nx < n && game.tiles[nx].opened) nx += d; if (nx >= 0 && nx < n) { e.preventDefault(); focusTile = nx; var t = document.getElementById("tile-" + nx); if (t) t.focus(); SFX.tick(); } return; }
       if (k === "Enter" || k === " ") { e.preventDefault(); if (!game.tiles[focusTile].opened) { SFX.pick(); openTile(focusTile); } }
       return;
     }
     if (ph === "play") {
-      var c = game.cur; if (c.paused) { if (k === "Enter" || k === " ") { e.preventDefault(); ui("pause"); } return; }
+      var c = game.cur; if (c.paused) { if ((k === "Enter" || k === " ") && e.target.tagName !== "BUTTON") { e.preventDefault(); ui("pause"); } return; }
       if (e.target.id === "submit-btn" || (e.target.tagName === "BUTTON" && !e.target.closest(".card"))) return;
       if (k === "ArrowUp" || k === "ArrowDown") {
         e.preventDefault(); var dir = k === "ArrowUp" ? -1 : 1;

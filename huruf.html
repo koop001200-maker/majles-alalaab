@@ -321,6 +321,33 @@ textarea{width:100%;min-height:90px;resize:vertical}
 .howto-v .howto h3{margin:.6em 0 .2em}
 @media (max-width:600px){.c-top .sub,[data-col="words"] .note,[data-col="words"] details{display:none}.c-top{gap:6px}[data-col="words"] .row{flex-wrap:nowrap}[data-col="words"] .row .btn{flex:1;padding-inline:.5em}#c-words{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start}#c-words .word{flex:0 0 auto}#c-words .word select,#in-level,#c-open-display,#c-status{display:none}#f-word{display:flex;gap:8px}#f-word input{flex:1;min-width:0}}
 @media (max-width:600px){.home .btn.big,.home .btn.huge{width:100%}.home .row{width:100%}}
+/* كلمة الحسم: غير المتعادلين باهتين وما ينضغطون */
+.board li.out{opacity:.4}
+/* «الجولة التالية بعد» خلفيتها بيضاء: نثبت لون النص (بالداكن كان رمادي فاتح على أبيض) */
+.next-in{color:#111827}
+/* لو المحتوى أطول من المسرح (جوال أفقي): يبدأ من فوق وينسحب بدل ما يطلع فوق العنوان وتحت الأزرار */
+.stage{justify-content:safe center;overflow-y:auto;overflow-x:hidden}
+@media (max-height:520px) and (min-width:600px){
+  .d-body.full .board{display:none!important}
+  .stage{gap:6px}
+  .stage .big-msg{font-size:clamp(1.6rem,9vmin,2.4rem)}
+  .stage .winner-name{font-size:clamp(2rem,12vmin,3rem)}
+  .stage .answer-word{font-size:clamp(2rem,12vmin,3.4rem)}
+  .tag-row .next-in,.round-tag{font-size:1rem}
+}
+/* جوال طولي: زر «للمقدّم» كان فوق شرائح «٦ حروف · صعب» */
+@media (max-width:900px) and (min-height:521px){
+  .peek-btn{position:static;flex:none}
+  .board.has-players .d-add{display:none}
+  /* ٦ متسابقين: كان يبان اثنين بس من لوحة الترتيب */
+  .board{gap:6px}
+  #d-board{gap:5px}
+  .board .pick{padding-block:.1em;line-height:1.25}
+  .board li .sc{font-size:1.15em}
+  .d-foot{gap:6px}
+  .d-foot .btn{padding-inline:.75em}
+}
+@media (max-width:900px) and (min-height:761px){.d-body .board{max-height:36vh}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Changa:wght@500;600;700;800&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Changa:wght@500;600;700;800&display=swap"></noscript>
 <link rel="stylesheet" href="css/majlis-theme.css">
@@ -648,6 +675,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
   ['pointerup', 'pointercancel', 'contextmenu'].forEach((ev) => document.addEventListener(ev, peekOff, true));
   window.addEventListener('blur', peekOff);
   const ptsWord = (n) => n === 2 ? 'نقطتان' : n >= 3 && n <= 10 ? 'نقاط' : 'نقطة';
+  const rWord = (n) => n === 2 ? 'جولتين' : n >= 3 && n <= 10 ? n + ' جولات' : n + ' جولة'; // «٣ جولة» ← «٣ جولات»
   function remainingNow(g) { if (!g.timed) return 0; if (g.status === 'playing') return Math.max(0, Math.min(g.endsAt - Date.now(), g.remaining)); return g.remaining; }
   const CD_MS = window.__HF_CD === 0 ? 0 : 3000; // العدّ التنازلي قبل كل كلمة (الصفر للاختبارات)
   const cdNow = (g) => (g.status === 'playing' && g.cd && Date.now() < g.cd ? Math.ceil((g.cd - Date.now()) / 1000) : 0);
@@ -837,7 +865,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
   let stageKey = '', fxKey = '', firstPaint = true;
   function renderDisplay() {
     const g = G(), R = g.maxRounds || +S.settings.rounds || 0;
-    $('#d-round').innerHTML = g.round ? `الجولة <b>${g.round}</b>${R ? ` <small>من ${R}</small>` : ''}` : 'استعدّوا';
+    $('#d-round').innerHTML = g.tb ? '⚔️ <b>كلمة الحسم</b>' : g.round ? `الجولة <b>${R ? Math.min(g.round, R) : g.round}</b>${R ? ` <small>من ${R}</small>` : ''}` : 'استعدّوا'; // كلمة الحسم ما تطلع «الجولة ٦ من ٥»
     $('#d-body').classList.toggle('full', g.status === 'finished');
     $('#d-next').hidden = !(g.status === 'idle' || (INTER.includes(g.status) && !g.nextAt && !g.hold)); // الجولة التالية تلقائية، الزر فقط قبل البدء أو لو توقفت التلقائية
     $('#d-next').textContent = g.status === 'idle' ? 'بدء المسابقة' : 'الجولة التالية';
@@ -854,7 +882,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
 
     const board = ranked(), top = board.length && board[0].score > 0 ? board[0].score : -1;
     $('#d-board').innerHTML = board.length
-      ? board.map((p, k) => (k && p.score !== board[k - 1].score ? '<li class="tie-sep" aria-hidden="true"></li>' : '') + `<li class="${p.score === top ? 'lead' : ''}${g.status === 'won' && p.id === g.winnerId ? ' just' : ''}"><button type="button" class="pick" data-award="${p.id}" ${armed ? `aria-label="تسجيل ${esc(p.name)} فائزًا"` : 'disabled'}><span class="rk">${p.rank}</span><span class="nm">${esc(p.name)}</span><span class="sc">${p.score}</span></button></li>`).join('')
+      ? board.map((p, k) => (k && p.score !== board[k - 1].score ? '<li class="tie-sep" aria-hidden="true"></li>' : '') + `<li class="${p.score === top ? 'lead' : ''}${g.status === 'won' && p.id === g.winnerId ? ' just' : ''}${g.tb && !g.tb.includes(p.id) ? ' out' : ''}"><button type="button" class="pick" data-award="${p.id}" ${armed && !(g.tb && !g.tb.includes(p.id)) ? `aria-label="تسجيل ${esc(p.name)} فائزًا"` : 'disabled'}><span class="rk">${p.rank}</span><span class="nm">${esc(p.name)}</span><span class="sc">${p.score}</span></button></li>`).join('')
       : '<li class="empty" style="background:none">لم يُضف متسابقون بعد</li>';
 
     const win = player(g.winnerId);
@@ -894,7 +922,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
           const lg = g.log || [], by = (id) => (S.players.find((x) => x.id === id) || {}).name;
           const st2 = S.players.map((p) => { const l = lg.filter((e) => e.id === p.id); let run = 0, best = 0; lg.forEach((e) => { if (e.id === p.id) { run++; best = Math.max(best, run); } else run = 0; }); return { name: p.name, fast: l.reduce((m, e) => (e.ms > 0 && (m === null || e.ms < m) ? e.ms : m), null), best, n: l.length }; });
           const f = H.top(st2, (x) => x.name, (x) => x.fast, null, true), b = H.top(st2, (x) => x.name, (x) => x.best, 1), c = H.top(st2, (x) => x.name, (x) => x.n, 0);
-          const aw = [f && { icon: '⚡', title: 'أسرع كلمة', who: f.who, note: (f.v / 1000).toFixed(1) + ' ث' }, b && { icon: '🔥', title: 'سلسلة فوز', who: b.who, note: b.v + ' جولات ورا بعض' }, c && { icon: '⭐', title: 'أكثر جولات', who: c.who, note: c.v + ' جولة' }].filter(Boolean);
+          const aw = [f && { icon: '⚡', title: 'أسرع كلمة', who: f.who, note: (f.v / 1000).toFixed(1) + ' ث' }, b && { icon: '🔥', title: 'سلسلة فوز', who: b.who, note: rWord(b.v) + ' ورا بعض' }, c && { icon: '⭐', title: 'أكثر جولات', who: c.who, note: rWord(c.v) }].filter(Boolean);
           if (!g.trial) H.record({ game: 'hf', uid: g.uid ? 'hf' + g.uid : undefined, winner: TR && TR.win ? (S.players.find((x) => x.id === TR.win) || {}).name : null, standings: S.players.map((p) => ({ name: p.name, score: p.score })), awards: aw });
           awardsHtml = H.awardsHTML(aw, !!g.trial);
         }
@@ -906,7 +934,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
             <span class="pts">${champs[0].score} ${ptsWord(champs[0].score)}</span></div>` : '<p class="big-msg">لم يسجّل أحد نقاطًا</p>'}
           <ol class="rank">${board.map((p, k) => (k && p.score !== board[k - 1].score ? '<li class="tie-sep" aria-hidden="true"></li>' : '') + `<li class="${p.rank === 1 && p.score > 0 ? 'first' : ''} rise"><span class="rk">${p.rank}</span><span class="nm">${esc(p.name)}</span><span class="sc">${p.score}</span></li>`).join('')}</ol>
           ${pend ? '' : tieHtml + awardsHtml}
-          <button class="btn primary" type="button" data-act="start" style="font-size:clamp(1rem,2.4vmin,1.5rem)">إعادة المسابقة من البداية</button>
+          ${pend ? '' : '<button class="btn primary" type="button" data-act="start" style="font-size:clamp(1rem,2.4vmin,1.5rem)">إعادة المسابقة من البداية</button>'}
         </div>`;
       }
     }
@@ -928,7 +956,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
   function renderControl() {
     const g = G(), st = g.status, R = +S.settings.rounds || 0;
     const sEl = $('#c-status'); sEl.textContent = STATUS_TXT[st]; sEl.className = 'status ' + st;
-    $('#c-round').textContent = g.round;
+    $('#c-round').textContent = g.tb ? 'حسم' : R ? Math.min(g.round, R) : g.round;
     $('#c-round-of').textContent = R ? 'من ' + R : '';
     $('#c-word').textContent = inRound(st) ? g.word : st === 'finished' ? 'انتهت' : '—';
     $('#c-scr').textContent = inRound(st) ? 'على الشاشة: ' + g.tiles.join(' ').replace(/   /g, '  ·  ') + ' · قيمتها ' + (g.pts || 1) + ' ' + ptsWord(g.pts || 1) : '';
@@ -947,7 +975,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
       : st === 'timeout' ? '<div class="banner warn"><span>انتهى الوقت. إن سبق أحدهم قبل انتهائه سجّله، وإلا انتقل للجولة التالية بلا نقاط.</span></div>'
       : !inRound(st) ? '<p class="note">تظهر الأزرار مفعّلة عند بدء جولة.</p>' : '';
     $('#c-who').innerHTML = S.players.length
-      ? S.players.map((p, i) => `<button type="button" data-award="${p.id}" class="${p.id === g.winnerId ? 'win' : ''}" ${canAward && !g.winnerId ? '' : 'disabled'}>${esc(p.name)}<span class="s">${p.score || 0} ${ptsWord(p.score || 0)}</span></button>`).join('')
+      ? S.players.map((p, i) => `<button type="button" data-award="${p.id}" class="${p.id === g.winnerId ? 'win' : ''}" ${canAward && !g.winnerId && !(g.tb && !g.tb.includes(p.id)) ? '' : 'disabled'}>${esc(p.name)}<span class="s">${p.score || 0} ${ptsWord(p.score || 0)}</span></button>`).join('')
       : '<p class="note">أضف المتسابقين أولًا من قسم «المتسابقون».</p>';
 
     $('#c-pcount').textContent = S.players.length ? `(${S.players.length})` : '';

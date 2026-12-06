@@ -59,13 +59,13 @@
   function head() {
     if (!V || !V.me) return "";
     var t = V.teams[V.me.team] || V.teams[0];
-    return '<div class="me" style="--c:' + t.color + '"><span class="pav">' + esc(V.me.av) + "</span><b>" + esc(V.me.name) + '</b><span class="team">' + t.icon + " " + esc(t.name) + '</span><span class="pts">' + V.scores[V.me.team] + "<small>نقاط الفريق</small></span></div>";
+    return '<div class="me" style="--c:' + t.color + '"><span class="pav">' + esc(V.me.av) + "</span><b>" + esc(V.me.name) + '</b><span class="team">' + t.icon + " " + esc(t.name) + '</span><span class="pts">' + (V.fin ? V.fin.tot : V.scores)[V.me.team] + "<small>نقاط الفريق</small></span></div>";
   }
   function vPlayer() {
     if (!V || V.t !== "state") return '<section class="pjoin"><div class="msg big">⏳ بانتظار التلفزيون…</div>' + status() + "</section>";
     if (V.phase === "lobby") return head() + '<div class="pbody"><div class="msg">أنت داخل! 🎉<br><small>اختر فريقك، وانتظر المقدّم يبدأ اللعبة</small></div>' + teamBtns() + "</div>" + status();
     if (V.phase === "roundend") return head() + '<div class="pbody"><div class="msg big">🏁 انتهت الجولة ' + V.round + '</div><div class="msg">' + V.teams.map(function (t, i) { return t.icon + " " + esc(t.name) + ": <b>" + V.scores[i] + "</b> · 🏆 " + ((V.rwins || [])[i] || 0); }).join("<br>") + "</div><div class=\"msg\"><small>بانتظار المقدّم يبدأ الجولة التالية…</small></div></div>" + status();
-    if (V.phase === "final") return head() + '<div class="pbody"><div class="msg big">🏁 انتهت اللعبة</div><div class="msg">' + V.teams.map(function (t, i) { return t.icon + " " + esc(t.name) + ": <b>" + V.scores[i] + "</b>"; }).join("<br>") + "</div></div>" + status();
+    if (V.phase === "final") return head() + '<div class="pbody"><div class="msg big">🏁 انتهت اللعبة</div>' + finHtml() + "</div>" + status();
     var mt = V.me.team, T = V.teams, can = V.can && !sentBuzz, label, cls = "";
     if (V.st === "reveal") {
       var r = V.result; label = r && r.ok ? (r.team === mt ? "🎉 فريقك جاوب صح! +" + r.pts : "✔ " + esc(T[r.team].name) + " جاوب صح") : "ما أحد جاوب 🤷";
@@ -82,13 +82,18 @@
 
   /* ---------- host ---------- */
   var hostTick = null;
+  function finHtml(head) { // نفس نتيجة التلفزيون: مجموع الجولات + عدد الجولات المكسوبة، والفائز أو التعادل
+    var F = V.fin || { tot: V.scores, win: -1 }, T = V.teams;
+    return (F.win >= 0 ? '<div class="msg big">🏆 ' + esc(T[F.win].name) + "</div>" : F.tied ? '<div class="msg big">⚔️ تعادل!</div>' : "") + (F.note ? '<div class="msg"><small>' + esc(F.note) + "</small></div>" : "") +
+      (head ? "" : '<div class="msg">' + T.map(function (t, i) { return t.icon + " " + esc(t.name) + ": <b>" + F.tot[i] + "</b>" + (F.wins ? " · 🏆 " + F.wins[i] : ""); }).join("<br>") + "</div>");
+  }
   function btn(a, label, cls, v, dis) { return '<button class="btn ' + (cls || "") + '" data-c="' + a + '"' + (v != null ? ' data-v="' + v + '"' : "") + (dis ? " disabled" : "") + ">" + label + "</button>"; }
   function vHost() {
     if (!V || V.t !== "hstate") return '<section class="pjoin"><div class="msg big">⏳ جاري الاتصال بالتلفزيون…</div>' + status() + "</section>";
     var T = V.teams, sc = '<div class="sw-hs">' + [0, 1].map(function (i) { return '<div class="hc" style="--c:' + T[i].color + '"><b>' + T[i].icon + " " + esc(T[i].name) + "</b><em>" + V.scores[i] + "</em><span>" + [-50, -10, 10, 50].map(function (d) { return '<button class="btn sm" data-c="adj" data-v="' + i + ":" + d + '">' + (d > 0 ? "+" : "") + d + "</button>"; }).join("") + "</span></div>"; }).join("") + "</div>";
     if (V.phase === "lobby") return '<div class="msg big">لوحة المقدّم 🎤</div><div class="msg">اللاعبون: ' + V.members.map(function (n, i) { return esc(T[i].name) + " " + n; }).join(" · ") + "</div>" + btn("start", "ابدأ اللعب ▶", "go big") + status();
     if (V.phase === "roundend") return '<div class="msg big">🏁 انتهت الجولة ' + V.round + "</div>" + sc + btn("nextround", "الجولة التالية ▶", "go big") + status();
-    if (V.phase === "final") return '<div class="msg big">🏁 انتهت اللعبة</div>' + sc + (V.scores[0] === V.scores[1] && V.scores[0] > 0 ? btn("tie-round", "⚡ لغز حسم", "go big") + btn("tie-stat", "🏅 بالإحصاء") + btn("tie-share", "🤝 نخليها تعادل") : "") + btn("again", "🔁 لعبة جديدة", "big") + status();
+    if (V.phase === "final") { var F = V.fin || {}; return '<div class="msg big">🏁 انتهت اللعبة</div>' + (F.wins ? finHtml() : finHtml(true) + sc) + (F.tied ? (F.canRound ? btn("tie-round", "⚡ لغز حسم", "go big") : "") + btn("tie-stat", "🏅 بالإحصاء") + btn("tie-share", "🤝 نخليها تعادل") : "") + btn("again", "🔁 لعبة جديدة", "big") + status(); }
     var pz = V.pz, st = V.st, left = Math.max(0, endsAt ? endsAt - Date.now() : V.left || 0);
     var pics = pz ? (pz.dbl ? pz.dbl.map(function (g) { return '<div class="hp">' + g.pics.map(function (p) { return p.img ? '<img src="' + esc(p.img) + '" alt="">' : "<span>" + esc(p.e) + "</span>"; }).join("") + "<small>→ " + esc(g.a) + "</small></div>"; }).join("") : '<div class="hp">' + pz.pics.map(function (p) { return (p.img ? '<img src="' + esc(p.img) + '" alt="">' : "<span>" + esc(p.e) + "</span>") + "<small>" + esc(p.d) + "</small>"; }).join("") + "</div>") : "";
     var stLabel = { think: "⏳ يفكرون", buzzed: V.buzz ? "🔔 " + esc(V.buzz.name) + " — " + esc(T[V.buzz.team].name) + " حجز" : "", steal: "🎯 دور " + (V.steal >= 0 ? esc(T[V.steal].name) : ""), reveal: "✔ انكشفت" }[st] || "";

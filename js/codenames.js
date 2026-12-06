@@ -211,15 +211,15 @@
     };
     for (i = 0; i < 25; i++) S.rev.push(0);
     sel = {}; ov = null; toast = "";
-    var humanSpy = S.cfg.sm.r === "player" || (S.cfg.sm.b === "player" && !S.cfg.ai);
     save();
     ui = "game";
-    if (!humanSpy) { beginTurn(start); return; }
+    if (!humanSpy()) { beginTurn(start); return; }
     render();
   }
   function save() { if (S) sv(KEYS.game, S); }
   function left(t) { var n = 0; for (var i = 0; i < 25; i++) if (!S.rev[i] && S.key.charAt(i) === t) n++; return n; }
   function autoTeam(t) { return S.cfg.sm[t] === "auto" || (S.cfg.ai && t === "b"); }
+  function humanSpy() { return !!S && (S.cfg.sm.r === "player" || (S.cfg.sm.b === "player" && !S.cfg.ai)); }
 
   function beginTurn(t) {
     clearLater(); aiBusy = false; sel = {}; toast = pendingToast; pendingToast = "";
@@ -466,7 +466,9 @@
     }
     if (S.phase === "guess" && S.lock) foot = '<span class="cn-toast lock" role="status">🔒 انتهى دورهم — الاختيار مقفل والدور ينتقل للفريق الثاني</span>' + foot;
     if (S.phase === "clue" && toast) foot = '<span class="cn-toast" role="status">' + esc(toast) + "</span>" + foot;
-    var tools = '<div class="cn-tools"><button class="btn sm" data-a="map" aria-label="خريطة القادة">🕵️<span class="tx"> خريطة القادة</span></button><button class="btn sm" data-a="log" aria-label="سجل التلميحات">📜<span class="tx"> سجل التلميحات</span></button><button class="btn sm" data-a="link" aria-label="شاشة القادة">📱<span class="tx"> شاشة القادة</span></button><button class="btn sm" data-a="mute" aria-label="الصوت" aria-pressed="' + st.sound + '">' + (st.sound ? "🔊" : "🔇") + '</button><button class="btn sm cn-back" data-a="quit" aria-label="رجوع">→<span class="tx"> رجوع</span></button></div>';
+    // الخريطة وشاشة القادة بس لو فيه قائد بشري: مع القائد الآلي (أو ضد الحاسب) زرّها يكشف الحل للاعبين أنفسهم
+    var spyTools = humanSpy() ? '<button class="btn sm" data-a="map" aria-label="خريطة القادة">🕵️<span class="tx"> خريطة القادة</span></button>' : "";
+    var tools = '<div class="cn-tools">' + spyTools + '<button class="btn sm" data-a="log" aria-label="سجل التلميحات">📜<span class="tx"> سجل التلميحات</span></button>' + (humanSpy() ? '<button class="btn sm" data-a="link" aria-label="شاشة القادة">📱<span class="tx"> شاشة القادة</span></button>' : "") + '<button class="btn sm" data-a="mute" aria-label="الصوت" aria-pressed="' + st.sound + '">' + (st.sound ? "🔊" : "🔇") + '</button><button class="btn sm cn-back" data-a="quit" aria-label="رجوع">→<span class="tx"> رجوع</span></button></div>';
     return '<section class="screen cn-game" data-free-scroll data-phase="' + S.phase + '">' + '<div class="cn-top">' + teamPanel("r") + midPanel() + teamPanel("b") + '</div>' +
       '<div class="cn-board' + (S.phase === "guess" && !S.lock ? " live" : "") + (S.lock ? " locked" : "") + '" role="grid" aria-label="لوحة الكلمات">' + cards + "</div>" + (over ? "" : tools) + '<div class="cn-foot">' + foot + "</div>" + vOverlay() + "</section>";
   }
@@ -545,13 +547,13 @@
   });
   function act(a, v, t) {
     switch (a) {
-      case "home": if (S && ui === "game") clearLater(); clearInterval(mapTimer); mapTimer = null; ui = "home"; ov = null; render(); break;
+      case "home": if (S && ui === "game") { clearLater(); holdTime(); } clearInterval(mapTimer); mapTimer = null; ui = "home"; ov = null; render(); break;
       case "start": ui = "setup"; render(); break;
       case "settings": ui = "settings"; render(); break;
       case "how": ui = "how"; render(); break;
       case "hist": histArm = false; ui = "hist"; render(); break;
       case "hist-clear": if (histArm) { sv(KEYS.hist, []); histArm = false; } else { histArm = true; setTimeout(function () { histArm = false; if (ui === "hist") render(); }, 4000); } render(); break;
-      case "resume": if (S && S.phase !== "over") { ui = "game"; ov = null; if (S.deadline) S.deadline = Date.now() + (S.phase === "clue" ? S.cfg.tClue : S.cfg.tGuess) * 1000; render(); resumeFlow(); } break;
+      case "resume": if (S && S.phase !== "over") { ui = "game"; ov = null; if (S.deadline) { var full = (S.phase === "clue" ? S.cfg.tClue : S.cfg.tGuess) * 1000, keep = S.pauseLeft != null ? +S.pauseLeft : S.deadline - Date.now(); S.deadline = Date.now() + Math.min(full, Math.max(10000, keep || 0)); } delete S.pauseLeft; save(); render(); resumeFlow(); } break; // الوقت يكمل من حيث وقف (ما يرجع كامل بالخروج والرجوع)
       case "n": st.n = +v; if (st.n <= 3) st.sm.r = "auto"; saveSet(); render(); break;
       case "pl-team": st.asg = fillAsg(); st.asg[+v] = st.asg[+v] === "r" ? "b" : "r"; saveSet(); render(); break;
       case "shuf": var ord = shuffle(range(st.n)); st.asg = fillAsg(); ord.forEach(function (ix, k) { st.asg[ix] = k % 2 ? "b" : "r"; }); st.spy = { r: -1, b: -1 }; saveSet(); render(); break;
@@ -568,14 +570,14 @@
       case "again": newGame(); startTick(); break;
       case "setup2": ui = "setup"; render(); break;
       case "brief-go": ov = null; beginTurn(S.start); break;
-      case "map": if (ov === "map") break; ov = "warn"; render(); break;
-      case "map-show": openMap(); break;
+      case "map": if (ov === "map" || !humanSpy()) break; ov = "warn"; render(); break;
+      case "map-show": if (humanSpy()) openMap(); break;
       case "map-hide": case "ov-close": closeOv(); break;
-      case "link": ov = "link"; render(); break;
+      case "link": if (humanSpy()) { ov = "link"; render(); } break;
       case "log": ov = "log"; render(); break;
       case "copy": copyLink(); break;
       case "quit": ov = "quit"; render(); break;
-      case "quit-yes": clearLater(); clearInterval(mapTimer); mapTimer = null; ov = null; ui = "home"; save(); render(); break;
+      case "quit-yes": clearLater(); holdTime(); clearInterval(mapTimer); mapTimer = null; ov = null; ui = "home"; save(); render(); break;
       case "mute": st.sound = !st.sound; saveSet(); render(); break;
       case "cn": clueN = +v; render(); break;
       case "end": if (S.phase === "guess" && S.made >= 1) { SFX.turn(); endTurn(); } break;
@@ -583,6 +585,7 @@
       case "spy-toggle": var m = document.getElementById("cn-spymap"), bt = document.getElementById("cn-spybtn"); if (m) { m.hidden = !m.hidden; if (bt) bt.textContent = m.hidden ? "👁 اضغط لإظهار الخريطة" : "🙈 إخفاء الخريطة"; } break;
     }
   }
+  function holdTime() { if (S && S.deadline && S.phase !== "over") { S.pauseLeft = Math.max(0, S.deadline - Date.now()); save(); } }
   function range(n) { var o = []; for (var i = 0; i < n; i++) o.push(i); return o; }
   function fillAsg() { var a = []; for (var i = 0; i < 12; i++) a[i] = st.asg[i] === "r" || st.asg[i] === "b" ? st.asg[i] : (i % 2 ? "b" : "r"); return a; }
   function setupGo() {

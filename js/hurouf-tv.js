@@ -295,6 +295,8 @@
     }
     return '<div class="dock" id="dock" style="--c:' + (buzz ? T[buzz.team].color : "#22c55e") + '">' + h + ctl + "</div>";
   }
+  /* تراجع عن نقطة الفوز بالمباراة: نشيل تسجيلها من «بطل المجلس» (وترجع تنسجل لو انحسمت من جديد) */
+  function honorDrop(uid) { try { var k = (window.MAJLIS_HONOR && MAJLIS_HONOR.KEY) || "majlis_honor", h = JSON.parse(localStorage.getItem(k) || "[]"); if (Array.isArray(h)) localStorage.setItem(k, JSON.stringify(h.filter(function (e) { return !(e && e.uid === uid); }))); } catch (e) {} }
   function matchAwards(s) {
     var H = window.MAJLIS_HONOR, T = settings.teams; if (!H) return [];
     var lg = s.mlog || [], who = function (e) { return e.name || T[e.team].name; };
@@ -406,7 +408,7 @@
       case "reveal": M && M.reveal(); break;
       case "skip": M && M.skip(); break;
       case "pause": M && M.pause(); break;
-      case "undo": if (M && M.undo()) { saveMatch(); render(); } break;
+      case "undo": if (M) { var wasWin = M.state.phase === "matchwin", mid = M.state.mid; if (M.undo()) { if (wasWin) honorDrop("hu" + mid); saveMatch(); render(); } } break;
       case "wadj": if (M && M.adjustWins(+el.getAttribute("data-t"), +el.getAttribute("data-v"))) { saveMatch(); render(); } break;
       case "ok": M && M.judge(true); break;
       case "no": M && M.judge(false); break;
@@ -433,6 +435,10 @@
   ["pointerup", "pointercancel", "contextmenu"].forEach(function (ev) { document.addEventListener(ev, function () { peekOff(); }, true); });
   document.addEventListener("pointerleave", function (e) { if (e.target.closest && e.target.closest("[data-peek]")) peekOff(); }, true);
   window.addEventListener("blur", peekOff);
+  // ريموت التلفزيون / الكيبورد: ضغط مطوّل على OK (Enter أو مسافة) فوق «اطّلع» يكشف الإجابة، والإفلات يخفيها
+  document.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.closest && e.target.closest("[data-peek]")) { e.preventDefault(); peekOn(); } }, true);
+  document.addEventListener("keyup", function (e) { if (e.key === "Enter" || e.key === " ") peekOff(); }, true);
+  document.addEventListener("focusout", function (e) { if (e.target.closest && e.target.closest("[data-peek]")) peekOff(); }, true);
   document.addEventListener("input", function (e) { var t = e.target; if (t.hasAttribute && t.hasAttribute("data-name")) { settings.teams[+t.getAttribute("data-name")].name = t.value.slice(0, 16); saveSettings(); } });
 
   // بيانات اختبار/تشخيص (لا تؤثر على اللعب)

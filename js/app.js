@@ -1044,6 +1044,8 @@
     if (modal && e.key === "Escape") { modal = null; render(); return; }
     if (modal && modal.type === "scores" && e.key === "Enter") { e.preventDefault(); handleAct("scores-save"); return; }
     if (modal || /INPUT|TEXTAREA|SELECT/.test((e.target.tagName || ""))) return;
+    // ريموت التلفزيون/الكيبورد: Enter أو مسافة على زر مركّز = يضغط الزر نفسه (✓ لفريق، +/−…) بدل الاختصار العام
+    if ((e.key === "Enter" || e.key === " ") && e.target.closest && e.target.closest("button, a[href], summary, [role=button]")) return;
     if (e.key === "f" || e.key === "F") { handleAct("fullscreen"); return; }
     if (view !== "game" || !game) return;
     if (game.status === "playing") {

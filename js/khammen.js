@@ -365,7 +365,7 @@
       case "hint":
         if (game.phase === "guess" && !c.paused && !c.pendingEnd && (c.hintFor !== c.itemId || (c.hintN || 1) < HINT_MAX)) {
           c.hintN = c.hintFor === c.itemId ? (c.hintN || 1) + 1 : 1; c.hintFor = c.itemId;
-          if (c.hintN >= 2) { c.timeLeft = Math.min(c.timeLeft, HINT_LAST_SEC); c.attempts = Math.min(c.attempts, 1); } else c.timeLeft = Math.max(1, Math.ceil(c.timeLeft * 2 / 3)); SFX.pop(); commit();
+          if (c.hintN >= 2) { c.timeLeft = Math.min(c.timeLeft, HINT_LAST_SEC); c.attempts = Math.min(c.attempts, 1); c.feedback = null; /* «باقي لك ٣ محاولات» صار غلط: باقي فرصة وحدة */ } else c.timeLeft = Math.max(1, Math.ceil(c.timeLeft * 2 / 3)); SFX.pop(); commit();
         }
         break;
       case "guess": modal = { type: "guess" }; render(); var gi = document.getElementById("guess-input"); if (gi) gi.focus(); break;

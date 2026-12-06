@@ -140,7 +140,11 @@
   function baseView() {
     return { phase: S.phase, st: S.st || "", code: S.code, paused: !!S.paused, idx: S.idx, total: S.queue.length, scores: S.scores.slice(),
       teams: S.teams.map(function (t) { return { name: t.name, color: t.color, icon: t.icon }; }), left: timeLeft(), tot: S.timer ? S.timer.total : 0,
-      buzz: S.buzz ? { name: S.buzz.name, team: S.buzz.team } : null, steal: S.st === "steal" ? S.stealTeam : -1, locked: S.locked.slice(), result: S.result || null, mode: mode(), final: isFinalRound(), round: S.round || 1, rtotal: S.rtotal || 1, rscores: S.rscores || [], rwins: S.rwins || [0, 0], cd: Math.ceil(cdLeft() / 1000) };
+      buzz: S.buzz ? { name: S.buzz.name, team: S.buzz.team } : null, steal: S.st === "steal" ? S.stealTeam : -1, locked: S.locked.slice(), result: S.result || null, mode: mode(), final: isFinalRound(), round: S.round || 1, rtotal: S.rtotal || 1, rscores: S.rscores || [], rwins: S.rwins || [0, 0], cd: Math.ceil(cdLeft() / 1000), fin: S.phase === "final" ? finView() : null };
+  }
+  function finView() { // ملخص النهاية للجوالات: نفس اللي على التلفزيون (مجموع الجولات وعدد الفوز، والتعادل)
+    var L = leaders(), multi = (S.rtotal || 1) > 1 && (S.rscores || []).length, win = S.tie && S.tie.win != null ? S.tie.win : L.length === 1 ? L[0] : -1;
+    return { tot: multi ? totals() : S.scores.slice(), wins: multi ? (S.rwins || [0, 0]).slice() : null, win: win, tied: L.length > 1 && !S.tie, canRound: (S.tbr || 0) < 3, note: S.tie ? S.tie.note : "" };
   }
   function viewFor(p) {
     var v = baseView(); v.t = "state"; v.me = { name: p.name, av: p.av, team: p.team }; v.can = canBuzzTeam(p.team);
@@ -190,7 +194,7 @@
     if (!manual && S.players.length < 2) { toast("يلزم لاعبان على الأقل — أو اختاروا «بدون جوالات»"); return; }
     var q = buildQueue(); if (!q.length) { toast(bank().length ? "ما فيه ألغاز بهالإعدادات — غيّروا الفئات أو المستوى" : "بنك الألغاز فاضي — أضيفوا ألغاز من «إدارة الألغاز»"); return; }
     ui = null; moreOpen = false;
-    S.queue = q; S.idx = 0; S.scores = [0, 0]; S.round = 1; S.rtotal = S.settings.rounds || 1; S.rbase = [0, 0]; S.rscores = []; S.rwins = [0, 0]; S.stats = freshStats(); S.log = []; S.tie = null; S.tbr = 0; S.gameUid = Date.now(); S.phase = "play"; S.paused = false;
+    S.queue = q; S.idx = 0; S.donePz = 0; S.ftb = null; S.scores = [0, 0]; S.round = 1; S.rtotal = S.settings.rounds || 1; S.rbase = [0, 0]; S.rscores = []; S.rwins = [0, 0]; S.stats = freshStats(); S.log = []; S.tie = null; S.tbr = 0; S.gameUid = Date.now(); S.phase = "play"; S.paused = false;
     S.players.forEach(function (p) { p.right = 0; });
     sfx.start(); loadPuzzle();
   }
@@ -259,7 +263,7 @@
   }
   function next() {
     S.idx++;
-    if (S.idx >= S.queue.length) { if ((S.rtotal || 1) > 1) roundEnd(); else finish(); return; }
+    if (S.idx >= S.queue.length) { if (S.ftb) finalTb(); else if ((S.rtotal || 1) > 1) roundEnd(); else finish(); return; }
     loadPuzzle();
   }
   /* نهاية جولة (مو آخر جولة): شاشة نتيجة الجولة ثم «الجولة التالية» */
@@ -275,7 +279,7 @@
   }
   function nextRound() {
     if (S.phase !== "roundend") return;
-    S.round = (S.round || 1) + 1; S.scores = [0, 0]; S.rbase = [0, 0]; S.tbr = 0; S.queue = buildQueue();
+    S.round = (S.round || 1) + 1; S.scores = [0, 0]; S.rbase = [0, 0]; S.tbr = 0; S.donePz = (S.donePz || 0) + S.queue.length; S.queue = buildQueue(); // عدد ألغاز الجولات السابقة لملخص النهاية
     if (!S.queue.length) { toast("ما بقي ألغاز كافية"); finish(); return; }
     S.idx = 0; S.phase = "play"; S.paused = false; sfx.start(); loadPuzzle();
   }
@@ -304,7 +308,13 @@
       return t[0] > 0 ? [0, 1] : [];
     }
     var top = Math.max(S.scores[0], S.scores[1]); return top > 0 ? [0, 1].filter(function (i) { return S.scores[i] === top; }) : []; }
+  function finalTb() {
+    var g0 = S.scores[0] - S.ftb[0], g1 = S.scores[1] - S.ftb[1]; S.scores = S.ftb; S.ftb = null;
+    if (g0 !== g1) { var w = g0 > g1 ? 0 : 1; S.tie = { win: w, note: "⚔️ " + S.teams[w].name + " حسمها بلغز الحسم" }; }
+    finish();
+  }
   function finish() {
+    if (S.ftb) { S.scores = S.ftb; S.ftb = null; } // «إنهاء» وسط لغز الحسم: ترجع النتيجة كما كانت
     S.phase = "final"; S.st = "end"; S.timer = null; S.paused = false; S.pz = null; S.buzz = null;
     recordHonor(); save(); render(); broadcast(); if (!(leaders().length > 1)) { sfx.win(); confetti(true); }
   }
@@ -323,6 +333,7 @@
     var fresh = bank().filter(function (p) { return !p.dbl && S.used.indexOf(p.id) < 0; }), hard = shuffle(fresh.filter(function (p) { return p.l === 4; }));
     var pz = (hard.length ? hard : shuffle(fresh))[0] || shuffle(bank().filter(function (p) { return !p.dbl; }))[0];
     if (!pz) { toast("ما فيه ألغاز للحسم"); return; }
+    if (S.phase === "final" && (S.rtotal || 1) > 1) S.ftb = S.scores.slice(); // حسم بعد نهاية مباراة الجولات: نقاط اللغز نفسه هي اللي تحسم
     S.tbr = (S.tbr || 0) + 1; S.queue.push(pz.id); S.idx = S.queue.length - 1; S.phase = "play"; S.tie = null; loadPuzzle(); toast("⚔️ لغز الحسم!");
   }
   function tieStat() {
@@ -498,7 +509,7 @@
     var title = win >= 0 ? "🏆 الفريق الفائز: " + esc(S.teams[win].name) : tied && !tie ? "⚔️ تعادل!" : tie ? "🤝 فوز مشترك" : "لا أحد سجل نقاطاً";
     var tieHtml = tied && !tie ? MAJLIS_TIE.panel({ names: L.map(function (i) { return S.teams[i].name; }), attr: "data-a", round: (S.tbr || 0) < 3, roundLabel: "لغز حسم", stat: "أكثر إجابات من أول محاولة", cls: { go: "btn go big", ghost: "btn" } }) : tie ? MAJLIS_TIE.note(tie.note) : "";
     var aw = window.MAJLIS_HONOR && !(tied && !tie) ? MAJLIS_HONOR.awardsHTML(S.awardsCache || [], false) : "";
-    return '<section class="stage final sw-final"><h2 class="stitle">' + title + "</h2>" + tieHtml + '<div class="sw-rks">' + order.map(row).join("") + '</div><p class="sw-sum">حُلّ <b>' + solved + "</b> من " + S.queue.length + " لغز · " + (S.stats.skipped ? "تجاوزتم " + S.stats.skipped + " · " : "") + "عدد ما حلّه كل فريق بالأعلى</p>" + aw +
+    return '<section class="stage final sw-final"><h2 class="stitle">' + title + "</h2>" + tieHtml + '<div class="sw-rks">' + order.map(row).join("") + '</div><p class="sw-sum">حُلّ <b>' + solved + "</b> من " + ((S.donePz || 0) + S.queue.length) + " لغز · " + (S.stats.skipped ? "تجاوزتم " + S.stats.skipped + " · " : "") + "عدد ما حلّه كل فريق بالأعلى</p>" + aw +
       '<div class="row"><button class="btn go big" data-a="again">🔁 لعبة جديدة بنفس اللاعبين</button><button class="btn" data-a="lobby">⚙️ الإعدادات واللاعبين</button></div></section>';
   }
   function goHome() { if (S.phase === "play" && !S.paused) { S.homePause = true; togglePause(); } ui = "home"; modal = null; render(); }
@@ -699,6 +710,10 @@
   function peekOff() { if (peekEl) { peekEl.remove(); peekEl = null; } }
   document.addEventListener("pointerdown", function (e) { if (e.target.closest && e.target.closest("[data-peek]")) { e.preventDefault(); peekOn(); } });
   ["pointerup", "pointercancel", "contextmenu", "blur"].forEach(function (ev) { document.addEventListener(ev, peekOff, true); });
+  // الريموت/الكيبورد: Enter أو مسافة مطوّلة على الزر = اطّلاع، وتركها يخفي
+  document.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.closest && e.target.closest("[data-peek]")) { e.preventDefault(); peekOn(); } }, true);
+  document.addEventListener("keyup", function (e) { if (e.key === "Enter" || e.key === " ") peekOff(); }, true);
+  document.addEventListener("focusout", function (e) { if (e.target.closest && e.target.closest("[data-peek]")) peekOff(); }, true);
   document.addEventListener("keydown", function (e) {
     if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
     if (e.key === "Escape" && modal) { modal = modal === "bankedit" ? "bank" : null; ed = null; render(); }

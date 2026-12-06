@@ -102,6 +102,8 @@
     render();
   }
   function clearMatch() { Store.set(K.match, null); }
+  /* تراجع بعد شاشة النهاية: نشيل تسجيل المباراة من «بطل المجلس» (ترجع تنسجل لما تنتهي من جديد) */
+  function honorDrop(uid) { try { var k = (window.MAJLIS_HONOR && MAJLIS_HONOR.KEY) || "majlis_honor", h = JSON.parse(localStorage.getItem(k) || "[]"); if (Array.isArray(h)) localStorage.setItem(k, JSON.stringify(h.filter(function (e) { return !(e && e.uid === uid); }))); } catch (e) {} }
   function doLife(kind) {
     if (!G) return; var r = G.useLife(kind); if (!r.ok) return;
     if (kind === "call") { T.running = false; T.call = true; T.callLeft = 30000; A.play("call"); }
@@ -170,7 +172,7 @@
     return '<section class="screen"><div class="head"><h2>تعليمات اللعبة</h2><button class="btn ghost" data-a="home">الصفحة الأولى</button></div><div class="scroll"><div class="panel howto">' +
       '<div><h3>الفكرة</h3><ol><li>من 2 إلى 4 فرق يتنافسون على لوحة فيها 6 فئات، وكل فئة 6 أسئلة (36 سؤالاً تنقسم بالتساوي على الفرق).</li><li>الفرق تتناوب على اختيار السؤال (الفئة + قيمته).</li><li>في كل فئة سؤالان بقيمة 200، وسؤالان 400، وسؤالان 600، وكلما زادت القيمة زاد التحدي.</li><li>اضغط «كشف الإجابة» ثم حدّد من فاز بالسؤال: الفريق الأول أو الثاني أو لا أحد.</li><li><b>السرقة:</b> صاحب الدور يجاوب أول. إذا أخطأ أو خلص وقته، الفريق الثاني يقدر يجاوب ويسرق النقاط.</li><li>تُضاف النقاط تلقائياً، ويُغلق السؤال ولا يُحتسب مرتين. الأعلى نقاطاً في النهاية يفوز.</li></ol></div>' +
       '<div><h3>وسائل المساعدة (لكل فريق اثنتان، مرة واحدة)</h3><ul><li><b>جاوب جوابين:</b> محاولتان للإجابة بدل واحدة. إذا أخطأتم الأولى اضغطوا «المحاولة الخاطئة» ويبدأ الوقت من جديد.</li><li><b>دبل النقاط:</b> تتضاعف نقاط السؤال إذا فاز به الفريق الذي فعّلها. يُفعَّل قبل كشف الإجابة.</li><li>الوسائل تخص الفريق صاحب الدور في السؤال الحالي.</li></ul></div>' +
-      '<div><h3>التحكم</h3><ul><li>بالماوس أو اللمس: اضغط على الخانة.</li><li>بلوحة المفاتيح أو الريموت: الأسهم للتنقل، Enter لاختيار السؤال.</li><li>داخل السؤال: <kbd>مسافة</kbd> كشف الإجابة · <kbd>1</kbd> <kbd>2</kbd> الفريق الأول/الثاني · <kbd>0</kbd> لا أحد · <kbd>D</kbd> دبل · <kbd>T</kbd> جوابين · <kbd>P</kbd> إيقاف · <kbd>W</kbd> المحاولة الخاطئة.</li><li>زر «📱 تحكم بالجوال» يعرض رمز QR ليتحكم أحد اللاعبين من هاتفه (اختياري).</li></ul></div>' +
+      '<div><h3>التحكم</h3><ul><li>بالماوس أو اللمس: اضغط على الخانة.</li><li>بلوحة المفاتيح أو الريموت: الأسهم للتنقل، Enter لاختيار السؤال.</li><li>داخل السؤال: <kbd>مسافة</kbd> كشف الإجابة · <kbd>1</kbd>–<kbd>4</kbd> رقم الفريق الفائز · <kbd>0</kbd> لا أحد · <kbd>D</kbd> دبل · <kbd>T</kbd> جوابين · <kbd>P</kbd> إيقاف · <kbd>W</kbd> المحاولة الخاطئة.</li><li>زر «📱 تحكم بالجوال» يعرض رمز QR ليتحكم أحد اللاعبين من هاتفه (اختياري).</li></ul></div>' +
       '<div><h3>مهم</h3><ul><li>المباراة تُحفظ تلقائياً؛ إذا حدّثت الصفحة تقدر تتابع من الرئيسية.</li><li>كل مباراة تُختار فيها أسئلة مختلفة قدر الإمكان عن المباريات السابقة.</li><li>من «إعدادات» تقدرون تضيفون أسئلة وفئات جديدة وتعدّلونها.</li></ul></div></div></div></section>';
   }
   function vSettings() {
@@ -419,7 +421,7 @@
         else { var stt = G.stats(), d = MAJLIS_TIE.decide(LL, function (t) { return SS.teams[t].name; }, [{ label: "أكثر إجابات صحيحة", get: function (t) { return stt.correct[t]; } }, { label: "أطول سلسلة", get: function (t) { return stt.streak[t] || 0; } }]);
           SS.tieRes = { win: d.winner == null ? -1 : d.winner, note: d.note }; if (d.winner != null) { A.play("win"); celebrate(); } }
         render(); } break;
-      case "undo": if (G) { G.state.tb = null; G.state.tieRes = null; } if (G && G.undo().ok) { gain = null; T.running = false; persist(); render(); broadcast(); } break;
+      case "undo": if (G) { G.state.tb = null; G.state.tieRes = null; } if (G) { var wasEnd = G.state.phase === "end", sid = G.state.startedAt; if (G.undo().ok) { if (wasEnd && sid) honorDrop("sj" + sid); gain = null; T.running = false; persist(); render(); broadcast(); } } break;
       case "padj": if (G && G.adjust(+el.getAttribute("data-t"), +v).ok) { persist(); render(); broadcast(); } break;
       case "cancel": doCancel(); break;
       case "callend": doEndCall(); break;
@@ -493,7 +495,7 @@
       var l = k.toLowerCase();
       if (l === "d") doLife("dbl"); else if (l === "t") doLife("two"); else if (l === "p") doPause(); else if (l === "w") doWrong(); else if (l === "escape") doCancel();
     } else {
-      if (k === "1") doAward(0); else if (k === "2") doAward(1); else if (k === "0") doAward(-1);
+      if (/^[1-4]$/.test(k) && +k <= S.teams.length) doAward(+k - 1); else if (k === "0") doAward(-1); // 3 و4 للفريق الثالث والرابع (الريموت)
     }
   });
   document.addEventListener("click", function () { if (settings.music) { A.unlock(); if (!A._m) { A._m = 1; A.music(true); } } }, { once: true });

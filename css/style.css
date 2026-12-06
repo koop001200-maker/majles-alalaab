@@ -356,3 +356,9 @@ textarea.json { width: 100%; min-height: 200px; font-family: ui-monospace, Conso
   .qcard { padding-block: 6px; }
   .team-card { padding-block: 3px; }
 }
+
+/* جوال أفقي صغير: ثيم السدو يحط بطاقات الفرق ٤ بالصف، فمع ٥–٦ فرق تنزل لصفين وتغطي أزرار المقدم آخر المعلومات — نخليها صف واحد */
+@media (max-height: 420px) and (max-width: 1000px) {
+  html[data-theme="sadu"] .scoreboard[data-n="5"], html[data-theme="sadu"] .scoreboard[data-n="6"] { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+  html[data-theme="sadu"] .scoreboard[data-n="5"] .team-card .name, html[data-theme="sadu"] .scoreboard[data-n="6"] .team-card .name { font-size: 11px; }
+}
