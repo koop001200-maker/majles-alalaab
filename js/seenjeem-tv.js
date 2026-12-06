@@ -28,7 +28,7 @@
   var DEF = { names: TNAMES.slice(0, 2), cats: ["ksa", "gen", "sport", "film", "geo", "islam"], time: 30, diff: "mix", sound: true, music: false };
   var settings = Object.assign({}, DEF, Store.get(K.settings, {}) || {});
   (function () { var P = window.MAJLIS_PREFS && MAJLIS_PREFS(); if (!P) return; var pick = function (k, m) { return m[P[k]]; }; if (P.teams) settings.names = P.teams.slice(0, 4); settings.diff = pick("level", { easy: "easy", mix: "mix", hard: "hard" }); settings.time = pick("time", { fast: 20, normal: 30, slow: 45 }); })(); // إعدادات المجلس
-  (function () { var FT = window.MAJLIS_FAM_TEAMS && MAJLIS_FAM_TEAMS(); if (FT) settings.names = FT.slice(0, 4); })(); // فرق جولة العائلة (حتى 4)
+  (function () { var FT = window.MAJLIS_FAM_TEAMS && MAJLIS_FAM_TEAMS(); if (FT) settings.names = FT.slice(0, 4); })(); // فرق بطولة المجلس (حتى 4)
   // «مين بيلعب؟» من المجلس: لو 2–4 أسماء تصير هي الفرق
   function whoSJ() { var W = window.MAJLIS_WHO && MAJLIS_WHO(); return W && W.names.length <= 4 ? W : null; }
   (function () { var W = whoSJ(); if (W) settings.names = W.names.slice(); })();

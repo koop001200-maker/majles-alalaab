@@ -24,15 +24,23 @@ for(let g=0;g<3;g++){
   // game returns home (simulate the in-game home button)
   await p.evaluate(()=>{const fr=document.querySelector('#play iframe');window.postMessage({},'*');});
   await p.goBack();await p.waitForTimeout(500);
-  ok(await p.locator('#famdlg').isVisible()&&(await p.textContent('#fambox')).includes('مين فاز'),'after game '+(g+1)+' asks who won');
+  ok(await p.locator('#famdlg').isVisible()&&(await p.textContent('#fambox')).includes('ترتيب'),'after game '+(g+1)+' asks for the ranking');
   if(g===0)await p.screenshot({path:S+'/fam_result.png'});
-  ok(await p.locator('[data-f=famok]').isDisabled(),'confirm disabled until a pick');
-  if(g===1){await p.click('[data-fw="0"]');await p.click('[data-fw="1"]');ok((await p.textContent('[data-f=famok]')).includes('التعادل'),'two picks = tie')}else await p.click('[data-fw="1"]');
+  ok(await p.locator('[data-f=famok]').isDisabled(),'confirm disabled until a ranking');
+  // teams: 0=first default, 1=العيال, 2=البنات
+  if(g===0){await p.click('[data-fw="1"]');ok(await p.locator('[data-f=famok]').isDisabled(),'two still unranked → disabled');await p.click('[data-fw="2"]');} // العيال 1st(3) البنات 2nd(1) 0 last(0)
+  if(g===1){await p.click('[data-fw="0"]');await p.click('[data-f=tie]');await p.click('[data-fw="1"]');ok((await p.textContent('#fambox')).includes('+2'),'tied first (of 3) each get 1+1=2')} // 0 & العيال tie 1st (2 each), البنات 0
+  if(g===2){await p.click('[data-fw="2"]');await p.click('[data-fw="1"]');} // البنات 1st(3) العيال 2nd(1) 0 last
   await p.click('[data-f=famok]');await p.waitForTimeout(200);
-  if(g===1){const pts=await p.evaluate(()=>JSON.parse(localStorage.getItem('majlis_fam')).teams.map(t=>t.pts));ok(pts[2]===0,'tie gives nothing to the team that did not tie '+pts)}
+  const pts=await p.evaluate(()=>JSON.parse(localStorage.getItem('majlis_fam')).teams.map(t=>t.pts));
+  if(g===0)ok(pts.join()==='0,3,1','placement points 3/1/0 '+pts);
+  if(g===1){ok(pts.join()==='2,5,1','tie shares 1st place points '+pts);ok((await p.textContent('#fambox')).includes('كل شي يتحدد بالأخيرة'),'suspense line before the last game');
+    await p.click('[data-f=undo]');await p.waitForTimeout(150);const u=await p.evaluate(()=>JSON.parse(localStorage.getItem('majlis_fam')));ok(u.idx===1&&u.teams.map(t=>t.pts).join()==='0,3,1'&&u.waiting,'undo reverts last result');
+    await p.click('[data-fw="0"]');await p.click('[data-f=tie]');await p.click('[data-fw="1"]');await p.click('[data-f=famok]');await p.waitForTimeout(150);}
+  if(g===2)ok(pts.join()==='2,6,4','final points '+pts);
 }
-const txt=await p.textContent('#fambox');ok(txt.includes('بطل جولة العائلة')&&txt.includes('العيال'),'final: العيال champion (3+1+3=7)');
-ok(/7/.test(txt),'score 7 shown');await p.screenshot({path:S+'/fam_final.png'});
+const txt=await p.textContent('#fambox');ok(txt.includes('بطل بطولة المجلس')&&txt.includes('العيال'),'final: العيال champion (3+2+1=6)');
+ok(/6/.test(txt)&&await p.locator('.f-podium').count()===1,'score 6 + podium shown');ok(txt.includes('أكثر انتصارات'),'awards shown');await p.screenshot({path:S+'/fam_final.png'});
 await p.click('[data-f=done]');await p.waitForTimeout(200);
 await p.click('#honorbtn');await p.waitForTimeout(200);ok((await p.textContent('#honorbox')).includes('العيال'),'honor board shows the champion');await p.screenshot({path:S+'/fam_honor.png'});
 await p.keyboard.press('Escape');ok(await p.locator('#honordlg').isHidden(),'Esc closes honor board');

@@ -23,7 +23,7 @@
   };
   var settings = Object.assign({}, DEF, Store.get(K.settings, {}) || {});
   (function () { var P = window.MAJLIS_PREFS && MAJLIS_PREFS(); if (!P) return; var pick = function (k, m) { return m[P[k]]; }; if (P.teams && settings.teams) { settings.teams = settings.teams.map(function (t, i) { return i < 2 ? Object.assign({}, t, { name: P.teams[i] }) : t; }); } settings.level = pick("level", { easy: "medium", mix: "mixed", hard: "hard" }); settings.target = pick("length", { short: 1, normal: 2, long: 3 }); settings.time = pick("time", { fast: 7, normal: 10, slow: 15 }); })(); // إعدادات المجلس
-  (function () { var FT = window.MAJLIS_FAM_TEAMS && MAJLIS_FAM_TEAMS(); if (FT && settings.teams && settings.teams.length >= 2) { settings.teams = settings.teams.map(function (t, i) { return i < 2 ? Object.assign({}, t, { name: FT[i] }) : t; }); } })(); // فرق جولة العائلة (أول فريقين)
+  (function () { var FT = window.MAJLIS_FAM_TEAMS && MAJLIS_FAM_TEAMS(); if (FT && settings.teams && settings.teams.length >= 2) { settings.teams = settings.teams.map(function (t, i) { return i < 2 ? Object.assign({}, t, { name: FT[i] }) : t; }); } })(); // فرق بطولة المجلس (أول فريقين)
   // «مين بيلعب؟» من المجلس: لو فريقين بالضبط يصيرون فرق المباراة
   function whoHU() { var W = window.MAJLIS_WHO && MAJLIS_WHO(); return W && W.names.length === 2 ? W : null; }
   (function () { var W = whoHU(); if (W && settings.teams && settings.teams.length >= 2) settings.teams = settings.teams.map(function (t, i) { return i < 2 ? Object.assign({}, t, { name: W.names[i] }) : t; }); })();

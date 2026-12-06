@@ -33,7 +33,7 @@
       Document.prototype.exitFullscreen = function () { return ask("fs-off"); };
     } catch (e) {}
     send("hello");
-    /* جولة العائلة: لما تخلص اللعبة وتظهر النتيجة، نرجع تلقائياً لجدول الجولة بعد ثوانٍ */
+    /* بطولة المجلس: لما تخلص اللعبة وتظهر النتيجة، نرجع تلقائياً لجدول البطولة بعد ثوانٍ */
     (function () {
       var done = false;
       function over() {
@@ -57,11 +57,11 @@
         go.textContent = "ارجعوا الحين"; stay.textContent = "خلّونا هنا";
         [go, stay].forEach(function (b) { b.type = "button"; b.style.cssText = "font:800 15px Changa,sans-serif;border:2px solid #111827;border-radius:999px;padding:.2em .8em;background:#fff;cursor:pointer"; });
         box.appendChild(txt); box.appendChild(go); box.appendChild(stay); document.body.appendChild(box);
-        var tick = function () { txt.textContent = "🏆 جولة العائلة: نرجع لجدول النقاط بعد " + left + " ث"; };
+        var tick = function () { txt.textContent = "🏆 بطولة المجلس: نرجع لجدول الترتيب بعد " + left + " ث"; };
         tick();
         var iv = setInterval(function () { left--; if (left <= 0) { clearInterval(iv); send("home"); } else tick(); }, 1000);
         go.onclick = function () { clearInterval(iv); send("home"); };
-        var halt = function (ev) { if (box.contains(ev.target)) return; clearInterval(iv); txt.textContent = "🏆 جولة العائلة: اضغطوا «ارجعوا الحين» لما تخلصون"; document.removeEventListener("pointerdown", halt, true); document.removeEventListener("keydown", halt, true); };
+        var halt = function (ev) { if (box.contains(ev.target)) return; clearInterval(iv); txt.textContent = "🏆 بطولة المجلس: اضغطوا «ارجعوا الحين» لما تخلصون"; document.removeEventListener("pointerdown", halt, true); document.removeEventListener("keydown", halt, true); };
         document.addEventListener("pointerdown", halt, true); document.addEventListener("keydown", halt, true);
         stay.onclick = function () { clearInterval(iv); box.remove(); };
       }
@@ -78,10 +78,9 @@
         }
         for (var i = 0; i < localStorage.length && !best; i++) { var k = localStorage.key(i); if (/^majlis|_used|_bank|_settings|_custom|_img/.test(k)) continue; try { walk(JSON.parse(localStorage.getItem(k)), 0); } catch (e) {} }
         if (!best) return null;
-        var top = Math.max.apply(null, best.map(function (x) { return x.score; }));
-        return best.filter(function (x) { return x.score === top; }).map(function (x) { return x.name.trim(); });
+        return best.map(function (x) { return { n: x.name.trim(), s: x.score }; }); // الترتيب الكامل (المجلس يرتّب المراكز منه)
       }
-      setInterval(function () { if (!done && window.MAJLIS_FAM_TEAMS && MAJLIS_FAM_TEAMS() && over()) { var w = null; try { w = winners(); } catch (e) {} if (w) send({ famwin: w }); back(); } }, 1000);
+      setInterval(function () { if (!done && window.MAJLIS_FAM_TEAMS && MAJLIS_FAM_TEAMS() && over()) { var w = null; try { w = winners(); } catch (e) {} if (w) send({ famscores: w }); back(); } }, 1000);
     })();
     // links to the hub close the frame instead of loading the hub inside it
     document.addEventListener("click", function (e) {
@@ -285,7 +284,7 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
   window.MAJLIS = { refit: queue, inShell: inShell };
-  /* جولة العائلة: لو اللعبة مفتوحة ضمن جولة، ترجع أسماء الفرق عشان اللعبة تعبّيها تلقائياً بدل ما يكتبونها من جديد */
+  /* بطولة المجلس: لو اللعبة مفتوحة ضمن البطولة، ترجع أسماء الفرق عشان اللعبة تعبّيها تلقائياً بدل ما يكتبونها من جديد */
   /* إعدادات اللعب الموحّدة من شاشة البداية: الفرق والصعوبة وطول اللعبة ووقت الجواب */
   window.MAJLIS_PREFS = function () {
     try {
@@ -295,7 +294,7 @@
       return { teams: teams.length >= 2 ? teams : null, level: ["easy", "mix", "hard"].indexOf(p.level) >= 0 ? p.level : "mix", length: ["short", "normal", "long"].indexOf(p.length) >= 0 ? p.length : "normal", time: ["fast", "normal", "slow"].indexOf(p.time) >= 0 ? p.time : "normal" };
     } catch (e) { return null; }
   };
-  /* «مين بيلعب؟» من المجلس: {kind: "teams"|"players", names:[...]} — تنعكس على كل الألعاب. جولة العائلة تتقدّم عليها */
+  /* «مين بيلعب؟» من المجلس: {kind: "teams"|"players", names:[...]} — تنعكس على كل الألعاب. بطولة المجلس تتقدّم عليها */
   window.MAJLIS_WHO = function () {
     var ft = window.MAJLIS_FAM_TEAMS && MAJLIS_FAM_TEAMS(); if (ft) { var fk = "teams"; try { fk = JSON.parse(localStorage.getItem("majlis_fam") || "{}").kind === "players" ? "players" : "teams"; } catch (e) {} return { kind: fk, names: ft, fam: true }; }
     try {
@@ -310,13 +309,15 @@
     var e = function (x) { return String(x).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
     return '<div class="who-note" style="display:flex;flex-wrap:wrap;gap:.4em;align-items:center;font-weight:800;background:#fff;color:#111827;border:3px solid #111827;border-radius:14px;padding:.35em .7em">' +
       "<span>" + (W.kind === "teams" ? "👥 الفرق" : "🙋 اللاعبين") + " من المجلس:</span><b>" + (names || W.names).map(e).join("، ") + "</b>" +
-      (W.fam ? "<small>(جولة العائلة)</small>" : '<a href="index.html#who" target="_top" onclick="try{if(window.parent!==window){parent.postMessage({majlis:\'who\'},\'*\');return false}}catch(x){}" style="margin-inline-start:auto;color:#1d4ed8">✏️ تغيير</a>') + "</div>";
+      (W.fam ? "<small>(بطولة المجلس)</small>" : '<a href="index.html#who" target="_top" onclick="try{if(window.parent!==window){parent.postMessage({majlis:\'who\'},\'*\');return false}}catch(x){}" style="margin-inline-start:auto;color:#1d4ed8">✏️ تغيير</a>') + "</div>";
   };
   window.MAJLIS_FAM_TEAMS = function () {
     try {
       var f = JSON.parse(localStorage.getItem("majlis_fam") || "null");
       if (!f || !f.waiting || !Array.isArray(f.teams) || f.idx >= (f.games || []).length) return null;
-      var n = f.teams.map(function (t) { return String(t && t.name || "").trim().slice(0, 20); }).filter(Boolean);
+      var n = f.teams.map(function (t) { return String(t && t.name || "").trim().slice(0, 20); });
+      if (f.idx >= (+f.nReg || f.games.length) && Array.isArray(f.tb)) n = f.tb.map(function (i) { return n[i]; }); // لعبة فاصلة: المتعادلين بس
+      n = n.filter(Boolean);
       return n.length >= 2 ? n : null;
     } catch (e) { return null; }
   };
