@@ -28,6 +28,12 @@ const g3=await p.evaluate(()=>JSON.parse(localStorage.getItem('majlis_fam')).gam
 // clinch: 4 teams? 2 teams, 3 games, after 2 games lead 4-0 remaining max 2 → clinched
 await p.evaluate(()=>{const g=[...document.querySelectorAll('a.game:not(.locked)')].map(a=>a.getAttribute('href'));localStorage.setItem('majlis_fam',JSON.stringify({kind:'teams',teams:[{name:'أ',pts:4},{name:'ب',pts:0}],games:g.slice(0,3),nReg:3,idx:2,started:8,results:[{order:[[0],[1]],pts:[2,0],mult:1},{order:[[0],[1]],pts:[2,0],mult:1}]}));});
 await p.keyboard.press('Escape');await p.evaluate(()=>document.getElementById('fambtn').click());await p.waitForTimeout(150);ok((await p.textContent('#fambox')).includes('ضمن اللقب'),'clinch detected');
+// match point: 2 teams, 3 games, leader 2-0 after game 1 → winning game 2 clinches
+await p.evaluate(()=>{const g=[...document.querySelectorAll('a.game:not(.locked)')].map(a=>a.getAttribute('href'));localStorage.setItem('majlis_fam',JSON.stringify({kind:'teams',teams:[{name:'أ',pts:2},{name:'ب',pts:0}],games:g.slice(0,3),nReg:3,idx:1,started:10,results:[{order:[[0],[1]],pts:[2,0],mult:1}]}));});
+await p.keyboard.press('Escape');await p.evaluate(()=>document.getElementById('fambtn').click());await p.waitForTimeout(150);ok((await p.textContent('#fambox')).includes('ماتش بوينت لـأ'),'match point announced');
+// no match point when the trailing team can still catch up (double final)
+await p.evaluate(()=>{const g=[...document.querySelectorAll('a.game:not(.locked)')].map(a=>a.getAttribute('href'));localStorage.setItem('majlis_fam',JSON.stringify({kind:'teams',teams:[{name:'أ',pts:2},{name:'ب',pts:0}],games:g.slice(0,3),nReg:3,idx:1,dbl:true,started:11,results:[{order:[[0],[1]],pts:[2,0],mult:1}]}));});
+await p.keyboard.press('Escape');await p.evaluate(()=>document.getElementById('fambtn').click());await p.waitForTimeout(150);ok(!(await p.textContent('#fambox')).includes('ماتش بوينت'),'no match point when a double final keeps it open');
 // legacy stored state (old format) still renders
 await p.evaluate(()=>{localStorage.setItem('majlis_fam',JSON.stringify({teams:[{name:'أ',pts:3},{name:'ب',pts:0}],games:['min-akoon.html','khammen.html'],idx:1,results:[{w:['أ'],mult:1}]}));});
 await p.keyboard.press('Escape');await p.evaluate(()=>document.getElementById('fambtn').click());await p.waitForTimeout(150);ok((await p.textContent('#fambox')).includes('اللعبة 2 من 2'),'legacy tournament still loads');

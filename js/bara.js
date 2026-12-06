@@ -91,9 +91,10 @@
   function validGame(g) { return g && Array.isArray(g.players) && g.players.length >= 3 && typeof g.phase === "string" && +g.round > 0 && +g.total > 0; }
   if (!validGame(game)) game = null;
   if (game && game.phase === "talk") game.paused = true;
+  if (game && game.phase === "vote" && !(Array.isArray(game.vorder) && game.vorder.length === game.players.length && game.vi >= 0 && game.vi < game.vorder.length)) { game.votes = {}; game.vi = 0; game.vshow = false; var st0 = +game.starter >= 0 ? +game.starter % game.players.length : 0; game.vorder = game.players.map(function (p, i) { return (st0 + i) % game.players.length; }); } // لعبة محفوظة علقت (خطأ قديم)
   function saveGame() { Store.set(K.game, game); }
 
-  var view = "home", modal = null, setupErr = "", selected = -1, resetArm = 0;
+  var view = "home", modal = null, setupErr = "", selected = -1, resetArm = 0, paintedAt = 0, lastHtml = "";
 
   /* ---------- picking a word (never repeats until the bank is used up; honours the chosen set) ---------- */
   function pickWord() {
@@ -192,6 +193,7 @@
       case "quit": game = null; saveGame(); go("home"); break;
       case "askquit": modal = "quit"; render(); break;
       case "close": modal = null; render(); break;
+      case "rvskip": render(); break; // ضغطة على الكشف تخلّصه فوراً
     }
   }
 
@@ -227,7 +229,7 @@
     if (view !== "game" || !game || game.phase !== "talk" || game.paused || modal) return;
     game.timeLeft--;
     if (game.timeLeft <= 5 && game.timeLeft > 0) SFX.tick();
-    if (game.timeLeft <= 0) { game.timeLeft = 0; SFX.end(); game.phase = "vote"; selected = -1; commit(); return; }
+    if (game.timeLeft <= 0) { game.timeLeft = 0; SFX.end(); startVote(); selected = -1; commit(); return; } // نفس «نصوّت الحين» (كان يدخل التصويت بدون تجهيزه فتنهار اللعبة)
     var el = document.getElementById("t"), ring = document.getElementById("ring");
     if (el) el.textContent = fmt(game.timeLeft);
     if (ring) { ring.style.setProperty("--p", game.timeLeft / settings.talk); ring.classList.toggle("warn", game.timeLeft <= 15); }
@@ -320,21 +322,24 @@
     return '<section class="screen">' + topbar() + '<h2 class="verdict">' + esc(vp.name) + ': مين برا السالفة؟ 🕵️</h2><p class="sub">اضغط على اللي تشك فيه — صوتك سري. لو صوّتت صح تاخذ نقطة.</p><div class="vote">' + btns + "</div></section>";
   }
 
+  var revealKey = "";
   function vVerdict() {
     var out = game.players[game.out];
     if (!game.opts || !game.opts.length) game.opts = makeOptions(game.word);
     var opts = game.opts.map(function (id) { var w = wordOf(id); return w ? '<button class="btn" data-a="gopt" data-id="' + esc(id) + '">' + esc(w.w) + "</button>" : ""; }).join("");
-    return '<section class="screen">' + topbar() + '<div class="card panel"><div class="verdict">' + (game.escaped ? (game.voteTie ? "الأصوات تعادلت 🤷 — " : "غلط! 😎 ") + "اللي برا السالفة: <b>" + esc(out.name) + "</b>، وما انكشف" : "صح! 🎯 اللي برا السالفة: <b>" + esc(out.name) + "</b>") + "</div>" + votesLine() +
-      '<p class="sub">الحين دور ' + esc(out.name) + " في تخمين الموضوع من ٨ خيارات." + (game.escaped ? " (لو صاب ٣ نقاط، لو غلط نقطة وحدة)" : "") + "</p>" +
+    // كشف تدريجي (أول مرة بس): الأصوات من الأقل للأكثر ← المتهم ← الحكم ← التخمين
+    var key = game.round + ":" + game.out + ":" + (game.history || []).length, anim = revealKey !== key; revealKey = key;
+    var parts = game.tally ? game.players.map(function (p, i) { return { i: i, c: game.tally[i] }; }).filter(function (x) { return x.c; }).sort(function (a, b) { return a.c - b.c; }) : [];
+    var chips = parts.map(function (x, k) { return '<span style="--k:' + k + '"><b>' + esc(game.players[x.i].name) + "</b> " + new Array(x.c + 1).join("🗳️") + "</span>"; }).join("");
+    var acc = game.voteTie ? "🤷 الأصوات تعادلت… ما أحد انكشف!" : game.accused >= 0 ? "🫵 الأكثر أصوات: <b>" + esc(game.players[game.accused].name) + "</b> — برا السالفة ولا لا؟" : "";
+    return '<section class="screen">' + topbar() + '<div class="card panel rv' + (anim ? " on" : "") + '"' + (anim ? ' data-a="rvskip" title="اضغط للتخطي"' : "") + ' style="--n:' + parts.length + '">' +
+      (chips ? '<div class="tallyrow" aria-label="الأصوات">' + chips + "</div>" : "") + (acc ? '<p class="sub acc">' + acc + "</p>" : "") +
+      '<div class="verdict">' + (game.escaped ? (game.voteTie ? "" : "غلط! 😎 ") + "اللي برا السالفة: <b>" + esc(out.name) + "</b>، وما انكشف" : "صح! 🎯 اللي برا السالفة: <b>" + esc(out.name) + "</b>") + "</div>" +
+      '<div class="rv-after"><p class="sub">الحين دور ' + esc(out.name) + " في تخمين الموضوع من ٨ خيارات." + (game.escaped ? " (لو صاب ٣ نقاط، لو غلط نقطة وحدة)" : "") + "</p>" +
       '<div class="vote opts">' + opts + "</div>" +
-      '<div class="row"><button class="btn bad big" data-a="gno">🤷 ما أعرف</button></div></div></section>';
+      '<div class="row"><button class="btn bad big" data-a="gno">🤷 ما أعرف</button></div></div></div></section>';
   }
 
-  function votesLine() {
-    if (!game.tally) return "";
-    var parts = game.players.map(function (p, i) { return { i: i, c: game.tally[i] }; }).filter(function (x) { return x.c; }).sort(function (a, b) { return b.c - a.c; });
-    return '<p class="sub votes">🗳️ الأصوات: ' + parts.map(function (x) { return "<b>" + esc(game.players[x.i].name) + "</b> " + x.c; }).join(" · ") + "</p>";
-  }
   function board(showGain, forced) {
     var order = game.players.map(function (p, i) { return { p: p, i: i }; }).sort(function (a, b) { return b.p.score - a.p.score || (a.i === forced ? -1 : b.i === forced ? 1 : 0); });
     var top = order.length ? order[0].p.score : 0;
@@ -393,6 +398,7 @@
       h = ph === "pass" ? vPass() : ph === "ask" ? vAsk() : ph === "talk" ? vTalk() : ph === "vote" ? vVote() : ph === "verdict" ? vVerdict() : ph === "scores" ? vScores() : ph === "over" ? vOver() : vHome();
     } else h = view === "setup" ? vSetup() : view === "howto" ? vHowto() : vHome();
     var focusName = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute("data-name");
+    if (h !== lastHtml) { paintedAt = Date.now(); lastHtml = h; }
     app.innerHTML = h + vModal();
     if (focusName != null) { var f = app.querySelector('[data-name="' + focusName + '"]'); if (f) { f.focus(); try { f.setSelectionRange(f.value.length, f.value.length); } catch (e) {} } }
   }
@@ -401,7 +407,9 @@
     var el = e.target.closest("[data-a]"); if (!el || el.disabled) return;
     var A1 = el.getAttribute("data-a");
     // النقر المزدوج السريع ما يمرّر النقرة الثانية على زر الشاشة التالية (كان يكشف سر اللاعب اللي بعده)
-    if (e.detail > 1 && ["show", "hide", "tovote", "pick", "accuse", "gopt", "gno", "next", "play", "start", "again"].indexOf(A1) >= 0) return;
+    if (e.detail > 1 && ["show", "hide", "tovote", "pick", "accuse", "gopt", "gno", "next", "play", "start", "again", "vshow", "vote", "asknext", "askskip"].indexOf(A1) >= 0) return;
+    // الصوت السري والتخمين: ضغطة وصلت بعد ظهور الشاشة بأقل من لحظة = ضغطة زايدة من الشاشة اللي قبل (ما تنحسب)
+    if (["vote", "gopt", "gno"].indexOf(A1) >= 0 && Date.now() - paintedAt < 450) return;
     act(A1, el);
   });
   document.addEventListener("input", function (e) {

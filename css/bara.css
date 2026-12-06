@@ -64,7 +64,19 @@ h1, h2, h3, p { margin: 0; }
 .modal-back { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; }
 .modal { width: min(100%, 560px); border-radius: 24px; padding: 20px; display: grid; gap: 12px; text-align: center; }
 @media (max-width: 640px) { .btn.huge { padding-inline: 1em; } }
-@media (prefers-reduced-motion: reduce) { .ring.warn { animation: none; } }
+/* كشف الأصوات بالتدريج (تشويق): الأقل أصوات أول ← المتهم ← الحكم ← التخمين. ضغطة على البطاقة تخلّصه */
+.rv .tallyrow { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.rv .tallyrow span { background: #fff; border: 3px solid #111827; border-radius: 999px; padding: .1em .8em; font-weight: 800; }
+.rv .acc { font-size: 1.2em; }
+.rv-after { display: grid; gap: inherit; width: 100%; justify-items: center; }
+.rv.on { cursor: pointer; }
+.rv.on .tallyrow span { animation: rvin .4s calc(.2s + var(--k) * .4s) both; }
+.rv.on .acc { animation: rvin .4s calc(.3s + var(--n) * .4s) both; }
+.rv.on .verdict { animation: rvpop .55s calc(1.4s + var(--n) * .4s) both; }
+.rv.on .rv-after { animation: rvin .4s calc(2s + var(--n) * .4s) both; }
+@keyframes rvin { from { opacity: 0; transform: translateY(10px); visibility: hidden; } to { opacity: 1; transform: none; visibility: visible; } }
+@keyframes rvpop { from { opacity: 0; transform: scale(.6); visibility: hidden; } 70% { opacity: 1; transform: scale(1.08); } to { opacity: 1; transform: none; visibility: visible; } }
+@media (prefers-reduced-motion: reduce) { .ring.warn { animation: none; } .rv.on .tallyrow span, .rv.on .acc, .rv.on .verdict, .rv.on .rv-after { animation: none; } }
 
 /* ظل أخف (للعبة هذه فقط) */
 body.g-br { --m-shadow: 3px 3px 0 var(--m-ink); --m-shadow-sm: 2px 2px 0 var(--m-ink); }

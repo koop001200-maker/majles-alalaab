@@ -93,6 +93,16 @@ html[data-mode="dark"] :is(#honorbox, #fambox, .sp-names.fam .box) div:not([clas
 html[data-mode="dark"] :is(#honorbox, #fambox) .top { background-color: #5a4720 !important; }
 html[data-mode="dark"] :is(.f-step, .f-muted, .f-link, .f-note) { color: #bfa684 !important; }
 html[data-mode="dark"] .f-link { background: transparent !important; border: 0 !important; text-decoration: underline; }
+/* بطولة المجلس: الأزرار المختارة تبان، وسطر السباق وقائمة الألعاب مقروءة على الغامق */
+html[data-mode="dark"] #fambox button[aria-pressed="true"]:not(.f-link) { background-color: #d6a944 !important; color: #2b231b !important; }
+html[data-mode="dark"] #fambox .f-jk button[aria-pressed="true"] { background-color: #7c3aed !important; color: #fff !important; }
+html[data-mode="dark"] #fambox :is(.f-race, .f-games li) { background-color: var(--dk-card-2) !important; border-color: #8f7a5c !important; color: #e2d4b8 !important; }
+html[data-mode="dark"] #fambox .f-games li.now, html[data-mode="dark"] #fambox .f-podium .p1 { background-color: #5a4720 !important; }
+html[data-mode="dark"] #fambox .f-games li.done { background-color: #2f3a2c !important; }
+html[data-mode="dark"] #fambox :is(.f-games span, .f-games small, .f-race b) { color: #e2d4b8 !important; }
+html[data-mode="dark"] #fambox .f-mp { background-color: #5c2a24 !important; }
+html[data-mode="dark"] #fambox .f-hot { color: #f87171 !important; }
+html[data-mode="dark"] #fambox .f-win small { color: #86efac !important; }
 /* نافذة الاشتراك: بطاقة الشهر الذهبية والعلامة الدائرية */
 html[data-mode="dark"] .plan.on { color: #2b231b !important; }
 html[data-mode="dark"] .plan .pd, html[data-mode="dark"] .plan .pd.off { background-color: #3f7a5c !important; color: #fbf3e2 !important; border-color: #8f7a5c !important; }
