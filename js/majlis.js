@@ -99,6 +99,13 @@
 
   /* ---------------- 2) fit or page every box that would scroll ---------------- */
   var MIN_ZOOM = 0.7, minZoom = function () { return innerHeight < 520 ? 0.4 : MIN_ZOOM; }, pagers = [], pageMemo = {}, queued = false;
+  // التصغير اللي ركب آخر مرة لكل صندوق: نطبّقه فوراً على الصندوق الجديد بعد كل رسم (قبل ما ينرسم)،
+  // عشان الشاشة ما تطلع بحجمها الكامل ثم تتصغّر بعد كل ضغطة (كان يبان «لاق» ونطّة بالتلفزيون)
+  var zoomMemo = {}, zoomTails = {}, noFit = {}, sizeKey = function () { return innerWidth + "x" + innerHeight; };
+  function ownTok(n) { return n.id || (typeof n.className === "string" ? n.className : "") || n.tagName; }
+  function remember(el) { var k = sig(el), z = parseFloat(el.style.zoom) || 1; if (z < 1) { zoomMemo[k] = el.style.zoom; zoomTails[ownTok(el)] = 1; } else delete zoomMemo[k]; }
+  function applyMemo(el) { if (el.nodeType !== 1 || el.style.zoom || !zoomTails[ownTok(el)]) return; var z = zoomMemo[sig(el)]; if (z) el.style.zoom = z; }
+  function noZoom(st) { return String(st || "").replace(/(^|;)\s*zoom\s*:[^;]*;?/gi, "$1").replace(/\s+/g, ""); }
   var canZoom = (function () { try { return CSS.supports("zoom", "0.9"); } catch (e) { return false; } })();
 
   function sig(el) {
@@ -134,15 +141,17 @@
     if (!canZoom || el.hasAttribute("data-majlis-paged")) return false;
     // only shrink text-like boxes; long lists go to pages
     if (el.__mjList && el.querySelectorAll("*").length > 400) return false; // long lists go straight to pages
-    var cur = parseFloat(el.style.zoom) || 1;
+    var cur = parseFloat(el.style.zoom) || 1, key = sig(el);
     if (!overflowing(el)) {
       // grow back if there is room (after a resize)
-      if (cur < 1) { el.style.zoom = Math.min(1, cur + 0.05); if (overflowing(el)) el.style.zoom = cur; }
-      return true;
+      // (لين ما يرجع لحجمه أو يقرب يفيض — مو خطوة وحدة بس)
+      for (var g = cur; g < 1;) { var nz = Math.min(1, +(g + 0.05).toFixed(2)); el.style.zoom = nz < 1 ? nz : ""; if (overflowing(el)) { el.style.zoom = g; break; } g = nz; }
+      remember(el); return true;
     }
+    if (noFit[key] === sizeKey()) return false; // جربناه بهالمقاس وما ركب: لا نعيد المحاولة كل مرة
     var min = el.__mjList ? minZoom() : 0.5;
-    for (var z = cur - 0.05; z >= min - 0.001; z -= 0.05) { el.style.zoom = z.toFixed(2); if (!overflowing(el)) return true; }
-    el.style.zoom = "";
+    for (var z = cur - 0.05; z >= min - 0.001; z -= 0.05) { el.style.zoom = z.toFixed(2); if (!overflowing(el)) { remember(el); return true; } }
+    el.style.zoom = ""; delete zoomMemo[key]; noFit[key] = sizeKey();
     return false;
   }
 
@@ -272,15 +281,22 @@
   function start() {
     run();
     new MutationObserver(function (list) {
-      for (var i = 0; i < list.length; i++) {
-        var m = list[i], t = m.target;
+      var i, m, t, hit = false;
+      for (i = 0; i < list.length; i++) { // الصناديق الجديدة تاخذ تصغيرها المحفوظ قبل أول رسم
+        m = list[i]; if (m.type !== "childList" || !m.addedNodes.length) continue;
+        for (var a = 0; a < m.addedNodes.length; a++) { var nd = m.addedNodes[a]; if (nd.nodeType !== 1) continue; applyMemo(nd); var ds = nd.getElementsByTagName("*"); for (var d = 0; d < ds.length && d < 4000; d++) applyMemo(ds[d]); }
+      }
+      for (i = 0; i < list.length && !hit; i++) {
+        m = list[i]; t = m.target;
         if (t.nodeType !== 1) t = t.parentElement;
         if (!t || (t.closest && t.closest(".majlis-pager"))) continue;
-        if (m.type === "attributes" && m.attributeName === "style" && (t.hasAttribute("data-majlis-paged") || t.style.zoom)) continue; // our own changes
-        queue(); return;
+        // تغييراتنا نحن (التصغير/الصفحات) ما تعيد الفحص — كانت تدخل في حلقة لا تنتهي لما صندوق ما يركب حتى بأصغر حجم
+        if (m.type === "attributes" && m.attributeName === "style" && (t.hasAttribute("data-majlis-paged") || t.style.zoom || noZoom(m.oldValue) === noZoom(t.getAttribute("style")))) continue;
+        hit = true;
       }
-    }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "hidden", "style", "open", "aria-selected"], characterData: true });
-    window.addEventListener("resize", queue);
+      if (hit) queue();
+    }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ["class", "hidden", "style", "open", "aria-selected"], characterData: true });
+    window.addEventListener("resize", function () { noFit = {}; zoomMemo = {}; zoomTails = {}; queue(); }); // مقاس جديد = نحسب التصغير من جديد
     document.addEventListener("keydown", function (e) {
       if (e.key !== "PageDown" && e.key !== "PageUp") return;
       var vis = pagers.filter(function (pg) { return !pg.bar.hidden; }); if (!vis.length) return;
