@@ -1,0 +1,2 @@
+// إعدادات كل الألعاب (نسخة 0.82): التحديث الجزئي = نفس الرسم الكامل بالضبط بعد كل ضغطة (الفحص في jerboa/settings-check.js)
+require('../settings-check.js')([['hurouf','[data-a=setup]'],['hurouf-lab',null],['bara','[data-a=setup]'],['khammen','[data-ui=setup]'],['min-akoon','[data-act=setup]'],['rattebha','[data-ui=setup]'],['seenjeem','[data-a=settings]'],['seenjeem','[data-a=setup]'],['suwar','[data-a=ui-setup]'],['wsh','[data-a=settings]'],['codenames','[data-a=settings]'],['huruf','#h-setup']],'morph');

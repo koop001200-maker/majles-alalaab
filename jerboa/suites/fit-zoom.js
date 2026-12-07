@@ -4,7 +4,7 @@
 const R=process.env.JROOT||'/home/user/-.';
 const {chromium}=require('playwright');let f=0;const ok=(c,m)=>{if(!c)f++;console.log(c?'ok':'FAIL',m)};
 (async()=>{const b=await chromium.launch();
-const c=await b.newContext({viewport:{width:1920,height:1080}});await c.addInitScript(()=>{try{sessionStorage.setItem('majlis_started','1');localStorage.setItem('majlis_sub_v1',JSON.stringify({plan:'year',at:Date.now(),until:Date.now()+9e11,name:''}))}catch(e){}});
+const c=await b.newContext({viewport:{width:1920,height:1080}});await c.addInitScript(()=>{try{sessionStorage.setItem('majlis_started','1');localStorage.setItem('majlis_sub_v1',JSON.stringify({plan:'month',at:Date.now(),until:Date.now()+9e11,name:''}))}catch(e){}});
 const p=await c.newPage();const e=[];p.on('pageerror',x=>e.push(x.message));
 await p.goto('file://'+R+'/hurouf.html');await p.waitForTimeout(600);await p.click('[data-a=setup]');await p.waitForTimeout(900);
 const settled=await p.evaluate(()=>document.querySelector('.setup').style.zoom||'1');

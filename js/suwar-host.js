@@ -645,7 +645,7 @@
     try { html = topbar() + '<main class="screen">' + v() + "</main>" + hostbar() + vModal() + (S.paused && !ui ? '<div class="paused">⏸ متوقف مؤقتاً<button class="btn go big" data-a="pause">▶ استئناف</button></div>' : ""); }
     catch (e) { console.error(e); S.phase = "lobby"; html = topbar() + '<main class="screen">' + vLobby() + "</main>"; }
     var f = document.activeElement, fid = f && (f.id || f.getAttribute && f.getAttribute("data-tname") != null && "t" + f.getAttribute("data-tname")), ss = f && f.selectionStart;
-    $("#app").innerHTML = html;
+    (window.MAJLIS_PAINT || function (r, h) { r.innerHTML = h; })($("#app"), html, ui === "setup" ? "setup" : ""); // الإعدادات: تحديث جزئي (أخف على التلفزيون والتحديد يبقى)
     if (fid) { var el = fid.charAt(0) === "t" && !document.getElementById(fid) ? document.querySelector('[data-tname="' + fid.slice(1) + '"]') : document.getElementById(fid); if (el) { el.focus(); try { if (ss != null) el.setSelectionRange(ss, ss); } catch (e2) {} } }
   }
 

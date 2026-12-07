@@ -336,7 +336,7 @@
   function render() {
     var app = $("#app"), a = document.activeElement, keep = a && (a.id === "ed-q" || a.id === "ed-a" || a.id === "nc-n" || a.id === "nc-i" || /^tn\d$/.test(a.id)) ? { id: a.id, v: a.value } : null;
     var body = view === "home" ? vHome() : view === "setup" ? vSetup() : view === "howto" ? vHowto() : view === "settings" ? vSettings() : view === "editor" ? vEditor() : vPlay();
-    app.innerHTML = body + vModal(); gain = null;
+    (window.MAJLIS_PAINT || function (r, h) { r.innerHTML = h; })(app, body + vModal(), view === "setup" || view === "settings" ? view : ""); gain = null; // الإعدادات: تحديث جزئي (أخف على التلفزيون والتحديد يبقى)
     if (app.toggleAttribute) app.toggleAttribute("data-free-scroll", innerWidth <= 900 && view !== "play" && view !== "home"); // الجوال: تمرير عادي بدل التقليب بصفحات
     if (keep) { var el = $("#" + keep.id); if (el) { el.value = keep.v; el.focus(); } }
     if (view === "play" && G && G.state.phase === "board" && !modal) { var s = $(".cell.sel"); if (s) s.focus({ preventScroll: true }); }

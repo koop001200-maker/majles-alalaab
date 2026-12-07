@@ -107,6 +107,7 @@
   function applyMemo(el) { if (el.nodeType !== 1 || el.style.zoom || !zoomTails[ownTok(el)]) return; var z = zoomMemo[sig(el)]; if (z) el.style.zoom = z; }
   function noZoom(st) { return String(st || "").replace(/(^|;)\s*zoom\s*:[^;]*;?/gi, "$1").replace(/\s+/g, ""); }
   var growNo = {}, growTimer = 0; // آخر تجربة تكبير فشلت لكل صندوق: بصمة الصندوق وقتها
+  function idxOf(el) { var i = 0; while ((el = el.previousElementSibling)) i++; return i; } // عمودين بنفس الكلاس: كل واحد بذاكرته
   function growFp(el) { return el.style.zoom + "|" + el.clientWidth + "x" + el.clientHeight + "|" + el.getElementsByTagName("*").length; }
   var canZoom = (function () { try { return CSS.supports("zoom", "0.9"); } catch (e) { return false; } })();
 
@@ -143,17 +144,17 @@
     if (!canZoom || el.hasAttribute("data-majlis-paged")) return false;
     // only shrink text-like boxes; long lists go to pages
     if (el.__mjList && el.querySelectorAll("*").length > 400) return false; // long lists go straight to pages
-    var cur = parseFloat(el.style.zoom) || 1, key = sig(el);
+    var cur = parseFloat(el.style.zoom) || 1, key = sig(el), gk = key + "#" + idxOf(el);
     if (!overflowing(el)) {
       // grow back if there is room (after a resize)
       // (لين ما يرجع لحجمه أو يقرب يفيض — مو خطوة وحدة بس)
       // كل تجربة تكبير = إعادة حساب الصفحة كاملة مرتين. لو جرّبنا وفشلنا بنفس المقاس ونفس عدد العناصر ما نعيدها
       // مع كل ضغطة (كانت تقريباً ثلث لاق شاشة الإعدادات بالتلفزيون) — نعيدها احتياطاً بعد ٤ ثواني بدون ضغطات
-      if (cur < 1 && growNo[key] === growFp(el)) {
+      if (cur < 1 && growNo[gk] === growFp(el)) {
         clearTimeout(growTimer); growTimer = setTimeout(function () { growTimer = 0; growNo = {}; queue(); }, 4000);
       } else {
-        for (var g = cur; g < 1;) { var f0 = growFp(el), nz = Math.min(1, +(g + 0.05).toFixed(2)); el.style.zoom = nz < 1 ? nz : ""; if (overflowing(el)) { el.style.zoom = g; growNo[key] = f0; break; } g = nz; }
-        if (g >= 1) delete growNo[key];
+        for (var g = cur; g < 1;) { var f0 = growFp(el), nz = Math.min(1, +(g + 0.05).toFixed(2)); el.style.zoom = nz < 1 ? nz : ""; if (overflowing(el)) { el.style.zoom = g; growNo[gk] = f0; break; } g = nz; }
+        if (g >= 1) delete growNo[gk];
       }
       remember(el); return true;
     }
@@ -324,6 +325,8 @@
   window.MAJLIS = { refit: queue, inShell: inShell };
   /* تحديث الشاشة بالأجزاء اللي تغيّرت بس بدل innerHTML كامل: نفس الأزرار تبقى (التحديد ما يضيع)، والمتصفح يعيد حساب
      الجزء المتغيّر بس (شاشة إعدادات التلفزيون كانت تنبني كاملة مع كل ضغطة = لاق). يحافظ على تصغير التركيب (zoom) */
+  // رسم شاشة: نفس الشاشة (key) مرسومة من قبل = تحديث جزئي، غير كذا innerHTML كامل. key فاضي = دايماً كامل
+  window.MAJLIS_PAINT = function (root, html, key) { if (key && root.__mjKey === key) window.MAJLIS_MORPH(root, html); else root.innerHTML = html; root.__mjKey = key || null; };
   window.MAJLIS_MORPH = function (root, html) {
     var t = document.createElement(root.tagName); t.innerHTML = html; kids(root, t);
     function kids(a, b) {
@@ -351,7 +354,12 @@
         if (n === "style" && a.style.zoom) { if (noZoom(a.getAttribute("style"))) { z = a.style.zoom; a.setAttribute("style", "zoom: " + z); } } // فيه تصغير بس: نخليه
         else a.removeAttribute(n);
       }
-      if (a.tagName === "INPUT" && a !== document.activeElement) { if (a.value !== (b.getAttribute("value") || "")) a.value = b.getAttribute("value") || ""; a.checked = b.hasAttribute("checked"); }
+      if (a.tagName === "OPTION") a.selected = b.hasAttribute("selected");
+      if (a.tagName === "TEXTAREA" && a !== document.activeElement && a.value !== b.value) a.value = b.value;
+      if (a.tagName === "INPUT" && a !== document.activeElement) {
+        if (a.type === "checkbox" || a.type === "radio") a.checked = b.hasAttribute("checked"); // value هنا = خاصية الـHTML نفسها (اتزامنت فوق)
+        else if (a.value !== (b.getAttribute("value") || "")) a.value = b.getAttribute("value") || "";
+      }
     }
   };
   /* بطولة المجلس: لو اللعبة مفتوحة ضمن البطولة، ترجع أسماء الفرق عشان اللعبة تعبّيها تلقائياً بدل ما يكتبونها من جديد */

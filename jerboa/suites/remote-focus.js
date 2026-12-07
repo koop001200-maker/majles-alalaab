@@ -7,7 +7,7 @@ const {chromium}=require('playwright');let f=0;const ok=(c,m)=>{if(!c)f++;consol
 const norm=()=>{const t=document.getElementById('app').cloneNode(true);t.querySelectorAll('*').forEach(e=>{[...e.attributes].forEach(a=>{if(/^data-(mj|majlis)/.test(a.name))e.removeAttribute(a.name)});if(e.style.zoom){e.style.zoom='';if(!e.getAttribute('style'))e.removeAttribute('style')}});
  return t.innerHTML.replace(/\s+style=""/g,'')+'|'+[...document.querySelectorAll('#app input')].map(i=>i.value).join(',');};
 (async()=>{const b=await chromium.launch();
-const c=await b.newContext({viewport:{width:1920,height:1080}});await c.addInitScript(()=>{try{sessionStorage.setItem('majlis_started','1');localStorage.setItem('majlis_sub_v1',JSON.stringify({plan:'year',at:Date.now(),until:Date.now()+9e11,name:''}))}catch(e){}});
+const c=await b.newContext({viewport:{width:1920,height:1080}});await c.addInitScript(()=>{try{sessionStorage.setItem('majlis_started','1');localStorage.setItem('majlis_sub_v1',JSON.stringify({plan:'month',at:Date.now(),until:Date.now()+9e11,name:''}))}catch(e){}});
 const p=await c.newPage();const e=[];p.on('pageerror',x=>e.push(x.message));const cdp=await c.newCDPSession(p);
 const toSetup=async()=>{await p.goto('file://'+R+'/hurouf.html');await p.waitForTimeout(500);await p.click('[data-a=setup]');await p.waitForTimeout(800);};
 await toSetup();

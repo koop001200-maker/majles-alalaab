@@ -598,7 +598,7 @@
     try { html = topbar() + '<main class="screen">' + v() + "</main>" + hostbar() + vModal() + (S.paused ? '<div class="paused">⏸ متوقف مؤقتاً<button class="btn go big" data-a="pause">▶ استئناف</button></div>' : ""); }
     catch (e) { console.error(e); S.phase = "lobby"; html = topbar() + '<main class="screen">' + vLobby() + "</main>"; }
     var focusId = document.activeElement && document.activeElement.id;
-    $("#app").innerHTML = html;
+    (window.MAJLIS_PAINT || function (r, h) { r.innerHTML = h; })($("#app"), html, S.phase === "lobby" && modal === "settings" ? "settings" : ""); // الإعدادات: تحديث جزئي (أخف على التلفزيون والتحديد يبقى)
     if (focusId) { var f = document.getElementById(focusId); if (f) f.focus(); }
   }
 

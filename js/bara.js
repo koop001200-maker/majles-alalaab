@@ -399,7 +399,7 @@
     } else h = view === "setup" ? vSetup() : view === "howto" ? vHowto() : vHome();
     var focusName = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute("data-name");
     if (h !== lastHtml) { paintedAt = Date.now(); lastHtml = h; }
-    app.innerHTML = h + vModal();
+    (window.MAJLIS_PAINT || function (r, h) { r.innerHTML = h; })(app, h + vModal(), view === "setup" ? "setup" : ""); // الإعدادات: تحديث جزئي (أخف على التلفزيون والتحديد يبقى)
     if (focusName != null) { var f = app.querySelector('[data-name="' + focusName + '"]'); if (f) { f.focus(); try { f.setSelectionRange(f.value.length, f.value.length); } catch (e) {} } }
   }
 

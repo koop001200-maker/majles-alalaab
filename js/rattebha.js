@@ -603,7 +603,7 @@
     } else if (view === "setup") html = vSetup();
     else if (view === "howto") html = vHowto();
     else html = vHome();
-    app.innerHTML = html + vModal();
+    (window.MAJLIS_PAINT || function (r, h) { r.innerHTML = h; })(app, html + vModal(), view === "setup" ? "setup" : ""); // الإعدادات: تحديث جزئي (أخف على التلفزيون والتحديد يبقى)
     if (view === "game" && game) {
       if (game.phase === "pick") { var tl = document.getElementById("tile-" + focusTile); if (tl && !modal) tl.focus({ preventScroll: true }); }
       if (game.phase === "over" || confettiBurst) { confetti(game.phase === "over" ? 9000 : 2600); confettiBurst = false; }

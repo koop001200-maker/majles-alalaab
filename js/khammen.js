@@ -799,7 +799,7 @@
     else if (view === "howto") html = vHowto();
     else if (view === "bank") html = vBank();
     else html = vHome();
-    app.innerHTML = html + vModal();
+    (window.MAJLIS_PAINT || function (r, h) { r.innerHTML = h; })(app, html + vModal(), view === "setup" ? "setup" : ""); // الإعدادات: تحديث جزئي (أخف على التلفزيون والتحديد يبقى)
     if (view === "game" && game && game.phase === "over") confetti();
   }
 
