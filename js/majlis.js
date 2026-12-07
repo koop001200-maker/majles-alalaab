@@ -106,6 +106,8 @@
   function remember(el) { var k = sig(el), z = parseFloat(el.style.zoom) || 1; if (z < 1) { zoomMemo[k] = el.style.zoom; zoomTails[ownTok(el)] = 1; } else delete zoomMemo[k]; }
   function applyMemo(el) { if (el.nodeType !== 1 || el.style.zoom || !zoomTails[ownTok(el)]) return; var z = zoomMemo[sig(el)]; if (z) el.style.zoom = z; }
   function noZoom(st) { return String(st || "").replace(/(^|;)\s*zoom\s*:[^;]*;?/gi, "$1").replace(/\s+/g, ""); }
+  var growNo = {}, growTimer = 0; // آخر تجربة تكبير فشلت لكل صندوق: بصمة الصندوق وقتها
+  function growFp(el) { return el.style.zoom + "|" + el.clientWidth + "x" + el.clientHeight + "|" + el.getElementsByTagName("*").length; }
   var canZoom = (function () { try { return CSS.supports("zoom", "0.9"); } catch (e) { return false; } })();
 
   function sig(el) {
@@ -145,7 +147,14 @@
     if (!overflowing(el)) {
       // grow back if there is room (after a resize)
       // (لين ما يرجع لحجمه أو يقرب يفيض — مو خطوة وحدة بس)
-      for (var g = cur; g < 1;) { var nz = Math.min(1, +(g + 0.05).toFixed(2)); el.style.zoom = nz < 1 ? nz : ""; if (overflowing(el)) { el.style.zoom = g; break; } g = nz; }
+      // كل تجربة تكبير = إعادة حساب الصفحة كاملة مرتين. لو جرّبنا وفشلنا بنفس المقاس ونفس عدد العناصر ما نعيدها
+      // مع كل ضغطة (كانت تقريباً ثلث لاق شاشة الإعدادات بالتلفزيون) — نعيدها احتياطاً بعد ٤ ثواني بدون ضغطات
+      if (cur < 1 && growNo[key] === growFp(el)) {
+        clearTimeout(growTimer); growTimer = setTimeout(function () { growTimer = 0; growNo = {}; queue(); }, 4000);
+      } else {
+        for (var g = cur; g < 1;) { var f0 = growFp(el), nz = Math.min(1, +(g + 0.05).toFixed(2)); el.style.zoom = nz < 1 ? nz : ""; if (overflowing(el)) { el.style.zoom = g; growNo[key] = f0; break; } g = nz; }
+        if (g >= 1) delete growNo[key];
+      }
       remember(el); return true;
     }
     if (noFit[key] === sizeKey()) return false; // جربناه بهالمقاس وما ركب: لا نعيد المحاولة كل مرة
@@ -244,7 +253,14 @@
       var els = document.querySelectorAll("body *");
       for (var i = 0; i < els.length; i++) {
         var el = els[i];
-        if (el.closest(".majlis-pager") || !scrollable(el)) continue;
+        // أغلب العناصر ما تفيض وما هي مصغّرة: نتخطاها قبل getComputedStyle (الغالي) — قراءة الأحجام هنا ما تعيد حساب شي
+        if (!el.hasAttribute("data-majlis-paged") && !el.style.zoom && !overflowing(el)) continue;
+        if (el.closest(".majlis-pager")) continue;
+        if (!scrollable(el)) {
+          // صندوق مصغّر ما عاد يتمرّر (مثلاً لفّ الجهاز لمقاس جوال): يرجع لحجمه — الشاشات اللي تتحدّث بالأجزاء ما تنبني من جديد فما يروح لحاله
+          if (el.style.zoom && el.getClientRects().length && getComputedStyle(el).visibility !== "hidden") { el.style.zoom = ""; delete zoomMemo[sig(el)]; }
+          continue;
+        }
         if (el.hasAttribute("data-majlis-paged")) {
           el.style.clipPath = ""; var save = el.scrollTop; el.scrollTop = 0;
           var stillLong = overflowing(el); el.scrollTop = save;
@@ -296,7 +312,7 @@
       }
       if (hit) queue();
     }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ["class", "hidden", "style", "open", "aria-selected"], characterData: true });
-    window.addEventListener("resize", function () { noFit = {}; zoomMemo = {}; zoomTails = {}; queue(); }); // مقاس جديد = نحسب التصغير من جديد
+    window.addEventListener("resize", function () { noFit = {}; zoomMemo = {}; zoomTails = {}; growNo = {}; queue(); }); // مقاس جديد = نحسب التصغير من جديد
     document.addEventListener("keydown", function (e) {
       if (e.key !== "PageDown" && e.key !== "PageUp") return;
       var vis = pagers.filter(function (pg) { return !pg.bar.hidden; }); if (!vis.length) return;
@@ -306,6 +322,38 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
   window.MAJLIS = { refit: queue, inShell: inShell };
+  /* تحديث الشاشة بالأجزاء اللي تغيّرت بس بدل innerHTML كامل: نفس الأزرار تبقى (التحديد ما يضيع)، والمتصفح يعيد حساب
+     الجزء المتغيّر بس (شاشة إعدادات التلفزيون كانت تنبني كاملة مع كل ضغطة = لاق). يحافظ على تصغير التركيب (zoom) */
+  window.MAJLIS_MORPH = function (root, html) {
+    var t = document.createElement(root.tagName); t.innerHTML = html; kids(root, t);
+    function kids(a, b) {
+      var ac = a.firstChild, bc = b.firstChild, nb, na;
+      while (bc) {
+        nb = bc.nextSibling;
+        if (!ac) a.appendChild(bc);
+        else if (ac.nodeType === bc.nodeType && (ac.nodeType !== 1 || ac.tagName === bc.tagName)) {
+          if (ac.nodeType === 1) { attrs(ac, bc); kids(ac, bc); } else if (ac.nodeValue !== bc.nodeValue) ac.nodeValue = bc.nodeValue;
+          ac = ac.nextSibling;
+        } else { na = ac.nextSibling; a.replaceChild(bc, ac); ac = na; }
+        bc = nb;
+      }
+      while (ac) { na = ac.nextSibling; a.removeChild(ac); ac = na; }
+    }
+    function attrs(a, b) {
+      var i, n, v, z;
+      for (i = 0; i < b.attributes.length; i++) {
+        n = b.attributes[i].name; v = b.attributes[i].value;
+        if (n === "style") { if (noZoom(a.getAttribute("style")) !== noZoom(v)) { z = a.style.zoom; a.setAttribute("style", z ? v + (/;\s*$/.test(v) || !v.trim() ? "" : ";") + " zoom: " + z : v); } } // كتابة وحدة (التصغير يبقى)
+        else if (a.getAttribute(n) !== v) a.setAttribute(n, v);
+      }
+      for (i = a.attributes.length - 1; i >= 0; i--) {
+        n = a.attributes[i].name; if (b.hasAttribute(n) || /^data-(mj|majlis)/.test(n)) continue;
+        if (n === "style" && a.style.zoom) { if (noZoom(a.getAttribute("style"))) { z = a.style.zoom; a.setAttribute("style", "zoom: " + z); } } // فيه تصغير بس: نخليه
+        else a.removeAttribute(n);
+      }
+      if (a.tagName === "INPUT" && a !== document.activeElement) { if (a.value !== (b.getAttribute("value") || "")) a.value = b.getAttribute("value") || ""; a.checked = b.hasAttribute("checked"); }
+    }
+  };
   /* بطولة المجلس: لو اللعبة مفتوحة ضمن البطولة، ترجع أسماء الفرق عشان اللعبة تعبّيها تلقائياً بدل ما يكتبونها من جديد */
   /* إعدادات اللعب الموحّدة من شاشة البداية: الفرق والصعوبة وطول اللعبة ووقت الجواب */
   window.MAJLIS_PREFS = function () {
@@ -346,7 +394,7 @@
 
   /* ---------------- 3) التركيز يبقى مكانه بعد إعادة رسم الشاشة (كيبورد / ريموت التلفزيون) ---------------- */
   (function () {
-    var last = null, kb = false, timer = 0;
+    var last = null, kb = false;
     function cssEsc(v) { try { return CSS.escape(v); } catch (e) { return String(v).replace(/["\\]/g, "\\$&"); } }
     function selOf(el) {
       if (!el || el === document.body || el === document.documentElement) return null;
@@ -355,20 +403,26 @@
       for (var i = 0; i < a.length; i++) if (a[i].name.indexOf("data-") === 0 && a[i].name !== "data-mjid") { sel += "[" + a[i].name + '="' + String(a[i].value).replace(/["\\]/g, "\\$&") + '"]'; has = true; }
       return has ? sel : null;
     }
+    function lost() { var ae = document.activeElement; return !ae || ae === document.body || ae === document.documentElement; }
+    // نرجّع التركيز لآخر زر كان عليه (لو الشاشة انرسمت من جديد وضاع). يرجّع true لو رجع
+    function restore() {
+      if (!kb || !last || !lost() || (document.hasFocus && !document.hasFocus())) return false; // التركيز برا الصفحة (نافذة/إطار ثاني): لا نسحبه
+      var el = null; try { el = document.querySelector(last); } catch (e) {}
+      if (!el || el.disabled) return false;
+      try { el.focus({ preventScroll: true }); } catch (e) {}
+      return document.activeElement === el;
+    }
+    // نتذكّر آخر شي وقف عليه التركيز بالريموت/الكيبورد (مو بس اللي انضغط عليه OK)
+    document.addEventListener("focusin", function (e) { if (kb) last = selOf(e.target); }, true);
     document.addEventListener("keydown", function (e) {
       kb = true;
-      if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") last = selOf(document.activeElement);
+      if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") { var s = selOf(document.activeElement); if (s) last = s; } // ضغطة والتركيز ضايع: لا ننسى مكانه
     }, true);
     document.addEventListener("pointerdown", function () { kb = false; last = null; }, true);
-    function restore() {
-      timer = 0;
-      if (!kb || !last) return;
-      var ae = document.activeElement;
-      if (ae && ae !== document.body && ae !== document.documentElement) return;
-      var el = null; try { el = document.querySelector(last); } catch (e) {}
-      if (el && !el.disabled && el.getClientRects().length) { try { el.focus({ preventScroll: true }); } catch (e) {} }
-    }
-    function arm() { new MutationObserver(function () { if (kb && last && !timer) timer = setTimeout(restore, 30); }).observe(document.body, { childList: true, subtree: true }); }
+    window.MAJLIS_REFOCUS = restore;
+    // فوراً بعد إعادة الرسم (قبل أي ضغطة ثانية) — كان بعد ٣٠ms، ولو ضغط OK مرتين أو OK ثم سهم بسرعة يضيع التحديد
+    // والسهم يروح لأول زر بالشاشة («→ رجوع») فالضغطة اللي بعدها تطلّعه من الإعدادات
+    function arm() { new MutationObserver(function () { if (kb && last && lost()) restore(); }).observe(document.body, { childList: true, subtree: true }); }
     if (document.body) arm(); else document.addEventListener("DOMContentLoaded", arm);
   })();
 })();

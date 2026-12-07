@@ -338,13 +338,15 @@
     return "";
   }
 
-  var lastHtml = "";
+  var lastHtml = "", shown = "";
   function devOn() { try { return localStorage.getItem("majlis_dev") === "1"; } catch (e) { return false; } }
   function render() {
     var h = view === "setup" ? vSetup() : view === "lobby" ? vLobby() : view === "howto" ? vHowto() : view === "play" && M ? vPlay() : vHome();
     var focusName = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute("data-name");
     var html = h + vModal();
-    app.innerHTML = html;
+    // الإعدادات: نحدّث اللي تغيّر بس (أخف على التلفزيون، والتحديد يبقى على نفس الزر)
+    if (view === "setup" && shown === "setup" && window.MAJLIS_MORPH) MAJLIS_MORPH(app, html); else app.innerHTML = html;
+    shown = view;
     if (app.toggleAttribute) app.toggleAttribute("data-free-scroll", innerWidth <= 900 && (view === "setup" || view === "howto" || view === "lobby")); // الجوال: تمرير عادي
     if (focusName != null) { var f = $('[data-name="' + focusName + '"]'); if (f) { f.focus(); try { f.setSelectionRange(f.value.length, f.value.length); } catch (e) {} } }
     if (view === "play" && M) layoutBoard();

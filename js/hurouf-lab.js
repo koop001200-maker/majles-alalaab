@@ -430,9 +430,11 @@
       '<div class="setup-foot"><button class="btn go huge" data-a="start">ابدأ المباراة ▶</button><span class="summary">' + esc(cfg.names.slice(0, T).join(" ضد ")) + " · " + m.name + " · أسئلة " + lvName + " · " + tm + " ثانية · " + (cs.length ? cs.length + " تصنيفات" : "كل التصنيفات") + "</span></div></section>";
   }
 
+  var shown = "";
   function render() {
     var app = $("#app"), f = document.activeElement, id = f && f.getAttribute && f.getAttribute("data-n");
-    app.innerHTML = view === "setup" ? vSetup() : vGame();
+    if (view === "setup" && shown === "setup" && window.MAJLIS_MORPH) MAJLIS_MORPH(app, vSetup()); else app.innerHTML = view === "setup" ? vSetup() : vGame(); // الإعدادات: نحدّث اللي تغيّر بس
+    shown = view;
     if (id != null) { var el = app.querySelector('[data-n="' + id + '"]'); if (el) { el.focus(); try { el.setSelectionRange(el.value.length, el.value.length); } catch (e) {} } }
   }
 

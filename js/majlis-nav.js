@@ -23,7 +23,8 @@
     var list = [].slice.call(scope().querySelectorAll(SEL)).filter(visible);
     if (!list.length) return;
     var cur = document.activeElement;
-    if (!cur || cur === document.body || list.indexOf(cur) < 0) { e.preventDefault(); list[0].focus(); return; }
+    // التركيز ضايع (الشاشة انرسمت من جديد): نرجع لآخر زر كان عليه بدل أول زر بالشاشة (غالباً «→ رجوع»)
+    if (!cur || cur === document.body || list.indexOf(cur) < 0) { e.preventDefault(); if (!(window.MAJLIS_REFOCUS && MAJLIS_REFOCUS())) list[0].focus(); return; }
     var c = center(cur), best = null, bestScore = Infinity;
     list.forEach(function (el) {
       if (el === cur) return;
