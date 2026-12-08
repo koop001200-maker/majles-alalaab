@@ -56,7 +56,7 @@ const DENY = /^(kick|newcode|end|end-yes|fs|lobby|sound|close-back|reset-used|ho
     if (g === 'suwar') await tv.evaluate(() => { if (SW_HOST.state().phase !== 'final') SW_HOST.exec('end'); });
     else for (const a of ['end', 'end-yes']) { await tv.evaluate(a => { const x = document.querySelector('[data-a="' + a + '"]'); x && x.click(); }, a); await tv.waitForTimeout(500); }
     await tv.waitForTimeout(1500); await scan();
-    const fin = g === 'suwar' ? await tv.evaluate(() => SW_HOST.state().phase === 'final') : await tv.evaluate(() => /البطل|الفائز|الفريق البطل/.test(document.querySelector('main').textContent) && !!document.querySelector('.podium'));
+    const fin = g === 'suwar' ? await tv.evaluate(() => SW_HOST.state().phase === 'final') : await tv.evaluate(() => WSH_HOST.state().phase === 'final' && !!document.querySelector('.podium')); // بالمرحلة مو بالنص: التعادل عنوانه «⚔️ تعادل!» بدون «البطل» (كان يفشل متقطّع)
     ok(fin, tag + ': reached the final screen');
     ok(g === 'wsh' ? seen.lie && seen.vote : seen.buzz && seen.judge, tag + ': phones actually played (' + Object.keys(seen).join(',') + ')');
     ok(!bad.size, tag + ': every text readable on TV and phones (≥2.5) ' + [...bad].slice(0, 6).join(' | '));
