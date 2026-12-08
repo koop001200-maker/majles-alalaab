@@ -10,8 +10,10 @@
     if (r.bottom < 0 || r.right < 0 || r.top > innerHeight || r.left > innerWidth) return false;
     var cs = getComputedStyle(el); return cs.visibility !== "hidden" && cs.pointerEvents !== "none";
   }
+  // نافذة مفتوحة (<dialog> أو role="dialog"/aria-modal — كل نوافذ الألعاب والرئيسية): الأسهم تبقى داخلها
+  // (كانت تطلع لأزرار اللعبة اللي وراها: بسجل التلميحات بالكلمات المشفّرة ▼ ثم OK كان يختار كلمة مخفية ورا النافذة)
   function scope() {
-    var d = [].slice.call(document.querySelectorAll("dialog[open]")).pop();
+    var d = [].slice.call(document.querySelectorAll('dialog[open], [aria-modal="true"], [role="dialog"]')).filter(function (el) { return el.getClientRects().length && !el.closest("[hidden]"); }).pop();
     return d || document;
   }
   function center(el) { var r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r }; }
@@ -19,13 +21,17 @@
     var dir = DIRS[e.key];
     if (!dir || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     var t = e.target;
-    if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && !/^(checkbox|radio|button|submit)$/.test(t.type || "")) || (t && t.isContentEditable)) return;
+    var typing = t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && !/^(checkbox|radio|button|submit)$/.test(t.type || "")) || (t && t.isContentEditable);
+    // خانة كتابة بسطر واحد: ▲▼ تطلّع منها لأقرب زر (الريموت ما فيه Tab — كان اللاعب يعلق بخانة «التخمين» بخمّن وما يوصل «قلتها بصوت»).
+    // ◀▶ تبقى لتحريك المؤشر، وخانات الأرقام/التاريخ والخانات اللي فيها اقتراحات (list) تبقى أسهمها لها.
+    var leave = typing && dir[1] && t.tagName === "INPUT" && !t.hasAttribute("list") && !/^(number|range|date|time|datetime-local|month|week)$/.test(t.type || "");
+    if (typing && !leave) return;
     var list = [].slice.call(scope().querySelectorAll(SEL)).filter(visible);
     if (!list.length) return;
     var cur = document.activeElement;
     // التركيز ضايع (الشاشة انرسمت من جديد): نرجع لآخر زر كان عليه بدل أول زر بالشاشة (غالباً «→ رجوع»)
     // وأول ضغطة بدون تركيز: العنصر المعلّم data-nav-first (الرئيسية: أول لعبة بدل «شاشة كاملة» بالزاوية)
-    if (!cur || cur === document.body || list.indexOf(cur) < 0) { e.preventDefault(); if (!(window.MAJLIS_REFOCUS && MAJLIS_REFOCUS())) (list.filter(function (el) { return el.hasAttribute("data-nav-first"); })[0] || list[0]).focus(); return; }
+    if (!cur || cur === document.body || (list.indexOf(cur) < 0 && !leave)) { e.preventDefault(); if (!(window.MAJLIS_REFOCUS && MAJLIS_REFOCUS())) (list.filter(function (el) { return el.hasAttribute("data-nav-first"); })[0] || list[0]).focus(); return; }
     var c = center(cur), best = null, bestScore = Infinity;
     list.forEach(function (el) {
       if (el === cur) return;
@@ -35,6 +41,9 @@
       var score = main + side * 2.2;
       if (score < bestScore) { bestScore = score; best = el; }
     });
+    // طالع من خانة كتابة وما فيه زر بهالاتجاه (خانة التلميح بالكلمات المشفّرة بآخر سطر والأرقام جنبها): أقرب زر لها
+    // نفضّل اللي بنفس السطر (الخطوة التالية بالنموذج: الأرقام ثم «أعطِ التلميح») قبل الأزرار اللي فوق
+    if (!best && leave) list.forEach(function (el) { if (el === cur) return; var p = center(el), dy = Math.abs(p.y - c.y), d = Math.abs(p.x - c.x) + dy + (dy < c.r.height / 2 ? 0 : 1e4); if (d < bestScore) { bestScore = d; best = el; } });
     if (best) { e.preventDefault(); best.focus(); }
   });
 })();

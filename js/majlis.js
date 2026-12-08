@@ -417,6 +417,9 @@
       if (!kb || !last || !lost() || (document.hasFocus && !document.hasFocus())) return false; // التركيز برا الصفحة (نافذة/إطار ثاني): لا نسحبه
       var el = null; try { el = document.querySelector(last); } catch (e) {}
       if (!el || el.disabled) return false;
+      // نافذة مفتوحة والزر وراها: لا نرجّع التركيز له (OK كان يشغّله من ورا النافذة) — أول سهم يدخل النافذة
+      var m = [].slice.call(document.querySelectorAll('dialog[open], [aria-modal="true"], [role="dialog"]')).filter(function (x) { return x.getClientRects().length && !x.closest("[hidden]"); }).pop();
+      if (m && !m.contains(el)) return false;
       try { el.focus({ preventScroll: true }); } catch (e) {}
       return document.activeElement === el;
     }

@@ -756,6 +756,8 @@
     if (d.dice) { keepNames(); var used = settings.names; settings.names[+d.dice] = pick(FUNNY.filter(function (x) { return used.indexOf(x) < 0; })); saveSettings(); render(); return; }
     if (d.sc) { readScoreInputs(); var p = d.sc.split(":"); modal.vals[+p[0]] += +p[1]; var inp = document.getElementById("sc-" + p[0]); if (inp) inp.value = modal.vals[+p[0]]; return; }
   });
+  // التركيز الحقيقي يمشي مع مؤشر البطاقة (بعد إعادة الرسم مباشرة، قبل ما يرجّعه majlis.js لبطاقة قديمة)
+  function focusCardEl() { var li = document.querySelector('#cards .card[data-pos="' + focusCard + '"]'); if (li) try { li.focus({ preventScroll: true }); } catch (x) {} }
   function keepNames() { document.querySelectorAll("[data-name]").forEach(function (i) { settings.names[+i.dataset.name] = i.value; }); }
   document.addEventListener("change", function (e) {
     var el = e.target;
@@ -790,14 +792,23 @@
     }
     if (ph === "play") {
       var c = game.cur; if (c.paused) { if ((k === "Enter" || k === " ") && e.target.tagName !== "BUTTON") { e.preventDefault(); ui("pause"); } return; }
+      // الريموت: ▼ بعد آخر بطاقة يوصل «اعتماد الترتيب»، و▲ من الاعتماد يرجع لآخر بطاقة، و▲ فوق أول بطاقة يطلع للشريط العلوي
+      // (كانت الأسهم كلها تحرّك مؤشر البطاقات بس، فاللي معه ريموت بس ما يقدر يعتمد ولا يوقف ولا ينهي)
+      var last = c.order.length - 1;
+      if (e.target.id === "submit-btn" && k === "ArrowUp") { e.preventDefault(); grabbed = false; focusCard = last; SFX.tick(); render(); focusCardEl(); return; }
+      if (k === "ArrowDown" && e.target.closest && e.target.closest(".topbar")) { e.preventDefault(); SFX.tick(); focusCardEl(); return; }
       if (e.target.id === "submit-btn" || (e.target.tagName === "BUTTON" && !e.target.closest(".card"))) return;
       if (k === "ArrowUp" || k === "ArrowDown") {
         e.preventDefault(); var dir = k === "ArrowUp" ? -1 : 1;
-        if (grabbed) move(focusCard, dir);
-        else { focusCard = Math.max(0, Math.min(c.order.length - 1, focusCard + dir)); SFX.tick(); render(); }
+        // ماسك بطاقة ووصلت الطرف: نفلتها ونكمّل التنقل (كان السهم ما يسوي شي ويحسب الريموت علّق)
+        if (grabbed && ((dir > 0 && focusCard >= last) || (dir < 0 && focusCard <= 0))) { grabbed = false; SFX.drop(); render(); }
+        if (grabbed) { move(focusCard, dir); focusCardEl(); }
+        else if (dir > 0 && focusCard >= last) { var sb = document.getElementById("submit-btn"); if (sb) { sb.focus(); SFX.tick(); } }
+        else if (dir < 0 && focusCard <= 0) { var tb = document.querySelector(".topbar .top-actions button"); if (tb) { tb.focus(); SFX.tick(); } }
+        else { focusCard = Math.max(0, Math.min(last, focusCard + dir)); SFX.tick(); render(); focusCardEl(); }
         return;
       }
-      if (k === "Enter" || k === " ") { e.preventDefault(); grabbed = !grabbed; if (grabbed) SFX.pick(); else SFX.drop(); render(); return; }
+      if (k === "Enter" || k === " ") { e.preventDefault(); grabbed = !grabbed; if (grabbed) SFX.pick(); else SFX.drop(); render(); focusCardEl(); return; }
       if (k === "Escape") { grabbed = false; render(); }
       return;
     }
