@@ -40,6 +40,7 @@ html[data-theme="sadu"] .sp-float { opacity: .5; filter: sepia(.5); }
 html[data-theme="sadu"] .game .art { --ink: #111827; --violet: #6366f1; --violet-2: #818cf8; --green: #047857; --mint: #6ee7b7; --yellow: #fbbf24; --purple: #8b5cf6; --blue: #3b82f6; --peri: #a5b4fc; --paper: #fff; --soft: #eef0ff; --soft2: #e0e7ff; --red: #ef4444; --pink: #ec4899; }
 /* سين جيم: عناوين الفئات كانت بيضاء على رمل */
 html[data-theme="sadu"] .board .ch, html[data-theme="sadu"] .pc .pboard .ch { background: var(--sd-red) !important; color: var(--sd-cream) !important; }
+html[data-theme="sadu"] .pc .pboard .ch small { color: inherit !important; } /* اسم الفئة الصغير بلوحة الجوال: كان حبر غامق فوق الأحمر (٢.٣) */
 
 /* أهداف اللمس: على شاشات اللمس أقل ارتفاع للأزرار الصغيرة */
 @media (pointer: coarse) { html[data-theme="sadu"] .btn.ghost, html[data-theme="sadu"] .btn.small, html[data-theme="sadu"] .btn.sm, html[data-theme="sadu"] .icon-btn, html[data-theme="sadu"] .home-pill, html[data-theme="sadu"] .subbtn, html[data-theme="sadu"] .chip { min-height: 40px; } }

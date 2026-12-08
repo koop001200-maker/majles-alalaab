@@ -214,6 +214,7 @@ a.btn { text-decoration: none; }
 .ranking { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .rank-chip { display: inline-flex; align-items: center; gap: .45em; padding: .15em .8em; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-size: .88em; }
 .rank-chip .r { font-family: var(--font-display); color: var(--gold); }
+html:not([data-mode="dark"]) .rank-chip .r { color: #a16207; } /* الذهبي الفاتح ما يبين فوق الكريمي (١.٥) */
 .rank-chip .dot { width: 10px; height: 10px; border-radius: 50%; }
 .rank-chip b { font-variant-numeric: tabular-nums; }
 

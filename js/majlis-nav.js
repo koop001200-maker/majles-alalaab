@@ -24,7 +24,8 @@
     if (!list.length) return;
     var cur = document.activeElement;
     // التركيز ضايع (الشاشة انرسمت من جديد): نرجع لآخر زر كان عليه بدل أول زر بالشاشة (غالباً «→ رجوع»)
-    if (!cur || cur === document.body || list.indexOf(cur) < 0) { e.preventDefault(); if (!(window.MAJLIS_REFOCUS && MAJLIS_REFOCUS())) list[0].focus(); return; }
+    // وأول ضغطة بدون تركيز: العنصر المعلّم data-nav-first (الرئيسية: أول لعبة بدل «شاشة كاملة» بالزاوية)
+    if (!cur || cur === document.body || list.indexOf(cur) < 0) { e.preventDefault(); if (!(window.MAJLIS_REFOCUS && MAJLIS_REFOCUS())) (list.filter(function (el) { return el.hasAttribute("data-nav-first"); })[0] || list[0]).focus(); return; }
     var c = center(cur), best = null, bestScore = Infinity;
     list.forEach(function (el) {
       if (el === cur) return;

@@ -53,6 +53,7 @@ body .toggle { background: var(--m-paper) !important; border: 2px solid var(--m-
 body .toggle:has(input:checked) { background: #fef3c7 !important; }
 body .toggle input, body input[type="checkbox"] { accent-color: var(--m-green); }
 body .muted, body .hint, body .summary, body .stats { color: var(--m-muted) !important; }
+body :is(.btn.go, .btn.hot) .muted { color: inherit !important; } /* العدّاد الصغير داخل الزر الملوّن (رتّبها) يورث لون الزر — كان بني فوق الأخضر */
 body .error { color: #b91c1c; }
 body h1, body h2, body h3 { font-family: var(--m-display); font-weight: 400; }
 body kbd { background: var(--m-soft); border: 2px solid var(--m-ink); color: var(--m-ink); }

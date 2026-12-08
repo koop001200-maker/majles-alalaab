@@ -16,7 +16,7 @@ html[data-mode="dark"][data-pat] body::after { content: ""; position: fixed; ins
 html[data-theme="sadu"][data-mode="dark"][data-pat] body { filter: none; }
 
 /* البطاقات واللوحات والأزرار والحقول: كانت بيضاء */
-html[data-mode="dark"] :is(.panel, .card, .box, .modal, .mp, .tcard, .tc, .team, .line, .srow, .opt, .popt, .pcard, .game, .hint-box, .mj-tie, .mj-tie-note, .free-line, .sp-box, .splash .box, .pill, .badge, .chip, .btn, .toggle, .mode, .st, .gc, .plan, .tile, .bank-item, .names .name input, .order span, .stat, .hl span, .award, .pod em, .lfoot .summary, .summary, .ring::before, .who-list input, .sp-names .box, .sp-names .chips button, .sp-names form button, .sp-names .done, .kbd, .dq, .dock, .qcard, .question, .cat, .hostbar .btn, .bar .pill, .home-pill, .sets-pill, .sp-who, .subbtn.alt, .fs, .row-card, .result, .qbox, .q, .board .pick, .rank li, .d-board button, .list li, .round-box, .status, .setup-col, .field input, .field select, .field textarea),
+html[data-mode="dark"] :is(.panel, .card, .box, .modal, .mp, .tcard, .tc, .team, .line, .srow, .opt, .popt, .pcard, .game, .hint-box, .mj-tie, .mj-tie-note, .free-line, .splash .box, .pill, .badge, .chip, .btn, .toggle, .mode, .st, .gc, .plan, .tile, .bank-item, .names .name input, .order span, .stat, .hl span, .award, .pod em, .lfoot .summary, .summary, .ring::before, .who-list input, .sp-names .box, .sp-names .chips button, .sp-names form button, .sp-names .done, .kbd, .dq, .dock, .qcard, .question, .cat, .hostbar .btn, .bar .pill, .home-pill, .sets-pill, .sp-who, .subbtn.alt, .fs, .row-card, .result, .qbox, .q, .board .pick, .rank li, .d-board button, .list li, .round-box, .status, .setup-col, .field input, .field select, .field textarea),
 html[data-mode="dark"] input, html[data-mode="dark"] select, html[data-mode="dark"] textarea {
   background-color: var(--dk-card) !important; color: #e2d4b8 !important; border-color: var(--dk-line) !important;
 }
@@ -39,7 +39,9 @@ html[data-mode="dark"] .muted, html[data-mode="dark"] .hint, html[data-mode="dar
 /* عنوان الرئيسية «مجلس الألعاب!» وصور الألعاب تبقى زي ما هي */
 html[data-mode="dark"] .game .art { filter: none; }
 html[data-mode="dark"] .game h2 { color: #e2d4b8 !important; }
-html[data-mode="dark"] main > h1 span { background: #b94a3e !important; color: #fbf3e2 !important; }
+html[data-mode="dark"] :is(main > h1, .sp-box h1) span { background: #b94a3e !important; color: #fbf3e2 !important; }
+/* صور الألعاب في الرئيسية تبقى بألوان النهار: «؟» من أنا وحروف لخبطة حروف كانت رملية باهتة فوق الأصفر/الأبيض */
+html[data-mode="dark"] .game .art { color: #2b231b; }
 
 /* حلقات المؤقت */
 html[data-mode="dark"] .ring::before { border-color: #8f7a5c !important; }
@@ -149,9 +151,9 @@ html[data-mode="dark"] :is(.toast, .waiting, .bigl, .q .bigl b, .team .pips i.on
 html[data-mode="dark"] :is(.btn, .chip, .toggle, .st, .mode)[aria-pressed="true"] .lbl { color: inherit !important; }
 /* خلفيات فاتحة ثابتة: تبويبات «مين يلعب» وقائمتها (الرئيسية)، المتصدّر واللافتات (لخبطة حروف) */
 html[data-mode="dark"] :is(.who-tabs, .who-tabs button:not([aria-selected="true"]), .who-list) { background-color: var(--dk-card-2) !important; color: #e2d4b8 !important; }
-html[data-mode="dark"] .board li.lead { background-color: #5a4720 !important; }
-html[data-mode="dark"] .banner { background-color: #2f3a2c !important; }
-html[data-mode="dark"] .banner.warn { background-color: #5c2a24 !important; }
+html[data-mode="dark"] body.g-hf .board li.lead { background-color: #5a4720 !important; }
+html[data-mode="dark"] body.g-hf .banner { background-color: #2f3a2c !important; }
+html[data-mode="dark"] body.g-hf .banner.warn { background-color: #5c2a24 !important; } /* لخبطة حروف بس: خمّن عنده .banner بخلفية ملونة ونص غامق */
 /* التبويب المختار في «مين يلعب» صار ذهبي (كان نفس لون الباقي) */
 html[data-mode="dark"] .who-tabs button[aria-selected="true"] { background-color: #d6a944 !important; color: #2b231b !important; }
 /* أرقام نقاط الفرق بلون الفريق فوق البطاقة الغامقة: نفتّحها شوي (الأزرق كان ٢.٦) */
@@ -161,3 +163,34 @@ html[data-mode="dark"] .secret { color: #7fd1a3 !important; }
 html[data-mode="dark"] .secret.out { color: #ff8f80 !important; }
 /* الموسوعة: صندوق «سؤال عشوائي» كان أصفر فاتح */
 html[data-mode="dark"] .rbox { background-color: var(--dk-card) !important; }
+/* نافذة الاشتراك — ألوان الداكن بس (بموافقة صاحب المشروع، بدون لمس صفحة الدفع نفسها): سطر «يعني … باليوم» كان أخضر
+   فاتح والنص رملي، واسم الخطة المختارة و«ر.س» رملي فوق الذهبي */
+html[data-mode="dark"] .mp .pdnote { background-color: #2f3a2c !important; color: #e2d4b8 !important; border-color: #8f7a5c !important; }
+html[data-mode="dark"] .plan.on :is(.nm, .pr, .pr small) { color: inherit !important; }
+/* الكلمات المشفّرة: رسالة الخطأ تحت خانة التلميح أحمر غامق فوق الغامق */
+html[data-mode="dark"] .f-err { color: #ff8f80 !important; }
+/* (0.84) فحص كل قواعد الألوان بكل صفحة: خلفيات فاتحة ثابتة ونصها رملي بالداكن */
+/* وش الصح؟ / تحدي الصور على التلفزيون والجوال: الصناديق البيضاء (الفئة، التعليق، اللاعبين، الأصوات، العدّاد) صارت غامقة،
+   والحالات الملوّنة (خلّص/صح) تبقى نعناعي بنص غامق */
+html[data-mode="dark"] :is(.catbig, .cap, .pcap:not(.ok), .av:not(.done), .tdone:not(.ok), .voters i, .pvoters i, .avb:not([aria-pressed="true"]), body.g-wsh .pnet, body.g-wsh .pchip:not(.done)),
+html[data-mode="dark"] .ring b:not(.sw-info .ring b) { background-color: var(--dk-card-2) !important; color: #e2d4b8 !important; }
+html[data-mode="dark"] :is(.av.done, .tdone.ok, .pchip.done, .pcap.ok, .q .ans, .pq .ans) { color: #2b231b !important; }
+html[data-mode="dark"] :is(.q .ans, .pq .ans) small { color: #4a3d2e !important; }
+html[data-mode="dark"] :is(.q .ans.peek, .rv .tallyrow span, .g-kh .hw i:not(.on), body.g-br .ring span) { background-color: var(--dk-card-2) !important; color: #e2d4b8 !important; }
+html[data-mode="dark"] :is(.pfmt, .fnote.warn, .warn-note, .hint-btn, .pc .pt.on) { background-color: #5a4720 !important; color: #e2d4b8 !important; }
+html[data-mode="dark"] :is(.guess-list span, .cn-srow.r) { background-color: #5c2a24 !important; color: #e2d4b8 !important; }
+html[data-mode="dark"] .cn-srow.b { background-color: #273a52 !important; color: #e2d4b8 !important; }
+html[data-mode="dark"] .callban { background-color: #3b3350 !important; color: #e2d4b8 !important; }
+html[data-mode="dark"] :is(.g-rt .rv.ok, body.enc .a) { background-color: #2f3a2c !important; color: #e2d4b8 !important; }
+html[data-mode="dark"] body.enc .a small { color: #c9b591 !important; }
+/* ذهبي ونصه رملي: رقم التلميح المكشوف (من أنا؟)، الخانة المميّزة (رتّبها)، الحرف المكشوف والتلميح (خمّن)، زر «اشترك» بالقائمة */
+html[data-mode="dark"] :is(.clue.revealed .num, .special, .g-kh .hw i.on, .hint-letter, #mpg-sub) { color: #2b231b !important; }
+/* ألوان غامقة فوق الغامق: الأحمر/الأزرق بالكلمات المشفّرة، الأخضر (+) ببرا السالفة، روابط الموسوعة، رابط الغرفة */
+html[data-mode="dark"] :is(.cn-clue.r b, .cn-tt.hot) { color: #ff8f80 !important; }
+html[data-mode="dark"] .cn-clue.b b, html[data-mode="dark"] body.enc a:not([class]) { color: #9db8ff !important; }
+html[data-mode="dark"] :is(.cn-hc em, .board .line .plus) { color: #7fd1a3 !important; }
+html[data-mode="dark"] .url { color: inherit !important; }
+/* رتّبها: العدّاد الصغير داخل الزر الأخضر يورث لون الزر (كان بني فوق الأخضر ٢.٢) */
+html[data-mode="dark"] :is(.btn.go, .btn.hot, .btn.good) .muted { color: inherit !important; }
+/* سين جيم: أسماء الفئات بلوحة التلفزيون والجوال — كريمي السدو صار غامق بالداكن فوق الأحمر (٢.٦) */
+html[data-mode="dark"][data-theme] :is(.board .ch, .pc .pboard .ch) { color: #fbf3e2 !important; }
