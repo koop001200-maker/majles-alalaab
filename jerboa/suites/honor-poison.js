@@ -1,7 +1,7 @@
 const R=process.env.JROOT||'/home/user/-.';
 const {chromium}=require('playwright');let f=0;const ok=(c,m)=>{if(!c)f++;console.log(c?'ok':'FAIL',m)};
 (async()=>{const b=await chromium.launch();
-const c=await b.newContext({viewport:{width:1366,height:768}});await c.addInitScript(()=>{try{sessionStorage.setItem('majlis_started','1');
+const c=await b.newContext({viewport:{width:1366,height:768}});await c.addInitScript(()=>{try{sessionStorage.setItem('majlis_started','1');if(sessionStorage.getItem('__jinit'))return;sessionStorage.setItem('__jinit','1'); /* مرة وحدة بالتبويب: لمس localStorage مع كل تحميل يضيّع اللي انكتب قبل reload (file://) */
 const mk=(n,r)=>({date:new Date().toISOString(),kind:'game',game:'kh',gname:'خمّن وش هو؟',uid:'u'+n,winner:n,rows:r});
 if(!localStorage.getItem('majlis_honor'))localStorage.setItem('majlis_honor',JSON.stringify([mk('constructor',[{n:'constructor',s:5,r:1},{n:'toString',s:3,r:2}]),mk('__proto__',[{n:'__proto__',s:9,r:1},{n:'x',s:1,r:2}]),{date:'x',kind:'game',winner:'a',rows:[]},{date:'x',kind:'game',winner:'b',rows:[{n:'b',s:1}]},{date:'x',kind:'game',winner:'c',rows:[null]},{date:new Date().toISOString(),winner:'constructor',teams:['a'],games:['x']}]))}catch(e){}});
 const p=await c.newPage();const e=[];p.on('pageerror',x=>e.push(x.message));
