@@ -242,11 +242,6 @@ body .home .summary, body .home .stats, body .home-stats, body .home-stats span 
 body .home .stats b, body .home-stats b { color: var(--m-ink) !important; }
 body .start .summary, body .start .stats { color: #1e1b4b !important; }
 body .start .stats b { color: var(--m-ink) !important; }
-/* letters game: the word list scrolls inside its card so the card keeps its outline */
-.g-hf .c-grid .col[data-col="words"] { display: flex; flex-direction: column; overflow: hidden; }
-.g-hf .c-grid .col[data-col="words"] > .card { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
-.g-hf .c-grid .col[data-col="words"] .words { flex: 1; min-height: 0; overflow-y: auto; align-content: start; padding: 4px; }
-.g-hf .c-grid .col[data-col="words"]:not(.on) { display: none; } /* تبويبات بكل المقاسات (نسخة 0.89) */
 /* Changa runs taller than the old font: tighten so clues and the answer never need a scrollbar */
 .g-mak .clue .text { line-height: 1.4; padding-block: 8px; }
 .g-mak .reveal-box .answer { margin-block: .1em .15em; line-height: 1.15; }
@@ -354,11 +349,6 @@ body .home-stack .row.small .btn, body .home-stack .row.small .sets-pill { font-
 .g-hf #a-zero, .g-hf .btn.danger { min-height: 34px; }
 .g-kh .toggle small, .g-kh .preset small, .g-kh .hint, .g-kh small { font-size: max(.74em, 10.5px); }
 
-/* تحدي الحروف — تبويب الكلمات على شاشة قصيرة: نخفي الشرح والإضافة الجماعية عشان القائمة تاخذ المساحة وتتقسم صفحات (نسخة 0.89) */
-@media (max-height: 600px) {
-  .g-hf .c-grid .col[data-col="words"] details, .g-hf .c-grid .col[data-col="words"] .card > .note { display: none; }
-  .g-hf .c-grid .col[data-col="words"] > .card { gap: 8px; }
-}
 
 /* اختصارات الكيبورد: بدون تباعد حروف (وإلا تظهر «مسا فة») */
 kbd, .kbd { letter-spacing: 0 !important; word-spacing: 0; }

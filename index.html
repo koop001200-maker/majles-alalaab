@@ -145,6 +145,11 @@ html.majlis-zoomed body { overflow-y: auto; } html.majlis-zoomed main { justify-
 .devbox .dv-lock { font: 800 16px/1 var(--body); background: #fff; border: 3px solid var(--ink); border-radius: 999px; padding: .5em 1.1em; box-shadow: 3px 3px 0 var(--ink); cursor: pointer; }
 .devbox .dv-lock[hidden] { display: none; }
 .devbox .dv-reset { background: #fee2e2; }
+/* قفل الإعدادات برمز (نسخة 0.90): لوحة أرقام تشتغل بالريموت واللمس */
+.devbox .dv-gate, .devbox .dv-body { display: flex; flex-direction: column; gap: inherit; }
+.devbox .dv-gate[hidden], .devbox .dv-body[hidden] { display: none; }
+.devbox .dv-pad { display: grid; grid-template-columns: repeat(3, 68px); gap: 8px; justify-content: center; margin: 4px auto 0; direction: ltr; }
+.devbox .dv-pad .dv-lock { min-height: 50px; padding: 0 !important; font-size: 22px !important; border-radius: 14px; }
 .sp-set { display: grid; gap: clamp(6px, 1vh, 12px); background: rgba(255,255,255,.18); border: 3px solid var(--ink); border-radius: 20px; padding: clamp(8px, 1.4vh, 16px) clamp(10px, 1.6vw, 22px); }
 .sp-r { display: flex; align-items: center; gap: clamp(6px, .8vw, 14px); flex-wrap: wrap; justify-content: center; }
 .sp-r b { font-weight: 900; min-width: 6.5em; text-align: start; font-size: clamp(14px, min(1.3vw, 2.4vh), 24px); }
@@ -427,12 +432,21 @@ main { gap: clamp(8px, 1.8vh, 24px); }
 <button class="fs gear darkbtn" id="darkbtn" type="button" aria-label="الوضع الداكن" title="الوضع الداكن">🌙</button>
 <div class="sp-names devbox" id="devbox" hidden role="dialog" aria-label="الإعدادات"><div class="box">
   <h2>⚙️ الإعدادات</h2>
+  <div class="dv-gate" id="dvgate" hidden>
+    <p class="dv-note">🔒 الإعدادات مقفلة. اكتبوا الرمز أو اضغطوا الأرقام.</p>
+    <form id="dvgform" autocomplete="off"><input id="dvgcode" type="password" inputmode="numeric" maxlength="8" placeholder="الرمز" aria-label="رمز الإعدادات"><button type="submit" class="done">فتح</button></form>
+    <p class="dv-err" id="dvgerr" role="alert" hidden>الرمز غير صحيح</p>
+    <div class="dv-pad" id="dvpad" role="group" aria-label="أرقام الرمز"><button type="button" class="dv-lock" data-k="1">1</button><button type="button" class="dv-lock" data-k="2">2</button><button type="button" class="dv-lock" data-k="3">3</button><button type="button" class="dv-lock" data-k="4">4</button><button type="button" class="dv-lock" data-k="5">5</button><button type="button" class="dv-lock" data-k="6">6</button><button type="button" class="dv-lock" data-k="7">7</button><button type="button" class="dv-lock" data-k="8">8</button><button type="button" class="dv-lock" data-k="9">9</button><button type="button" class="dv-lock" data-k="del" aria-label="مسح رقم">⌫</button><button type="button" class="dv-lock" data-k="0">0</button><button type="button" class="dv-lock" data-k="clear" aria-label="مسح الكل">C</button></div>
+    <div class="dv-row"><button type="button" class="done" id="dvgclose">إغلاق</button></div>
+  </div>
+  <div class="dv-body" id="dvbody">
   <div class="zoomrow" role="group" aria-label="حجم الشاشة"><b>🔍 حجم الشاشة</b><button type="button" id="zout" aria-label="تصغير">A−</button><span class="zv" id="zval" aria-live="polite">100٪</span><button type="button" id="zin" aria-label="تكبير">A+</button><button type="button" id="zreset" aria-label="الحجم الافتراضي">↺</button></div>
   <h3 class="dv-h">🛠️ للمطورين</h3>
   <p class="dv-note" id="dvnote">الألعاب الجديدة (برا السالفة) مقفلة حالياً. اكتب الرمز لفتحها.</p>
   <form id="dvform" autocomplete="off"><input id="dvcode" type="password" inputmode="numeric" maxlength="12" placeholder="الرمز" aria-label="رمز المطورين"><button type="submit" class="done">فتح</button></form>
   <p class="dv-err" id="dverr" role="alert" hidden>الرمز غير صحيح</p>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
+    <li><b>نسخة 0.90:</b> ❌ <b>خمّن وش هو: زر «تخمين غلط» سريع</b> — ضغطة وحدة تنقص محاولة بدون ما تفتح نافذة التخمين (ينقفل وقت الإيقاف)، وأزرار اللعب على الجوال والشاشات الصغيرة صارت صفّين مرتبة. 🔒 <b>نافذة ⚙️ الإعدادات بالرئيسية مقفلة برمز 1234</b>: تنكتب بالكيبورد أو بلوحة أرقام تشتغل بالريموت، وتنفتح لين يتسكّر المتصفح، وفيها زر «🔒 اقفلها»؛ رمز المطورين 1122 داخلها مثل ما هو. 🔤 <b>لخبطة حروف</b>: الإعدادات صارت تبويبين بس (المتسابقون · الإعدادات) — شلنا «الجولة» و«الكلمات» لأن الكلمات جاهزة بالمجموعات، وشلنا «شاشة عرض منفصلة»؛ وانضاف «🏁 إنهاء» بشاشة اللعب بدل زر الإنهاء اللي كان بالجولة. الكلمات الجاهزة اللي انحذفت قبل ترجع مرة وحدة والمضافة تبقى. 👥 <b>الأسماء</b>: «عبدالرحمن» انضاف لكل قوائم الأسماء (محمد موجود من قبل)، و«فريق الحوامة» و«فريق الجكر» انشالوا. اختبار جديد: <code>requests-090</code>.</li>
     <li><b>نسخة 0.89:</b> ⚙️ <b>إعدادات كل لعبة صارت تبويبات فوق</b> (مثل «من أنا؟») وكل تبويب يكفي بشاشة وحدة بدون نزول: من أنا؟ (الفرق · الجولات · الأسئلة · الأوضاع)، خمّن (اللاعبين · الأشياء · الجولات · الإضافات)، رتّبها (الفرق · الأسئلة والوقت · الإدارة)، حروف وألوف وثلاث جهات ومستعمرات (الفرق · اللوحة · الأسئلة · الطريقة)، سين جيم (الفرق · الوقت · الفئات · الترتيب)، لخبطة حروف (الجولة · المتسابقون · الإعدادات · الكلمات)، صور وألغاز، وش السالفة، الكلمات المشفّرة (اللاعبون · الفريقان · الأسلوب + نافذة التحكم والوقت)، وبرا السالفة (اللاعبون · الجولات والوقت). بالريموت: السهم على التبويب يفتحه، ◀▶ تمشي بين التبويبات بس، و▲ من الإعدادات يرجعك للتبويب المفتوح. بالماوس الضغط على تبويب داخل نافذة ما يسكّرها. على الجوال الرموز تختفي من التبويبات وأزرار «ابدأ» صارت جنب بعض. اختبار جديد: <code>settings-tabs</code> (١٤ شاشة إعدادات × ٣ مقاسات).</li>
     <li><b>نسخة 0.88:</b> 🔤 <b>حروف وألوف — تبديل «وضع اللعب» صار سلس</b>: «⬡ ثلاث جهات» و«🧫 مستعمرات» كانت تنقل لصفحة ثانية (تحميل كامل = الشاشة توقف وتعيد ترتيب نفسها)، والرجوع لـ«👥 فريقان» يطلّعك لبداية اللعبة بدل الإعدادات. الحين التبديل بنفس الصفحة وبنفس شاشة الإعدادات (تتغيّر الأجزاء المختلفة بس، ~0.1 ثانية حتى مع معالج أبطأ ٤ مرات)، والتحديد بالريموت يبقى على الوضع اللي اخترته، والأسماء والمستوى والوقت والتصنيفات تنتقل بين الوضعين. «→ رجوع» من الوضعين يرجع لبداية حروف وألوف. اختبار جديد (hurouf-mode-switch).</li>
     <li><b>نسخة 0.87:</b> 👑 <b>بطل المجلس صار للجلسة</b> (شلنا «هذا الأسبوع» و«هذا الشهر» و«كل الوقت») ومقسوم تبويبين: <b>👥 الفرق</b> و<b>🙋 اللاعبين</b> — كل لعبة تسجّل نتيجتها فرق ولا لاعبين (من أنا؟ ورتّبها وخمّن حسب الوضع)، وبطولة المجلس حسب «مين بيلعب» فيها. الجلسة = الألعاب المتتالية اللي ما بينها أكثر من ٤ ساعات، وزر «🆕 جلسة جديدة» (ضغطتين) يبدأ من الصفر؛ السجل القديم يبقى محفوظ بس ما ينعرض. يفتح على نوع آخر لعبة، وفوق مكتوب من أي ساعة بدأت الجلسة وكم لعبة. التبويب المختار صار واضح بالداكن. وإصلاح: قيمة اشتراك غريبة بالتخزين كانت توقف الرئيسية كلها. اختبار جديد (honor-session).</li>
@@ -519,7 +533,8 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     <li><b>نسخة 0.2:</b> «ابدأ» يفتح الفرق أولاً · سعر الاشتراك الشهري باليوم · برا السالفة: 8 خيارات للتخمين.</li>
     <li><b>نسخة 0.1:</b> زر الرئيسية · اختيار طريقة اللعب · سجل الأسماء ينعكس على الألعاب.</li>
   </ul></details>
-  <div class="dv-row"><button type="button" class="dv-lock dv-reset" id="dvreset" hidden>🧹 تصفير الجلسة بالكامل</button><button type="button" class="done" id="dvclose">إغلاق</button></div>
+  <div class="dv-row"><button type="button" class="dv-lock dv-reset" id="dvreset" hidden>🧹 تصفير الجلسة بالكامل</button><button type="button" class="dv-lock" id="dvrelock" title="ترجع تطلب الرمز">🔒 اقفلها</button><button type="button" class="done" id="dvclose">إغلاق</button></div>
+  </div>
 </div></div>
 <div class="splash" id="splash" role="dialog" aria-label="ابدأ">
   <span class="sp-float" style="top:10%;right:8%" aria-hidden="true">🎲</span><span class="sp-float" style="top:18%;left:9%;animation-delay:-1s" aria-hidden="true">🐪</span>
@@ -692,8 +707,8 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   var nmBox = document.getElementById("spnames"), whoList = document.getElementById("wholist");
   // أسماء فرق إبداعية، وقائمة أسماء أشخاص للضغط عليها
   var TEAM_FUN = ["فريق الكبسة", "فريق الدلّة", "فريق الصقور", "فريق الهيل", "فريق السنافر", "فريق البشت", "فريق المطازيز", "فريق الشاهي", "فريق الذيب", "فريق العقال", "فريق النخيل", "فريق البرق", "فريق الجمّال", "فريق القهوة", "فريق المندي", "فريق الفرسان",
-    "فريق الهياط", "فريق الطقطقة", "فريق الشاورما", "فريق النوّامين", "فريق الكشتة", "فريق أبو ريالين", "فريق الحوامة", "فريق الجكر", "فريق اللقافة", "فريق الدبابيس", "فريق فلتة الشوط", "فريق ما نخسر", "فريق الله يستر"];
-  var PEOPLE = ["أبوي", "أمي", "جدي", "جدتي", "عمي", "خالي", "عمتي", "خالتي", "محمد", "أحمد", "عبدالله", "فهد", "خالد", "سلطان", "سعود", "تركي", "فيصل", "ناصر", "يوسف", "عمر", "عبدالعزيز", "إبراهيم", "بدر", "نواف", "ماجد", "راشد", "نورة", "سارة", "ريم", "لمى", "هيا", "منى", "مها", "العنود", "دانة", "جود"];
+    "فريق الهياط", "فريق الطقطقة", "فريق الشاورما", "فريق النوّامين", "فريق الكشتة", "فريق أبو ريالين", "فريق اللقافة", "فريق الدبابيس", "فريق فلتة الشوط", "فريق ما نخسر", "فريق الله يستر"];
+  var PEOPLE = ["أبوي", "أمي", "جدي", "جدتي", "عمي", "خالي", "عمتي", "خالتي", "محمد", "أحمد", "عبدالله", "عبدالرحمن", "فهد", "خالد", "سلطان", "سعود", "تركي", "فيصل", "ناصر", "يوسف", "عمر", "عبدالعزيز", "إبراهيم", "بدر", "نواف", "ماجد", "راشد", "نورة", "سارة", "ريم", "لمى", "هيا", "منى", "مها", "العنود", "دانة", "جود"];
   var WHO_MAX = { teams: 4, players: 10 }, whoDraft = null;
   function shuf(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function funTeams(n, avoid) { return shuf(TEAM_FUN).filter(function (x) { return (avoid || []).indexOf(x) < 0; }).slice(0, n); }
@@ -783,11 +798,30 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     document.getElementById("dvform").hidden = on;
   }
   function closeDev() { devBox.hidden = true; syncInert(); var g = document.getElementById("gear"); if (g) g.focus(); }
+  /* قفل نافذة الإعدادات (نسخة 0.90): الرمز 1234 مرة وحدة لكل جلسة (لين يتسكّر المتصفح/التبويب). رمز المطورين 1122 داخلها مثل ما هو */
+  var SET_CODE = "1234", SET_OK = "majlis_set_ok";
+  function setOk() { try { return sessionStorage.getItem(SET_OK) === "1"; } catch (e) { return false; } }
+  function gatePaint() { var ok = setOk(); document.getElementById("dvgate").hidden = ok; document.getElementById("dvbody").hidden = !ok; }
+  function gateTry(final) {
+    var inp = document.getElementById("dvgcode"), v = inp.value.replace(/\D/g, ""), err = document.getElementById("dvgerr");
+    if (v === SET_CODE) { try { sessionStorage.setItem(SET_OK, "1"); } catch (e) {} err.hidden = true; inp.value = ""; gatePaint(); paintDev(); setTimeout(function () { var el = document.getElementById(devOn() ? "dvclose" : "dvcode"); if (el) el.focus(); }, 30); return; }
+    if (final || v.length >= SET_CODE.length) { err.hidden = false; inp.value = ""; }
+  }
+  document.getElementById("dvgform").addEventListener("submit", function (e) { e.preventDefault(); gateTry(true); var inp = document.getElementById("dvgcode"); if (!document.getElementById("dvgate").hidden) inp.focus(); });
+  document.getElementById("dvgcode").addEventListener("input", function () { document.getElementById("dvgerr").hidden = true; gateTry(false); });
+  document.getElementById("dvpad").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-k]"); if (!b) return; var inp = document.getElementById("dvgcode"), k = b.getAttribute("data-k");
+    document.getElementById("dvgerr").hidden = true;
+    if (k === "del") inp.value = inp.value.slice(0, -1); else if (k === "clear") inp.value = ""; else if (inp.value.length < 8) inp.value += k;
+    gateTry(false);
+  });
+  document.getElementById("dvgclose").addEventListener("click", closeDev);
+  document.getElementById("dvrelock").addEventListener("click", function () { try { sessionStorage.removeItem(SET_OK); } catch (e) {} gatePaint(); closeDev(); });
   (function () { var o = document.getElementById("zout"), i = document.getElementById("zin"), r = document.getElementById("zreset"), v = document.getElementById("zval"); if (!o || !i || !window.MAJLIS_ZOOM) return; var paint = function () { var z = MAJLIS_ZOOM.get(); o.disabled = z <= MAJLIS_ZOOM.min + 0.001; i.disabled = z >= MAJLIS_ZOOM.max - 0.001; r.disabled = Math.abs(z - 1) < 0.001; v.textContent = Math.round(z * 100) + "٪"; }; paint(); o.addEventListener("click", function () { MAJLIS_ZOOM.step(-1); paint(); }); i.addEventListener("click", function () { MAJLIS_ZOOM.step(1); paint(); }); r.addEventListener("click", function () { MAJLIS_ZOOM.set(1); paint(); }); window.addEventListener("storage", paint); })();
   (function () { var b = document.getElementById("darkbtn"); if (!b || !window.MAJLIS_DARK) return; var paint = function () { var on = MAJLIS_DARK.on(); b.textContent = on ? "☀️" : "🌙"; b.title = on ? "الوضع الفاتح" : "الوضع الداكن"; b.setAttribute("aria-pressed", on); }; paint(); b.addEventListener("click", function () { MAJLIS_DARK.toggle(); paint(); }); })();
   document.getElementById("gear").addEventListener("click", function () {
-    document.getElementById("dverr").hidden = true; document.getElementById("dvcode").value = ""; paintDev(); devBox.hidden = false; syncInert();
-    setTimeout(function () { var el = document.getElementById(devOn() ? "dvclose" : "dvcode"); if (el) el.focus(); }, 30);
+    document.getElementById("dverr").hidden = true; document.getElementById("dvcode").value = ""; document.getElementById("dvgerr").hidden = true; document.getElementById("dvgcode").value = ""; gatePaint(); paintDev(); devBox.hidden = false; syncInert();
+    setTimeout(function () { var el = document.getElementById(!setOk() ? "dvgcode" : devOn() ? "dvclose" : "dvcode"); if (el) el.focus(); }, 30);
   });
   document.getElementById("dvclose").addEventListener("click", closeDev);
   document.getElementById("dvform").addEventListener("submit", function (e) {

@@ -152,7 +152,7 @@
   settings.memTime = [4, 6, 8, 10].indexOf(+settings.memTime) >= 0 ? +settings.memTime : 6;
   function saveSettings() { Store.set(K.settings, settings); }
   /* names: the list registered on the entrance screen (shared across games), else common names */
-  var BOYS = ["محمد", "أحمد", "عبدالله", "فهد", "خالد", "سلطان", "سعود", "تركي", "فيصل", "ناصر", "يوسف", "عمر", "بدر", "نواف", "عبدالعزيز", "إبراهيم"];
+  var BOYS = ["محمد", "أحمد", "عبدالله", "عبدالرحمن", "فهد", "خالد", "سلطان", "سعود", "تركي", "فيصل", "ناصر", "يوسف", "عمر", "بدر", "نواف", "عبدالعزيز", "إبراهيم"];
   var GIRLS = ["نورة", "سارة", "ريم", "لمى", "هيا", "منى", "مها", "العنود", "دانة", "جود", "كادي", "ترف", "أسماء"];
   function shuf(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   var COMMON = shuf(BOYS).concat(shuf(GIRLS));
@@ -351,7 +351,7 @@
     saveGame();
   }
 
-  var ACT_PHASE = { peek: "handoff", memdone: "memorize", start: "ready", pause: "guess", guess: "guess", spoken: "guess", check: "guess", "judge-yes": "guess", "judge-no": "guess", "judge-vote": "guess", object: "guess", "vote-done": "guess", skip: "guess", redo: "guess", next: "result", "accept-end": "guess" };
+  var ACT_PHASE = { peek: "handoff", memdone: "memorize", start: "ready", pause: "guess", guess: "guess", "quick-wrong": "guess", spoken: "guess", check: "guess", "judge-yes": "guess", "judge-no": "guess", "judge-vote": "guess", object: "guess", "vote-done": "guess", skip: "guess", redo: "guess", next: "result", "accept-end": "guess" };
   function act(name, el) {
     var c = game && game.cur;
     if (!game || (ACT_PHASE[name] && game.phase !== ACT_PHASE[name])) return;
@@ -370,6 +370,8 @@
         break;
       case "guess": modal = { type: "guess" }; render(); var gi = document.getElementById("guess-input"); if (gi) gi.focus(); break;
       case "spoken": modal = { type: "judge" }; render(); break;
+      // زر سريع (نسخة 0.90): المخمّن قال جواب بصوت وطلع غلط — ضغطة وحدة تنقص محاولة بدل «خمّن» ← «قلتها بصوت» ← «غلط»
+      case "quick-wrong": if (!c.paused && !c.pendingEnd) wrong(null, false); break;
       case "pickopt": if (game.phase === "guess" && !c.paused && !c.pendingEnd) { var ov = el.getAttribute("data-v") || ""; if (c.guesses.indexOf(ov) >= 0) return; if (matches(ov, item(c.itemId))) correct(ov); else wrong(ov, false); } break;
       case "check":
         var v = (document.getElementById("guess-input") || {}).value || "";
@@ -569,7 +571,8 @@
         (c.lastTyped && !c.pendingEnd ? '<button class="btn small ghost" data-act="object">🙋 اعتراض! كانت صح</button>' : "");
       if (c.pendingEnd) actions = '<button class="btn huge" data-act="object">🙋 اعتراض</button><button class="btn go huge" data-act="accept-end">تمام ▶</button>';
       else actions = '<button class="btn go huge" data-act="guess"' + (c.paused ? " disabled" : "") + ">خمّن 💡</button>" +
-        '<button class="btn big hint-btn" data-act="hint"' + (c.paused || (c.hintFor === c.itemId && (c.hintN || 1) >= HINT_MAX) ? " disabled" : "") + ">" + (function () { var nx = c.hintFor === c.itemId ? Math.min(HINT_MAX, (c.hintN || 1) + 1) : 1; return "💡 " + HINT_NAME[nx].replace(/^\S+ /, "") + " (" + hintCostText(nx) + ")"; })() + "</button>" +
+        '<button class="btn no big quick-wrong" data-act="quick-wrong"' + (c.paused ? " disabled" : "") + ' title="قال جواب غلط: تنقص محاولة">❌ تخمين غلط</button>' +
+        '<button class="btn big hint-btn" data-act="hint"' + (c.paused || (c.hintFor === c.itemId && (c.hintN || 1) >= HINT_MAX) ? " disabled" : "") + ">" + (function () { var nx = c.hintFor === c.itemId ? Math.min(HINT_MAX, (c.hintN || 1) + 1) : 1; return "💡 " + HINT_NAME[nx].replace(/^\S+ /, "") + ' <small class="hc">(' + hintCostText(nx) + ")</small>"; })() + "</button>" +
         '<button class="btn big" data-act="pause">' + (c.paused ? "▶ كمّل" : "⏸ وقف") + "</button>" +
         '<button class="btn big" data-act="skip">' + (s.mode === "duel" ? "باص ⏭" : "تخطي ⏭") + "</button>" +
         (s.mode === "duel" ? "" : '<button class="btn big" data-act="redo">إعادة 🔄</button>');
@@ -595,7 +598,7 @@
       '<div class="lb-strip">' + boardHTML(true) + "</div>" +
       '<div class="game-body"><div class="stage' + (game.phase === "handoff" || game.phase === "ready" ? " cover" : "") + '">' + stage + "</div>" +
       '<aside class="board panel"><h3>الترتيب</h3>' + boardHTML(false) + "</aside></div>" +
-      '<div class="actionbar">' + actions + "</div></section>";
+      '<div class="actionbar' + (game.phase === "guess" && !game.cur.pendingEnd ? " ab-guess" + (s.mode === "duel" ? " duel" : "") : "") + '">' + actions + "</div></section>";
   }
 
   function overAwards() {
@@ -709,7 +712,7 @@
       "<ol><li>صاحب الدور يلف وجهه عن الشاشة 🙈، والباقين يضغطون «وريني» ويحفظون الشيء.</li>" +
       "<li>يختفي الشيء، ويلتفت صاحب الدور ويضغط «يلا نبدأ».</li>" +
       "<li>يسأل أسئلة جوابها «إيه» أو «لا» بس — ممنوع قول الاسم.</li>" +
-      "<li>إذا عرفها يضغط «خمّن» ويكتب جوابه، والنظام يتحقق منه ويقبل المرادفات المشهورة. أو يقولها بصوت والعائلة تحكم.</li>" +
+      "<li>إذا عرفها يضغط «خمّن» ويكتب جوابه، والنظام يتحقق منه ويقبل المرادفات المشهورة. أو يقولها بصوت والعائلة تحكم، ولو قالها غلط اضغطوا «❌ تخمين غلط» على طول وتنقص محاولة.</li>" +
       "<li>عنده 5 محاولات. إذا خلصت المحاولات أو الوقت، يروح الدور للي بعده.</li></ol>" +
       '<h3>النقاط</h3><div class="pts-table"><div><b>10</b>تخمين صحيح</div><div><b>15</b>صح من أول محاولة</div><div><b>+5</b>إذا عرفها في أول ' + QUICK_BONUS_SEC + ' ثانية</div><div><b>×2</b>في الجولة الدبل</div><div><b>0</b>خلص الوقت أو المحاولات</div></div>' +
       "<h3>التلميح 💡</h3><p>إذا علّق المخمّن يضغط «تلميح» ويدفع من وقته: <b>١) 🗣️ كلمة من العائلة</b> — الباقين يقولون كلمة وحدة توصف الشيء بدون اسمه، وتروح ثلث الوقت الباقي. <b>٢) 🎯 ٦ خيارات</b> يضغط واحد منها (الغلط ياخذ محاولة)، وعنده فرصة وحدة بس ويبقى له " + HINT_LAST_SEC + " ثواني أو أقل. مع التلميح ما فيه مكافأة السرعة.</p>" +
