@@ -20,6 +20,8 @@
 .sw-team .ti { font-size: clamp(30px, min(3.4vw, 6vh), 80px); line-height: 1; }
 .sw-team .tn { font-family: var(--display); font-weight: 400; font-size: clamp(18px, min(1.9vw, 3.4vh), 44px); line-height: 1.1; overflow-wrap: anywhere; }
 .sw-team .ts { font-family: var(--display); font-size: clamp(34px, min(4.6vw, 8.4vh), 110px); line-height: 1; color: var(--c); }
+/* لون الفريق كنص على الأبيض/الأصفر الفاتح باهت (الأخضر ٢.٢): نغمّقه بالفاتح بس (المتصفح القديم يتجاهله ويبقى اللون الأصلي) */
+html:not([data-mode="dark"]) .sw-team .ts, html:not([data-mode="dark"]) .sw-rk em { color: color-mix(in srgb, var(--c) 72%, #000); }
 .sw-team small { font-weight: 700; opacity: .7; font-size: clamp(11px, min(.85vw, 1.6vh), 18px); }
 .sw-team .tag { position: absolute; top: -14px; background: var(--c); color: #fff; border: 3px solid var(--ink); border-radius: 999px; padding: 0 .8em; font-weight: 800; font-size: clamp(12px, min(1vw, 1.9vh), 22px); white-space: nowrap; }
 .sw-team .tag.off { background: #6b7280; }

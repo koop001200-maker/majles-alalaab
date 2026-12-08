@@ -1,7 +1,7 @@
 const R=process.env.JROOT||'/home/user/-.';
 const {chromium}=require('playwright');
 const S=process.env.S;let fails=0;const ok=(c,m)=>{if(!c){fails++;console.log('FAIL',m)}else console.log('ok',m)};
-(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1920,height:1080}});await ctx.addInitScript(()=>{try{localStorage.setItem('majlis_sub_v1',JSON.stringify({plan:'month',at:Date.now(),until:Date.now()+2592e6,name:''}))}catch(e){}});const p=await ctx.newPage();const errs=[];
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1920,height:1080}});await ctx.addInitScript(()=>{try{if(sessionStorage.getItem('__jinit'))return;sessionStorage.setItem('__jinit','1'); /* مرة وحدة بالتبويب: لمس localStorage ببداية كل تحميل (ملفات file://) يضيّع التخزين بعد reload أحياناً */ localStorage.setItem('majlis_sub_v1',JSON.stringify({plan:'month',at:Date.now(),until:Date.now()+2592e6,name:''}))}catch(e){}});const p=await ctx.newPage();const errs=[];
 p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/fonts|net::ERR|WebSocket|Failed to load resource/.test(m.text()))errs.push(m.text())});
 await p.goto('file://'+R+'/seenjeem.html');await p.waitForTimeout(400);
 await p.screenshot({path:S+'/sj_home.png'});

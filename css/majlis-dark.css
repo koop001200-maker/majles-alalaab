@@ -124,3 +124,40 @@ html[data-mode="dark"] .mj-note { color: #bfa684 !important; }
 
 /* خلفيات ذهبية في الوضع الداكن: النص لازم يكون غامقاً (كان رملي فاتح فوق الذهبي، تباين ≈1.5) — من فحص الجربوع */
 html[data-mode="dark"] :is(.kicker, .lt[aria-pressed="true"], .lt[aria-pressed="true"] small, .qc .lc, .modechip, .tc .turn, .title em) { color: #2b231b !important; }
+
+/* فحص 0.83 (مشي عشوائي بكل الشاشات بالداكن): نص رملي فاتح فوق خلفيات بقت فاتحة/ذهبية */
+/* حروف وألوف: الحرف المختار على الخلية الذهبية + الحرف في شريط السؤال (كان رملي على ذهبي ١.٥) */
+html[data-mode="dark"] :is(.hx.free.sel, .hx.cur):not(.o0):not(.o1) .ch, html[data-mode="dark"] .dock .dl { color: #2b231b !important; }
+/* وش الصح؟: الشارات بخلفية الحبر (صار رملي) ونصها أبيض: عدد اللاعبين، المستوى، رقم الخيار، رقم اللاعب */
+html[data-mode="dark"] :is(.plist h2 span, .intro .lvl, .opt .num, .pn) { color: #2b231b !important; }
+/* تحدي الصور: بطاقات الفرق والنتائج والبنك كانت بيضاء والنص رملي فوقها */
+html[data-mode="dark"] :is(.sw-lock .box, .sw-lt, .sw-lt .tname, .sw-team, .sw-pic, .sw-res, .sw-rk, .bi, .bp-prev, .sw-tb, .sw-hh, .sw-hp, .sw-hl li, .sw-hs .hc, .sw-steams .tcard, .sw-hctl .btn.tm) { background-color: var(--dk-card) !important; color: #e2d4b8 !important; }
+html[data-mode="dark"] .sw-team.won { background-color: #5a4720 !important; }
+/* الموسوعة: وسم «صعب» الوردي وصندوق الجواب الأخضر الفاتح */
+html[data-mode="dark"] .tag.l2 { background-color: #b94a3e !important; color: #fbf3e2 !important; }
+html[data-mode="dark"] .ans .a { background-color: #2f3a2c !important; }
+/* نافذة المطورين: سطر حجم الشاشة ورسالة الرمز الغلط */
+html[data-mode="dark"] .zoomrow { background-color: var(--dk-card-2) !important; border-color: #8f7a5c !important; }
+html[data-mode="dark"] .dv-err { color: #ff8f80 !important; }
+/* أزرار الصفحات: المعطّل كان نفس شكل الشغّال */
+html[data-mode="dark"] .majlis-pager button:disabled { opacity: .4; }
+/* كل الخلفيات الذهبية (var(--yellow) = #d6a944 بالداكن) اللي نصها يورث الحبر (صار رملي): رسالة التنبيه بكل الألعاب، حرف السؤال
+   ونقاط الفريق وشاشة الانتظار (حروف وألوف/ثلاث جهات)، رقم التلميح (الكلمات المشفّرة)، قيمة السؤال (سين جيم)، الترتيب (رتّب وفوز)،
+   الجواب والتلميحات (تحدي الصور)، ×٢ والجوائز (وش الصح؟)، شارات الرئيسية «جديدة» و«للمشتركين» وشريط البطولة */
+html[data-mode="dark"] :is(.toast, .waiting, .bigl, .q .bigl b, .team .pips i.on, .card.ask .arrow, .cn-clue i, .cn-cd b, .rbox .bl, .q .qh .val, .card .rk, .sw-gans, .hchip, .sw-answer, .sw-hp .ha, .sw-nx b, .x2, .readme, .avb[aria-pressed="true"], .paward, .fmt b, .new, .fambar, .subonly, .who-tabs button[aria-selected="true"]) { color: #2b231b !important; }
+/* زر مضغوط (ذهبي): كلمته الصغيرة («الصوت») تورث لونه الغامق بدل الرملي */
+html[data-mode="dark"] :is(.btn, .chip, .toggle, .st, .mode)[aria-pressed="true"] .lbl { color: inherit !important; }
+/* خلفيات فاتحة ثابتة: تبويبات «مين يلعب» وقائمتها (الرئيسية)، المتصدّر واللافتات (لخبطة حروف) */
+html[data-mode="dark"] :is(.who-tabs, .who-tabs button:not([aria-selected="true"]), .who-list) { background-color: var(--dk-card-2) !important; color: #e2d4b8 !important; }
+html[data-mode="dark"] .board li.lead { background-color: #5a4720 !important; }
+html[data-mode="dark"] .banner { background-color: #2f3a2c !important; }
+html[data-mode="dark"] .banner.warn { background-color: #5c2a24 !important; }
+/* التبويب المختار في «مين يلعب» صار ذهبي (كان نفس لون الباقي) */
+html[data-mode="dark"] .who-tabs button[aria-selected="true"] { background-color: #d6a944 !important; color: #2b231b !important; }
+/* أرقام نقاط الفرق بلون الفريق فوق البطاقة الغامقة: نفتّحها شوي (الأزرق كان ٢.٦) */
+html[data-mode="dark"] :is(.sw-team .ts, .sw-rk em) { color: color-mix(in srgb, var(--c) 72%, #fff); }
+/* برا السالفة: الكلمة السرية أخضر غامق (٢.٤) و«برا السالفة» أحمر غامق فوق البطاقة الغامقة: نفتّحهم */
+html[data-mode="dark"] .secret { color: #7fd1a3 !important; }
+html[data-mode="dark"] .secret.out { color: #ff8f80 !important; }
+/* الموسوعة: صندوق «سؤال عشوائي» كان أصفر فاتح */
+html[data-mode="dark"] .rbox { background-color: var(--dk-card) !important; }

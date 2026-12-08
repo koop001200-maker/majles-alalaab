@@ -24,6 +24,8 @@ html[data-theme="sadu"]::before {
 html[data-theme="sadu"] body { background-color: var(--sd-sand) !important; background-image: none !important; color: var(--sd-ink); }
 /* نصوص كانت بيضاء فوق البنفسجي */
 html[data-theme="sadu"] .grp-t, html[data-theme="sadu"] .grp-t small, html[data-theme="sadu"] .meta, html[data-theme="sadu"] .foot, html[data-theme="sadu"] .sub { color: var(--sd-ink) !important; text-shadow: none !important; }
+/* رابط داخل سطر .foot كان أصفر (#fde68a) فوق الرمل = ما يبان (الموسوعة) */
+html[data-theme="sadu"] .foot a { color: inherit !important; text-decoration: underline; text-underline-offset: .2em; }
 html[data-theme="sadu"] h1 { color: var(--sd-ink); text-shadow: none; }
 html[data-theme="sadu"] main > h1 span, html[data-theme="sadu"] .sp-box h1 span { background: var(--sd-red) !important; color: var(--sd-cream) !important; border-radius: 4px; }
 html[data-theme="sadu"] .free-line { background: var(--sd-cream); }
