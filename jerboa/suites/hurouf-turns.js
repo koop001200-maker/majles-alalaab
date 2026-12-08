@@ -7,7 +7,7 @@ const p=await c.newPage();const errs=[];p.on('pageerror',x=>errs.push(x.message)
 await p.goto('file://'+R+'/hurouf.html');await sleep(300);await p.click('[data-a=setup]');await sleep(200);
 // default fast: chip exists, pressed on fast
 ok(await p.locator('[data-a=qmode][data-v=fast][aria-pressed=true]').count()===1,'default = fast');
-await p.click('[data-a=qmode][data-v=turns]');await sleep(150);
+await p.click('[data-mjtab="hu:questions"]');await p.click('[data-a=qmode][data-v=turns]');await sleep(150);
 ok(await p.locator('[data-a=qmode][data-v=turns][aria-pressed=true]').count()===1,'turns chip pressed');
 ok(await p.evaluate(()=>JSON.parse(localStorage.getItem('hu_settings_v1')).qmode)==='turns','saved');
 await p.click('[data-a=play]');await sleep(500);

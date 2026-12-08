@@ -112,7 +112,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await tv.fill('#bf-q', 'مطار'); await sleep(300); await tv.click('[data-a=bank-del]'); await sleep(200); ok(await tv.evaluate(n => window.SW_HOST.bank().length === n - 1, n0), 'built-in puzzle can be hidden'); await tv.click('[data-a=bank-del]'); await sleep(200); ok(await tv.evaluate(n => window.SW_HOST.bank().length === n, n0), '…and shown again');
   await tv.click('[data-a=close]'); await sleep(200);
   // ---- settings modal
-  await tv.click('[data-a=settings]'); await sleep(200); await tv.click('[data-a=n][data-v="20"]'); await tv.click('[data-a=sec][data-v="60"]'); await tv.click('[data-a=hints][data-v="5"]'); await tv.click('[data-a=level][data-v="4"]'); await tv.click('[data-a=cat][data-v="food"]');
+  await tv.click('[data-a=settings]'); await sleep(200); await tv.click('[data-mjtab="sw:rounds"]'); await tv.click('[data-a=n][data-v="20"]'); await tv.click('[data-a=sec][data-v="60"]'); await tv.click('[data-a=hints][data-v="5"]'); await tv.click('[data-mjtab="sw:puzzles"]'); await tv.click('[data-a=level][data-v="4"]'); await tv.click('[data-a=cat][data-v="food"]');
   s = await S(); ok(s.settings.n === 20 && s.settings.sec === 60 && s.settings.hints === 5 && s.settings.level === 4 && s.settings.cats.join() === 'food', 'settings chips change the settings');
   await tv.click('[data-a=close]'); await sleep(200);
   await tv.evaluate(() => { const S = window.SW_HOST.state(); S.settings.mode = 'classic'; S.settings.n = 10; }); await X('start'); await sleep(500); s = await S();

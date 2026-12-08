@@ -23,9 +23,15 @@ await open();const sig=()=>p.evaluate(()=>{const h=[...document.querySelectorAll
 const S0=await sig();
 const cands=await p.evaluate(NAVS=>{const NAV=new RegExp(NAVS);const sel=e=>{if(e.id)return '#'+CSS.escape(e.id);let s=e.tagName.toLowerCase();for(const a of e.attributes)if(a.name.startsWith('data-')&&a.name!=='data-mjid')s+='['+a.name+'="'+a.value.replace(/"/g,'\\"')+'"]';return s};
  const root=[...document.querySelectorAll('dialog[open],.modal:not([hidden])')].filter(e=>e.getClientRects().length).pop()||document; // نافذة إعدادات مفتوحة: خياراتها بس
- return [...root.querySelectorAll('button:not([disabled]),input[type=checkbox]')].filter(e=>e.getClientRects().length&&!e.closest('.majlis-pager')&&!e.hasAttribute('data-open-sets')&&!NAV.test(e.textContent.trim())).map(sel).filter((s,i,a)=>a.indexOf(s)===i&&document.querySelectorAll(s).length===1)},NAV.source);
+ const grab=()=>[...root.querySelectorAll('button:not([disabled]),input[type=checkbox]')].filter(e=>e.getClientRects().length&&!e.closest('.majlis-pager')&&!e.hasAttribute('data-open-sets')&&!NAV.test(e.textContent.trim())).map(sel);
+ // الإعدادات تبويبات (نسخة 0.89): نجمع خيارات كل تبويب ثم نرجع للتبويب الأول
+ const tabs=[...root.querySelectorAll('[role=tab]')].filter(t=>t.getClientRects().length),on=tabs.find(t=>t.getAttribute('aria-selected')==='true');let all=grab();
+ tabs.forEach(t=>{t.click();all=all.concat(grab())});if(on)on.click();
+ return all.filter((s,i,a)=>a.indexOf(s)===i&&document.querySelectorAll(s).length===1)},NAV.source);
+// زر بتبويب مخفي: نفتح تبويبه أول (مثل ما يسوي اللاعب)
+const showTab=s=>p.evaluate(s=>{const e=document.querySelector(s);if(!e||e.getClientRects().length)return;const pn=e.closest('[data-mjpane]'),col=!pn&&e.closest('.c-grid>[data-col]');const t=pn?document.querySelector('[data-mjtab="'+pn.getAttribute('data-mjpane')+'"]'):col?document.querySelector('[data-ctab="'+col.getAttribute('data-col')+'"]'):null;if(t)t.click();},s);
 let seed=11;const rnd=n=>(seed=(seed*9301+49297)%233280)%n;let clicks=0,reopen=0;const good=[];
-for(let i=0;i<(mode==='morph'?24:0)&&cands.length;i++){const s=cands[rnd(cands.length)];if(!(await p.locator(s).count()))continue;await p.locator(s).first().click({timeout:2000}).catch(()=>{});clicks++;await p.waitForTimeout(120);
+for(let i=0;i<(mode==='morph'?24:0)&&cands.length;i++){const s=cands[rnd(cands.length)];if(!(await p.locator(s).count()))continue;await showTab(s);await p.locator(s).first().click({timeout:2000}).catch(()=>{});clicks++;await p.waitForTimeout(120);
  if(await sig()!==S0){reopen++;await open();}else if(!good.includes(s))good.push(s);}
 const mc=await p.evaluate(()=>window.__mc);
 if(mode==='morph')ok(mc.bad.length===0,tag+': partial update = full render ('+mc.n+' updates, '+clicks+' taps, '+reopen+' left, '+cands.length+' options)'+(mc.bad.length?' — '+mc.bad.join(' || '):''));
@@ -33,7 +39,7 @@ if(mode==='morph')ok(mc.bad.length===0,tag+': partial update = full render ('+mc
 const bad=[];const where=async()=>{if(await sig()!==S0)return 'LEFT';return p.evaluate(()=>{const a=document.activeElement;if(!a||a===document.body)return 'lost';let s=a.tagName;for(const x of a.attributes)if(x.name.startsWith('data-')&&x.name!=='data-mjid')s+='['+x.name+'='+x.value+']';return s+(a.id?'#'+a.id:'')+'"'+a.textContent.trim().slice(0,10)+'"'})};
 const picks=mode==='remote'?cands.filter((s,i)=>i%Math.max(1,Math.floor(cands.length/3))===0).slice(0,3):[];
 for(const [sc,s] of picks.map((s,i)=>[[['Enter','ArrowDown'],['Enter','Enter','ArrowUp'],['Enter','ArrowRight']][i],s])){const r=[];
- for(const fast of [false,true]){await p.evaluate(()=>{try{const k=localStorage.getItem('majlis_sub_v1');localStorage.clear();localStorage.setItem('majlis_sub_v1',k)}catch(e){}});await open(); // نفس البداية للحركتينif(!(await p.locator(s).count())){r.push('-');continue;}await p.focus(s);await p.keyboard.press('ArrowLeft');await p.focus(s);await p.waitForTimeout(120);
+ for(const fast of [false,true]){await p.evaluate(()=>{try{const k=localStorage.getItem('majlis_sub_v1');localStorage.clear();localStorage.setItem('majlis_sub_v1',k)}catch(e){}});await open(); // نفس البداية للحركتينif(!(await p.locator(s).count())){r.push('-');continue;}await showTab(s);await p.focus(s);await p.keyboard.press('ArrowLeft');await p.focus(s);await p.waitForTimeout(120);
   if(!(await p.evaluate(s=>document.activeElement&&document.activeElement.matches(s),s))){r.push('nofocus');continue;} // ما قدرنا نوقف عليه (مخفي بهالمقاس)
   if(fast)await cdp.send('Emulation.setCPUThrottlingRate',{rate:8});for(const k of sc){await p.keyboard.press(k);if(!fast)await p.waitForTimeout(500);}await p.waitForTimeout(450);r.push(await where());await cdp.send('Emulation.setCPUThrottlingRate',{rate:1});}
  const backish=x=>x==='lost'||x==='LEFT'||/رجوع|الرئيسية|الصفحة الأولى/.test(x);

@@ -8,13 +8,13 @@ await p.screenshot({path:S+'/sj_home.png'});
 await p.click('[data-a=howto]');ok(await p.locator('.howto').count()===1,'howto');await p.screenshot({path:S+'/sj_howto.png'});await p.click('[data-a=home]');
 await p.click('[data-a=setup]');await p.waitForTimeout(200);
 await p.screenshot({path:S+'/sj_setup.png'});
-await p.click('[data-a=clear]');
+await p.click('[data-mjtab="sj:cats"]');await p.click('[data-a=clear]'); // الإعدادات تبويبات (نسخة 0.89)
 for(let i=0;i<7;i++)await p.locator('.catgrid .chip').nth(i).click();
 ok(await p.evaluate(()=>document.querySelectorAll('.catgrid .chip[aria-pressed=true]').length)===6,'max 6 cats');
 ok(await p.locator('[data-a=start]').isEnabled(),'start enabled');
-await p.fill('#tn0','الصقور');await p.fill('#tn1','النمور');
-await p.click('[data-a=time][data-v="20"]');
-await p.click('[data-a=up][data-v="1"]');
+await p.click('[data-mjtab="sj:teams"]');await p.fill('#tn0','الصقور');await p.fill('#tn1','النمور');
+await p.click('[data-mjtab="sj:rules"]');await p.click('[data-a=time][data-v="20"]');
+await p.click('[data-mjtab="sj:order"]');await p.click('[data-a=up][data-v="1"]');
 await p.click('[data-a=start]');await p.waitForTimeout(400);
 ok(await p.locator('.cell').count()===36,'36 cells');
 ok((await p.textContent('.tc .nm')).includes('الصقور'),'team name');
