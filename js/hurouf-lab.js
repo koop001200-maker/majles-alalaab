@@ -4,6 +4,9 @@
 (function () {
   "use strict";
   var E = window.HU_ENGINE, D = window.HU_DATA;
+  // مدمج داخل hurouf.html (بدون class="lab" على body): نايم لين يختارون «ثلاث جهات/مستعمرات» من إعدادات حروف وألوف،
+  // والتبديل يصير بنفس الصفحة (كان ينتقل لصفحة ثانية = الشاشة توقف وتعيد التحميل). بصفحته المستقلة hurouf-lab.html شغّال دايماً
+  var EMB = !document.body.classList.contains("lab"), on = !EMB;
   var $ = function (s) { return document.querySelector(s); };
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   var COL = ["#3b82f6", "#f97316", "#16a34a", "#a855f7", "#ec4899", "#0d9488"];
@@ -412,13 +415,13 @@
     var dis = function (list, cur) { return '<div class="chips">' + list.map(function (v) { return '<button class="chip" disabled aria-pressed="' + (String(cur) === String(v[0])) + '">' + v[1] + "</button>"; }).join("") + "</div>"; };
     var role = function (i) { return m.id === "colony" ? "يكبّر كتلته المتصلة" : ["يربط الضلعين الأزرقين", "يربط الضلعين البرتقاليين", "يربط الضلعين الخضر"][i] || ""; };
     var teams = ""; for (var i = 0; i < T; i++) teams += '<div class="tcard" style="--c:' + COL[i] + '"><div class="tbar"></div><span class="lbl">الفريق ' + ["الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس"][i] + " — " + role(i) + '</span><input data-n="' + i + '" maxlength="18" value="' + esc(cfg.names[i] || DEFN[i]) + '" aria-label="اسم الفريق ' + (i + 1) + '"></div>';
-    var modeChips = '<div class="chips"><a class="chip" style="text-decoration:none;color:inherit" href="hurouf.html">👥 فريقان</a>' + MODES.map(function (x) { return '<button class="chip" data-a="mode" data-v="' + x.id + '" aria-pressed="' + (x.id === cfg.mode) + '">' + x.icon + " " + x.name + " (" + x.tag + ")</button>"; }).join("") + "</div>";
+    var modeChips = '<div class="chips">' + (EMB ? '<button class="chip" data-a="hu-two" aria-pressed="false">👥 فريقان</button>' : '<a class="chip" style="text-decoration:none;color:inherit" href="hurouf.html">👥 فريقان</a>') + MODES.map(function (x) { return '<button class="chip" data-a="mode" data-v="' + x.id + '" aria-pressed="' + (x.id === cfg.mode) + '">' + x.icon + " " + x.name + " (" + x.tag + ")</button>"; }).join("") + "</div>";
     var teamN = '<span class="lbl">عدد الفرق</span>' + (fixedT(m.id) ? dis([[3, "٣ فرق (ثابت في هذا الوضع)"]], 3) : chips([3, 4, 5, 6].filter(function (n) { return n >= m.T[0] && n <= m.T[1]; }).map(function (n) { return [n, n]; }), T, "T"));
     var catBtns = '<button class="chip" data-a="cat-all" aria-pressed="' + (cs.length === 0) + '">كل التصنيفات</button>' + Object.keys(D.cats || {}).map(function (c) { return '<button class="chip" data-a="cat" data-v="' + c + '" aria-pressed="' + (cs.indexOf(c) >= 0) + '">' + esc(D.cats[c]) + "</button>"; }).join("");
     var tog = function (title, note, on) { return '<button class="toggle" disabled aria-pressed="' + on + '"><i>' + (on ? "✓" : "") + "</i><span><b>" + title + "</b><small>" + note + "</small></span></button>"; };
     var knock = m.id === "race" ? '<button class="toggle" data-a="knock-opt" aria-pressed="' + cfg.knock + '"><i>' + (cfg.knock ? "✓" : "") + "</i><span><b>🥊 شيل خلية</b><small>كل فريق مرة وحدة يشيل خلية من المتصدر</small></span></button>" : "";
     var lvName = { medium: "متوسط", hard: "صعب", mixed: "مختلط" }[lvl];
-    return '<section class="screen"><div class="head"><h2>إعداد المباراة</h2><a class="btn" href="hurouf.html">→ رجوع</a></div>' +
+    return '<section class="screen"><div class="head"><h2>إعداد المباراة</h2>' + (EMB ? '<button class="btn" data-a="hu-back">→ رجوع</button>' : '<a class="btn" href="hurouf.html">→ رجوع</a>') + "</div>" +
       '<div class="setup"><div class="col"><div class="panel field"><span class="sec-t">' + (m.id === "colony" ? "الفرق" : "الفرق الثلاثة") + "</span>" + teams + "</div></div>" +
       '<div class="col"><div class="panel field"><span class="sec-t">اللوحة والقواعد</span><span class="lbl">وضع اللعب</span>' + modeChips + teamN +
       '<span class="lbl">حجم اللوحة</span>' + dis([[37, "٣٧ خلية"]], 37) + '<span class="lbl">الفوز بالمباراة بـ</span>' + dis([[1, "جولة واحدة"]], 1) +
@@ -432,6 +435,7 @@
 
   var shown = "";
   function render() {
+    if (!on) return;
     var app = $("#app"), f = document.activeElement, id = f && f.getAttribute && f.getAttribute("data-n");
     if (view === "setup" && shown === "setup" && window.MAJLIS_MORPH) MAJLIS_MORPH(app, vSetup()); else app.innerHTML = view === "setup" ? vSetup() : vGame(); // الإعدادات: نحدّث اللي تغيّر بس
     shown = view;
@@ -456,6 +460,8 @@
       case "knock-opt": collectNames(); cfg.knock = !cfg.knock; save(); render(); break;
       case "start": case "again": if (view === "setup") collectNames(); save(); G = newGame(); view = "game"; render(); break;
       case "setup": view = "setup"; render(); break;
+      case "hu-two": leave("setup"); break;
+      case "hu-back": leave("home"); break;
       case "bell": buzz(+el.getAttribute("data-t")); break;
       case "ok": judge(true); break;
       case "no": judge(false); break;
@@ -466,22 +472,39 @@
     }
   }
   document.addEventListener("click", function (e) {
+    if (!on) return;
     var cell = e.target.closest && e.target.closest(".hxc.free"); if (cell && G && view === "game") { pick(+cell.getAttribute("data-i")); return; }
     var el = e.target.closest && e.target.closest("[data-a]"); if (!el || el.disabled) return; act(el.getAttribute("data-a"), el);
   });
-  document.addEventListener("input", function (e) { if (e.target.hasAttribute && e.target.hasAttribute("data-n")) collectNames(); });
+  document.addEventListener("input", function (e) { if (on && e.target.hasAttribute && e.target.hasAttribute("data-n")) collectNames(); });
   function peekOn() { peek = true; var p = $("#peekans"); if (p) p.classList.add("on"); }
   function peekOff() { peek = false; var p = $("#peekans"); if (p) p.classList.remove("on"); }
-  document.addEventListener("pointerdown", function (e) { if (e.target.closest && e.target.closest("#peekbtn")) { e.preventDefault(); peekOn(); } });
+  document.addEventListener("pointerdown", function (e) { if (on && e.target.closest && e.target.closest("#peekbtn")) { e.preventDefault(); peekOn(); } });
   ["pointerup", "pointercancel", "contextmenu"].forEach(function (ev) { document.addEventListener(ev, peekOff, true); });
   window.addEventListener("blur", peekOff);
   document.addEventListener("keydown", function (e) {
-    if (!G || view !== "game" || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if (!on || !G || view !== "game" || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
     if (G.phase === "open" && /^[1-4]$/.test(e.key)) { buzz(+e.key - 1); }
     else if (G.phase === "answering" && (e.key === "y" || e.key === "Y")) judge(true);
     else if (G.phase === "answering" && (e.key === "n" || e.key === "N")) judge(false);
   });
-  tmr = setInterval(tick, 100);
-  window.HULAB = { get G() { return G; }, cfg: cfg, newGame: function () { G = newGame(); view = "game"; render(); return G; }, pick: pick, buzz: buzz, judge: judge, afterResult: afterResult, remaining: remaining, choosable: choosable, nextKing: nextKing, knock: knock, tick: tick };
-  render();
+  tmr = setInterval(function () { if (on) tick(); }, 100);
+  /* الدخول والخروج بنفس الصفحة (مدمج): ملف التنسيق hurouf-lab.css يشتغل بس والمختبر شغّال (فيه أسماء مشتركة مع الفريقين مثل .tbar و.bell)،
+     والرسم من إعدادات الفريقين لإعدادات المختبر تحديث جزئي (نفس الهيكل) = بدون وميض ولا تحميل */
+  function css(x) { var l = document.getElementById("hulab-css"); if (l) l.media = x ? "all" : "not all"; }
+  function enter(mode) {
+    if (on) return;
+    if (MODES.some(function (m) { return m.id === mode; })) cfg.mode = mode;
+    shared(); save(); css(true); document.body.classList.add("lab");
+    on = true; G = null; view = "setup"; shown = "setup"; render();
+    var b = document.querySelector('#app [data-a="mode"][aria-pressed="true"]'); if (b) try { b.focus({ preventScroll: true }); } catch (x) {}
+  }
+  function leave(to) {
+    if (!EMB) { location.href = "hurouf.html"; return; }
+    collectNames(); save(); peekOff(); on = false; G = null; view = "setup";
+    document.body.classList.remove("lab"); css(false);
+    if (window.HU_TV) HU_TV.show(to); else location.href = "hurouf.html";
+  }
+  window.HULAB = { get on() { return on; }, enter: enter, leave: leave, get G() { return G; }, cfg: cfg, newGame: function () { G = newGame(); view = "game"; render(); return G; }, pick: pick, buzz: buzz, judge: judge, afterResult: afterResult, remaining: remaining, choosable: choosable, nextKing: nextKing, knock: knock, tick: tick };
+  if (!EMB) render();
 })();

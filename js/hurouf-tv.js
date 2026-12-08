@@ -198,7 +198,7 @@
     var cats = '<button class="chip" data-a="cat-all" aria-pressed="' + (s.cats.length === 0) + '">كل التصنيفات</button>' + Object.keys(CATS).map(function (c) { return '<button class="chip" data-a="cat" data-v="' + c + '" aria-pressed="' + (s.cats.indexOf(c) >= 0) + '">' + esc(CATS[c]) + "</button>"; }).join("");
     return '<section class="screen"><div class="head"><h2>إعداد المباراة</h2><button class="btn" data-a="home">→ رجوع</button></div>' +
       '<div class="setup"><div class="col"><div class="panel field"><span class="sec-t">الفريقان</span>' + (whoHU() ? MAJLIS_WHO_NOTE() : "") + teams + "</div></div>" +
-      '<div class="col"><div class="panel field"><span class="sec-t">اللوحة والقواعد</span><span class="lbl">وضع اللعب</span><div class="chips"><button class="chip" aria-pressed="true">👥 فريقان</button><a class="chip" style="text-decoration:none;color:inherit" href="hurouf-lab.html?mode=tri">⬡ ثلاث جهات (٣ فرق)</a><a class="chip" style="text-decoration:none;color:inherit" href="hurouf-lab.html?mode=colony">🧫 مستعمرات (٣–٦ فرق)</a></div><span class="lbl">حجم اللوحة</span>' + chips([[4, "4×4"], [5, "5×5"], [6, "6×6"]], s.n, "n") +
+      '<div class="col"><div class="panel field"><span class="sec-t">اللوحة والقواعد</span><span class="lbl">وضع اللعب</span><div class="chips"><button class="chip" data-a="hu-two" aria-pressed="true">👥 فريقان</button><button class="chip" data-a="hu-lab" data-v="tri" aria-pressed="false">⬡ ثلاث جهات (٣ فرق)</button><button class="chip" data-a="hu-lab" data-v="colony" aria-pressed="false">🧫 مستعمرات (٣–٦ فرق)</button></div><span class="lbl">حجم اللوحة</span>' + chips([[4, "4×4"], [5, "5×5"], [6, "6×6"]], s.n, "n") +
       '<span class="lbl">الفوز بالمباراة بـ</span>' + chips([[1, "جولة واحدة"], [2, "جولتين"], [3, "3 جولات"]], s.target, "target") +
       '<span class="lbl">مستوى الأسئلة</span>' + chips([["medium", "متوسط"], ["hard", "صعب"], ["mixed", "مختلط"]], s.level, "level") +
       '<span class="lbl">نظام الأسئلة</span>' + chips([["fast", "⚡ الأسرع يجاوب (جرس)"], ["turns", "🔁 لكل فريق سؤال (بالدور)"]], s.qmode, "qmode") + '<span class="lbl">وقت الإجابة</span>' + chips([[5, "5 ث"], [10, "10 ث"], [15, "15 ث"], [20, "20 ث"]], s.time, "time") + "</div></div>" +
@@ -341,6 +341,7 @@
   var lastHtml = "", shown = "";
   function devOn() { try { return localStorage.getItem("majlis_dev") === "1"; } catch (e) { return false; } }
   function render() {
+    if (window.HULAB && HULAB.on) return; // «ثلاث جهات/مستعمرات» شغّالة بنفس الصفحة: الشاشة لها
     var h = view === "setup" ? vSetup() : view === "lobby" ? vLobby() : view === "howto" ? vHowto() : view === "play" && M ? vPlay() : vHome();
     var focusName = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute("data-name");
     var html = h + vModal();
@@ -380,6 +381,9 @@
       case "home": case "back": view = "home"; render(); break;
       case "howto": view = "howto"; render(); break;
       case "setup": view = "setup"; setupErr = ""; render(); break;
+      // وضع اللعب «ثلاث جهات/مستعمرات»: بنفس الصفحة بدون تحميل (كان ينتقل لـhurouf-lab.html والشاشة توقف)
+      case "hu-lab": saveSettings(); /* الأسماء والمستوى الحاليين يروحون معه */ if (window.HULAB && HULAB.enter) HULAB.enter(el.getAttribute("data-v")); else location.href = "hurouf-lab.html?mode=" + encodeURIComponent(el.getAttribute("data-v")); break;
+      case "hu-two": break;
       case "start": act("play"); break;
       case "trial":
         var keep = JSON.stringify(settings); settings.n = 4; settings.target = 1; settings.mode = "device"; settings.judge = "auto"; Store.set(K.match, null);
@@ -427,9 +431,11 @@
   function broadcastEnd() { Object.keys(roster).forEach(function (k) { try { net.send(k, { t: "state", phase: "idle", names: teamNames(), colors: [settings.teams[0].color, settings.teams[1].color] }); } catch (e) {} }); }
 
   document.addEventListener("click", function (e) {
+    if (window.HULAB && HULAB.on) return;
     var hx = e.target.closest(".hx");
     if (hx && M && view === "play" && M.state.phase === "board") { A.unlock(); M.choose(+hx.getAttribute("data-i")); return; }
     var el = e.target.closest("[data-a]"); if (!el || el.disabled) return; act(el.getAttribute("data-a"), el);
+    if (window.HULAB && HULAB.on) e.stopImmediatePropagation(); // دخلنا المختبر بهالضغطة: لا يعالجها هو بعد (نفس الزر صار زر وضع عنده)
   });
   function peekOn() { var el = $("#peekans"); if (!el || !M || !M.state.cur) return; el.hidden = false; el.innerHTML = "<small>الإجابة (للحكم فقط)</small>" + esc(M.state.cur.q.a); }
   function peekOff() { var el = $("#peekans"); if (el) { el.hidden = true; el.innerHTML = "<small>الإجابة (للحكم فقط)</small>•••"; } }
@@ -441,9 +447,19 @@
   document.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.closest && e.target.closest("[data-peek]")) { e.preventDefault(); peekOn(); } }, true);
   document.addEventListener("keyup", function (e) { if (e.key === "Enter" || e.key === " ") peekOff(); }, true);
   document.addEventListener("focusout", function (e) { if (e.target.closest && e.target.closest("[data-peek]")) peekOff(); }, true);
-  document.addEventListener("input", function (e) { var t = e.target; if (t.hasAttribute && t.hasAttribute("data-name")) { settings.teams[+t.getAttribute("data-name")].name = t.value.slice(0, 16); saveSettings(); } });
+  document.addEventListener("input", function (e) { var t = e.target; if (!(window.HULAB && HULAB.on) && t.hasAttribute && t.hasAttribute("data-name")) { settings.teams[+t.getAttribute("data-name")].name = t.value.slice(0, 16); saveSettings(); } });
 
   // بيانات اختبار/تشخيص (لا تؤثر على اللعب)
+  // الرجوع من «ثلاث جهات/مستعمرات» بنفس الصفحة: الإعدادات المشتركة (الأسماء/المستوى/الوقت/التصنيفات) يمكن تغيّرت هناك
+  window.HU_TV = { show: function (to) {
+    var sv = Store.get(K.settings, {}) || {};
+    if (["medium", "hard", "mixed"].indexOf(sv.level) >= 0) settings.level = sv.level;
+    if ([5, 10, 15, 20].indexOf(+sv.time) >= 0) settings.time = +sv.time;
+    if (Array.isArray(sv.cats)) settings.cats = sv.cats.filter(function (c) { return CATS[c]; });
+    if (Array.isArray(sv.teams)) [0, 1].forEach(function (i) { if (sv.teams[i] && sv.teams[i].name) settings.teams[i].name = String(sv.teams[i].name).slice(0, 16); });
+    view = to === "home" ? "home" : "setup"; setupErr = ""; render();
+    var b = view === "setup" ? $('#app [data-a="hu-two"]') : $('#app [data-a="setup"]'); if (b) try { b.focus({ preventScroll: true }); } catch (x) {}
+  } };
   window.__hu = { get M() { return M; }, settings: settings, get roster() { return roster; }, get room() { return room; }, startMatch: startMatch, act: act };
 
   // العودة: لو فيه مباراة محفوظة نعرض زر «كمّل»
