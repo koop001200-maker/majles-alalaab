@@ -23,7 +23,7 @@
 
 ## الكود
 - Vanilla ES5 داخل IIFE، رندر بـ innerHTML + event delegation (`data-a`, `data-v`, `data-t`)، والتخزين localStorage.
-- مفاتيح مهمة: `cn_set_v1` (الكلمات المشفّرة)، `hu_settings_v1` (حروف وألوف)، `majlis_fam` (بطولة المجلس — الاسم القديم «جولة العائلة»).
+- مفاتيح مهمة: `cn_set_v1` (الكلمات المشفّرة)، `hu_settings_v1` (حروف وألوف)، `majlis_fam` (بطولة المجلس — الاسم القديم «جولة العائلة»)، `majlis_honor` (سجل النتائج؛ «بطل المجلس» يعرض الجلسة بس: فجوة ٤ ساعات أو `majlis_honor_sess`، ومقسوم فرق/لاعبين حسب `team` بالسجل).
 - بطولة المجلس: `gameList()` في index.html تاخذ كل `a.game:not(.locked)`.
 
 ## الاختبار (الجربوع)

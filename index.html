@@ -433,6 +433,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   <form id="dvform" autocomplete="off"><input id="dvcode" type="password" inputmode="numeric" maxlength="12" placeholder="الرمز" aria-label="رمز المطورين"><button type="submit" class="done">فتح</button></form>
   <p class="dv-err" id="dverr" role="alert" hidden>الرمز غير صحيح</p>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
+    <li><b>نسخة 0.87:</b> 👑 <b>بطل المجلس صار للجلسة</b> (شلنا «هذا الأسبوع» و«هذا الشهر» و«كل الوقت») ومقسوم تبويبين: <b>👥 الفرق</b> و<b>🙋 اللاعبين</b> — كل لعبة تسجّل نتيجتها فرق ولا لاعبين (من أنا؟ ورتّبها وخمّن حسب الوضع)، وبطولة المجلس حسب «مين بيلعب» فيها. الجلسة = الألعاب المتتالية اللي ما بينها أكثر من ٤ ساعات، وزر «🆕 جلسة جديدة» (ضغطتين) يبدأ من الصفر؛ السجل القديم يبقى محفوظ بس ما ينعرض. يفتح على نوع آخر لعبة، وفوق مكتوب من أي ساعة بدأت الجلسة وكم لعبة. التبويب المختار صار واضح بالداكن. وإصلاح: قيمة اشتراك غريبة بالتخزين كانت توقف الرئيسية كلها. اختبار جديد (honor-session).</li>
     <li><b>نسخة 0.86:</b> 🎮 <b>تجربة حيّة بالريموت بس</b> (أسهم + OK) لكل الألعاب على شاشة التلفزيون: من أكون؟، سين جيم، حروف وألوف، خبطة حروف، خمّن، رتّبها وصلت لآخر اللعبة. <b>خمّن</b>: خانة «التخمين» كانت فخ — الأسهم ما تطلع منها فـ«قلتها بصوت» و«رجوع» ما ينوصلون؛ الحين ▲▼ تطلّع منها للأزرار. <b>النوافذ</b>: الأسهم تبقى داخل النافذة المفتوحة (بسجل التلميحات بالكلمات المشفّرة كان ▼ ثم OK يختار كلمة مخفية ورا النافذة، وبخمّن ◀▶ كانت تروح لـ«⏸ وقف» ورا)، والتركيز ما يرجع لزر ورا نافذة. <b>الكلمات المشفّرة</b>: ▼ من خانة التلميح توصل الأرقام بنفس السطر. <b>رتّبها</b>: بشاشة الترتيب الأسهم كانت تحرّك البطاقات بس فما تقدر تعتمد ولا توقف ولا تنهي بالريموت؛ الحين ▼ بعد آخر بطاقة = «اعتماد الترتيب»، ▲ فوق أول بطاقة = الشريط العلوي، والبطاقة الممسوكة إذا وصلت الطرف تنفلت. اختبار جديد بالجربوع (remote-traps). ما انختبر هنا: الاتصال الحقيقي بين أجهزة مختلفة عبر الإنترنت (الشبكة هنا تمنعه) — يحتاج تجربة على أجهزتكم.</li>
     <li><b>نسخة 0.85:</b> 📱 <b>لعبت وش الصح؟ وتحدي الصور فعلياً</b> بتلفزيون + ٣ جوالات (+ جوال المقدّم) بالداكن والفاتح لين شاشة البطل، وفحصت كل نص بكل شاشة بكل خطوة: رقم المركز على المنصة كان أبيض فوق ألوان اللاعبين الفاتحة (الأصفر ١٫٩ بالفاتح، الأخضر ٢٫٣ بالداكن) — صارت المنصة درجة أغمق من لون اللاعب ويبين الرقم على كل الألوان؛ شارة «🔥 الجولة النهائية» بالداكن كانت غامق فوق غامق؛ ونقاط اللاعبين تحت المنصة كان وراها مربع غامق ضيق بالداكن. واختبار جديد بالجربوع (multiplay-contrast) يلعب اللعبتين بالجوالات كل مرة — يطيح على 0.83 و0.84 وينجح الحين. وثبّتّ اختبار تحدي الصور اللي كان يفشل أحياناً بعد إعادة تحميل التلفزيون (مشكلة بالاختبار نفسه مو باللعبة).</li>
     <li><b>نسخة 0.84:</b> 🏠 <b>الرئيسية</b>: اسم «خمّن وش هو؟» كان ينكسر سطرين على التلفزيون (وثلاثة أسماء على الآيباد) — صار الاسم اللي ما يركب يصغر شوي (لين ٨٥٪) ويبقى بسطر واحد. أول ضغطة سهم بالريموت تروح لأول لعبة («من أنا؟») بدل زر «شاشة كاملة» بالزاوية. شارة «⭐ للمشتركين» كانت تطلع للمشترك على الجوال بالعرض. وبالداكن: صور الألعاب رجعت بألوانها («؟» من أنا وحروف لخبطة حروف كانت باهتة)، شاشة الترحيب بدون المستطيل الغريب و«الألعاب!» فاتحة فوق الأحمر مثل النهار، وبنافذة الاشتراك (ألوان الداكن بس، بموافقتك) سطر «يعني … باليوم» واسم الخطة المختارة صاروا يتقرون. 🌙 <b>فحص الداكن لكل قاعدة ألوان بكل صفحة</b> (مو بس اللي توصله الضغطات): وش الصح؟ وتحدي الصور على التلفزيون والجوال (الفئة، التعليق، اللاعبين، الأصوات، العدّاد كانت صناديق بيضاء ونصها رملي — صارت غامقة، و«خلّص/صح» تبقى خضراء بنص غامق)، الجواب المكشوف بسين جيم وحروف وألوف والكلمات المشفّرة (كان ١٫٠٤)، أسماء الفئات بلوحة سين جيم صارت فاتحة فوق الأحمر، شريط «اتصل بصديق»، تلميحات خمّن والتخمينات الغلط، رقم التلميح بمن أنا؟، صفوف الفريقين وألوان الأحمر/الأزرق ورسالة الخطأ بالكلمات المشفّرة، دائرة الوقت والأصوات و(+) ببرا السالفة، روابط الموسوعة وصندوق الجواب، ورابط الغرفة. وبالفاتح: العدّاد الصغير داخل الزر الأخضر برتّبها (كان بني فوق الأخضر)، رقم الترتيب الذهبي بمن أنا؟، واسم الفئة بلوحة الجوال بسين جيم. وصلّحت غلطة مني بـ0.83: لافتة «مفاجأة» بخمّن صارت باهتة بالداكن.</li>
@@ -631,7 +632,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     [].forEach.call(document.querySelectorAll("a.game[data-g]"), function (a) { if (P.SUB_ONLY && P.SUB_ONLY[a.getAttribute("data-g")]) { a.classList.toggle("locked", !sb); a.classList.toggle("sublocked", !sb); } });
     [].forEach.call(document.querySelectorAll(".subonly"), function (el) { el.hidden = !!sb; });
     b.classList.toggle("on", !!sb);
-    b.textContent = sb ? "✅ مشترك — " + P.PLANS[sb.plan].name.replace("اشتراك ", "") : "⭐ اشترك";
+    b.textContent = sb ? "✅ مشترك — " + (P.PLANS[sb.plan] || P.PLANS.month).name.replace("اشتراك ", "") : "⭐ اشترك"; // خطة مو معروفة بالتخزين كانت توقف الرئيسية كلها
     b.title = sb ? "اضغط لإلغاء الاشتراك (تجريبي)" : "افتح البنك كامل في كل الألعاب";
   }
   document.getElementById("sub").addEventListener("click", function () {
@@ -1050,7 +1051,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   }
   var famCeremony = "";
   function famSave(f, names) {
-    honorAdd({ date: new Date().toISOString(), winner: names.join(" و "), teams: f.teams.map(function (t) { return t.name; }), games: f.games.slice(0, f.nReg).map(gameName), fid: f.started || 0 });
+    honorAdd({ date: new Date().toISOString(), who: f.kind === "players" ? "players" : "teams", winner: names.join(" و "), teams: f.teams.map(function (t) { return t.name; }), games: f.games.slice(0, f.nReg).map(gameName), fid: f.started || 0 });
     f.saved = true; famSet(f);
   }
   function paintFamBar() {
@@ -1135,47 +1136,74 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   function honorPaint() {
     try { honorPaintInner(); } catch (err) { honorBox.innerHTML = '<h2>👑 بطل المجلس</h2><p>صار خلل في قراءة السجل. تقدرون تمسحونه وتبدأون من جديد.</p><div class="f-row"><button type="button" class="f-go" data-h="close">تم</button><button type="button" class="f-link" data-h="clear">مسح السجل</button></div>'; }
   }
-  var honorPeriod = "week";
+  /* 👑 بطل المجلس: للجلسة بس (شلنا الأسبوع والشهر) ومقسوم 👥 فرق / 🙋 لاعبين.
+     الجلسة = الألعاب المتتالية اللي ما بينها أكثر من ٤ ساعات — وإذا آخر لعبة قبل أكثر من ٤ ساعات تبدأ جلسة جديدة فاضية —
+     أو من آخر ضغطة «جلسة جديدة» (majlis_honor_sess)، الأحدث منهم. السجل القديم يبقى محفوظ بس ما ينعرض */
+  var SESS_KEY = "majlis_honor_sess", SESS_GAP = 4 * 36e5, honorKind = null;
+  function sessStart(times, now) {
+    times = times.filter(function (t) { return isFinite(t) && t <= now + 864e5; }).sort(function (a, b) { return a - b; });
+    var st = now, mk = 0;
+    if (times.length && now - times[times.length - 1] <= SESS_GAP) { st = times[times.length - 1]; for (var i = times.length - 2; i >= 0 && st - times[i] <= SESS_GAP; i--) st = times[i]; }
+    try { mk = +localStorage.getItem(SESS_KEY) || 0; } catch (e) {}
+    return Math.max(st, mk > 0 && mk <= now ? mk : 0);
+  }
+  function clock(t) { var d = new Date(t), hr = d.getHours(), mn = d.getMinutes(); return (hr % 12 || 12) + ":" + (mn < 10 ? "0" : "") + mn + (hr < 12 ? " ص" : " م"); }
   function honorPaintInner() {
     var h = honorGet(), now = Date.now(), DAY = 864e5;
-    var MEDAL = { 1: "🥇", 2: "🥈", 3: "🥉" };
+    var MEDAL = { 1: "🥇", 2: "🥈", 3: "🥉" }, T = function (r) { return +new Date(r.date); };
     var all = h.filter(function (g) { return g && g.kind === "game" && Array.isArray(g.rows) && g.rows.length && g.rows.every(function (x) { return x && typeof x.n === "string" && typeof x.s === "number"; }) && g.rows.some(function (x) { return x.r === 1; }); });
-    var from = honorPeriod === "week" ? now - 7 * DAY : honorPeriod === "month" ? now - 30 * DAY : 0;
-    var games = all.filter(function (g) { var t = +new Date(g.date); return !from || (t >= from && t <= now + DAY); }).sort(function (a, b) { return +new Date(a.date) - +new Date(b.date); });
+    var fams = h.filter(function (r) { return r && r.kind !== "game" && typeof r.winner === "string"; });
+    var from = sessStart(all.concat(fams).map(T), now), inS = function (r) { var t = T(r); return t >= from && t <= now + DAY; };
+    // فرق ولا لاعبين: اللعبة تسجّلها (team)، والسجلات القديمة حسب اللعبة؛ البطولة حسب «مين بيلعب» فيها
+    var K = function (r) { var tm = r.kind === "game" ? (typeof r.team === "boolean" ? r.team : !!(window.MAJLIS_HONOR && MAJLIS_HONOR.isTeam ? MAJLIS_HONOR.isTeam({ game: r.game }) : /^(cn|hu|sj|sw|mak|rt)$/.test(r.game))) : r.who !== "players"; return tm ? "teams" : "players"; };
+    var sess = all.filter(inS), sFam = fams.filter(inS), any = sess.concat(sFam), has = { teams: 0, players: 0 };
+    any.forEach(function (r) { has[K(r)]++; });
+    if (!honorKind) { var lastR = any.slice().sort(function (a, b) { return T(b) - T(a); })[0]; honorKind = lastR ? K(lastR) : "teams"; } // أول ما تنفتح: نوع آخر لعبة
+    var isT = honorKind === "teams", mine = function (r) { return K(r) === honorKind; };
+    var games = sess.filter(mine).sort(function (a, b) { return T(a) - T(b); }), fam = sFam.filter(mine);
     var P = Object.create(null);
     games.forEach(function (g) { g.rows.forEach(function (x) { var p = P[x.n] || (P[x.n] = { n: x.n, g: 0, w: 0, run: 0, best: 0, by: Object.create(null) }); p.g++; if (x.r === 1) { p.w++; p.run++; if (p.run > p.best) p.best = p.run; p.by[g.gname] = (p.by[g.gname] || 0) + 1; } else p.run = 0; }); });
     var players = Object.keys(P).map(function (k) { return P[k]; }).sort(function (a, b) { return b.w - a.w || (b.w / b.g) - (a.w / a.g) || b.g - a.g; });
-    var fam = h.filter(function (r) { var t = +new Date(r.date); return r && r.kind !== "game" && typeof r.winner === "string" && (!from || (t >= from && t <= now + DAY)); }), fc = Object.create(null);
+    var fc = Object.create(null);
     fam.forEach(function (r) { r.winner.split(" و ").forEach(function (w) { fc[w] = (fc[w] || 0) + 1; }); });
     var famAll = Object.keys(fc).map(function (k) { return { n: k, c: fc[k] }; }).sort(function (x, y) { return y.c - x.c; });
     var famRow = function (x, i, arr) { var lead = x.c === arr[0].c; return '<div class="' + (lead ? "top" : "") + '"><span>' + (lead ? "👑 " : "") + fesc(x.n) + "</span><b>" + x.c + "</b></div>"; };
-    var tabs = [["week", "هذا الأسبوع"], ["month", "هذا الشهر"], ["all", "كل الوقت"]].map(function (t) { return '<button type="button" data-hp="' + t[0] + '" aria-pressed="' + (honorPeriod === t[0]) + '">' + t[1] + "</button>"; }).join("");
+    var tabs = [["teams", "👥 الفرق"], ["players", "🙋 اللاعبين"]].map(function (t) { return '<button type="button" data-hk="' + t[0] + '" aria-pressed="' + (honorKind === t[0]) + '">' + t[1] + (has[t[0]] ? " · " + has[t[0]] : "") + "</button>"; }).join("");
     var champ = players.length && players[0].w ? players[0] : null, ties = champ ? players.filter(function (p) { return p.w === champ.w; }) : [];
     var fav = function (p) { return Object.keys(p.by).sort(function (a, b) { return p.by[b] - p.by[a]; })[0]; };
-    var hero = champ ? '<div class="f-hero"><div class="f-crown">👑</div><div class="f-big">' + fesc(ties.map(function (p) { return p.n; }).join(" و ")) + '</div><p class="f-muted">' + (ties.length > 1 ? "متعادلون بـ " : "") + champ.w + " فوز من " + champ.g + " لعبة" + (ties.length === 1 && champ.run >= 2 ? " · 🔥 " + champ.run + " انتصارات ورا بعض" : "") + (ties.length === 1 && fav(champ) ? " · أحسن لعبة: " + fesc(fav(champ)) : "") + "</p></div>" : '<p class="f-muted">' + ((all.length || fam.length) ? "ما فيه ألعاب في هذي الفترة. العبوا وخلوا الكل يتنافس 👑" : "ما فيه بطل للحين. أي لعبة تخلص ينحسب فايزها هنا تلقائياً، ومن يجمع أكثر فوز يصير «بطل المجلس» 👑") + "</p>";
+    var sessLine = '<p class="f-muted">🕘 ' + (any.length ? "هذي الجلسة من الساعة " + clock(from) + (sess.length ? " · " + (sess.length === 1 ? "لعبة وحدة" : sess.length === 2 ? "لعبتين" : sess.length + (sess.length <= 10 ? " ألعاب" : " لعبة")) : "") + (sFam.length ? " · " + (sFam.length === 1 ? "بطولة" : sFam.length + " بطولات") : "") : "جلسة جديدة — تبدأ مع أول لعبة تخلص") + "</p>";
+    var hero = champ ? '<div class="f-hero"><div class="f-crown">👑</div><div class="f-big">' + fesc(ties.map(function (p) { return p.n; }).join(" و ")) + '</div><p class="f-muted">' + (isT ? "الفريق البطل" : "بطل الجلسة") + (ties.length > 1 ? " · متعادلون بـ " : " · ") + champ.w + " فوز من " + champ.g + " لعبة" + (ties.length === 1 && champ.run >= 2 ? " · 🔥 " + champ.run + " انتصارات ورا بعض" : "") + (ties.length === 1 && fav(champ) ? " · أحسن لعبة: " + fesc(fav(champ)) : "") + "</p></div>"
+      : '<p class="f-muted">' + (any.length ? "ما فيه ألعاب " + (isT ? "فرق" : "لاعبين") + " بهالجلسة للحين." : "أي لعبة تخلص ينحسب فايزها هنا تلقائياً، واللي يجمع أكثر فوز بالجلسة يصير «بطل المجلس» 👑") + "</p>";
     var pRow = function (p, i) {
       var rate = p.g ? Math.round(100 * p.w / p.g) : 0;
       return '<div class="' + (champ && p.w === champ.w ? "top" : "") + '"><span>' + (MEDAL[i + 1] || (i + 1) + ".") + " " + fesc(p.n) + ' <small class="f-muted">' + p.g + " لعبة · " + rate + "%" + (p.best >= 2 ? " · 🔥 أطول سلسلة " + p.best : "") + "</small></span><b>" + p.w + ' <small class="f-muted">فوز</small></b></div>';
     };
     var gRow = function (g) {
-      var d = new Date(g.date), top3 = g.rows.filter(function (x) { return x.r <= 3; }), win = g.rows.filter(function (x) { return x.r === 1; });
-      return "<div><span>" + MEDAL[1] + " <b>" + fesc(win.map(function (x) { return x.n; }).join(" و ")) + "</b> · " + fesc(g.gname) + ' <small class="f-muted">' + (top3.length > win.length ? top3.filter(function (x) { return x.r > 1; }).map(function (x) { return (MEDAL[x.r] || x.r) + " " + fesc(x.n); }).join(" ") : "") + '</small></span><small class="f-muted">' + d.getDate() + "/" + (d.getMonth() + 1) + "</small></div>";
+      var top3 = g.rows.filter(function (x) { return x.r <= 3; }), win = g.rows.filter(function (x) { return x.r === 1; });
+      return "<div><span>" + MEDAL[1] + " <b>" + fesc(win.map(function (x) { return x.n; }).join(" و ")) + "</b> · " + fesc(g.gname) + ' <small class="f-muted">' + (top3.length > win.length ? top3.filter(function (x) { return x.r > 1; }).map(function (x) { return (MEDAL[x.r] || x.r) + " " + fesc(x.n); }).join(" ") : "") + '</small></span><small class="f-muted">' + clock(T(g)) + "</small></div>";
     };
-    honorBox.innerHTML = '<h2>👑 بطل المجلس</h2><div class="f-row f-n f-tabs">' + tabs + "</div>" + hero +
-      (players.length ? '<p class="f-step">الترتيب (الفوز من كل الألعاب)</p><div class="f-board">' + players.slice(0, 6).map(pRow).join("") + "</div>" : "") +
-      (famAll.length ? '<p class="f-step">جولات العائلة (فوز كل اسم)</p><div class="f-board">' + famAll.slice(0, 4).map(famRow).join("") + "</div>" : "") +
+    var arm = honorBox.getAttribute("data-arm");
+    honorBox.innerHTML = '<h2>👑 بطل المجلس</h2>' + sessLine + '<div class="f-row f-n f-tabs" role="group" aria-label="فرق ولا لاعبين">' + tabs + "</div>" + hero +
+      (players.length ? '<p class="f-step">الترتيب بهالجلسة</p><div class="f-board">' + players.slice(0, 6).map(pRow).join("") + "</div>" : "") +
+      (famAll.length ? '<p class="f-step">بطولات المجلس بهالجلسة</p><div class="f-board">' + famAll.slice(0, 4).map(famRow).join("") + "</div>" : "") +
       (games.length ? '<p class="f-step">آخر الفايزين</p><div class="f-board">' + games.slice(-4).reverse().map(gRow).join("") + "</div>" : "") +
-      '<div class="f-row"><button type="button" class="f-go" data-h="close">تم</button>' + (h.length ? '<button type="button" class="f-link" data-h="clear">' + (honorBox.getAttribute("data-arm") ? "اضغط مرة ثانية لمسح السجل" : "مسح السجل") + "</button>" : "") + "</div>";
+      '<div class="f-row"><button type="button" class="f-go" data-h="close">تم</button>' + (any.length ? '<button type="button" class="f-link" data-h="new">' + (arm === "new" ? "اضغط مرة ثانية: نبدأ جلسة جديدة" : "🆕 جلسة جديدة") + "</button>" : "") + "</div>";
   }
   honorBox.addEventListener("click", function (e) {
-    var tb = e.target.closest && e.target.closest("[data-hp]"); if (tb) { honorPeriod = tb.getAttribute("data-hp"); honorPaint(); return; }
+    var tb = e.target.closest && e.target.closest("[data-hk]"); if (tb) { honorKind = tb.getAttribute("data-hk"); honorPaint(); var nb = honorBox.querySelector('[data-hk="' + honorKind + '"]'); if (nb) nb.focus(); return; }
     var b = e.target.closest("[data-h]"); if (!b) return;
-    if (b.getAttribute("data-h") === "close") { honorBox.removeAttribute("data-arm"); closeDlg(honorDlg); return; }
-    if (honorBox.getAttribute("data-arm")) { try { localStorage.removeItem(HONOR_KEY); } catch (er) {} honorBox.removeAttribute("data-arm"); }
-    else { honorBox.setAttribute("data-arm", "1"); setTimeout(function () { honorBox.removeAttribute("data-arm"); if (!honorDlg.hidden) honorPaint(); }, 4000); }
+    var act = b.getAttribute("data-h");
+    if (act === "close") { honorBox.removeAttribute("data-arm"); closeDlg(honorDlg); return; }
+    // «جلسة جديدة» و«مسح السجل» (لو السجل خربان) يبون ضغطتين — الأولى تسلّح ٤ ثواني
+    if (honorBox.getAttribute("data-arm") === act) {
+      if (act === "new") { try { localStorage.setItem(SESS_KEY, String(Date.now())); } catch (er) {} honorKind = null; }
+      else { try { localStorage.removeItem(HONOR_KEY); } catch (er) {} }
+      honorBox.removeAttribute("data-arm");
+    } else { honorBox.setAttribute("data-arm", act); setTimeout(function () { if (honorBox.getAttribute("data-arm") !== act) return; honorBox.removeAttribute("data-arm"); if (!honorDlg.hidden) honorPaint(); }, 4000); }
     honorPaint();
+    var fb = honorBox.querySelector('[data-h="' + act + '"]') || honorBox.querySelector('[data-h="close"]'); if (fb) fb.focus(); // الريموت: التركيز يبقى على نفس الزر بعد إعادة الرسم
   });
-  document.getElementById("honorbtn").addEventListener("click", function () { honorPaint(); openDlg(honorDlg); });
+  document.getElementById("honorbtn").addEventListener("click", function () { honorKind = null; honorBox.removeAttribute("data-arm"); honorPaint(); openDlg(honorDlg); });
   document.addEventListener("keydown", function (e) { if (e.key !== "Escape") return; if (!famDlg.hidden) { e.preventDefault(); closeDlg(famDlg); } else if (!honorDlg.hidden) { e.preventDefault(); closeDlg(honorDlg); } });
   paintFamBar();
   /* One continuous full screen: games open inside this page, so full screen never drops between games. */

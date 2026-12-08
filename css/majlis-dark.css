@@ -196,3 +196,5 @@ html[data-mode="dark"] :is(.btn.go, .btn.hot, .btn.good) .muted { color: inherit
 html[data-mode="dark"][data-theme] :is(.board .ch, .pc .pboard .ch) { color: #fbf3e2 !important; }
 /* وش الصح؟/تحدي الصور: شارة «🔥 الجولة النهائية» بالتلفزيون — نصها غامق للذهبي بس خلفيتها كانت تصير غامقة مع البطاقات (١.١٧) */
 html[data-mode="dark"] body.g-wsh .pill.hot { background-color: #d6a944 !important; color: #2b231b !important; }
+/* بطل المجلس / بطولة المجلس: التبويب المختار (👥 الفرق / 🙋 اللاعبين) كان بالداكن نفس الثاني — نرجّع له الذهبي */
+html[data-mode="dark"] .fam .f-tabs button[aria-pressed="true"] { background-color: #d6a944 !important; color: #2b231b !important; }

@@ -439,11 +439,14 @@
 })();
 
 /* ---------------- لوحة الشرف المشتركة + جوائز نهاية اللعبة ----------------
- * كل لعبة تنادي MAJLIS_HONOR.record({game, uid, standings:[{name,score}], awards:[...]}) أول ما تطلع النتيجة،
+ * كل لعبة تنادي MAJLIS_HONOR.record({game, uid, team, standings:[{name,score}], awards:[...]}) أول ما تطلع النتيجة،
+ * team: النتيجة لفرق ولا للاعبين (بطل المجلس ينقسم فرق/لاعبين). لو ما انرسل: حسب اللعبة (TEAM_GAMES)
  * والمجلس يسجّل الفايز والمراكز فوراً (لكل لاعب: لعبة، مركز، نقاط). awardsHTML تعرض جوائز مثل «الأسرع» و«الأدق». */
 (function () {
   "use strict";
   var KEY = "majlis_honor";
+  var TEAM_GAMES = { cn: 1, hu: 1, sj: 1, sw: 1, mak: 1, rt: 1 }; // فرق (من أنا؟ ورتّبها يرسلون team لأن فيهم وضع لاعبين)؛ برا السالفة ووش الصح وخبطة حروف وخمّن بدون team = لاعبين
+  function isTeam(o) { return o.team != null ? !!o.team : !!TEAM_GAMES[o.game]; }
   var NAMES = { mak: "من أنا؟", kh: "خمّن وش هو؟", hf: "لخبطة حروف", rt: "رتّب وفوز", wsh: "وش الصح؟", br: "برا السالفة", hu: "حروف وألوف", sj: "سين جيم", sw: "تحدي الصور", cn: "كود نيمز" };
   function load() { try { var h = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(h) ? h : []; } catch (e) { return []; } }
   function ranked(rows) {
@@ -466,11 +469,11 @@
       var sig = o.game + "|" + rk.map(function (x) { return x.n + ":" + x.s; }).join(",") + (fw ? "|w:" + fw : "");
       for (var i = h.length - 1; i >= 0 && i >= h.length - 30; i--) {
         var e = h[i]; if (!e || e.game !== o.game) continue;
-        if (uid && e.uid === uid) { lastSaved = true; if (e.sig !== sig) { var w0 = rk.filter(function (x) { return x.r === 1; }).map(function (x) { return x.n; }); e.rows = rk; e.sig = sig; e.winner = w0.join(" و "); e.awards = (o.awards || []).slice(0, 6); try { localStorage.setItem(KEY, JSON.stringify(h)); } catch (er) {} } return e; }
+        if (uid && e.uid === uid) { lastSaved = true; if (e.sig !== sig) { var w0 = rk.filter(function (x) { return x.r === 1; }).map(function (x) { return x.n; }); e.rows = rk; e.sig = sig; e.winner = w0.join(" و "); e.team = isTeam(o); e.awards = (o.awards || []).slice(0, 6); try { localStorage.setItem(KEY, JSON.stringify(h)); } catch (er) {} } return e; }
         if (!uid && e.sig === sig && Date.now() - new Date(e.date).getTime() < 180000) { lastSaved = true; return e; }
       }
       var win = rk.filter(function (x) { return x.r === 1; }).map(function (x) { return x.n; });
-      var rec = { date: new Date().toISOString(), kind: "game", game: o.game, gname: NAMES[o.game] || o.game, uid: uid, sig: sig, winner: win.join(" و "), rows: rk, awards: (o.awards || []).slice(0, 6) };
+      var rec = { date: new Date().toISOString(), kind: "game", game: o.game, gname: NAMES[o.game] || o.game, uid: uid, sig: sig, team: isTeam(o), winner: win.join(" و "), rows: rk, awards: (o.awards || []).slice(0, 6) };
       h.push(rec); localStorage.setItem(KEY, JSON.stringify(h.slice(-400)));
       lastSaved = true; return rec;
     } catch (e) { return null; }
@@ -495,7 +498,7 @@
     if (items.length > 1 && who.length === items.length) return null; // الكل متعادل = ما فيه جائزة
     return { who: who.join(" و "), v: best };
   }
-  window.MAJLIS_HONOR = { KEY: KEY, NAMES: NAMES, load: load, record: record, ranked: ranked, awardsHTML: awardsHTML, top: top };
+  window.MAJLIS_HONOR = { KEY: KEY, NAMES: NAMES, isTeam: isTeam, load: load, record: record, ranked: ranked, awardsHTML: awardsHTML, top: top };
 
   /* ---------------- لحظة الحسم: نفس الشكل في كل الألعاب لما يتعادل المتصدرين ----------------
      panel({names, attr, round, stat, cls}) → لوحة «⚔️ تعادل!» بثلاث خيارات (جولة حسم / الإحصاء / نخليها تعادل)

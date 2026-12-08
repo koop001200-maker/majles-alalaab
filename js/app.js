@@ -618,7 +618,7 @@
     return [a && { icon: "🧠", title: "قنّاص المعلومات", who: a.who, note: "عرف من أول معلومتين " + a.v + (a.v === 1 ? " مرة" : " مرات") }, b && { icon: "⭐", title: "أكثر إجابات", who: b.who, note: b.v + " صح" }, c && { icon: "💰", title: "أكبر ضربة", who: c.who, note: c.v + " نقطة بسؤال واحد" }].filter(Boolean);
   }
   function vOver() {
-    var aw = overAwards(); if (window.MAJLIS_HONOR && !game.trial) MAJLIS_HONOR.record({ game: "mak", uid: "mak" + game.uid, standings: game.teams.map(function (t) { return { name: t.name, score: t.score }; }), awards: aw });
+    var aw = overAwards(); if (window.MAJLIS_HONOR && !game.trial) MAJLIS_HONOR.record({ game: "mak", uid: "mak" + game.uid, team: game.settings.format !== "players", standings: game.teams.map(function (t) { return { name: t.name, score: t.score }; }), awards: aw });
     var list = ranked(game.teams), top = list[0].t.score;
     var winners = list.filter(function (r) { return r.t.score === top; });
     var correct = game.log.filter(function (l) { return l.team != null; }).length;

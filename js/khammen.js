@@ -613,7 +613,7 @@
   }
   function vOver() {
     var aw = overAwards(), TL = game.trial ? [] : tieLeaders(), tied = TL.length > 1, TR = game.tie, wName = TR && TR.win ? TR.win : null;
-    if (window.MAJLIS_HONOR && !game.trial) MAJLIS_HONOR.record({ game: "kh", uid: "kh" + game.uid, winner: wName, standings: game.settings.mode === "teams" ? rankedTeams().map(function (x) { return { name: x.t.name, score: x.score }; }) : game.players.map(function (p) { return { name: p.name, score: p.score }; }), awards: aw });
+    if (window.MAJLIS_HONOR && !game.trial) MAJLIS_HONOR.record({ game: "kh", uid: "kh" + game.uid, team: game.settings.mode === "teams", winner: wName, standings: game.settings.mode === "teams" ? rankedTeams().map(function (x) { return { name: x.t.name, score: x.score }; }) : game.players.map(function (p) { return { name: p.name, score: p.score }; }), awards: aw });
     var rp = withRanks(rankedPlayers(), function (x) { return x.p.score; });
     var top = rp[0].p.score, champs = rp.filter(function (x) { return x.p.score === top; });
     var head, star = "";

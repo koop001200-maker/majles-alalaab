@@ -501,7 +501,7 @@
     return [a && { icon: "🎯", title: "الأدق", who: a.who, note: a.v + " ترتيب كامل" }, c && { icon: "⚡", title: "الأسرع", who: c.who, note: "ترتيب كامل في " + c.v + " ث" }, b && { icon: "🔥", title: "أطول سلسلة", who: b.who, note: b.v + " ورا بعض" }].filter(Boolean);
   }
   function vOver() {
-    var aw = overAwards(); if (window.MAJLIS_HONOR && !game.trial) MAJLIS_HONOR.record({ game: "rt", uid: "rt" + game.uid, standings: game.teams.map(function (t) { return { name: t.name, score: t.score }; }), awards: aw });
+    var aw = overAwards(); if (window.MAJLIS_HONOR && !game.trial) MAJLIS_HONOR.record({ game: "rt", uid: "rt" + game.uid, team: game.settings.format !== "pvp", standings: game.teams.map(function (t) { return { name: t.name, score: t.score }; }), awards: aw });
     var L = leaders(), top = game.teams[L[0]].score;
     return '<canvas id="confetti" aria-hidden="true"></canvas><section class="final"><div class="trophy" aria-hidden="true">🏆</div>' +
       '<div class="muted" style="font-size:1.3em">' + (L.length > 1 ? "تعادل بعد الجولات الفاصلة — الفوز مشترك" : "الفريق الفائز") + "</div>" +
