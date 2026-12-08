@@ -16,7 +16,7 @@ html[data-mode="dark"][data-pat] body::after { content: ""; position: fixed; ins
 html[data-theme="sadu"][data-mode="dark"][data-pat] body { filter: none; }
 
 /* البطاقات واللوحات والأزرار والحقول: كانت بيضاء */
-html[data-mode="dark"] :is(.panel, .card, .box, .modal, .mp, .tcard, .tc, .team, .line, .srow, .opt, .popt, .pcard, .game, .hint-box, .mj-tie, .mj-tie-note, .free-line, .splash .box, .pill, .badge, .chip, .btn, .toggle, .mode, .st, .gc, .plan, .tile, .bank-item, .names .name input, .order span, .stat, .hl span, .award, .pod em, .lfoot .summary, .summary, .ring::before, .who-list input, .sp-names .box, .sp-names .chips button, .sp-names form button, .sp-names .done, .kbd, .dq, .dock, .qcard, .question, .cat, .hostbar .btn, .bar .pill, .home-pill, .sets-pill, .sp-who, .subbtn.alt, .fs, .row-card, .result, .qbox, .q, .board .pick, .rank li, .d-board button, .list li, .round-box, .status, .setup-col, .field input, .field select, .field textarea),
+html[data-mode="dark"] :is(.panel, .card, .box, .modal, .mp, .tcard, .tc, .team, .line, .srow, .opt, .popt, .pcard, .game, .hint-box, .mj-tie, .mj-tie-note, .free-line, .splash .box, .pill, .badge, .chip, .btn, .toggle, .mode, .st, .gc, .plan, .tile, .bank-item, .names .name input, .order span, .stat, .hl span, .award, .lfoot .summary, .summary, .ring::before, .who-list input, .sp-names .box, .sp-names .chips button, .sp-names form button, .sp-names .done, .kbd, .dq, .dock, .qcard, .question, .cat, .hostbar .btn, .bar .pill, .home-pill, .sets-pill, .sp-who, .subbtn.alt, .fs, .row-card, .result, .qbox, .q, .board .pick, .rank li, .d-board button, .list li, .round-box, .status, .setup-col, .field input, .field select, .field textarea),
 html[data-mode="dark"] input, html[data-mode="dark"] select, html[data-mode="dark"] textarea {
   background-color: var(--dk-card) !important; color: #e2d4b8 !important; border-color: var(--dk-line) !important;
 }
@@ -83,7 +83,7 @@ html[data-mode="dark"] :is(.error, .err, .bad-msg, p.error) { color: #ff8f80 !im
 /* وش الصح؟: بطاقة اللاعب والرسائل في الجوال + منصة التتويج بألوان أهدى */
 html[data-mode="dark"] :is(.me, .msg, .pbody .card, .pq, .pq.sm, .popt, .plist2, .pli, .prow, .pstamp, .pboard, .ptimer) { background-color: var(--dk-card) !important; color: #e2d4b8 !important; border-color: #8f7a5c !important; }
 html[data-mode="dark"] .me b, html[data-mode="dark"] .me .nm { color: #e2d4b8 !important; }
-html[data-mode="dark"] .pod .step { filter: saturate(.62) brightness(.88); color: #fbf3e2; }
+html[data-mode="dark"] .pod .step { background: color-mix(in srgb, var(--c) 64%, #1b150f); color: #fbf3e2; } /* بدل الفلتر: درجة أغمق من لون اللاعب، والرقم الكريمي يبين على كل الألوان */
 html[data-mode="dark"] .pod em { color: #e2d4b8 !important; }
 html[data-mode="dark"] .srow .track { background-color: #2b231b !important; }
 html[data-mode="dark"] .srow .fill { filter: saturate(.7) brightness(.9); }
@@ -194,3 +194,5 @@ html[data-mode="dark"] .url { color: inherit !important; }
 html[data-mode="dark"] :is(.btn.go, .btn.hot, .btn.good) .muted { color: inherit !important; }
 /* سين جيم: أسماء الفئات بلوحة التلفزيون والجوال — كريمي السدو صار غامق بالداكن فوق الأحمر (٢.٦) */
 html[data-mode="dark"][data-theme] :is(.board .ch, .pc .pboard .ch) { color: #fbf3e2 !important; }
+/* وش الصح؟/تحدي الصور: شارة «🔥 الجولة النهائية» بالتلفزيون — نصها غامق للذهبي بس خلفيتها كانت تصير غامقة مع البطاقات (١.١٧) */
+html[data-mode="dark"] body.g-wsh .pill.hot { background-color: #d6a944 !important; color: #2b231b !important; }

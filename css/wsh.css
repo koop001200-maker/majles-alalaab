@@ -156,6 +156,7 @@ button, input { font: inherit; color: inherit; }
 .pod b { font-family: var(--display); font-weight: 400; font-size: clamp(20px, min(2vw, 3.6vh), 46px); text-align: center; line-height: 1.1; }
 .pod em { font-style: normal; font-weight: 800; font-size: clamp(16px, min(1.5vw, 2.8vh), 34px); }
 .pod .step { width: 100%; display: grid; place-items: center; background: var(--c); color: #fff; border: var(--line); border-radius: 16px 16px 0 0; box-shadow: var(--sh); font-family: var(--display); font-size: clamp(30px, min(3vw, 5.4vh), 70px); }
+.pod .step { background: color-mix(in srgb, var(--c) 78%, #000); } /* رقم المركز أبيض: ألوان اللاعبين الفاتحة (أصفر/ليموني/سماوي) كانت تخليه ما يبين — نغمّق المنصة شوي (المتصفح القديم يتجاهلها ويبقى اللون الأصلي) */
 .pod.p1 .step { height: clamp(90px, 20vh, 260px); } .pod.p2 .step { height: clamp(60px, 13vh, 180px); } .pod.p3 .step { height: clamp(40px, 9vh, 130px); }
 .pod.p1 { animation-delay: .6s; } .pod.p2 { animation-delay: .3s; }
 @keyframes rise { from { transform: translateY(80px); opacity: 0; } }
