@@ -489,7 +489,7 @@
 
 /* ---------------- لوحة الشرف المشتركة + جوائز نهاية اللعبة ----------------
  * كل لعبة تنادي MAJLIS_HONOR.record({game, uid, team, standings:[{name,score}], awards:[...]}) أول ما تطلع النتيجة،
- * team: النتيجة لفرق ولا للاعبين (بطل المجلس ينقسم فرق/لاعبين). لو ما انرسل: حسب اللعبة (TEAM_GAMES)
+ * team: النتيجة لفرق ولا للاعبين (شيخ المجلس ينقسم فرق/لاعبين). لو ما انرسل: حسب اللعبة (TEAM_GAMES)
  * والمجلس يسجّل الفايز والمراكز فوراً (لكل لاعب: لعبة، مركز، نقاط). awardsHTML تعرض جوائز مثل «الأسرع» و«الأدق». */
 (function () {
   "use strict";
@@ -531,7 +531,7 @@
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function awardsHTML(list, trial) {
     list = (list || []).filter(function (a) { return a && a.who; });
-    if (!list.length) return trial || !lastSaved ? "" : '<p class="mj-note" style="margin:.3em 0;font-weight:800;text-align:center">🏅 انحسبت النتيجة في «بطل المجلس»</p>';
+    if (!list.length) return trial || !lastSaved ? "" : '<p class="mj-note" style="margin:.3em 0;font-weight:800;text-align:center">🏅 انحسبت النتيجة في «شيخ المجلس»</p>';
     if (!document.getElementById("mj-aw-css")) {
       var st = document.createElement("style"); st.id = "mj-aw-css";
       st.textContent = ".mj-awards{display:flex;flex-wrap:wrap;gap:.5em;justify-content:center;margin:.4em auto 0;max-width:min(96vw,1100px)}.mj-aw{display:grid;grid-template-columns:auto 1fr;gap:0 .5em;align-items:center;background:#fff;color:#111827;border:3px solid #111827;border-radius:16px;box-shadow:3px 3px 0 #111827;padding:.25em .8em;font:800 clamp(13px,min(1.5vw,2.6vh),22px)/1.25 Changa,'Segoe UI',Tahoma,sans-serif;text-align:start}.mj-aw .ic{grid-row:1/3;font-size:1.7em}.mj-aw b{font-weight:800}.mj-aw i{font-style:normal;color:#047857}.mj-aw small{grid-column:2;color:#4b5563;font-weight:700;font-size:.8em}";

@@ -298,7 +298,7 @@
     }
     return '<div class="dock" id="dock" style="--c:' + (buzz ? T[buzz.team].color : "#22c55e") + '">' + h + ctl + "</div>";
   }
-  /* تراجع عن نقطة الفوز بالمباراة: نشيل تسجيلها من «بطل المجلس» (وترجع تنسجل لو انحسمت من جديد) */
+  /* تراجع عن نقطة الفوز بالمباراة: نشيل تسجيلها من «شيخ المجلس» (وترجع تنسجل لو انحسمت من جديد) */
   function honorDrop(uid) { try { var k = (window.MAJLIS_HONOR && MAJLIS_HONOR.KEY) || "majlis_honor", h = JSON.parse(localStorage.getItem(k) || "[]"); if (Array.isArray(h)) localStorage.setItem(k, JSON.stringify(h.filter(function (e) { return !(e && e.uid === uid); }))); } catch (e) {} }
   function matchAwards(s) {
     var H = window.MAJLIS_HONOR, T = settings.teams; if (!H) return [];

@@ -55,7 +55,7 @@ for(const [dn,d] of DEV){
  ok((await p.textContent('.cn-over')).includes('القاتل'),dn+': result explains assassin');
  await p.screenshot({path:O+dn+'_over.png'});
  const h=await p.evaluate(()=>JSON.parse(localStorage.getItem('cn_hist_v1')||'[]').length);ok(h===1,dn+': round saved to history');
- const hon=await p.evaluate(()=>JSON.parse(localStorage.getItem('majlis_honor')||'[]').some(x=>x.game==='cn'));ok(hon,dn+': recorded in بطل المجلس');
+ const hon=await p.evaluate(()=>JSON.parse(localStorage.getItem('majlis_honor')||'[]').some(x=>x.game==='cn'));ok(hon,dn+': recorded in شيخ المجلس');
  ok(errs.length===0,dn+': no errors '+errs);
  await c.close();}
 await b.close();console.log(f?'FAILS '+f:'ALL OK')})();

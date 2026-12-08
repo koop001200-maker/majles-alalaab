@@ -102,7 +102,7 @@
     render();
   }
   function clearMatch() { Store.set(K.match, null); }
-  /* تراجع بعد شاشة النهاية: نشيل تسجيل المباراة من «بطل المجلس» (ترجع تنسجل لما تنتهي من جديد) */
+  /* تراجع بعد شاشة النهاية: نشيل تسجيل المباراة من «شيخ المجلس» (ترجع تنسجل لما تنتهي من جديد) */
   function honorDrop(uid) { try { var k = (window.MAJLIS_HONOR && MAJLIS_HONOR.KEY) || "majlis_honor", h = JSON.parse(localStorage.getItem(k) || "[]"); if (Array.isArray(h)) localStorage.setItem(k, JSON.stringify(h.filter(function (e) { return !(e && e.uid === uid); }))); } catch (e) {} }
   function doLife(kind) {
     if (!G) return; var r = G.useLife(kind); if (!r.ok) return;

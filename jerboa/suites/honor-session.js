@@ -1,4 +1,4 @@
-// 👑 بطل المجلس (نسخة 0.87): للجلسة بس (بدون أسبوع/شهر) ومقسوم 👥 فرق / 🙋 لاعبين
+// 👑 شيخ المجلس (كان «بطل المجلس» — نسخة 0.87): للجلسة بس (بدون أسبوع/شهر) ومقسوم 👥 فرق / 🙋 لاعبين
 // الجلسة = الألعاب المتتالية بدون فجوة أكثر من ٤ ساعات، أو من ضغطة «جلسة جديدة»
 const R = process.env.JROOT || '/home/user/-.';
 const { chromium } = require('playwright');
@@ -40,7 +40,7 @@ const mk = (g, gn, rows, hAgo, team) => { const r = { date: new Date(Date.now() 
   ok(await hero() === 'الصقور', 'teams champion = الصقور (من أنا؟ + حروف وألوف) — got ' + await hero());
   ok(!/فريق قديم/.test(t), 'a game from two days ago (old session) is not counted');
   ok(!/فهد|نورة|سعد/.test(await p.textContent('#honorbox .f-board')), 'player names are not in the teams ranking');
-  ok(/الفريق البطل/.test(t), 'teams hero says «الفريق البطل»');
+  ok(/شيخ الجلسة/.test(t), 'teams hero says «شيخ الجلسة»');
   // بالريموت: OK على تبويب يبدّل والتركيز يبقى عليه
   await p.focus('#honorbox [data-hk=players]'); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
   ok(await p.evaluate(() => document.activeElement.getAttribute('data-hk') === 'players' && document.activeElement.getAttribute('aria-pressed') === 'true'), 'remote: OK switches tab and focus stays on it');

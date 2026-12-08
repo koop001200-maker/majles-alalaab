@@ -7,7 +7,7 @@ if(!localStorage.getItem('majlis_honor'))localStorage.setItem('majlis_honor',JSO
 const p=await c.newPage();const e=[];p.on('pageerror',x=>e.push(x.message));
 await p.goto('file://'+R+'/index.html');await p.waitForTimeout(500);
 await p.click('#honorbtn');await p.waitForTimeout(400);
-ok(await p.evaluate(()=>!document.getElementById('honordlg').hidden&&document.getElementById('honorbox').innerText.includes('بطل المجلس')),'honor dialog opens with poisoned records');
+ok(await p.evaluate(()=>!document.getElementById('honordlg').hidden&&document.getElementById('honorbox').innerText.includes('شيخ المجلس')),'honor dialog opens with poisoned records');
 ok(e.length===0,'no page errors '+e);
 await p.evaluate(()=>{const h=JSON.parse(localStorage.getItem('majlis_honor'));const g=[];for(let i=0;i<350;i++)g.push({date:new Date().toISOString(),kind:'game',game:'kh',gname:'خمّن',uid:'z'+i,winner:'ف',rows:[{n:'ف',s:2,r:1},{n:'ن',s:1,r:2}]});localStorage.setItem('majlis_honor',JSON.stringify(g));
 localStorage.setItem('majlis_fam',JSON.stringify({teams:[{name:'أ',pts:3},{name:'ب',pts:0}],games:['min-akoon.html'],idx:1,results:[{w:['أ']}]}))});

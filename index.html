@@ -446,6 +446,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   <form id="dvform" autocomplete="off"><input id="dvcode" type="password" inputmode="numeric" maxlength="12" placeholder="الرمز" aria-label="رمز المطورين"><button type="submit" class="done">فتح</button></form>
   <p class="dv-err" id="dverr" role="alert" hidden>الرمز غير صحيح</p>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
+    <li><b>نسخة 0.91:</b> 👑 <b>«بطل المجلس» صار اسمه «شيخ المجلس»</b>: الزر بالرئيسية وعنوان النافذة، ورسالة «انحسبت النتيجة في «شيخ المجلس»» آخر كل لعبة وبطولة، واللي يتصدّر الجلسة (فريق أو لاعب) مكتوب تحته «شيخ الجلسة». السجل نفسه ما تغيّر — كل النتائج المحفوظة باقية.</li>
     <li><b>نسخة 0.90:</b> ❌ <b>خمّن وش هو: زر «تخمين غلط» سريع</b> — ضغطة وحدة تنقص محاولة بدون ما تفتح نافذة التخمين (ينقفل وقت الإيقاف)، وأزرار اللعب على الجوال والشاشات الصغيرة صارت صفّين مرتبة. 🔒 <b>نافذة ⚙️ الإعدادات بالرئيسية مقفلة برمز 1234</b>: تنكتب بالكيبورد أو بلوحة أرقام تشتغل بالريموت، وتنفتح لين يتسكّر المتصفح، وفيها زر «🔒 اقفلها»؛ رمز المطورين 1122 داخلها مثل ما هو. 🔤 <b>لخبطة حروف</b>: الإعدادات صارت تبويبين بس (المتسابقون · الإعدادات) — شلنا «الجولة» و«الكلمات» لأن الكلمات جاهزة بالمجموعات، وشلنا «شاشة عرض منفصلة»؛ وانضاف «🏁 إنهاء» بشاشة اللعب بدل زر الإنهاء اللي كان بالجولة. الكلمات الجاهزة اللي انحذفت قبل ترجع مرة وحدة والمضافة تبقى. 👥 <b>الأسماء</b>: «عبدالرحمن» انضاف لكل قوائم الأسماء (محمد موجود من قبل)، و«فريق الحوامة» و«فريق الجكر» انشالوا. اختبار جديد: <code>requests-090</code>.</li>
     <li><b>نسخة 0.89:</b> ⚙️ <b>إعدادات كل لعبة صارت تبويبات فوق</b> (مثل «من أنا؟») وكل تبويب يكفي بشاشة وحدة بدون نزول: من أنا؟ (الفرق · الجولات · الأسئلة · الأوضاع)، خمّن (اللاعبين · الأشياء · الجولات · الإضافات)، رتّبها (الفرق · الأسئلة والوقت · الإدارة)، حروف وألوف وثلاث جهات ومستعمرات (الفرق · اللوحة · الأسئلة · الطريقة)، سين جيم (الفرق · الوقت · الفئات · الترتيب)، لخبطة حروف (الجولة · المتسابقون · الإعدادات · الكلمات)، صور وألغاز، وش السالفة، الكلمات المشفّرة (اللاعبون · الفريقان · الأسلوب + نافذة التحكم والوقت)، وبرا السالفة (اللاعبون · الجولات والوقت). بالريموت: السهم على التبويب يفتحه، ◀▶ تمشي بين التبويبات بس، و▲ من الإعدادات يرجعك للتبويب المفتوح. بالماوس الضغط على تبويب داخل نافذة ما يسكّرها. على الجوال الرموز تختفي من التبويبات وأزرار «ابدأ» صارت جنب بعض. اختبار جديد: <code>settings-tabs</code> (١٤ شاشة إعدادات × ٣ مقاسات).</li>
     <li><b>نسخة 0.88:</b> 🔤 <b>حروف وألوف — تبديل «وضع اللعب» صار سلس</b>: «⬡ ثلاث جهات» و«🧫 مستعمرات» كانت تنقل لصفحة ثانية (تحميل كامل = الشاشة توقف وتعيد ترتيب نفسها)، والرجوع لـ«👥 فريقان» يطلّعك لبداية اللعبة بدل الإعدادات. الحين التبديل بنفس الصفحة وبنفس شاشة الإعدادات (تتغيّر الأجزاء المختلفة بس، ~0.1 ثانية حتى مع معالج أبطأ ٤ مرات)، والتحديد بالريموت يبقى على الوضع اللي اخترته، والأسماء والمستوى والوقت والتصنيفات تنتقل بين الوضعين. «→ رجوع» من الوضعين يرجع لبداية حروف وألوف. اختبار جديد (hurouf-mode-switch).</li>
@@ -618,10 +619,10 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     </a>
   </nav>
   <div class="subrow"><button class="subbtn" id="sub" type="button"></button></div>
-  <div class="subrow"><button class="subbtn alt fambtn" id="fambtn" type="button">🏆 بطولة المجلس</button><button class="subbtn alt" id="honorbtn" type="button">👑 بطل المجلس</button></div>
+  <div class="subrow"><button class="subbtn alt fambtn" id="fambtn" type="button">🏆 بطولة المجلس</button><button class="subbtn alt" id="honorbtn" type="button">👑 شيخ المجلس</button></div>
 </main>
 <div class="sp-names fam" id="famdlg" hidden role="dialog" aria-label="بطولة المجلس"><div class="box" id="fambox"></div></div>
-<div class="sp-names fam" id="honordlg" hidden role="dialog" aria-label="بطل المجلس"><div class="box" id="honorbox"></div></div>
+<div class="sp-names fam" id="honordlg" hidden role="dialog" aria-label="شيخ المجلس"><div class="box" id="honorbox"></div></div>
 <div class="fambar" id="fambar" hidden></div>
 <div id="play" hidden></div>
 <script src="js/majlis-pass.js"></script>
@@ -1082,7 +1083,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
       (cer ? '<div class="f-after">' : "") + // الترتيب والجوائز تطلع بعد التتويج عشان ما تحرق المفاجأة
       (aw.length ? '<div class="f-awards">' + aw.map(function (a) { return "<p>" + fesc(a) + "</p>"; }).join("") + "</div>" : "") +
       famBoardHTML(f) + famGamesHTML(f) +
-      (tied ? "" : '<p class="f-muted">انحفظ في «بطل المجلس» 👑</p>') + (cer ? "</div>" : "") + '<div class="f-row">' + (tied ? "" : '<button type="button" class="f-go" data-f="again">بطولة جديدة بنفس الأسماء 🔁</button>') + '<button type="button" data-f="done">تم</button></div>' +
+      (tied ? "" : '<p class="f-muted">انحفظ في «شيخ المجلس» 👑</p>') + (cer ? "</div>" : "") + '<div class="f-row">' + (tied ? "" : '<button type="button" class="f-go" data-f="again">بطولة جديدة بنفس الأسماء 🔁</button>') + '<button type="button" data-f="done">تم</button></div>' +
       '<div class="f-row"><button type="button" class="f-link" data-f="undo">↩ تراجع عن آخر نتيجة</button></div>';
   }
   var famCeremony = "";
@@ -1170,9 +1171,9 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   function famAfterGame() { var f = famGet(); if (f && f.waiting && f.idx < f.games.length) { famResult(); openDlg(famDlg); var ok = famBox.querySelector('[data-f="famok"]'); if (ok && !ok.disabled) setTimeout(function () { ok.focus(); }, 30); } }
 
   function honorPaint() {
-    try { honorPaintInner(); } catch (err) { honorBox.innerHTML = '<h2>👑 بطل المجلس</h2><p>صار خلل في قراءة السجل. تقدرون تمسحونه وتبدأون من جديد.</p><div class="f-row"><button type="button" class="f-go" data-h="close">تم</button><button type="button" class="f-link" data-h="clear">مسح السجل</button></div>'; }
+    try { honorPaintInner(); } catch (err) { honorBox.innerHTML = '<h2>👑 شيخ المجلس</h2><p>صار خلل في قراءة السجل. تقدرون تمسحونه وتبدأون من جديد.</p><div class="f-row"><button type="button" class="f-go" data-h="close">تم</button><button type="button" class="f-link" data-h="clear">مسح السجل</button></div>'; }
   }
-  /* 👑 بطل المجلس: للجلسة بس (شلنا الأسبوع والشهر) ومقسوم 👥 فرق / 🙋 لاعبين.
+  /* 👑 شيخ المجلس: للجلسة بس (شلنا الأسبوع والشهر) ومقسوم 👥 فرق / 🙋 لاعبين.
      الجلسة = الألعاب المتتالية اللي ما بينها أكثر من ٤ ساعات — وإذا آخر لعبة قبل أكثر من ٤ ساعات تبدأ جلسة جديدة فاضية —
      أو من آخر ضغطة «جلسة جديدة» (majlis_honor_sess)، الأحدث منهم. السجل القديم يبقى محفوظ بس ما ينعرض */
   var SESS_KEY = "majlis_honor_sess", SESS_GAP = 4 * 36e5, honorKind = null;
@@ -1208,8 +1209,8 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     var champ = players.length && players[0].w ? players[0] : null, ties = champ ? players.filter(function (p) { return p.w === champ.w; }) : [];
     var fav = function (p) { return Object.keys(p.by).sort(function (a, b) { return p.by[b] - p.by[a]; })[0]; };
     var sessLine = '<p class="f-muted">🕘 ' + (any.length ? "هذي الجلسة من الساعة " + clock(from) + (sess.length ? " · " + (sess.length === 1 ? "لعبة وحدة" : sess.length === 2 ? "لعبتين" : sess.length + (sess.length <= 10 ? " ألعاب" : " لعبة")) : "") + (sFam.length ? " · " + (sFam.length === 1 ? "بطولة" : sFam.length + " بطولات") : "") : "جلسة جديدة — تبدأ مع أول لعبة تخلص") + "</p>";
-    var hero = champ ? '<div class="f-hero"><div class="f-crown">👑</div><div class="f-big">' + fesc(ties.map(function (p) { return p.n; }).join(" و ")) + '</div><p class="f-muted">' + (isT ? "الفريق البطل" : "بطل الجلسة") + (ties.length > 1 ? " · متعادلون بـ " : " · ") + champ.w + " فوز من " + champ.g + " لعبة" + (ties.length === 1 && champ.run >= 2 ? " · 🔥 " + champ.run + " انتصارات ورا بعض" : "") + (ties.length === 1 && fav(champ) ? " · أحسن لعبة: " + fesc(fav(champ)) : "") + "</p></div>"
-      : '<p class="f-muted">' + (any.length ? "ما فيه ألعاب " + (isT ? "فرق" : "لاعبين") + " بهالجلسة للحين." : "أي لعبة تخلص ينحسب فايزها هنا تلقائياً، واللي يجمع أكثر فوز بالجلسة يصير «بطل المجلس» 👑") + "</p>";
+    var hero = champ ? '<div class="f-hero"><div class="f-crown">👑</div><div class="f-big">' + fesc(ties.map(function (p) { return p.n; }).join(" و ")) + '</div><p class="f-muted">' + "شيخ الجلسة" + (ties.length > 1 ? " · متعادلون بـ " : " · ") + champ.w + " فوز من " + champ.g + " لعبة" + (ties.length === 1 && champ.run >= 2 ? " · 🔥 " + champ.run + " انتصارات ورا بعض" : "") + (ties.length === 1 && fav(champ) ? " · أحسن لعبة: " + fesc(fav(champ)) : "") + "</p></div>"
+      : '<p class="f-muted">' + (any.length ? "ما فيه ألعاب " + (isT ? "فرق" : "لاعبين") + " بهالجلسة للحين." : "أي لعبة تخلص ينحسب فايزها هنا تلقائياً، واللي يجمع أكثر فوز بالجلسة يصير «شيخ المجلس» 👑") + "</p>";
     var pRow = function (p, i) {
       var rate = p.g ? Math.round(100 * p.w / p.g) : 0;
       return '<div class="' + (champ && p.w === champ.w ? "top" : "") + '"><span>' + (MEDAL[i + 1] || (i + 1) + ".") + " " + fesc(p.n) + ' <small class="f-muted">' + p.g + " لعبة · " + rate + "%" + (p.best >= 2 ? " · 🔥 أطول سلسلة " + p.best : "") + "</small></span><b>" + p.w + ' <small class="f-muted">فوز</small></b></div>';
@@ -1219,7 +1220,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
       return "<div><span>" + MEDAL[1] + " <b>" + fesc(win.map(function (x) { return x.n; }).join(" و ")) + "</b> · " + fesc(g.gname) + ' <small class="f-muted">' + (top3.length > win.length ? top3.filter(function (x) { return x.r > 1; }).map(function (x) { return (MEDAL[x.r] || x.r) + " " + fesc(x.n); }).join(" ") : "") + '</small></span><small class="f-muted">' + clock(T(g)) + "</small></div>";
     };
     var arm = honorBox.getAttribute("data-arm");
-    honorBox.innerHTML = '<h2>👑 بطل المجلس</h2>' + sessLine + '<div class="f-row f-n f-tabs" role="group" aria-label="فرق ولا لاعبين">' + tabs + "</div>" + hero +
+    honorBox.innerHTML = '<h2>👑 شيخ المجلس</h2>' + sessLine + '<div class="f-row f-n f-tabs" role="group" aria-label="فرق ولا لاعبين">' + tabs + "</div>" + hero +
       (players.length ? '<p class="f-step">الترتيب بهالجلسة</p><div class="f-board">' + players.slice(0, 6).map(pRow).join("") + "</div>" : "") +
       (famAll.length ? '<p class="f-step">بطولات المجلس بهالجلسة</p><div class="f-board">' + famAll.slice(0, 4).map(famRow).join("") + "</div>" : "") +
       (games.length ? '<p class="f-step">آخر الفايزين</p><div class="f-board">' + games.slice(-4).reverse().map(gRow).join("") + "</div>" : "") +
