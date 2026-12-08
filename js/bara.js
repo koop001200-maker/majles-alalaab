@@ -144,7 +144,7 @@
       case "start": if (whoP()) { act("play"); break; } go("setup"); break;
       case "setup": go("setup"); break; // الأسماء من المجلس → على طول
       case "resume": view = "game"; if (game && game.phase === "pass") game.shown = false; render(); break;
-      case "howto": go("howto"); break;
+      case "howto": MAJLIS_HOWTO.open("br"); break;
       case "home": case "back": go("home"); break;
       case "play":
         var names = settings.players.map(function (n) { return n.trim(); }).filter(Boolean);
@@ -246,19 +246,28 @@
       '<div class="home-stack">' +
       (resumable ? '<button class="btn go big" data-a="resume">كمّل اللعبة (الجولة ' + game.round + ")</button>" : "") +
       '<button class="btn ' + (resumable ? "" : "go ") + 'big start" data-a="start">ابدأ اللعب 🎮</button>' +
-      '<div class="row"><button class="btn big ghost" data-a="howto">طريقة اللعب</button><button class="btn big ghost" data-a="setup">الإعدادات</button></div>' +
+      '<div class="row">' + MAJLIS_HOWTO.button("br") + '<button class="btn big ghost" data-a="setup">الإعدادات</button></div>' +
       "</div></section>";
   }
 
-  function vHowto() {
-    return '<section class="screen"><div class="head"><h2>طريقة اللعب</h2><button class="btn" data-a="home">→ رجوع</button></div>' +
-      '<div class="panel how"><ol>' +
-      "<li>كل لاعب يشوف الشاشة لحاله ويعرف «الموضوع» (مثل: كبسة)… إلا واحد! هذا اللي <b>برا السالفة</b> ما يعرف شي إلا الفئة.</li>" +
-      "<li>بعدها كل واحد يعطي <b>تلميحة وحدة</b> عن الموضوع بدون ما يقوله صريح. اللي برا السالفة يمثّل إنه عارف!</li>" +
-      "<li>لما يخلص الوقت <b>كل واحد يصوّت لحاله بالسر</b>: تمرّرون الشاشة وكل واحد يضغط اللي يشك فيه. الأكثر أصوات ينكشف، ولو تعادلت الأصوات ما ينكشف أحد.</li>" +
-      "<li>النقاط: <b>نقطة لكل واحد صوّت صح</b> على اللي برا السالفة. وبعدها اللي برا السالفة يخمّن الموضوع من ٨ خيارات: إذا ما انكشف ياخذ <b>نقطة</b> (و<b>٣</b> لو أصاب الموضوع)، وإذا انكشف ياخذ <b>نقطتين</b> لو أصاب. ومن يطلع برا السالفة يتوزع على الكل بالتساوي.</li>" +
-      "</ol></div></section>";
-  }
+  /* «طريقة اللعب» المصوّرة (نسخة 0.92 — MAJLIS_HOWTO في majlis.js) */
+  MAJLIS_HOWTO.add("br", {
+    name: "برا السالفة", icon: "🤫", color: "#6d2f2f", btn: "كيف نكشف اللي برا السالفة؟", peek: ["🤫", "🕵️", "🎭"], start: '.home [data-a="start"]',
+    slides: function () {
+      var h = MAJLIS_HOWTO.h;
+      return [
+        { t: "الكل يعرف… إلا واحد! 🤫", p: "كل لاعب يشوف الشاشة <b>لحاله</b> ويعرف الموضوع (مثل: كبسة)… إلا واحد <b>برا السالفة</b> ما يعرف إلا الفئة.",
+          art: h.r(h.c("🍛<small>كبسة</small>", "w tall fl", 0) + h.c("🍛<small>كبسة</small>", "w tall fl", 0.4) + h.c("❓<small>أكلات بس!</small>", "rd tall fl", 0.8) + h.c("🍛<small>كبسة</small>", "w tall fl", 1.2), "nw") },
+        { t: "تلميحة وحدة لكل واحد 💬", p: "كل واحد يعطي <b>تلميحة</b> عن الموضوع بدون ما يقوله صريح. واللي برا السالفة يمثّل إنه عارف 😏.",
+          art: h.chat(h.b("🧔 فيها رز", "r", 0) + h.b("🧕 أكلة الجمعة", "l", 0.9) + h.b("🤫 …أحبها مع الشاهي؟", "no r", 1.8) + h.b("🤨🤨🤨", "y l", 2.8)) },
+        { t: "صوّتوا بالسر 🗳️", p: "تمرّرون الشاشة وكل واحد يضغط اللي <b>يشك فيه</b>. الأكثر أصوات ينكشف — ولو تعادلت الأصوات ما ينكشف أحد.",
+          art: h.r(h.v(h.e("📱", "xl bob", 0) + h.p("يمرّ على الكل", "", 0.4)) + h.x("←", "arrow", 1) + h.v(h.c("🤫 سعد · 3 أصوات", "rd pop", 1.6) + h.c("فهد · 1", "w", 1.9)), "nw") },
+        { t: "النقاط 🏆", p: "<b>نقطة</b> لكل واحد صوّت صح. وبعدها اللي برا السالفة يخمّن الموضوع من 8 خيارات:",
+          tip: "دور «برا السالفة» يتوزع على الكل بالتساوي.",
+          art: h.pts([["1", "لكل واحد صوّت صح"], ["1", "برا السالفة وما انكشف"], ["3", "ما انكشف وعرف الموضوع"], ["2", "انكشف بس عرف الموضوع"]], 0) }
+      ];
+    }
+  });
 
   function vSetup() {
     var s = settings, names = s.players.map(function (n, i) {
@@ -398,7 +407,7 @@
     if (view === "game" && game) {
       var ph = game.phase;
       h = ph === "pass" ? vPass() : ph === "ask" ? vAsk() : ph === "talk" ? vTalk() : ph === "vote" ? vVote() : ph === "verdict" ? vVerdict() : ph === "scores" ? vScores() : ph === "over" ? vOver() : vHome();
-    } else h = view === "setup" ? vSetup() : view === "howto" ? vHowto() : vHome();
+    } else h = view === "setup" ? vSetup() : vHome();
     var focusName = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute("data-name");
     if (h !== lastHtml) { paintedAt = Date.now(); lastHtml = h; }
     (window.MAJLIS_PAINT || function (r, h) { r.innerHTML = h; })(app, h + vModal(), view === "setup" ? "setup" : ""); // الإعدادات: تحديث جزئي (أخف على التلفزيون والتحديد يبقى)

@@ -5,7 +5,7 @@ const S=process.env.S;let fails=0;const ok=(c,m)=>{if(!c){fails++;console.log('F
 p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/fonts|net::ERR|WebSocket|Failed to load resource/.test(m.text()))errs.push(m.text())});
 await p.goto('file://'+R+'/seenjeem.html');await p.waitForTimeout(400);
 await p.screenshot({path:S+'/sj_home.png'});
-await p.click('[data-a=howto]');ok(await p.locator('.howto').count()===1,'howto');await p.screenshot({path:S+'/sj_howto.png'});await p.click('[data-a=home]');
+await p.click('[data-mjhow=sj]');await p.waitForTimeout(400);ok(await p.locator('.mjh:not([hidden]) .mjh-txt').count()>0,'howto overlay');await p.screenshot({path:S+'/sj_howto.png'});await p.keyboard.press('Escape');await p.waitForTimeout(300);
 await p.click('[data-a=setup]');await p.waitForTimeout(200);
 await p.screenshot({path:S+'/sj_setup.png'});
 await p.click('[data-mjtab="sj:cats"]');await p.click('[data-a=clear]'); // الإعدادات تبويبات (نسخة 0.89)

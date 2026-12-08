@@ -348,7 +348,7 @@
       '<h1 class="logo">كود نيمز<small>رمّزوا التلميح… خمّنوا الكلمات… وانتبهوا من القاتل 💀</small></h1>' +
       '<div class="stack"><button class="btn go huge" data-a="start">ابدأ اللعب 🎮</button>' +
       (resume ? '<button class="btn gold big" data-a="resume">إكمال الجولة ⏵</button>' : "") +
-      '<div class="row"><button class="btn big" data-a="how">تعليمات اللعبة</button><button class="btn big" data-a="settings">إعدادات اللعبة</button><button class="btn big" data-a="hist">سجل الجولات</button></div></div></section>';
+      '<div class="row">' + MAJLIS_HOWTO.button("cn") + '</div><div class="row"><button class="btn big" data-a="settings">إعدادات اللعبة</button><button class="btn big" data-a="hist">سجل الجولات</button></div></div></section>';
   }
 
   function vSetup() {
@@ -395,16 +395,28 @@
       '<p class="note">الأوضاع الثانية (عادي، بدون مؤقت، تحدي) ما فيها عدّاد.</p></div></div></div></section>';
   }
 
-  function vHow() {
-    return '<section class="screen"><div class="head"><h2>تعليمات اللعبة</h2><button class="btn" data-a="home">→ رجوع</button></div><div class="panel cn-how">' +
-      "<ol><li><b>الهدف:</b> أول فريق يكشف كل كلماته السرية يفوز (٩ كلمات للي يبدأ و٨ للثاني).</li>" +
-      "<li><b>قائد التجسس</b> هو الوحيد اللي يشوف «خريطة القادة» (زر 🕵️). يعطي تلميح <b>كلمة وحدة + رقم</b> يعني كم كلمة مرتبطة.</li>" +
-      "<li>الفريق يناقش ويضغط البطاقة: يحق له تخمينات بعدد الرقم <b>+ تخمين إضافي</b>.</li>" +
-      "<li>كلمة فريقكم ✅ كمّلوا · كلمة محايدة ⬜ ينتهي الدور · كلمة المنافس ❌ ينتهي الدور وتنحسب له · <b>القاتل 💀 تخسرون فوراً</b>.</li>" +
-      "<li>ممنوع التلميح بكلمة من اللوحة أو من جذرها، وممنوع الشرح أو الإيحاء بعد التلميح.</li>" +
-      "<li><b>قائد التجسس الآلي 🤖:</b> لو ما فيكم أحد يبي يكون قائد، النظام يعطي التلميحات من الكلمات السرية.</li>" +
-      "<li><b>شاشة القادة:</b> افتحوا رابط/QR على جوال القائد ليشوف الخريطة بدون ما تظهر على التلفزيون.</li></ol></div></section>";
-  }
+  /* «طريقة اللعب» المصوّرة (نسخة 0.92 — MAJLIS_HOWTO في majlis.js) */
+  MAJLIS_HOWTO.add("cn", {
+    name: "كود نيمز", icon: "🕵️", color: "#1f3b57", btn: "كيف نفك الشفرة؟", peek: ["🕵️", "🔑", "💀"], start: '.home [data-a="start"]',
+    slides: function () {
+      var h = MAJLIS_HOWTO.h;
+      return [
+        { t: "فريقين وقائدين 🕵️", p: "🟥 الأحمر ضد 🟦 الأزرق. لكل فريق <b>قائد تجسس</b> هو الوحيد اللي يشوف <b>خريطة القادة</b> — يعني مين كلمات فريقه.",
+          tip: "ما عندكم قائد؟ القائد الآلي 🤖 يعطي التلميحات بنفسه.",
+          art: h.r(h.ph(h.g(4, [["", "rd"], ["", "w"], ["", "bl"], ["", "rd"], ["", "bl"], ["", "k"], ["", "w"], ["", "rd"], ["", "w"], ["", "bl"], ["", "rd"], ["", "bl"]], "mini") + "<small>خريطة القادة 🤫</small>", "pop", 0) + h.e("🕵️", "xl in", 1), "nw wide") },
+        { t: "التلميح: كلمة + رقم", p: "القائد يعطي <b>كلمة وحدة</b> و<b>رقم</b> = كم كلمة على اللوحة مرتبطة فيها. مثال: <b>«بحر 2»</b>.",
+          tip: "ممنوع التلميح بكلمة من اللوحة أو من جذرها، وممنوع الشرح بعده 🤐.",
+          art: h.v(h.c("بحر · 2", "a big pop", 0) + h.r(h.c("🐟 سمك", "", 1) + h.c("🌊 موج", "", 1.3) + h.c("🏜️ رمل", "", 1.6) + h.c("🚗 سيارة", "", 1.9))) },
+        { t: "خمّنوا وافتحوا البطاقات 👆", p: "الفريق يتناقش ويضغط البطاقات: يحق له تخمينات <b>بعدد الرقم + تخمين إضافي</b>.",
+          art: h.r(h.c("🐟 سمك", "rd fl", 0.5) + h.c("🌊 موج", "rd fl", 1.3) + h.c("🏜️ رمل", "w fl", 2.1), "nw") },
+        { t: "انتبهوا للألوان! 💀", p: "كلمتكم ✅ كمّلوا · محايدة ⬜ ينتهي الدور · كلمة المنافس ❌ تنحسب له · <b>القاتل 💀 تخسرون فوراً!</b>",
+          art: h.r(h.c("✅<small>كلمتكم</small>", "rd", 0) + h.c("⬜<small>محايدة</small>", "w", 0.5) + h.c("❌<small>للمنافس</small>", "bl", 1) + h.c("💀<small>القاتل</small>", "k sh", 1.5), "nw") },
+        { t: "الفوز 🏆", p: "أول فريق يكشف <b>كل كلماته السرية</b> يفوز: 9 كلمات للي يبدأ و8 للثاني.",
+          tip: "القائد يقدر يشوف الخريطة على جواله (رابط/QR) بدل ما تطلع على التلفزيون.",
+          art: h.r(h.v(h.x("9", "big", 0) + h.p("اللي يبدأ", "", 0)) + h.x("ضد", "big", 0.6) + h.v(h.x("8", "big", 1) + h.p("الفريق الثاني", "", 1)) + h.e("🏆", "xl pop", 2), "nw wide") }
+      ];
+    }
+  });
 
   function vHist() {
     var h = ld(KEYS.hist, []); if (!Array.isArray(h)) h = [];
@@ -514,7 +526,7 @@
 
   /* ---------- الرسم والأحداث ---------- */
   function render() {
-    var html = ui === "home" ? vHome() : ui === "setup" ? vSetup() : ui === "settings" ? vSettings() : ui === "how" ? vHow() : ui === "hist" ? vHist() : ui === "game" && S ? vGame() : vHome();
+    var html = ui === "home" ? vHome() : ui === "setup" ? vSetup() : ui === "settings" ? vSettings() : ui === "hist" ? vHist() : ui === "game" && S ? vGame() : vHome();
     var focusSel = null, a = document.activeElement;
     if (a && a.getAttribute) { var da = a.getAttribute("data-a"), dv = a.getAttribute("data-v"); if (da) focusSel = '[data-a="' + da + '"]' + (dv != null ? '[data-v="' + dv + '"]' : ""); else if (a.id) focusSel = "#" + a.id; }
     app.innerHTML = html;
@@ -553,7 +565,7 @@
       case "home": if (S && ui === "game") { clearLater(); holdTime(); } clearInterval(mapTimer); mapTimer = null; ui = "home"; ov = null; render(); break;
       case "start": ui = "setup"; render(); break;
       case "settings": ui = "settings"; render(); break;
-      case "how": ui = "how"; render(); break;
+      case "how": MAJLIS_HOWTO.open("cn"); break;
       case "hist": histArm = false; ui = "hist"; render(); break;
       case "hist-clear": if (histArm) { sv(KEYS.hist, []); histArm = false; } else { histArm = true; setTimeout(function () { histArm = false; if (ui === "hist") render(); }, 4000); } render(); break;
       case "resume": if (S && S.phase !== "over") { ui = "game"; ov = null; if (S.deadline) { var full = (S.phase === "clue" ? S.cfg.tClue : S.cfg.tGuess) * 1000, keep = S.pauseLeft != null ? +S.pauseLeft : S.deadline - Date.now(); S.deadline = Date.now() + Math.min(full, Math.max(10000, keep || 0)); } delete S.pauseLeft; save(); render(); resumeFlow(); } break; // الوقت يكمل من حيث وقف (ما يرجع كامل بالخروج والرجوع)

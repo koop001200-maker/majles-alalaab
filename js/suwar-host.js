@@ -446,7 +446,7 @@
       '<div class="side"><div class="lhead"><button class="btn" data-a="ui-setup">→ رجوع للإعدادات</button></div>' +
       '<div class="sw-teams2">' + pl + "</div>" +
       '<div class="lfoot"><span class="summary">' + MODES[st.mode].name + " · " + st.n + " ألغاز · " + (st.level ? lvlName(st.level) : "صعوبة تدريجية") + " · " + cats + " · " + st.sec + " ث · تلميحات " + (st.mode === "speed" || st.mode === "nohints" ? "٠" : st.hints) + "</span>" +
-      '<div class="row"><button class="btn" data-a="settings">⚙️ إعدادات سريعة</button><button class="btn" data-a="bank">🗂 إدارة الألغاز</button><button class="btn" data-a="hostlink">📱 لوحة المقدّم</button><button class="btn" data-a="howto">❓ طريقة اللعب</button><button class="btn go big" data-a="start"' + (n < 2 ? " disabled" : "") + '>ابدأ اللعب ▶</button><button class="btn sm ghost" data-a="start-manual">▶ بدون جوالات (حجز يدوي)</button></div></div></div></section>';
+      '<div class="row"><button class="btn" data-a="settings">⚙️ إعدادات سريعة</button><button class="btn" data-a="bank">🗂 إدارة الألغاز</button><button class="btn" data-a="hostlink">📱 لوحة المقدّم</button>' + MAJLIS_HOWTO.button("sw", "sm") + '<button class="btn go big" data-a="start"' + (n < 2 ? " disabled" : "") + '>ابدأ اللعب ▶</button><button class="btn sm ghost" data-a="start-manual">▶ بدون جوالات (حجز يدوي)</button></div></div></div></section>';
   }
   function vPlay() {
     var pz = curPz(); if (!pz) return '<section class="stage"><p class="kicker">…</p></section>';
@@ -480,9 +480,34 @@
       '<h1 class="logo">تحدي الصور<small>اربطوا الصور وركّبوا الكلمة</small></h1>' +
       '<p class="sub">فريقان وصور! كل صورة تدل على كلمة، خذوا بداية الأولى ونهاية الأخيرة وركّبوا الإجابة، واحجزوا الإجابة قبل المنافس.</p>' +
       '<div class="stack">' + (inGame ? '<button class="btn go huge" data-a="resume">▶ كمّل المباراة (' + (S.phase === "roundend" ? "بين الجولتين" : "اللغز " + (S.idx + 1) + " من " + S.queue.length) + ")</button>" : "") + '<button class="btn ' + (inGame ? "" : "go ") + 'huge" data-a="go">' + (inGame ? "لعبة جديدة 🎮" : "ابدأ اللعب 🎮") + "</button>" +
-      '<div class="row"><button class="btn big ghost" data-a="start-manual">تجربة سريعة</button><button class="btn big ghost" data-a="howto">طريقة اللعب</button></div>' +
+      '<div class="row">' + MAJLIS_HOWTO.button("sw") + "</div>" +
       '<div class="row"><button class="btn big" data-a="ui-setup">الإعدادات</button><button class="btn big" data-a="bank">🗂 إدارة الألغاز</button></div></div></section>';
   }
+  /* «طريقة اللعب» المصوّرة (نسخة 0.92 — MAJLIS_HOWTO في majlis.js) */
+  MAJLIS_HOWTO.add("sw", {
+    name: "تحدي الصور", icon: "🖼️", color: "#2f6f73", btn: "كيف نركّب الكلمة؟", peek: ["🖼️", "🧩", "🔔"], start: '.home [data-a="go"], [data-a="start"]',
+    slides: function () {
+      var h = MAJLIS_HOWTO.h, st = S.settings, P = st.pts || {};
+      return [
+        { t: "كل صورة = كلمة 🖼️", p: "تطلع صور، وكل صورة تدل على كلمة. فكّروا مع فريقكم: وش الكلمة ورا كل صورة؟",
+          art: h.r(h.v(h.e("🪡", "xl pop", 0) + h.p("ابرة", "", 0.7)) + h.e("➕", "sm", 1.2) + h.v(h.e("👥", "xl pop", 1.6) + h.p("فريق", "", 2.3)), "nw wide") },
+        { t: "بداية الأولى + نهاية الأخيرة 🧩", p: "خذوا <b>بداية</b> كلمة الصورة الأولى و<b>نهاية</b> كلمة الأخيرة (وجزء من اللي بينهم لو فيه)، وركّبوا الجواب.",
+          tip: "ما وضحت الصورة؟ افتحوا التلميحات — بس كل تلميح ينقص من النقاط.",
+          art: h.v(h.r(h.c('ابر<span data-m="strike">ة</span>', "", 0) + h.e("➕", "xs", 0.4) + h.c('<span data-m="strike">فر</span>يق', "", 0.8), "nw") + h.x("⬇", "arrow", 1.4) + h.r(h.t("ا", "g pop", 1.9) + h.t("ب", "g pop", 2.05) + h.t("ر", "g pop", 2.2) + h.t("ي", "g pop", 2.35) + h.t("ق", "g pop", 2.5) + h.e("🫖", "pop", 3.1), "nw tight")) },
+        { t: "احجزوا الإجابة 🔔", p: "أول لاعب يضغط <b>«احجز الإجابة»</b> من جواله يحجز لفريقه وتتوقف أزرار الكل، ويقولها بصوت والمقدّم يحكم.",
+          tip: "بدون جوالات؟ «▶ بدون جوالات (حجز يدوي)» والمقدّم يحدد مين سبق.",
+          art: h.r(h.ph(h.e("🔔", "sm ring") + "<b>احجز!</b>", "pop", 0) + h.x("⚡", "big", 0.8) + h.ph(h.e("🔒", "sm") + "<small>محجوز للفريق الثاني</small>", "", 1.2), "nw wide") },
+        { t: "غلط؟ فرصة سرقة! 🥷", p: "الغلط، أو مرور " + (ANS_MS / 1000) + " ثواني بدون جواب، يعطي <b>الفريق الثاني</b> فرصة سرقة مع بونص.",
+          art: h.v(h.r(h.c("الفريق الأول", "bl", 0) + h.b("ابرة؟", "", 0.5) + h.e("❌", "sm pop", 1), "nw") + h.r(h.c("الفريق الثاني", "o", 1.6) + h.b("ابريق!", "", 2) + h.e("✅", "sm pop", 2.5) + h.c("+" + bonusPts(), "g pop", 3), "nw")) },
+        { t: "النقاط 🏆", p: "الأسرع والأقل تلميحات ياخذ أكثر، والجولة الأخيرة النقاط فيها <b>×2</b> 🔥.",
+          tip: "الإجابة مخفية عن التلفزيون: المقدّم يشوفها من «لوحة المقدّم» بجواله (رمز QR)، أو بضغطة طويلة على «👁 الإجابة».",
+          art: h.pts([[P.first, "من أول محاولة"], ["−" + P.hint, "لكل تلميح"], ["+" + bonusPts(), "بونص السرقة"], ["×2", "الجولة الأخيرة"]], 0) },
+        { t: "الأنماط 🎮", p: "اختاروا اللي يناسب جمعتكم من الإعدادات.",
+          art: h.r(Object.keys(MODES).map(function (k, i) { return h.c(MODES[k].icon + " " + MODES[k].name + "<small>" + MODES[k].hint + "</small>", i === 0 ? "a" : "", i * 0.3); }).join("")) }
+      ];
+    }
+  });
+
   function vSetup() {
     var st = S.settings, cats = st.cats.length ? st.cats.length + " مجالات" : "كل المجالات";
     var teams = [0, 1].map(function (t) { var T = S.teams[t]; return '<label class="tcard" style="--c:' + T.color + '"><span class="ti">' + T.icon + '</span><input class="tname" data-tname="' + t + '" maxlength="16" value="' + esc(T.name) + '" aria-label="اسم الفريق ' + (t + 1) + '"></label>'; }).join("");
@@ -508,7 +533,7 @@
     var order = multi ? (W[0] * 1e6 + tot[0] >= W[1] * 1e6 + tot[1] ? [0, 1] : [1, 0]) : (S.scores[0] >= S.scores[1] ? [0, 1] : [1, 0]);
     var title = win >= 0 ? "🏆 الفريق الفائز: " + esc(S.teams[win].name) : tied && !tie ? "⚔️ تعادل!" : tie ? "🤝 فوز مشترك" : "لا أحد سجل نقاطاً";
     var tieHtml = tied && !tie ? MAJLIS_TIE.panel({ names: L.map(function (i) { return S.teams[i].name; }), attr: "data-a", round: (S.tbr || 0) < 3, roundLabel: "لغز حسم", stat: "أكثر إجابات من أول محاولة", cls: { go: "btn go big", ghost: "btn" } }) : tie ? MAJLIS_TIE.note(tie.note) : "";
-    var aw = window.MAJLIS_HONOR && !(tied && !tie) ? MAJLIS_HONOR.awardsHTML(S.awardsCache || [], false) : "";
+    var aw = window.MAJLIS_HONOR && !(tied && !tie) ? MAJLIS_HONOR.awardsHTML(S.awardsCache || []) : "";
     return '<section class="stage final sw-final"><h2 class="stitle">' + title + "</h2>" + tieHtml + '<div class="sw-rks">' + order.map(row).join("") + '</div><p class="sw-sum">حُلّ <b>' + solved + "</b> من " + ((S.donePz || 0) + S.queue.length) + " لغز · " + (S.stats.skipped ? "تجاوزتم " + S.stats.skipped + " · " : "") + "عدد ما حلّه كل فريق بالأعلى</p>" + aw +
       '<div class="row"><button class="btn go big" data-a="again">🔁 لعبة جديدة بنفس اللاعبين</button><button class="btn" data-a="lobby">⚙️ الإعدادات واللاعبين</button></div></section>';
   }
@@ -580,11 +605,6 @@
     if (modal === "settings") {
       inner = '<h2>⚙️ إعدادات اللعبة</h2>' + settingsFields() +
         '<div class="row"><button class="btn go" data-a="close">تم ✓</button></div>';
-    } else if (modal === "howto") {
-      inner = '<h2>❓ طريقة اللعب</h2><div class="howto"><h3>الفكرة</h3><p>كل صورة تدل على كلمة. الإجابة تتركّب من <b>بداية</b> كلمة الصورة الأولى + <b>نهاية</b> كلمة الصورة الأخيرة (وجزء من وسط الصور اللي بينهم).</p><p>مثال: 🪡 «ابرة» ناخذ منها «ابر» · 👥 «فريق» ناخذ منها «يق» ← <b>ابريق</b>. إذا ما اتضحت لكم الصورة، افتحوا التلميحات.</p>' +
-        "<h3>الحجز</h3><ol><li>تناقشون مع فريقكم.</li><li>أول لاعب يضغط «احجز الإجابة» من جواله يحجز لفريقه، وتتوقف أزرار الكل.</li><li>يقول الإجابة بصوت عالٍ، والمقدّم يحكم بصح أو خطأ.</li><li>الغلط (أو انتهاء ٧ ثواني بدون إجابة) يعطي الفريق الثاني فرصة سرقة مع بونص.</li></ol>" +
-        "<h3>النقاط</h3><p>" + st.pts.first + " من أول محاولة، ينقص " + st.pts.hint + " لكل تلميح، ولو الفريق الأول أخطأ أو ما جاوب والثاني جاوب صح ياخذ بونص +" + bonusPts() + "، ومدة الإجابة " + (ANS_MS / 1000) + " ثواني، والجولة الأخيرة ×٢.</p><h3>الأنماط</h3><ul>" + Object.keys(MODES).map(function (k) { return "<li><b>" + MODES[k].icon + " " + MODES[k].name + ":</b> " + MODES[k].hint + "</li>"; }).join("") + "</ul>" +
-        "<h3>المقدّم</h3><p>الإجابة وشرحها مخفيين عن التلفزيون. افتحوا «لوحة المقدّم» من جوال المقدّم (رمز QR) ليشوف الإجابة والتلميحات ويتحكم بكل شي، أو اضغطوا «👁 الإجابة» مطولاً على التلفزيون.</p></div><div class=\"row\"><button class=\"btn go\" data-a=\"close\">فهمت</button></div>";
     } else if (modal === "end") inner = '<h2>إنهاء اللعبة؟</h2><p>تنعرض النتيجة النهائية الآن.</p><div class="row"><button class="btn go" data-a="end-yes">إنهاء وعرض النتائج</button><button class="btn" data-a="close">إلغاء</button></div>';
     else if (modal === "pts") {
       inner = '<h2>± تعديل النقاط</h2><div class="sw-adj">' + [0, 1].map(function (t) { return '<div class="ar" style="--c:' + S.teams[t].color + '"><b>' + S.teams[t].icon + " " + esc(S.teams[t].name) + '</b><em>' + S.scores[t] + "</em><span>" + [-100, -50, -10, 10, 50, 100].map(function (d) { return '<button class="btn sm" data-a="adj" data-v="' + t + ":" + d + '">' + (d > 0 ? "+" : "") + d + "</button>"; }).join("") + "</span></div>"; }).join("") + '</div><div class="row"><button class="btn go" data-a="close">تم</button></div>';
@@ -668,7 +688,8 @@
     if (moreOpen) moreOpen = false;
     switch (a) {
       case "close": case "close-back": if (modal === "bankedit") { modal = "bank"; ed = null; } else modal = null; render(); return;
-      case "settings": case "howto": case "pts": case "hostlink": modal = a; render(); return;
+      case "howto": MAJLIS_HOWTO.open("sw"); return;
+      case "settings": case "pts": case "hostlink": modal = a; render(); return;
       case "end": modal = "end"; render(); return;
       case "end-yes": modal = null; finish(); return;
       case "mode": st.mode = v; save(); render(); return;

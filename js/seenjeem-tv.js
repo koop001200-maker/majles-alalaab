@@ -147,7 +147,7 @@
       '<h1 class="sj-logo">سين جيم<small>مسابقة العائلة: من 2 إلى 4 فرق · ست فئات · 36 سؤالاً</small></h1>' +
       '<div class="stack">' + (m ? '<button class="btn huge go" data-a="resume">متابعة المباراة المحفوظة ▶</button>' : "") +
       '<button class="btn ' + (m ? "big" : "huge go") + '" data-a="' + (whoSJ() && settings.cats.length === 6 ? "start" : "setup") + '">' + (m ? "ابدأ لعبة جديدة" : "ابدأ لعبة جديدة 🎮") + '</button>' +
-      '<div class="row"><button class="btn big" data-a="howto">تعليمات اللعبة</button>' + (whoSJ() && settings.cats.length === 6 ? '<button class="btn big" data-a="setup">الفئات والوقت</button>' : "") + '<button class="btn big" data-a="settings">إعدادات</button></div></div></section>';
+      '<div class="row">' + MAJLIS_HOWTO.button("sj") + '</div><div class="row">' + (whoSJ() && settings.cats.length === 6 ? '<button class="btn big" data-a="setup">الفئات والوقت</button>' : "") + '<button class="btn big" data-a="settings">إعدادات</button></div></div></section>';
   }
   function chipsOf(list, cur, act) { return '<div class="chips">' + list.map(function (x) { var v = Array.isArray(x) ? x[0] : x, l = Array.isArray(x) ? x[1] : x + " ثانية"; return '<button class="chip" data-a="' + act + '" data-v="' + esc(v) + '" aria-pressed="' + (String(cur) === String(v)) + '">' + esc(l) + "</button>"; }).join("") + "</div>"; }
   function vSetup() {
@@ -170,13 +170,28 @@
       (setupErr ? '<p class="err" role="alert">' + esc(setupErr) + "</p>" : "") +
       '<div class="setup-foot"><button class="btn go huge" data-a="start"' + (sel.length === 6 ? "" : " disabled") + '>ابدأ المباراة ▶</button><span class="summary">' + s.names.map(esc).join(" ضد ") + " · " + s.time + " ث · " + ({ mix: "منوّع", easy: "أسهل", hard: "أصعب" }[s.diff]) + "</span></div></section>";
   }
-  function vHowto() {
-    return '<section class="screen"><div class="head"><h2>تعليمات اللعبة</h2><button class="btn ghost" data-a="home">الصفحة الأولى</button></div><div class="scroll"><div class="panel howto">' +
-      '<div><h3>الفكرة</h3><ol><li>من 2 إلى 4 فرق يتنافسون على لوحة فيها 6 فئات، وكل فئة 6 أسئلة (36 سؤالاً تنقسم بالتساوي على الفرق).</li><li>الفرق تتناوب على اختيار السؤال (الفئة + قيمته).</li><li>في كل فئة سؤالان بقيمة 200، وسؤالان 400، وسؤالان 600، وكلما زادت القيمة زاد التحدي.</li><li>اضغط «كشف الإجابة» ثم حدّد من فاز بالسؤال: الفريق الأول أو الثاني أو لا أحد.</li><li><b>السرقة:</b> صاحب الدور يجاوب أول. إذا أخطأ أو خلص وقته، الفريق الثاني يقدر يجاوب ويسرق النقاط.</li><li>تُضاف النقاط تلقائياً، ويُغلق السؤال ولا يُحتسب مرتين. الأعلى نقاطاً في النهاية يفوز.</li></ol></div>' +
-      '<div><h3>وسائل المساعدة (لكل فريق اثنتان، مرة واحدة)</h3><ul><li><b>جاوب جوابين:</b> محاولتان للإجابة بدل واحدة. إذا أخطأتم الأولى اضغطوا «المحاولة الخاطئة» ويبدأ الوقت من جديد.</li><li><b>دبل النقاط:</b> تتضاعف نقاط السؤال إذا فاز به الفريق الذي فعّلها. يُفعَّل قبل كشف الإجابة.</li><li>الوسائل تخص الفريق صاحب الدور في السؤال الحالي.</li></ul></div>' +
-      '<div><h3>التحكم</h3><ul><li>بالماوس أو اللمس: اضغط على الخانة.</li><li>بلوحة المفاتيح أو الريموت: الأسهم للتنقل، Enter لاختيار السؤال.</li><li>داخل السؤال: <kbd>مسافة</kbd> كشف الإجابة · <kbd>1</kbd>–<kbd>4</kbd> رقم الفريق الفائز · <kbd>0</kbd> لا أحد · <kbd>D</kbd> دبل · <kbd>T</kbd> جوابين · <kbd>P</kbd> إيقاف · <kbd>W</kbd> المحاولة الخاطئة.</li><li>زر «📱 تحكم بالجوال» يعرض رمز QR ليتحكم أحد اللاعبين من هاتفه (اختياري).</li></ul></div>' +
-      '<div><h3>مهم</h3><ul><li>المباراة تُحفظ تلقائياً؛ إذا حدّثت الصفحة تقدر تتابع من الرئيسية.</li><li>كل مباراة تُختار فيها أسئلة مختلفة قدر الإمكان عن المباريات السابقة.</li><li>من «إعدادات» تقدرون تضيفون أسئلة وفئات جديدة وتعدّلونها.</li></ul></div></div></div></section>';
-  }
+  /* «طريقة اللعب» المصوّرة (نسخة 0.92 — MAJLIS_HOWTO في majlis.js) */
+  MAJLIS_HOWTO.add("sj", {
+    name: "سين جيم", icon: "❓", color: "#7a2e1d", btn: "كيف نجمع النقاط؟", peek: ["❓", "💰", "🏆"], start: '.home .stack > button:not([data-a="resume"])',
+    slides: function () {
+      var h = MAJLIS_HOWTO.h, row = function (v, d) { var a = []; for (var i = 0; i < 6; i++) a.push([v, "a", d]); return a; };
+      return [
+        { t: "لوحة فيها 6 فئات 🗂️", p: "من 2 إلى 4 فرق، و<b>6 فئات</b> وكل فئة 6 أسئلة: سؤالين بـ<b>200</b> وسؤالين بـ<b>400</b> وسؤالين بـ<b>600</b>.",
+          art: h.g(6, [["🕌", "w", 0], ["📚", "w", 0], ["⚽", "w", 0], ["🌍", "w", 0], ["🍲", "w", 0], ["🎬", "w", 0]].concat(row(200, 0.6), row(400, 1.1), row(600, 1.6))) },
+        { t: "اختاروا السؤال 👆", p: "الفرق تتناوب: كل فريق يختار <b>فئة وقيمة</b>. كل ما زادت القيمة زاد التحدي… وزادت النقاط.",
+          art: h.r(h.g(1, [["200", "a"], ["400", "a glow pop", 0.5], ["600", "a"]], "big") + h.x("←", "arrow", 1) + h.c("🌍 جغرافيا · 400<small>وش عاصمة اليابان؟</small>", "w fl", 1.5), "nw") },
+        { t: "جاوبوا… أو تنسرق! 🥷", p: "صاحب الدور يجاوب أول. غلط أو خلص وقته؟ <b>الفريق الثاني يقدر يسرق النقاط</b>.",
+          art: h.v(h.r(h.c("الفريق الأول", "bl", 0) + h.b("كيوتو", "", 0.5) + h.e("❌", "sm pop", 1), "nw") + h.r(h.c("الفريق الثاني", "o", 1.6) + h.b("طوكيو", "", 2) + h.e("✅", "sm pop", 2.5) + h.c("+400", "g pop", 3), "nw")) },
+        { t: "وسائل المساعدة 🛟", p: "لكل فريق مرة وحدة بس: <b>② جاوب جوابين</b> (محاولتين بدل وحدة) و<b>×2 دبل النقاط</b> (قبل كشف الإجابة).",
+          tip: "الوسائل لصاحب الدور بالسؤال الحالي.",
+          art: h.r(h.c(h.x("②", "big") + "جاوب جوابين", "", 0) + h.c(h.x("×2", "big") + "دبل النقاط", "y", 0.8), "nw wide") },
+        { t: "اكشفوا وحدّدوا الفايز 🏆", p: "اضغطوا <b>«كشف الإجابة»</b> وحدّدوا مين فاز بالسؤال (أو لا أحد)، والنقاط تنضاف لحالها والسؤال يتقفل. الأعلى نقاط يفوز.",
+          tip: "بالريموت: الأسهم وOK. ويقدر أحد يتحكم من جواله بزر «📱 تحكم بالجوال».",
+          art: h.v(h.c("👁 كشف الإجابة", "k", 0) + h.r(h.p("الفريق الأول", "", 0.8) + h.p("الفريق الثاني ✓", "g", 1.1) + h.p("لا أحد", "", 1.4)) + h.e("🏆", "xl pop", 2.2)) }
+      ];
+    }
+  });
+
   function vSettings() {
     return '<section class="screen"><div class="head"><h2>إعدادات سين جيم</h2><button class="btn ghost" data-a="home">الصفحة الأولى</button></div><div class="scroll"><div class="panel" style="display:grid;gap:12px;max-width:760px;margin:0 auto">' +
       '<label class="toggle"><input type="checkbox" data-a="sfx"' + (settings.sound ? " checked" : "") + '><span>🔊 المؤثرات الصوتية</span></label>' +
@@ -337,7 +352,7 @@
   var KEEP = "";
   function render() {
     var app = $("#app"), a = document.activeElement, keep = a && (a.id === "ed-q" || a.id === "ed-a" || a.id === "nc-n" || a.id === "nc-i" || /^tn\d$/.test(a.id)) ? { id: a.id, v: a.value } : null;
-    var body = view === "home" ? vHome() : view === "setup" ? vSetup() : view === "howto" ? vHowto() : view === "settings" ? vSettings() : view === "editor" ? vEditor() : vPlay();
+    var body = view === "home" ? vHome() : view === "setup" ? vSetup() : view === "settings" ? vSettings() : view === "editor" ? vEditor() : vPlay();
     (window.MAJLIS_PAINT || function (r, h) { r.innerHTML = h; })(app, body + vModal(), view === "setup" || view === "settings" ? view : ""); gain = null; // الإعدادات: تحديث جزئي (أخف على التلفزيون والتحديد يبقى)
     if (app.toggleAttribute) app.toggleAttribute("data-free-scroll", innerWidth <= 900 && view !== "play" && view !== "home" && view !== "setup"); // (الإعدادات صارت تبويبات تركب بالشاشة — نسخة 0.89) الجوال: تمرير عادي بدل التقليب بصفحات
     if (keep) { var el = $("#" + keep.id); if (el) { el.value = keep.v; el.focus(); } }
@@ -394,7 +409,7 @@
       case "tdel": collectTeams(); if (settings.names.length > 2) settings.names.pop(); saveSettings(); render(); break;
       case "kickphone": Object.keys(roster).forEach(function (k) { blocked[k] = 1; try { net.send(k, { t: "taken", kicked: true }); } catch (e) {} delete roster[k]; }); render(); break;
       case "setup": view = "setup"; setupErr = ""; render(); break;
-      case "howto": view = "howto"; render(); break;
+      case "howto": MAJLIS_HOWTO.open("sj"); break;
       case "settings": view = "settings"; armed = ""; render(); break;
       case "editor": view = "editor"; edId = null; edMsg = ""; render(); break;
       case "resume": resume(); break;

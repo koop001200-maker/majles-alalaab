@@ -178,7 +178,7 @@
       '<p class="sub">فريقان، لوحة من الحروف، وأجراس! أجيبوا بسرعة واربطوا جانبي اللوحة قبل المنافس.</p>' +
       '<div class="stack">' + (can ? '<button class="btn gold huge" data-a="resume">كمّل المباراة (الجولة ' + saved.state.round + ")</button>" : "") +
       '<button class="btn ' + (can ? "" : "go ") + 'huge" data-a="start">ابدأ اللعب 🎮</button>' +
-      '<div class="row"><button class="btn big ghost" data-a="trial">تجربة سريعة</button><button class="btn big ghost" data-a="howto">طريقة اللعب</button></div>' +
+      '<div class="row">' + MAJLIS_HOWTO.button("hu") + "</div>" +
       '<button class="btn big" data-a="setup">الإعدادات</button>' +
       (lr ? '<p class="sub">آخر مباراة: <b>' + esc(lr.a) + "</b> " + lr.sa + " – " + lr.sb + " <b>" + esc(lr.b) + "</b></p>" : "") + "</div></section>";
   }
@@ -309,7 +309,7 @@
   }
   function winHtml(s) {
     var T = settings.teams, t = s.winTeam, match = s.phase === "matchwin", color = T[t].color, aw = [];
-    if (match && window.MAJLIS_HONOR && !s.trial) { aw = matchAwards(s); MAJLIS_HONOR.record({ game: "hu", uid: "hu" + s.mid, standings: T.map(function (x, i) { return { name: x.name, score: s.wins[i] }; }), awards: aw }); }
+    if (match && window.MAJLIS_HONOR) { aw = matchAwards(s); MAJLIS_HONOR.record({ game: "hu", uid: "hu" + s.mid, standings: T.map(function (x, i) { return { name: x.name, score: s.wins[i] }; }), awards: aw }); }
     var how = s.winPath ? "ربطوا جانبي اللوحة بمسار متصل!" : "حُسمت الجولة بالأقرب للفوز";
     var c0 = s.board.filter(function (c) { return c.o === 0; }).length, c1 = s.board.filter(function (c) { return c.o === 1; }).length;
     return '<div class="win-back"><div class="win" style="' + cs(color) + '"><div class="trophy">' + (match ? "🏆" : "🎉") + '</div><div class="txt"><h2>' + (match ? "الفائز بالمباراة: " : "فاز بالجولة: ") + "<b>" + esc(T[t].name) + '</b></h2><p class="smallnote">' + how + " · الخلايا: " + esc(T[0].name) + " " + c0 + " — " + esc(T[1].name) + " " + c1 + '</p>' + (aw.length ? MAJLIS_HONOR.awardsHTML(aw) : "") + '</div><div class="btns"><div class="score"><span style="--c:' + T[0].color + '">' + s.wins[0] + "</span><b>:</b><span style=\"--c:" + T[1].color + '">' + s.wins[1] + "</span></div>" +
@@ -326,15 +326,28 @@
       '<div class="stage' + (winning ? " winning" : "") + '">' + boardHtml(s) + (winning ? winHtml(s) : "") + "</div>" +
       (qOn ? dockHtml(s) : '<div class="actions">' + status + "</div>") + "</section>";
   }
-  function vHowto() {
-    return '<section class="screen"><div class="head"><h2>طريقة اللعب</h2><button class="btn" data-a="home">→ رجوع</button></div><div class="panel how"><ol>' +
-      "<li>فريقان: <b>الأول (الأزرق)</b> يربط الجانب الأيمن بالأيسر، و<b>الثاني (البرتقالي)</b> يربط الأعلى بالأسفل.</li>" +
-      "<li>الفريق صاحب الدور يختار حرفاً من اللوحة، فيظهر سؤال إجابته تبدأ بذلك الحرف.</li>" +
-      "<li>الفريقان يتسابقان على <b>الجرس</b> (جوالات اللاعبين، أو أزرار الجرس على الشاشة). أول ضغطة تأخذ فرصة الإجابة.</li>" +
-      "<li>إجابة صحيحة = الخلية بلون فريقكم. خاطئة أو انتهى الوقت = الفرصة للمنافس. <b>الإجابة لا تظهر على الشاشة</b> قبل ما ينتهي السؤال، عشان المنافس ما يشوفها: المقدم يراها على جواله، أو الحكم يضغط مطولاً على «اطّلع».</li>" +
-      "<li>تُحسم الجولة بخط متصل بين جانبي اللوحة — وليس بعدد الخلايا. في النهاية (الحسم) تصير الأسئلة أصعب والوقت أقصر.</li>" +
-      "<li>إذا انتهت الخلايا بدون فائز: الأقرب للاتصال يفوز، وإذا تساويا فسؤال فاصل.</li></ol></div></section>";
-  }
+  /* «طريقة اللعب» المصوّرة (نسخة 0.92 — MAJLIS_HOWTO في majlis.js) */
+  MAJLIS_HOWTO.add("hu", {
+    name: "حروف وألوف", icon: "🔔", color: "#24476b", btn: "كيف نربط اللوحة؟", peek: ["🔤", "🔔", "🏆"], start: '.home [data-a="start"]',
+    slides: function () {
+      var h = MAJLIS_HOWTO.h, L = function (row, d) { return row.split("").map(function (c) { return [c, "", d]; }); };
+      return [
+        { t: "فريقين ولوحة حروف", p: "<b>الأزرق</b> يربط <b>اليمين باليسار</b>، و<b>البرتقالي</b> يربط <b>فوق بتحت</b>. اللي يكمّل خطه أول يكسب الجولة.",
+          art: h.hex([L("أبتث", 0), L("جحخد", 0.4), L("رزسش", 0.8), L("صضطع", 1.2)]) },
+        { t: "اختاروا حرف 🔤", p: "الفريق صاحب الدور يختار حرف من اللوحة، ويطلع سؤال <b>جوابه يبدأ بهالحرف</b>.",
+          art: h.v(h.t("ق", "a pop", 0) + h.b("مشروب الضيافة السعودي؟", "me", 1) + h.b("قهوة ☕", "ok", 2)) },
+        { t: "الجرس! 🔔", p: "الفريقين يتسابقون على <b>الجرس</b> — من الجوالات أو أزرار الجرس على الشاشة. أول ضغطة تاخذ فرصة الإجابة.",
+          art: h.r(h.v(h.e("🔔", "xl pop ring", 0) + h.c("الأزرق · سبق!", "bl", 0.6)) + h.v(h.e("⌛", "xl", 1) + h.c("البرتقالي · متأخر", "o", 1.2)), "nw wide") },
+        { t: "صح = الخلية لكم ✅", p: "جواب صح: الخلية تاخذ <b>لون فريقكم</b>. غلط أو خلص الوقت: الفرصة تروح للمنافس.",
+          tip: "الجواب ما يطلع على الشاشة قبل نهاية السؤال: المقدّم يشوفه بجواله، أو الحكم يضغط مطوّل على «اطّلع».",
+          art: h.hex([[["ب"], ["ق", "bl pop", 1], ["م"]], [["ر"], ["س"], ["ن", "o pop", 2]], [["ع"], ["ل"], ["ه"]]]) },
+        { t: "اربطوا الجانبين! 🏆", p: "الجولة تنحسم بـ<b>خط متصل</b> بين جانبي اللوحة — مو بعدد الخلايا. وبالحسم الأسئلة أصعب والوقت أقصر.",
+          tip: "خلصت الخلايا بدون فايز؟ الأقرب للاتصال يفوز، ولو تساووا سؤال فاصل.",
+          art: h.hex([[["أ"], ["ب", "o"], ["ت"], ["ث", "o"]], [["ج", "bl pop", 0.5], ["ح", "bl pop", 1], ["خ", "bl pop", 1.5], ["د", "bl pop", 2]], [["ر", "o"], ["ز"], ["س", "o"], ["ش"]], [["ص"], ["ض", "o"], ["ط"], ["ع"]]]) }
+      ];
+    }
+  });
+
   function vModal() {
     if (modal === "qr" && room) return '<div class="modal-back"><div class="modal panel"><h2>انضمام اللاعبين</h2><div class="qr" style="margin:auto">' + qrSvg(joinUrl()) + '</div><div class="code" style="justify-content:center">' + room.split("").map(function (c) { return "<i>" + c + "</i>"; }).join("") + '</div><div class="row">' + [0, 1].map(function (i) { return '<span class="badge" style="border-color:' + settings.teams[i].color + '">' + esc(settings.teams[i].name) + ": " + rosterList(i).length + "</span>"; }).join("") + '</div><button class="btn go big" data-a="close">تمام</button></div></div>';
     if (modal === "end") return '<div class="modal-back"><div class="modal panel"><h2>إنهاء المباراة؟</h2><p class="sub">تضيع النتيجة الحالية.</p><div class="row"><button class="btn bad big" data-a="end-yes">إنهاء</button><button class="btn big" data-a="close">تراجع</button></div></div></div>';
@@ -345,13 +358,13 @@
   function devOn() { try { return localStorage.getItem("majlis_dev") === "1"; } catch (e) { return false; } }
   function render() {
     if (window.HULAB && HULAB.on) return; // «ثلاث جهات/مستعمرات» شغّالة بنفس الصفحة: الشاشة لها
-    var h = view === "setup" ? vSetup() : view === "lobby" ? vLobby() : view === "howto" ? vHowto() : view === "play" && M ? vPlay() : vHome();
+    var h = view === "setup" ? vSetup() : view === "lobby" ? vLobby() : view === "play" && M ? vPlay() : vHome();
     var focusName = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute("data-name");
     var html = h + vModal();
     // الإعدادات: نحدّث اللي تغيّر بس (أخف على التلفزيون، والتحديد يبقى على نفس الزر)
     if (view === "setup" && shown === "setup" && window.MAJLIS_MORPH) MAJLIS_MORPH(app, html); else app.innerHTML = html;
     shown = view;
-    if (app.toggleAttribute) app.toggleAttribute("data-free-scroll", innerWidth <= 900 && (view === "howto" || view === "lobby")); // الجوال: تمرير عادي (الإعدادات صارت تبويبات تركب بالشاشة — نسخة 0.89)
+    if (app.toggleAttribute) app.toggleAttribute("data-free-scroll", innerWidth <= 900 && view === "lobby"); // الجوال: تمرير عادي (الإعدادات صارت تبويبات تركب بالشاشة — نسخة 0.89)
     if (focusName != null) { var f = $('[data-name="' + focusName + '"]'); if (f) { f.focus(); try { f.setSelectionRange(f.value.length, f.value.length); } catch (e) {} } }
     if (view === "play" && M) layoutBoard();
   }
@@ -382,15 +395,12 @@
     A.unlock(); if (a !== "bell") A.play("tap");
     switch (a) {
       case "home": case "back": view = "home"; render(); break;
-      case "howto": view = "howto"; render(); break;
+      case "howto": MAJLIS_HOWTO.open("hu"); break;
       case "setup": view = "setup"; setupErr = ""; render(); break;
       // وضع اللعب «ثلاث جهات/مستعمرات»: بنفس الصفحة بدون تحميل (كان ينتقل لـhurouf-lab.html والشاشة توقف)
       case "hu-lab": saveSettings(); /* الأسماء والمستوى الحاليين يروحون معه */ if (window.HULAB && HULAB.enter) HULAB.enter(el.getAttribute("data-v")); else location.href = "hurouf-lab.html?mode=" + encodeURIComponent(el.getAttribute("data-v")); break;
       case "hu-two": break;
       case "start": act("play"); break;
-      case "trial":
-        var keep = JSON.stringify(settings); settings.n = 4; settings.target = 1; settings.mode = "device"; settings.judge = "auto"; Store.set(K.match, null);
-        startNet(); startMatch(false); if (M && M.state) M.state.trial = true; Object.assign(settings, JSON.parse(keep)); break;
       case "resume": var sv = Store.get(K.match, null); if (sv) { settings.mode = sv.mode || settings.mode; settings.judge = sv.judge || settings.judge; startNet(); startMatch(true); } break;
       case "mode": settings.mode = el.getAttribute("data-v"); try { localStorage.setItem("majlis_mode", settings.mode === "phones" ? "phones" : "tv"); } catch (e) {} saveSettings(); render(); break;
       case "judge": settings.judge = el.getAttribute("data-v"); saveSettings(); render(); break;

@@ -326,7 +326,7 @@
     if (!game || view !== "game") return;
     var c = game.cur;
     if (game.phase !== "pick") pickLeft = null;
-    if (game.phase === "pick" && !modal && game.settings.host !== "host" && !game.trial) {
+    if (game.phase === "pick" && !modal && game.settings.host !== "host") {
       pickLeft = pickLeft == null ? PICK_TIME : pickLeft - 1;
       var pl = document.getElementById("pick-left"); if (pl) pl.textContent = Math.max(0, pickLeft);
       if (pickLeft <= 0) { pickLeft = null; var free = []; game.tiles.forEach(function (t, i) { if (!t.opened) free.push(i); }); if (free.length) openTile(free[Math.floor(Math.random() * free.length)]); return; }
@@ -367,7 +367,6 @@
     }).join("") + "</div>";
   }
   function topbar(info) {
-    if (game && game.trial) info = '<span class="pill sp">تجربة</span>' + info;
     return '<div class="topbar"><div class="info">' + info + '</div><div class="top-actions">' +
       '<button class="btn ghost" data-ui="scores" title="تعديل النقاط">±<span class="lbl"> النقاط</span></button>' +
       '<button class="btn ghost" data-ui="music" title="الموسيقى (M)">' + (settings.music ? "🎵" : "🔕") + '<span class="lbl"> موسيقى</span></button>' +
@@ -384,7 +383,7 @@
       return '<button class="tile" data-tile="' + i + '" id="tile-' + i + '"' + (x.opened ? " disabled" : "") + ' aria-label="رقم ' + x.n + '">' + (x.opened ? '<span class="used">' + esc(game.teams[x.team].name) + "</span>" : x.n) + "</button>";
     }).join("");
     return '<section class="screen">' + topbar("<span>" + turnLabel() + "</span>") + strip(team) +
-      '<div class="spot" style="--c:' + t.color + '"><span class="muted">الدور على</span><span class="who">' + esc(t.name) + '</span><span class="muted">اختاروا رقماً ليفتح سؤالكم — بعض الأرقام فيها مفاجآت 🎁</span>' + (game.settings.host !== "host" && !game.trial ? '<span class="muted pickcd">⏱ يُفتح رقم عشوائي بعد <b id="pick-left">' + (pickLeft == null ? PICK_TIME : Math.max(0, pickLeft)) + "</b> ث</span>" : "") + '</div>' +
+      '<div class="spot" style="--c:' + t.color + '"><span class="muted">الدور على</span><span class="who">' + esc(t.name) + '</span><span class="muted">اختاروا رقماً ليفتح سؤالكم — بعض الأرقام فيها مفاجآت 🎁</span>' + (game.settings.host !== "host" ? '<span class="muted pickcd">⏱ يُفتح رقم عشوائي بعد <b id="pick-left">' + (pickLeft == null ? PICK_TIME : Math.max(0, pickLeft)) + "</b> ث</span>" : "") + '</div>' +
       '<div class="board" style="--cols:' + cols + '">' + tiles + "</div></section>";
   }
 
@@ -501,14 +500,13 @@
     return [a && { icon: "🎯", title: "الأدق", who: a.who, note: a.v + " ترتيب كامل" }, c && { icon: "⚡", title: "الأسرع", who: c.who, note: "ترتيب كامل في " + c.v + " ث" }, b && { icon: "🔥", title: "أطول سلسلة", who: b.who, note: b.v + " ورا بعض" }].filter(Boolean);
   }
   function vOver() {
-    var aw = overAwards(); if (window.MAJLIS_HONOR && !game.trial) MAJLIS_HONOR.record({ game: "rt", uid: "rt" + game.uid, team: game.settings.format !== "pvp", standings: game.teams.map(function (t) { return { name: t.name, score: t.score }; }), awards: aw });
+    var aw = overAwards(); if (window.MAJLIS_HONOR) MAJLIS_HONOR.record({ game: "rt", uid: "rt" + game.uid, team: game.settings.format !== "pvp", standings: game.teams.map(function (t) { return { name: t.name, score: t.score }; }), awards: aw });
     var L = leaders(), top = game.teams[L[0]].score;
     return '<canvas id="confetti" aria-hidden="true"></canvas><section class="final"><div class="trophy" aria-hidden="true">🏆</div>' +
       '<div class="muted" style="font-size:1.3em">' + (L.length > 1 ? "تعادل بعد الجولات الفاصلة — الفوز مشترك" : "الفريق الفائز") + "</div>" +
       '<div class="champ">' + L.map(function (i) { return esc(game.teams[i].name); }).join(" و ") + "</div>" +
-      '<div class="pts"><span class="tot">' + top + " " + ptsWord(top) + "</span><span>🎯 " + Math.max.apply(null, L.map(function (i) { return game.teams[i].perfect; })) + " ترتيب كامل</span></div>" + barsHTML() + (window.MAJLIS_HONOR ? MAJLIS_HONOR.awardsHTML(aw, game.trial) : "") +
-      (game.trial ? '<p class="special"><b>خلصت التجربة 👌</b><span>جاهزين للمباراة الحقيقية؟</span></p>' : "") +
-      '<div class="row">' + (game.trial ? '<button class="btn go big" data-ui="quick">ابدأ المباراة الحقيقية ▶</button>' : '<button class="btn go big" data-ui="rematch">مباراة جديدة بنفس الفرق 🔁</button>') + '<button class="btn big" data-ui="setup">تعديل الإعدادات</button><button class="btn big ghost" data-ui="home-clear">الصفحة الأولى</button></div></section>';
+      '<div class="pts"><span class="tot">' + top + " " + ptsWord(top) + "</span><span>🎯 " + Math.max.apply(null, L.map(function (i) { return game.teams[i].perfect; })) + " ترتيب كامل</span></div>" + barsHTML() + (window.MAJLIS_HONOR ? MAJLIS_HONOR.awardsHTML(aw) : "") +
+      '<div class="row"><button class="btn go big" data-ui="rematch">مباراة جديدة بنفس الفرق 🔁</button><button class="btn big" data-ui="setup">تعديل الإعدادات</button><button class="btn big ghost" data-ui="home-clear">الصفحة الأولى</button></div></section>';
   }
 
   function summary() {
@@ -524,7 +522,7 @@
       '<div class="home-stack">' +
       (resumable ? '<button class="btn hot big" data-ui="resume">كمّل المباراة</button>' : "") +
       '<button class="btn ' + (resumable ? "" : "go ") + 'big start" data-ui="homestart">ابدأ اللعب ▶</button>' +
-      '<div class="row"><button class="btn big ghost" data-ui="trial">تجربة سريعة</button><button class="btn big ghost" data-ui="howto">طريقة اللعب</button></div>' +
+      '<div class="row">' + MAJLIS_HOWTO.button("rt") + "</div>" +
       '<button class="btn big" data-ui="setup">الإعدادات</button>' +
       "</div></section>";
   }
@@ -555,19 +553,27 @@
       '<div class="setup-foot"><span class="summary">' + esc(summary()) + '</span><button class="btn go huge" data-ui="start">ابدأ المباراة ▶</button></div></section>';
   }
 
-  function vHowto() {
-    return '<section class="screen"><div class="page-head"><h2>طريقة اللعب</h2><button class="btn ghost" data-ui="home">الصفحة الأولى</button></div><div class="scroll"><div class="howto panel">' +
-      "<ol><li>الفريق صاحب الدور يختار رقماً من اللوحة، وكل رقم يفتح سؤالاً مختلفاً.</li><li>تظهر بطاقات مبعثرة وقاعدة الترتيب: من الأقدم للأحدث، من الأصغر للأكبر، وغيرها. البطاقة الأولى فوق والأخيرة تحت.</li>" +
-      "<li>رتّبوا البطاقات بالسحب، أو بأزرار ▲▼، أو بالكيبورد، ثم اضغطوا «اعتماد الترتيب».</li><li>ينكشف الترتيب الصحيح مع مقارنة ترتيبكم وشرح المعلومة، وتنضاف النقاط تلقائياً.</li></ol>" +
-      "<h3>النقاط</h3><ul><li>ترتيب صحيح بالكامل: <b>10</b></li><li>خطأ واحد (بطاقتان متبادلتان): <b>6</b></li><li>خطآن أو أكثر: <b>3</b></li><li>إذا كان نصف أزواج البطاقات أو أكثر مقلوباً، يعني الترتيب أسوأ من العشوائي: <b>0</b></li><li>نقاط السرعة (إذا فعّلتوها): +3 للترتيب الكامل في أول ثلث الوقت، و+1 في الثلث الثاني.</li></ul>" +
-      "<p>نحسب الأخطاء بعدد أزواج البطاقات المقلوبة: تبديل بطاقتين متجاورتين = خطأ واحد.</p>" +
-      "<h3>الجولات الخاصة 🎁</h3><ul><li><b>السرعة ⚡:</b> 25 ثانية فقط.</li><li><b>التحدي 🧩:</b> 6 بطاقات أو أكثر.</li><li><b>الكل يشارك 👥:</b> كل الفرق تحل نفس السؤال بالتناوب، والباقون لا يشوفون الشاشة.</li><li><b>المجهول ❓:</b> طريقة الترتيب تنكشف بعد 8 ثوانٍ.</li><li><b>الحسم 🔥:</b> سؤال أصعب ونقاط مضاعفة.</li></ul>" +
-      "<p>تظهر عشوائياً، فبعض المباريات فيها أكثر من غيرها.</p>" +
-      "<h3>التعادل</h3><p>إذا تعادل المتصدرون في النهاية تبدأ جولة فاصلة بسؤال خبراء للفرق المتعادلة فقط.</p>" +
-      "<h3>المضيف أو التلقائي</h3><p>مع المضيف: هو اللي يكشف الإجابة ويتحكم في الانتقال ويقدر يتخطى السؤال. في الوضع التلقائي: اللعبة تكشف وتنتقل وحدها. وفي الوضعين زر «± النقاط» لتصحيح أي نتيجة.</p>" +
-      "<h3>الكيبورد والريموت</h3><ul><li>في اللوحة: الأسهم للتنقل بين الأرقام و<kbd>Enter</kbd> للفتح.</li><li>في السؤال: <kbd>↑</kbd> <kbd>↓</kbd> للتنقل بين البطاقات، <kbd>Enter</kbd> لمسك البطاقة، ثم الأسهم لتحريكها و<kbd>Enter</kbd> لتركها. <kbd>Tab</kbd> للوصول لزر الاعتماد.</li><li><kbd>M</kbd> الموسيقى · <kbd>F</kbd> ملء الشاشة · <kbd>Enter</kbd> للزر الرئيسي في باقي الشاشات.</li></ul>" +
-      "</div></div></section>";
-  }
+  /* «طريقة اللعب» المصوّرة (نسخة 0.92 — MAJLIS_HOWTO في majlis.js) */
+  MAJLIS_HOWTO.add("rt", {
+    name: "رتّب وفوز", icon: "🔢", color: "#8a5a14", btn: "كيف نرتّب ونفوز؟", peek: ["🔢", "🃏", "🏆"], start: '[data-ui="homestart"]',
+    slides: function () {
+      var h = MAJLIS_HOWTO.h;
+      return [
+        { t: "اختاروا رقم 🎲", p: "الفريق صاحب الدور يختار رقم من اللوحة، وكل رقم يفتح سؤال مختلف… وبعض الأرقام فيها مفاجآت 🎁.",
+          art: h.g(4, [["✓", "w"], "2", "3", ["✓", "w"], "5", ["6", "a pop glow", 1], "7", "8", "9", ["✓", "w"], "11", "12"], "big") },
+        { t: "بطاقات مخربطة + قاعدة", p: "تطلع بطاقات مبعثرة وقاعدة الترتيب، مثل: <b>من الأقدم للأحدث</b>. البطاقة الأولى فوق والأخيرة تحت.",
+          art: h.v(h.p("⬇ من الأقدم للأحدث", "a", 0) + h.c("📱 الجوال", "", 0.6) + h.c("📻 الراديو", "", 0.9) + h.c("📺 التلفزيون", "", 1.2)) },
+        { t: "رتّبوها واعتمدوا ✅", p: "حرّكوها بالسحب أو بأزرار <b>▲▼</b> أو بالريموت (OK يمسك البطاقة والأسهم تحرّكها)، وبعدها <b>«اعتماد الترتيب»</b>.",
+          art: h.v(h.p("⬇ من الأقدم للأحدث", "a", 0) + h.r(h.p("1", "", 0.4) + h.c("📻 الراديو", "g", 0.4), "nw") + h.r(h.p("2", "", 0.8) + h.c("📺 التلفزيون", "g", 0.8), "nw") + h.r(h.p("3", "", 1.2) + h.c("📱 الجوال", "g", 1.2), "nw") + h.c("✔ ترتيب كامل!", "y pop", 2)) },
+        { t: "النقاط 🏆", p: "ينكشف الترتيب الصحيح مع شرح المعلومة، وتنضاف النقاط لحالها.",
+          tip: "نقاط السرعة (لو فعّلتوها): +3 للترتيب الكامل بأول ثلث الوقت، و+1 بالثلث الثاني.",
+          art: h.pts([["10", "ترتيب صحيح بالكامل"], ["6", "خطأ واحد (بطاقتين متبادلة)"], ["3", "خطأين أو أكثر"], ["0", "أسوأ من العشوائي"]], 0) },
+        { t: "الجولات الخاصة 🎁", p: "لو فعّلتوها تطلع عشوائياً وتقلب الموازين!",
+          tip: "تعادل بالنهاية؟ سؤال خبراء فاصل للمتعادلين بس.",
+          art: h.r(h.c("⚡ السرعة<small>25 ثانية بس</small>", "y", 0) + h.c("🧩 التحدي<small>6 بطاقات وأكثر</small>", "", 0.3) + h.c("👥 الكل يشارك<small>نفس السؤال للكل</small>", "", 0.6) + h.c("❓ المجهول<small>القاعدة بعد 8 ثواني</small>", "", 0.9) + h.c("🔥 الحسم<small>نقاط مضاعفة</small>", "rd", 1.2)) }
+      ];
+    }
+  });
 
   function vModal() {
     if (!modal) return "";
@@ -602,7 +608,6 @@
     if (view === "game" && game) {
       html = { pick: vPick, intro: vIntro, cover: vCover, play: vPlay, reveal: vReveal, scores: vScores, over: vOver }[game.phase]();
     } else if (view === "setup") html = vSetup();
-    else if (view === "howto") html = vHowto();
     else html = vHome();
     (window.MAJLIS_PAINT || function (r, h) { r.innerHTML = h; })(app, html + vModal(), view === "setup" ? "setup" : ""); // الإعدادات: تحديث جزئي (أخف على التلفزيون والتحديد يبقى)
     if (view === "game" && game) {
@@ -695,21 +700,13 @@
       case "home": go("home"); break;
       case "home-clear": game = null; saveGame(); stopAll(); go("home"); break;
       case "setup": go("setup"); break;
-      case "howto": go("howto"); break;
+      case "howto": MAJLIS_HOWTO.open("rt"); break;
       case "reset-used":
         if (Date.now() - resetArm < 4000) { Store.set(K.used, []); resetArm = 0; toast("تم التصفير — كل الأسئلة صارت جديدة"); }
         else { resetArm = Date.now(); setTimeout(function () { if (view === "home") render(); }, 4100); }
         render(); break;
       case "homestart": if (window.MAJLIS_WHO && MAJLIS_WHO()) { startMatch(); break; } MAJLIS_TABS.set("rt", "teams"); go("setup"); break; // الأسماء من المجلس → على طول
       case "quick": case "start": startMatch(); break;
-      case "trial": {
-        keepNames(); saveSettings();
-        var saved = clone(settings);
-        settings.perTeam = Math.max(1, Math.ceil(3 / teamCount())); settings.level = 1; settings.timer = 60;
-        settings.specials = false; settings.speedBonus = false; settings.host = "auto";
-        newGame(); settings = saved; game.trial = true; view = "game"; ensureTicker(); commit();
-        break;
-      }
       case "rematch": startMatch(game.teams); break;
       case "resume": view = "game"; ensureTicker(); if (game.phase === "intro") { introLeft = 3; runIntro(); } if (game.phase === "reveal" && !game.cur.revealed && game.settings.host !== "host") doRevealSoon(); if (settings.music) setMusic(true); render(); break;
       case "per-": settings.perTeam = Math.max(1, settings.perTeam - 1); saveSettings(); render(); break;

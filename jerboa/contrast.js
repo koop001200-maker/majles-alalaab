@@ -8,6 +8,7 @@ const SCAN = () => {
   const out = {};
   document.querySelectorAll('body *').forEach(e => {
     if (e.closest('.hexgrid, .hexes, .tiles, .qmark, .emo') || !e.childNodes.length || ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) return;
+    if (/^[\p{Extended_Pictographic}\p{Emoji_Component}\uFE0F\u200D\s]+$/u.test(e.textContent.trim()) && !/[0-9#*]/.test(e.textContent)) return; // رمز تعبيري بس (لونه من الخط نفسه مو من CSS)
     const r = e.getBoundingClientRect(); if (r.width < 4 || r.height < 4) return; const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity < .3 || e.closest('[hidden],[inert]') || e.closest(':disabled')) return; /* المعطّل باهت عمداً */
     const bg = bgOf(e); if (!bg) return; const fg = parse(cs.color); if (!fg) return; const f = over(fg, bg); const L1 = lum(f), L2 = lum(bg); const ratio = (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05);
     if (ratio < 2.5) { const k = e.tagName.toLowerCase() + (e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/)[0] : ''); out[k] = out[k] || { n: 0, ratio: ratio.toFixed(2), t: e.textContent.trim().slice(0, 18) }; out[k].n++; }

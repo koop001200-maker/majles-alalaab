@@ -426,7 +426,7 @@
       '<div class="home-stack">' +
       (resumable ? '<button class="btn primary big" data-act="resume">استئناف اللعبة (الجولة ' + (game.idx + 1) + ")</button>" : "") +
       '<button class="btn ' + (resumable ? "" : "primary ") + 'big start" data-act="homestart">ابدأ اللعب</button>' +
-      '<div class="row"><button class="btn big ghost" data-act="trial">تجربة سريعة</button><button class="btn big ghost" data-act="howto">طريقة اللعب</button></div>' +
+      '<div class="row">' + MAJLIS_HOWTO.button("mak") + "</div>" +
       '<button class="btn big" data-act="setup">الإعدادات</button>' +
       "</div></section>";
   }
@@ -494,30 +494,27 @@
       "</section>";
   }
 
-  function vHowto() {
-    return '<section class="screen"><div class="page-head"><h2>طريقة اللعب</h2><button class="btn ghost" data-act="home">الصفحة الأولى</button></div>' +
-      '<div class="scroll"><div class="howto panel">' +
-      "<p>في كل جولة تظهر بطاقة عن شخصية أو حدث أو مكان أو مفهوم إسلامي. يكشف مقدم اللعبة المعلومات واحدة تلو الأخرى من الأصعب إلى الأسهل، والهدف أن تعرف الإجابة بأقل عدد من المعلومات.</p>" +
-      "<h3>النقاط</h3>" +
-      '<div class="points-table"><div><b>4</b>بعد المعلومة الأولى</div><div><b>3</b>بعد الثانية</div><div><b>2</b>بعد الثالثة</div><div><b>1</b>بعد الرابعة</div></div>' +
-      "<ul><li>الإجابة الخاطئة لا تحصل على نقاط، ويستمر كشف المعلومات حتى تنتهي المحاولات أو يُكشف الحل.</li>" +
-      "<li>بعد كل جولة تظهر الإجابة مع شرح مختصر ومعلومة إضافية ومصدر.</li></ul>" +
-      "<h3>دور مقدم اللعبة</h3><ol>" +
-      "<li>اضغط «اكشف المعلومة» لإظهار المعلومة التالية.</li>" +
-      "<li>عندما يجيب فريق، اضغط ✓ أو ✗ على بطاقة ذلك الفريق في أعلى الشاشة.</li>" +
-      "<li>اضغط «اكشف الحل» لإنهاء الجولة، ثم «الجولة التالية».</li></ol>" +
-      "<p>لا تظهر الإجابة ولا المعلومات القادمة على الشاشة قبل أن يكشفها المقدم.</p>" +
-      "<h3>طريقتا الإجابة</h3><ul><li><b>بالدور:</b> كل جولة لفريق يجيب أولاً، ومع «فرصة السرقة» تستطيع الفرق الأخرى الإجابة بعد خطئه.</li>" +
-      "<li><b>الأسرع يجيب:</b> أي فريق يجيب أولاً، والفريق المخطئ ينتظر المعلومة التالية.</li></ul>" +
-      "<h3>الأوضاع الإضافية</h3><ul>" +
-      "<li><b>التحدي السريع:</b> 30 ثانية لكل معلومة.</li><li><b>التحدي المزدوج:</b> جولة واحدة بنقاط مضاعفة.</li>" +
-      "<li><b>فرصة السرقة:</b> بعد خطأ صاحب الدور.</li><li><b>الجولة الذهبية:</b> سؤال خبراء من 6 نقاط في آخر جولة (6، 5، 4، 3).</li>" +
-      "<li><b>التحدي العشوائي:</b> القسم والمستوى يختارهما النظام.</li>" +
-      "<li><b>الجولة النهائية:</b> يراهن كل فريق بجزء من رصيده، تكتب الفرق إجاباتها سراً، ثم تُكشف: الصحيح يكسب رهانه والخاطئ يخسره.</li></ul>" +
-      "<h3>اختصارات لوحة المفاتيح</h3><ul><li><kbd>مسافة</kbd> كشف المعلومة التالية</li><li><kbd>Enter</kbd> كشف الحل / الجولة التالية</li><li><kbd>F</kbd> ملء الشاشة</li></ul>" +
-      "<h3>للعرض على التلفزيون</h3><p>اعرض اللعبة على الشاشة الكبيرة واضغط «ملء الشاشة». النتائج تُحفظ تلقائياً، ولو أُغلقت الصفحة تستأنف اللعبة من الرئيسية.</p>" +
-      "</div></div></section>";
-  }
+  /* «طريقة اللعب» المصوّرة (نسخة 0.92 — MAJLIS_HOWTO في majlis.js) */
+  MAJLIS_HOWTO.add("mak", {
+    name: "من أنا؟", icon: "🪪", color: "#6b4a2f", btn: "كيف نعرف «من أنا»؟", peek: ["🪪", "🔍", "💡"], start: '[data-act="homestart"]',
+    slides: function () {
+      var h = MAJLIS_HOWTO.h;
+      return [
+        { t: "بطاقة سرّية 🪪", p: "كل جولة فيها بطاقة عن <b>شخصية</b> أو <b>حدث</b> أو <b>مكان</b> أو <b>مفهوم إسلامي</b>… وعليكم تعرفونها قبل الكل.",
+          art: h.r(h.c(h.x("؟", "big") + "<small>من أنا؟</small>", "a tall fl", 0) + h.v(h.p("👤 شخصية", "", 1) + h.p("📜 حدث", "", 1.4) + h.p("🕌 مكان", "", 1.8) + h.p("💡 مفهوم إسلامي", "", 2.2)), "nw wide") },
+        { t: "المعلومات تنكشف وحدة وحدة 🔍", p: "المقدّم يضغط <b>«اكشف المعلومة»</b> وتطلع معلومة ورا معلومة، من الأصعب للأسهل. كل ما عرفتوها بدري كسبتوا أكثر.",
+          art: h.pts([["4", "من المعلومة الأولى (الأصعب)"], ["3", "بعد الثانية"], ["2", "بعد الثالثة"], ["1", "بعد الرابعة (الأسهل)"]], 0) },
+        { t: "مين يجاوب؟ 🙋", p: "<b>بالدور:</b> كل جولة لفريق يجاوب أول. <b>الأسرع يجيب:</b> أي فريق يسبق يجاوب، واللي يغلط ينتظر المعلومة الجاية.",
+          tip: "مع «فرصة السرقة»: لو غلط صاحب الدور، الفرق الثانية تقدر تجاوب.",
+          art: h.r(h.c(h.e("🔁", "sm") + "بالدور<small>فريق ورا فريق</small>", "", 0) + h.x("أو", "big", 1) + h.c(h.e("⚡", "sm") + "الأسرع يجيب<small>اللي يسبق ياخذها</small>", "y", 2), "nw") },
+        { t: "المقدّم يحكم ✓ ✗", p: "جاوب فريق؟ اضغطوا <b>✓</b> أو <b>✗</b> على بطاقته فوق الشاشة. الغلط ما ياخذ نقاط، وتكمل المعلومات لين ينكشف الحل.",
+          tip: "بعدها «اكشف الحل» ثم «الجولة التالية» — ومع الحل شرح ومعلومة زيادة ومصدر.",
+          art: h.r(h.v(h.c("الفريق الأول<small>صح!</small>", "w", 0) + h.r(h.c("✓", "g pop", 1) + h.c("+3", "g pop", 1.5), "nw")) + h.v(h.c("الفريق الثاني<small>غلط…</small>", "w", 0.4) + h.r(h.c("✗", "rd sh", 2.2) + h.p("0", "", 2.6), "nw")), "nw wide") },
+        { t: "بهارات اللعبة 🌶️", p: "فعّلوا اللي يعجبكم من الإعدادات ← تبويب <b>«الأوضاع»</b>، وكل واحد يقلب الجو.",
+          art: h.r(h.c("🥷 فرصة السرقة<small>بعد خطأ صاحب الدور</small>", "", 0) + h.c("⚡ التحدي السريع<small>30 ثانية لكل معلومة</small>", "", 0.3) + h.c("✖️2 التحدي المزدوج<small>جولة بنقاط مضاعفة</small>", "y", 0.6) + h.c("🌟 الجولة الذهبية<small>سؤال خبراء يبدأ بـ6</small>", "a", 0.9) + h.c("🎲 التحدي العشوائي<small>القسم والمستوى عشوائي</small>", "", 1.2) + h.c("🏁 الجولة النهائية<small>الفرق تراهن على نقاطها</small>", "k", 1.5)) }
+      ];
+    }
+  });
 
   function topbarHTML(badges) {
     return '<div class="topbar"><div class="round-info">' + badges + "</div>" +
@@ -533,7 +530,6 @@
     if (p.type === "golden") badges += '<span class="pill gold-pill">الجولة الذهبية</span>';
     if (p.double) badges += '<span class="pill double">نقاط ×2</span>';
     if (p.random) badges += '<span class="pill random">عشوائي</span>';
-    if (game.trial) badges += '<span class="pill gold-pill">تجربة</span>';
 
     var inner, bar;
     if (r.done) {
@@ -620,7 +616,7 @@
     return [a && { icon: "🧠", title: "قنّاص المعلومات", who: a.who, note: "عرف من أول معلومتين " + a.v + (a.v === 1 ? " مرة" : " مرات") }, b && { icon: "⭐", title: "أكثر إجابات", who: b.who, note: b.v + " صح" }, c && { icon: "💰", title: "أكبر ضربة", who: c.who, note: c.v + " نقطة بسؤال واحد" }].filter(Boolean);
   }
   function vOver() {
-    var aw = overAwards(); if (window.MAJLIS_HONOR && !game.trial) MAJLIS_HONOR.record({ game: "mak", uid: "mak" + game.uid, team: game.settings.format !== "players", standings: game.teams.map(function (t) { return { name: t.name, score: t.score }; }), awards: aw });
+    var aw = overAwards(); if (window.MAJLIS_HONOR) MAJLIS_HONOR.record({ game: "mak", uid: "mak" + game.uid, team: game.settings.format !== "players", standings: game.teams.map(function (t) { return { name: t.name, score: t.score }; }), awards: aw });
     var list = ranked(game.teams), top = list[0].t.score;
     var winners = list.filter(function (r) { return r.t.score === top; });
     var correct = game.log.filter(function (l) { return l.team != null; }).length;
@@ -628,11 +624,10 @@
       '<div class="crown" aria-hidden="true">🏆</div><div class="muted" style="font-size:1.2em">' + (winners.length > 1 ? "تعادل!" : "الفائز") + "</div>" +
       '<div class="winner-name">' + winners.map(function (w) { return esc(w.t.name); }).join(" و ") + "</div>" +
       '<div class="gold" style="font-size:1.3em;font-family:var(--font-display)">' + top + " " + pointsWord(top) + "</div>" +
-      standingsHTML(game.teams) + (window.MAJLIS_HONOR ? MAJLIS_HONOR.awardsHTML(aw, game.trial) : "") +
+      standingsHTML(game.teams) + (window.MAJLIS_HONOR ? MAJLIS_HONOR.awardsHTML(aw) : "") +
       '<p class="muted">عدد الجولات: ' + game.plan.length + " — عُرفت الإجابة في " + correct + " منها. أحسنتم!</p>" +
-      (game.trial ? '<p class="gold" style="font-size:1.2em">خلصت التجربة 👌 جاهزين للمباراة الحقيقية؟</p>' : "") +
-      (winners.length > 1 && !game.trial && (game.tb || 0) < 3 ? '<div class="home-actions"><button class="btn primary big" data-act="tiebreak">⚡ سؤال فاصل (الأسرع يجاوب)</button></div>' : "") +
-      '<div class="home-actions"><button class="btn primary big" data-act="replay">' + (game.trial ? "ابدأ المباراة الحقيقية" : "العب مرة أخرى بأسئلة جديدة") + "</button>" +
+      (winners.length > 1 && (game.tb || 0) < 3 ? '<div class="home-actions"><button class="btn primary big" data-act="tiebreak">⚡ سؤال فاصل (الأسرع يجاوب)</button></div>' : "") +
+      '<div class="home-actions"><button class="btn primary big" data-act="replay">العب مرة أخرى بأسئلة جديدة</button>' +
       '<button class="btn big" data-act="setup">تعديل الإعدادات</button><button class="btn big ghost" data-act="home-clear">الصفحة الأولى</button></div>' +
       "</section>";
   }
@@ -729,7 +724,6 @@
     if (view === "game" && game) {
       html = game.status === "playing" ? vGame() : game.status === "final" ? vFinal() : vOver();
     } else if (view === "setup") html = vSetup(setupErr);
-    else if (view === "howto") html = vHowto();
     else if (view === "bank") html = vBank();
     else html = vHome();
     (window.MAJLIS_PAINT || function (r, h) { r.innerHTML = h; })(app, html + vModal(), view === "setup" ? "setup" : ""); // الإعدادات: تحديث جزئي (أخف على التلفزيون والتحديد يبقى)
@@ -805,27 +799,12 @@
     window.scrollTo(0, 0);
   }
 
-  /* quick trial: 3 easy rounds with the saved team names; the saved settings are not changed */
-  function startTrial() {
-    collectNames();
-    if (window.MAJLIS_PASS && !MAJLIS_PASS.gate("mak")) return;
-    var saved = clone(settings);
-    settings.rounds = 3; settings.level = 1; settings.cats = CATS.map(function (c) { return c.id; });
-    settings.answerMode = "open"; settings.timer = false;
-    settings.modes = { quick: false, double: false, steal: false, golden: false, random: false, final: false };
-    stopTimer();
-    game = buildGame();
-    settings = saved;
-    game.trial = true;
-    newRound(); saveGame(); view = "game"; render();
-  }
-
   function handleAct(act, el) {
     switch (act) {
       case "home": go("home"); break;
       case "home-clear": game = null; saveGame(); go("home"); break;
       case "setup": stopTimer(); go("setup"); break;
-      case "howto": go("howto"); break;
+      case "howto": MAJLIS_HOWTO.open("mak"); break;
       case "adj":
         if (game && el) { var at = +el.getAttribute("data-t"), ad = +el.getAttribute("data-d"); if (game.teams[at]) { game.teams[at].score += ad; game.log.push({ manual: true }); bumpTeam = ad > 0 ? at : null; commit(); bumpTeam = null; } }
         break;
@@ -838,7 +817,6 @@
       case "start": startGame(); break;
       case "homestart": if (window.MAJLIS_WHO && MAJLIS_WHO()) { startGame(); break; } MAJLIS_TABS.set("mak", "teams"); go("setup"); break; // الأسماء من المجلس → على طول
       case "quick": startGame(); break;
-      case "trial": startTrial(); break;
       case "cats-none": collectNames(); settings.cats = []; saveSettings(); render(); break;
       case "replay": startGame(); break;
       case "tiebreak": (function () {

@@ -314,11 +314,6 @@ textarea{width:100%;min-height:90px;resize:vertical}
 .home .row .btn:not(.big):not(.huge){font-size:clamp(14px,min(1.1vw,2vh),22px);padding:.5em 1.2em}
 .btn.big{font-size:clamp(16px,min(1.4vw,2.5vh),28px);padding:.6em 1.3em}
 .btn.huge{font-size:clamp(20px,min(2.1vw,3.6vh),40px);padding:.45em 1.6em}
-.howto-v{height:100dvh;display:flex;flex-direction:column;gap:16px;padding:clamp(12px,2.5vh,28px) max(16px,3vw);max-width:1100px;margin:0 auto}
-.howto-v .page-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.howto-v .page-head h2{margin:0;font-size:clamp(28px,4vh,48px)}
-.howto-v .howto{flex:1;min-height:0;overflow-y:auto;font-size:clamp(15px,min(1.3vw,2.3vh),24px);line-height:1.7}
-.howto-v .howto h3{margin:.6em 0 .2em}
 @media (max-width:600px){.c-top .sub,#c-status{display:none}.c-top{gap:6px}}
 @media (max-width:600px){.home .btn.big,.home .btn.huge{width:100%}.home .row{width:100%}}
 /* شاشة قصيرة (تلفزيون 960×540 ولابتوب): رأس اللوحة سطر واحد عشان التبويب ياخذ المساحة (نسخة 0.89) */
@@ -367,24 +362,9 @@ textarea{width:100%;min-height:90px;resize:vertical}
     <div class="home-stack">
       <button class="btn primary big" id="h-resume" type="button" hidden>كمّل المسابقة</button>
       <button class="btn good big start" id="h-start" type="button">ابدأ اللعب ▶</button>
-      <div class="row"><button class="btn big ghost" id="h-trial" type="button">تجربة سريعة</button><button class="btn big ghost" id="h-howto" type="button">طريقة اللعب</button></div>
+      <div class="row" id="h-howrow"></div>
       <button class="btn big" id="h-setup" type="button">الإعدادات</button>
       
-    </div>
-  </section>
-
-  <!-- ========== طريقة اللعب ========== -->
-  <section class="howto-v" id="view-howto" hidden aria-label="طريقة اللعب">
-    <div class="page-head"><h2>طريقة اللعب</h2><button class="btn ghost" type="button" data-go="home">الصفحة الأولى</button></div>
-    <div class="card howto">
-      <ol>
-        <li>اكتبوا أسماء المتسابقين من «المتسابقون والإعدادات»، واختاروا المستوى والمؤقت وعدد الجولات.</li>
-        <li>تظهر على الشاشة حروف كلمة مبعثرة. أول واحد يعرف الكلمة يقولها بصوت عالي.</li>
-        <li>اضغطوا اسمه في لوحة الترتيب وتنضاف له النقاط (السهل والمتوسط نقطة، والصعب نقطتين). إذا قال كلمة ثانية صحيحة من نفس الحروف تنحسب له.</li>
-        <li>إذا خلص الوقت وما أحد عرفها تنكشف الكلمة بلا نقاط، وبعدها «الجولة التالية».</li>
-        <li>بعد آخر جولة يطلع البطل ولوحة النتائج النهائية، وتقدرون تنهونها بدري من زر «🏁 إنهاء» تحت شاشة اللعب.</li>
-      </ol>
-      <p>الكلمات جاهزة ومقسومة مجموعات: من «🎮 اختر المجموعة» تختارون رقم المجموعة اللي تبون تلعبونها.</p>
     </div>
   </section>
 
@@ -633,10 +613,10 @@ textarea{width:100%;min-height:90px;resize:vertical}
     g.round++; g.used.push(w.id); s.seen.push(w.id); g.wordId = w.id; beginRound(g, w.text); g.pts = pointsFor(w);
   }
   const A = {
-    start(after, trial) {
+    start(after) {
       const lv = S.settings.level;
       if (!S.words.some((w) => lv === 'all' || w.level === lv)) return toast('لا توجد كلمات في المستوى المختار');
-      const go = () => { if (window.MAJLIS_PASS && !MAJLIS_PASS.gate('hf')) return; commit((s) => { s.players.forEach((p) => (p.score = 0)); Object.assign(s.game, { tb: null, tie: null, tbr: 0, used: [], round: 0, reason: '', maxRounds: trial ? 3 : 0, log: [], uid: Date.now(), trial: !!trial }); advance(s); }); if (typeof after === 'function') after(); };
+      const go = () => { if (window.MAJLIS_PASS && !MAJLIS_PASS.gate('hf')) return; commit((s) => { s.players.forEach((p) => (p.score = 0)); Object.assign(s.game, { tb: null, tie: null, tbr: 0, used: [], round: 0, reason: '', maxRounds: 0, log: [], uid: Date.now() }); advance(s); }); if (typeof after === 'function') after(); };
       if (inRound(G().status)) ask('بدء مسابقة جديدة؟ ستُصفَّر النقاط وتبدأ من الجولة الأولى.', go); else go();
     },
     next() {
@@ -852,7 +832,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
           <p class="kicker" style="font-size:clamp(1rem,2.6vmin,1.8rem)">لا نقاط في هذه الجولة</p>`;
       } else if (g.status === 'finished') {
         let champs = board.filter((p) => p.rank === 1 && p.score > 0);
-        const TR = g.tie, tied = champs.length > 1 && !g.trial, pend = tied && !TR;
+        const TR = g.tie, tied = champs.length > 1, pend = tied && !TR;
         if (TR && TR.win) champs = champs.filter((p) => p.id === TR.win);
         const tieHtml = !tied ? '' : TR ? MAJLIS_TIE.note(TR.note) : MAJLIS_TIE.panel({ names: champs.map((p) => p.name), attr: 'data-tie', round: (g.tbr || 0) < 3, roundLabel: 'كلمة حسم', stat: 'أكثر كلمات صعبة', cls: { go: 'btn primary', ghost: 'btn' } });
         const H = window.MAJLIS_HONOR; let awardsHtml = '';
@@ -861,8 +841,8 @@ textarea{width:100%;min-height:90px;resize:vertical}
           const st2 = S.players.map((p) => { const l = lg.filter((e) => e.id === p.id); let run = 0, best = 0; lg.forEach((e) => { if (e.id === p.id) { run++; best = Math.max(best, run); } else run = 0; }); return { name: p.name, fast: l.reduce((m, e) => (e.ms > 0 && (m === null || e.ms < m) ? e.ms : m), null), best, n: l.length }; });
           const f = H.top(st2, (x) => x.name, (x) => x.fast, null, true), b = H.top(st2, (x) => x.name, (x) => x.best, 1), c = H.top(st2, (x) => x.name, (x) => x.n, 0);
           const aw = [f && { icon: '⚡', title: 'أسرع كلمة', who: f.who, note: (f.v / 1000).toFixed(1) + ' ث' }, b && { icon: '🔥', title: 'سلسلة فوز', who: b.who, note: rWord(b.v) + ' ورا بعض' }, c && { icon: '⭐', title: 'أكثر جولات', who: c.who, note: rWord(c.v) }].filter(Boolean);
-          if (!g.trial) H.record({ game: 'hf', uid: g.uid ? 'hf' + g.uid : undefined, winner: TR && TR.win ? (S.players.find((x) => x.id === TR.win) || {}).name : null, standings: S.players.map((p) => ({ name: p.name, score: p.score })), awards: aw });
-          awardsHtml = H.awardsHTML(aw, !!g.trial);
+          H.record({ game: 'hf', uid: g.uid ? 'hf' + g.uid : undefined, winner: TR && TR.win ? (S.players.find((x) => x.id === TR.win) || {}).name : null, standings: S.players.map((p) => ({ name: p.name, score: p.score })), awards: aw });
+          awardsHtml = H.awardsHTML(aw);
         }
         st.innerHTML = `<div class="results">
           <p class="kicker rise">النتائج النهائية</p>
@@ -926,9 +906,33 @@ textarea{width:100%;min-height:90px;resize:vertical}
     if (view === 'display') renderDisplay(); else if (view === 'control') renderControl(); else if (view === 'home') renderHome();
     paintClock(); updateSoundBtn(); firstPaint = false;
   }
-  const VIEWS = ['home', 'howto', 'display', 'control'];
+  /* «طريقة اللعب» المصوّرة (نسخة 0.92 — MAJLIS_HOWTO في majlis.js) */
+  MAJLIS_HOWTO.add('hf', {
+    name: 'لخبطة حروف', icon: '🔤', color: '#2f5d46', btn: 'كيف نفك اللخبطة؟', peek: ['🔤', '🗣️', '🏆'], start: '#h-start',
+    slides: function () {
+      var h = MAJLIS_HOWTO.h, T = function (w, m, d0) { return w.split('').map(function (c, i) { return h.t(c, m, d0 + i * 0.15); }).join(''); };
+      return [
+        { t: 'حروف مخربطة 🌀', p: 'تطلع على الشاشة حروف كلمة مخربطة… ركّزوا وفكّوها براسكم.',
+          art: h.v(h.r(T('وةقه', '', 0), 'nw') + h.x('⬇', 'arrow', 1.2) + h.r(T('قهوة', 'g pop', 1.8), 'nw')) },
+        { t: 'أسرع واحد يصيح! 📣', p: 'أول واحد يعرف الكلمة يقولها <b>بصوت عالي</b> قبل الكل.',
+          art: h.r(h.e('🤔', 'sm', 0) + h.v(h.b('قهوة!!', 'me pop', 1) + h.e('🙋‍♂️', 'xl', 0.5)) + h.e('🤔', 'sm', 0.2), 'nw wide') },
+        { t: 'اضغطوا اسمه ✋', p: 'من <b>لوحة الترتيب</b> اضغطوا اسم اللي قالها وتنضاف نقاطه: السهل والمتوسط <b>نقطة</b>، والصعب <b>نقطتين</b>.',
+          tip: 'قال كلمة ثانية صحيحة من نفس الحروف؟ تنحسب له.',
+          art: h.v(h.c('🥇 سارة · 3', 'w', 0) + h.r(h.c('👆 محمد · 3', 'g glow', 0.8) + h.p('+1', 'pop', 1.4), 'nw') + h.c('🥉 نورة · 1', 'w', 0.4)) },
+        { t: 'خلص الوقت؟ ⏱️', p: 'تنكشف الكلمة بدون نقاط، وبعدها <b>«الجولة التالية»</b>. وبعد آخر جولة يطلع البطل 🏆.',
+          tip: 'تبون تنهونها بدري؟ زر «🏁 إنهاء» تحت شاشة اللعب.',
+          art: h.r(h.v(h.e('⏱️', 'xl wig', 0) + h.p('0 ثانية', '', 0.5)) + h.x('←', 'arrow', 1) + h.v(h.r(T('نخلة', 'y', 1.5), 'nw tight') + h.p('ما أحد عرفها', '', 2.3)), 'nw') },
+        { t: 'اختاروا مجموعتكم 🎮', p: 'الكلمات جاهزة ومقسومة مجموعات: من <b>«🎮 اختر المجموعة»</b> تختارون رقم المجموعة اللي تبون تلعبونها.',
+          art: h.g(4, ['1', '2', ['3', 'a pop glow', 1], '4', '5', '6', '7', '8'], 'big') }
+      ];
+    }
+  });
+  $('#h-howrow').innerHTML = MAJLIS_HOWTO.button('hf');
+  const VIEWS = ['home', 'display', 'control'];
   function setView() {
     const h = location.hash.slice(1);
+    // رابط قديم #howto: الرئيسية + نافذة طريقة اللعب
+    if (h === 'howto') { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => MAJLIS_HOWTO.open('hf'), 0); }
     view = VIEWS.includes(h) ? h : 'home';
     VIEWS.forEach((v) => { $('#view-' + v).hidden = view !== v; });
     stageKey = ''; firstPaint = true; fxKey = '';
@@ -974,8 +978,6 @@ textarea{width:100%;min-height:90px;resize:vertical}
   $('#h-start').onclick = () => { if (S.players.length) A.start(showGame); else { location.hash = 'control'; selectTab('people'); } };
   $('#h-resume').onclick = showGame;
   $('#h-setup').onclick = () => { location.hash = 'control'; selectTab('people'); };
-  $('#h-howto').onclick = () => { location.hash = 'howto'; };
-  $('#h-trial').onclick = () => A.start(showGame, true);
   function selectTab(name) {
     document.querySelectorAll('[data-ctab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.ctab === name)));
     document.querySelectorAll('[data-col]').forEach((c) => c.classList.toggle('on', c.dataset.col === name));

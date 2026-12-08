@@ -437,9 +437,33 @@
         '<div class="modes">' + Object.keys(MODES).map(function (k) { return '<button class="mode' + (st.mode === k ? " on" : "") + '" data-a="mode" data-v="' + k + '"><span>' + MODES[k].icon + "</span><b>" + MODES[k].name + "</b><small>" + MODES[k].hint + "</small></button>"; }).join("") + "</div>" +
         '<div class="plist"><h2>اللاعبون <span>' + n + "</span></h2><div class=\"pgrid\">" + playersHtml + "</div>" + tip + "</div>" +
         '<div class="lfoot"><span class="summary">' + esc(MODES[st.mode].name) + " · " + (st.mode === "quick" ? Math.min(st.rounds, 6) : st.rounds) + " جولات · " + (st.level ? LEVELS[st.level - 1].name : "صعوبة منوّعة") + " · " + cats + " · كتابة " + (st.mode === "quick" ? Math.min(st.writeSec, 40) : st.writeSec) + "ث · تصويت " + (st.mode === "quick" ? Math.min(st.voteSec, 20) : st.voteSec) + "ث" + (st.mode === "teams" ? " · " + st.teamsN + " فرق" : "") + "</span>" +
-        '<div class="row"><button class="btn" data-a="settings">⚙️ الإعدادات</button><button class="btn" data-a="howto">❓ طريقة اللعب</button><button class="btn go big" data-a="start"' + (n < 2 ? " disabled" : "") + ">ابدأ اللعب ▶</button></div></div>" +
+        '<div class="row"><button class="btn" data-a="settings">⚙️ الإعدادات</button>' + MAJLIS_HOWTO.button("wsh", "sm") + '<button class="btn go big" data-a="start"' + (n < 2 ? " disabled" : "") + ">ابدأ اللعب ▶</button></div></div>" +
       "</div></section>";
   }
+  /* «طريقة اللعب» المصوّرة (نسخة 0.92 — MAJLIS_HOWTO في majlis.js) */
+  MAJLIS_HOWTO.add("wsh", {
+    name: "وش الصح؟", icon: "🤥", color: "#5b3f8c", btn: "كيف نخدع ونكشف؟", peek: ["🤥", "🗳️", "🏆"], start: '[data-a="start"]',
+    slides: function () {
+      var h = MAJLIS_HOWTO.h;
+      return [
+        { t: "ادخلوا بجوالاتكم 📱", p: "كل لاعب يمسح الرمز بجواله ويكتب اسمه ويختار صورته. بدون حساب ولا تطبيق.",
+          art: h.r(h.tv(h.e("🔳", "", 0) + "<b>48213</b>") + h.ph(h.e("🙋‍♀️", "sm") + "<b>سارة</b>", "", 0.8) + h.ph(h.e("🧔", "sm") + "<b>فهد</b>", "", 1.2), "nw") },
+        { t: "اكتب كذبة مقنعة 🤥", p: "يطلع سؤال على التلفزيون والجوالات، وكل واحد يكتب <b>جواب مزيّف</b> يخدع فيه الباقين.",
+          tip: "كتبت الجواب الصحيح بالغلط؟ اللعبة تطلب منك تكتب غيره.",
+          art: h.v(h.c("🐙 كم قلب عند الأخطبوط؟", "a pop", 0) + h.r(h.ph("<b>8 قلوب</b><small>✍️ كذبة سارة</small>", "", 1) + h.ph("<b>قلبين</b><small>✍️ كذبة فهد</small>", "", 1.5), "nw")) },
+        { t: "صوّت للحقيقة 🗳️", p: "الأجوبة تنعرض <b>مخلوطة بدون أسماء</b>، وكل واحد يصوّت من جواله للي يظنها صح — وما تقدر تختار كذبتك.",
+          art: h.r(h.c("قلبين", "", 0) + h.c("3 قلوب", "", 0.3) + h.c("8 قلوب", "", 0.6) + h.c("قلب واحد", "", 0.9)) },
+        { t: "ينكشف الكذاب! 😂", p: "ينكشف مين اختار إيش، وصاحب كل كذبة… والحقيقة.",
+          art: h.v(h.r(h.c("3 قلوب ✅<small>الحقيقة</small>", "g pop", 0) + h.c("+2", "y pop", 0.6), "nw") + h.r(h.c("8 قلوب<small>كذبة سارة — انخدع فيها اثنين</small>", "w", 1.2) + h.c("+2", "y pop", 1.8), "nw")) },
+        { t: "النقاط 🏆", p: "اختيار الحقيقة يكسبك، وانخداع غيرك بكذبتك يكسبك أكثر!",
+          tip: "لو العدد قليل تضيف اللعبة أجوبة مضللة من عندها (اختيارها ما يعطي نقاط).",
+          art: h.pts([["+2", "اخترت الحقيقة"], ["+1", "لكل واحد انخدع بكذبتك"], ["×2", "الجولة الأخيرة 🔥"]], 0) },
+        { t: "الأوضاع 🎮", p: "اختاروا الوضع من شاشة الانتظار قبل البدء.",
+          art: h.r(Object.keys(MODES).map(function (k, i) { return h.c(MODES[k].icon + " " + MODES[k].name + "<small>" + MODES[k].hint + "</small>", i === 0 ? "a" : "", i * 0.3); }).join("")) }
+      ];
+    }
+  });
+
   function vIntro() {
     var q = curQ();
     return '<section class="stage intro"><p class="rno">الجولة ' + S.round + " من " + S.rounds + "</p><h2 class=\"catbig\">" + esc(catName(q.cat)) + "</h2>" +
@@ -568,18 +592,6 @@
         f("غرفة جديدة", '<div class="chips"><button class="chip ghost" data-a="newcode">🔑 رمز جديد</button></div>') +
         f('رابط الدخول للجوالات <small>(اتركه فارغاً للتلقائي)</small>', '<input id="join-base" dir="ltr" placeholder="' + esc(location.origin + location.pathname) + '" value="' + esc(st.joinBase) + '">', "wide") + "</div>" +
         "</div>" + (errMsg ? '<p class="error">' + esc(errMsg) + "</p>" : "") + '<div class="row"><button class="btn go" data-a="close">تم ✓</button></div>';
-    } else if (modal === "howto") {
-      inner = '<h2>❓ طريقة اللعب</h2><div class="howto"><ol>' +
-        "<li>كل لاعب يمسح الرمز بجواله ويكتب اسمه ويختار صورته. ما يحتاج حساب.</li>" +
-        "<li>يظهر سؤال على التلفزيون والجوالات. كل واحد يكتب <b>إجابة مزيّفة مقنعة</b> يبي يخدع فيها الباقين.</li>" +
-        "<li>تنعرض كل الإجابات المزيّفة مع الإجابة الصحيحة مخلوطة بدون أسماء.</li>" +
-        "<li>كل لاعب يصوّت من جواله للإجابة اللي يظنها صحيحة. ما تقدر تختار إجابتك، ولا تغيّر صوتك بعد التأكيد.</li>" +
-        "<li>ينكشف من اختار إيش، وصاحب كل كذبة، والحقيقة.</li></ol>" +
-        "<h3>النقاط</h3><ul><li>اخترت الحقيقة: <b>+2</b></li><li>كل شخص انخدع بكذبتك: <b>+1</b></li><li>الجولة الأخيرة: النقاط <b>×2</b> 🔥</li></ul>" +
-        "<p>إذا كتبت الإجابة الصحيحة بالغلط، تطلب منك اللعبة تكتب غيرها. وإذا كان العدد قليلاً تضيف اللعبة إجابات مضللة من عندها (اختيارها ما يعطي نقاط).</p>" +
-        "<h3>الأوضاع</h3><ul>" + Object.keys(MODES).map(function (k) { return "<li><b>" + MODES[k].icon + " " + MODES[k].name + ":</b> " + MODES[k].hint + "</li>"; }).join("") + "</ul>" +
-        "<h3>الاتصال</h3><p>الجوالات تتصل بالتلفزيون مباشرة عبر الإنترنت (WebRTC). إذا انقطع جوال يرجع تلقائياً بنفس الاسم والنقاط.</p></div>" +
-        '<div class="row"><button class="btn go" data-a="close">فهمت</button></div>';
     } else if (modal === "end") {
       inner = '<h2>إنهاء اللعبة؟</h2><p>تنعرض النتيجة النهائية الآن.</p><div class="row"><button class="btn go" data-a="end-yes">إنهاء وعرض النتائج</button><button class="btn" data-a="close">إلغاء</button></div>';
     } else if (modal === "redo") {
@@ -619,7 +631,7 @@
         render(); break;
       case "mode": st.mode = v; if (v === "teams") S.players.forEach(function (p, i) { p.team = i % st.teamsN; }); save(); render(); broadcast(); break;
       case "settings": modal = "settings"; errMsg = ""; render(); break;
-      case "howto": modal = "howto"; render(); break;
+      case "howto": MAJLIS_HOWTO.open("wsh"); break;
       case "close": case "close-back":
         if (modal === "settings" && !st.cats.length) { errMsg = "اختر فئة واحدة على الأقل"; render(); return; }
         modal = null; render(); break;
