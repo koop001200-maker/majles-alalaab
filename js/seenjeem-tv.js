@@ -159,12 +159,14 @@
       return '<button class="chip" data-a="cat" data-v="' + esc(c.id) + '" aria-pressed="' + (i >= 0) + '"' + (dis ? " disabled" : "") + (miss.length ? ' title="ينقص: ' + esc(miss.join("، ")) + '"' : "") + ">" + (i >= 0 ? '<span class="no">' + (i + 1) + "</span>" : "") + c.icon + " " + esc(c.name) + "</button>";
     }).join("");
     var ord = sel.map(function (id, i) { var c = catOf(id); return '<div class="it"><b>' + (i + 1) + "</b><span>" + c.icon + " " + esc(c.name) + '</span><button class="btn sm" data-a="up" data-v="' + i + '"' + (i === 0 ? " disabled" : "") + ' aria-label="للأعلى">▲</button><button class="btn sm" data-a="down" data-v="' + i + '"' + (i === sel.length - 1 ? " disabled" : "") + ' aria-label="للأسفل">▼</button></div>'; }).join("") || '<p class="hint">لم تُختر فئات بعد.</p>';
-    return '<section class="screen"><div class="head"><h2>جهّزوا المباراة</h2><button class="btn ghost" data-a="home">الصفحة الأولى</button></div>' +
-      '<div class="setup"><div class="col panel"><span class="sec-t">الفرق والإعدادات</span><div class="field"><span class="lbl">أسماء الفرق (من 2 إلى 4)</span>' + teams + '</div>' +
-      '<div class="field"><span class="lbl">مدة الإجابة</span>' + chipsOf(TIMES, s.time, "time") + '</div>' +
+    // تبويبات فوق (نسخة 0.89 — MAJLIS_TABS): كل تبويب يركب بالشاشة بدون نزول
+    var TB = MAJLIS_TABS, bar = TB.bar("sj", [["teams", "<i>👥</i> الفرق"], ["rules", "<i>⏱</i> الوقت<span class=\"mj-long\"> والصعوبة</span>"], ["cats", "<i>🗂</i> الفئات " + sel.length + "/6"], ["order", "<i>↕️</i> الترتيب"]]);
+    return '<section class="screen ts"><div class="head"><h2>جهّزوا المباراة</h2><button class="btn ghost" data-a="home">الصفحة الأولى</button></div>' + bar +
+      '<div class="setup tabbed"><div ' + TB.pane("sj", "teams", "col panel") + '><span class="sec-t">الفرق</span><div class="field"><span class="lbl">أسماء الفرق (من 2 إلى 4)</span><div class="tnames">' + teams + "</div></div></div>" +
+      '<div ' + TB.pane("sj", "rules", "col panel") + '><span class="sec-t">الوقت والصعوبة</span><div class="field"><span class="lbl">مدة الإجابة</span>' + chipsOf(TIMES, s.time, "time") + '</div>' +
       '<div class="field"><span class="lbl">مستوى صعوبة الأسئلة</span>' + chipsOf(DIFFS, s.diff, "diff") + '<span class="hint">يؤثر على اختيار الأسئلة داخل كل مستوى (200 / 400 / 600).</span></div></div>' +
-      '<div class="col panel"><span class="sec-t">اختر 6 فئات (' + sel.length + "/6)</span><div class=\"row\"><button class=\"btn sm\" data-a=\"rand\">🎲 اختيار عشوائي</button><button class=\"btn sm\" data-a=\"clear\">مسح</button></div><div class=\"catgrid\">" + grid + '</div></div>' +
-      '<div class="col panel"><span class="sec-t">ترتيب الفئات على اللوحة</span><div class="ord">' + ord + "</div></div></div>" +
+      '<div ' + TB.pane("sj", "cats", "col panel") + '><span class="sec-t">اختر 6 فئات (' + sel.length + "/6)</span><div class=\"row\"><span class=\"lbl\">اختر 6 فئات (" + sel.length + "/6) — رقمها = مكانها على اللوحة</span><button class=\"btn sm\" data-a=\"rand\">🎲 اختيار عشوائي</button><button class=\"btn sm\" data-a=\"clear\">مسح</button></div><div class=\"catgrid\">" + grid + '</div></div>' +
+      '<div ' + TB.pane("sj", "order", "col panel") + '><span class="sec-t">ترتيب الفئات على اللوحة</span><span class="lbl">ترتيب الفئات على اللوحة (▲▼ للتحريك)</span><div class="ord">' + ord + "</div></div></div>" +
       (setupErr ? '<p class="err" role="alert">' + esc(setupErr) + "</p>" : "") +
       '<div class="setup-foot"><button class="btn go huge" data-a="start"' + (sel.length === 6 ? "" : " disabled") + '>ابدأ المباراة ▶</button><span class="summary">' + s.names.map(esc).join(" ضد ") + " · " + s.time + " ث · " + ({ mix: "منوّع", easy: "أسهل", hard: "أصعب" }[s.diff]) + "</span></div></section>";
   }
@@ -337,7 +339,7 @@
     var app = $("#app"), a = document.activeElement, keep = a && (a.id === "ed-q" || a.id === "ed-a" || a.id === "nc-n" || a.id === "nc-i" || /^tn\d$/.test(a.id)) ? { id: a.id, v: a.value } : null;
     var body = view === "home" ? vHome() : view === "setup" ? vSetup() : view === "howto" ? vHowto() : view === "settings" ? vSettings() : view === "editor" ? vEditor() : vPlay();
     (window.MAJLIS_PAINT || function (r, h) { r.innerHTML = h; })(app, body + vModal(), view === "setup" || view === "settings" ? view : ""); gain = null; // الإعدادات: تحديث جزئي (أخف على التلفزيون والتحديد يبقى)
-    if (app.toggleAttribute) app.toggleAttribute("data-free-scroll", innerWidth <= 900 && view !== "play" && view !== "home"); // الجوال: تمرير عادي بدل التقليب بصفحات
+    if (app.toggleAttribute) app.toggleAttribute("data-free-scroll", innerWidth <= 900 && view !== "play" && view !== "home" && view !== "setup"); // (الإعدادات صارت تبويبات تركب بالشاشة — نسخة 0.89) الجوال: تمرير عادي بدل التقليب بصفحات
     if (keep) { var el = $("#" + keep.id); if (el) { el.value = keep.v; el.focus(); } }
     if (view === "play" && G && G.state.phase === "board" && !modal) { var s = $(".cell.sel"); if (s) s.focus({ preventScroll: true }); }
     broadcast();

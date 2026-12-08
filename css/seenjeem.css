@@ -267,3 +267,23 @@ kbd, .kbd { letter-spacing: 0; word-spacing: 0; }
 @media (max-width: 900px) {
   html[data-theme="sadu"] .setup-foot { background: linear-gradient(180deg, rgba(240,226,200,0), rgba(240,226,200,.97) 30%) !important; }
 }
+
+/* إعدادات بتبويبات فوق (نسخة 0.89 — MAJLIS_TABS): لوحة وحدة ظاهرة تاخذ المساحة كلها وتركب بدون نزول (حتى بالجوال) */
+.setup.tabbed { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 0; overflow: hidden; align-content: stretch; }
+.setup.tabbed > .mj-pane { display: flex; flex-direction: column; gap: calc(var(--u) * 1.3); min-height: 0; align-self: stretch; }
+.setup.tabbed .sec-t { display: none; } /* اسم القسم صار على زر التبويب */
+.setup.tabbed .row { justify-content: flex-start; }
+.tnames { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16em), 1fr)); gap: 8px; }
+.tnames > .row { grid-column: 1 / -1; }
+.setup.tabbed .catgrid .chip { font-size: .95em; min-height: 42px; }
+.setup.tabbed .ord { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22em), 1fr)); grid-auto-flow: row; }
+.mj-tabs > .chip { min-height: 46px; font-size: 1.05em; }
+@media (min-width: 601px) { .screen.ts > .setup-foot { flex-wrap: nowrap; } .screen.ts > .setup-foot .summary { flex: 0 1 auto; min-width: 0; } }
+/* الجوال: ٢١ فئة بثلاثة أعمدة وسطرين لكل فئة (كانت فئة بكل سطر = نزول طويل) */
+@media (max-width: 600px) {
+  .setup.tabbed .catgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .setup.tabbed .catgrid .chip { position: relative; min-height: 44px; font-size: .78em; line-height: 1.2; padding: .15em .35em; border-radius: 12px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: normal; text-align: center; }
+  .setup.tabbed .catgrid .chip .no { position: absolute; top: 1px; inset-inline-start: 1px; width: 1.4em; height: 1.4em; font-size: .85em; }
+  .setup.tabbed .mjp-cats > .row > .lbl, .setup.tabbed .mjp-order > .lbl { display: none; }
+}
+@media (max-width: 900px) { .screen.ts { flex: 1; min-height: 0; } .setup.tabbed { flex: 1; min-height: 0; overflow: hidden; } .screen.ts > .setup-foot { position: static; padding: 0; background: none !important; } }

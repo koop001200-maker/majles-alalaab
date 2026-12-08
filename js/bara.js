@@ -265,16 +265,18 @@
       return '<div class="name"><input data-name="' + i + '" maxlength="16" list="names-dl" value="' + esc(n) + '" aria-label="اسم اللاعب ' + (i + 1) + '">' + (s.players.length > 3 ? '<button class="x" data-a="del" data-i="' + i + '" aria-label="حذف">✕</button>' : "") + "</div>";
     }).join("");
     function chips(list, cur, a, fmtf) { return '<div class="chips">' + list.map(function (v) { return '<button class="chip" data-a="' + a + '" data-v="' + v + '" aria-pressed="' + (cur === v) + '">' + fmtf(v) + "</button>"; }).join("") + "</div>"; }
-    return '<section class="screen"><div class="head"><h2>إعداد اللعبة</h2><button class="btn" data-a="home">→ رجوع</button></div>' +
-      (whoP() ? '<div class="panel"><div class="field">' + MAJLIS_WHO_NOTE(s.players) + "</div></div>" :
-      '<div class="panel">' + (window.MAJLIS_WHO && MAJLIS_WHO() ? '<p class="hint" style="margin:0 0 .4em;font-weight:800">برا السالفة تحتاج ٣ لاعبين على الأقل — كمّلوا الأسماء ✍️</p>' : "") + '<div class="field"><span class="label">اللاعبون (' + s.players.length + ' من 10)</span><div class="names">' + names + "</div>" +
+    // تبويبات فوق (نسخة 0.89 — MAJLIS_TABS): اللاعبين لحالهم والجولات لحالها، وكل تبويب يركب بالشاشة بدون نزول
+    var TB = MAJLIS_TABS, bar = TB.bar("br", [["players", "<i>🙋</i> اللاعبون (" + s.players.length + ")"], ["rounds", "<i>🔁</i> الجولات والوقت"]]);
+    return '<section class="screen ts"><div class="head"><h2>إعداد اللعبة</h2><button class="btn" data-a="home">→ رجوع</button></div>' + bar + '<div class="br-panes">' +
+      (whoP() ? '<div ' + TB.pane("br", "players", "panel") + '><div class="field">' + MAJLIS_WHO_NOTE(s.players) + "</div></div>" :
+      '<div ' + TB.pane("br", "players", "panel") + '>' + (window.MAJLIS_WHO && MAJLIS_WHO() ? '<p class="hint" style="margin:0 0 .4em;font-weight:800">برا السالفة تحتاج ٣ لاعبين على الأقل — كمّلوا الأسماء ✍️</p>' : "") + '<div class="field"><span class="label">اللاعبون (' + s.players.length + ' من 10)</span><div class="names">' + names + "</div>" +
       (s.players.length < 10 ? '<button class="btn small" data-a="add">+ لاعب</button> ' : "") + '</div>' +
       '<datalist id="names-dl">' + COMMON.map(function (c) { return '<option value="' + esc(c) + '">'; }).join("") + "</datalist>" +
       '<div class="field"><span class="label">اضغط الاسم يدخل، واضغطه مرة ثانية يُزال</span><div class="chips namepick">' +
       COMMON.map(function (c, ci) { var used = s.players.some(function (n) { return n.trim() === c; }); return (!REG.length && ci === BOYS.length ? '<i class="brk" aria-hidden="true"></i>' : "") + '<button class="chip" data-a="pickname" data-v="' + esc(c) + '" aria-pressed="' + used + '"' + (used ? ' title="اضغط مرة ثانية لإزالته"' : "") + ">" + (used ? "✓ " : "") + esc(c) + "</button>"; }).join("") + "</div></div></div>") +
-      '<div class="row"><div class="field"><span class="label">عدد الجولات</span>' + chips([3, 5, 8], s.rounds, "rounds", function (v) { return v + " جولات"; }) + "</div>" +
+      '<div ' + TB.pane("br", "rounds", "panel") + '><div class="row"><div class="field"><span class="label">عدد الجولات</span>' + chips([3, 5, 8], s.rounds, "rounds", function (v) { return v + " جولات"; }) + "</div>" +
       '<div class="field"><span class="label">طريقة اللعب</span>' + chips([1, 0], s.ask ? 1 : 0, "ask", function (v) { return v ? "🗣️ كل واحد يسأل الثاني" : "💡 تلميحات حرة"; }) + "</div>" +
-      '<div class="field"><span class="label">وقت النقاش</span>' + chips([60, 120, 180], s.talk, "talk", function (v) { return { 60: "دقيقة", 120: "دقيقتين", 180: "3 دقائق" }[v] || v / 60 + " دقائق"; }) + "</div></div>" +
+      '<div class="field"><span class="label">وقت النقاش</span>' + chips([60, 120, 180], s.talk, "talk", function (v) { return { 60: "دقيقة", 120: "دقيقتين", 180: "3 دقائق" }[v] || v / 60 + " دقائق"; }) + "</div></div></div></div>" +
       (setupErr ? '<p class="error" style="color:#b91c1c;font-weight:800">' + esc(setupErr) + "</p>" : "") +
       '<button class="btn go huge" data-a="play">ابدأ ▶</button></section>';
   }

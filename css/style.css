@@ -97,10 +97,10 @@ a.btn { text-decoration: none; }
 .head-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
 /* ---------- setup ---------- */
-.tabs { display: none; gap: 6px; }
+/* تبويبات فوق (نسخة 0.89 — MAJLIS_TABS بـ majlis.js) بكل المقاسات، ولوحة وحدة ظاهرة تاخذ المساحة كلها */
 .tab { flex: 1; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: .45em .4em; font-weight: 700; min-height: 42px; }
 .tab[aria-selected="true"] { background: var(--gold); color: var(--on-gold); border-color: var(--gold); }
-.setup-body { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
+.setup-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
 .setup-col { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: clamp(10px, 1.8vh, 18px); }
 .field { display: grid; gap: 8px; }
 .label { font-family: var(--font-display); color: var(--gold-bright); font-size: 1.02em; }
@@ -294,12 +294,6 @@ textarea.json { width: 100%; min-height: 200px; font-family: ui-monospace, Conso
 @keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
 
 /* ---------- narrower screens ---------- */
-@media (max-width: 1099px) {
-  .tabs { display: flex; }
-  .setup-body { grid-template-columns: minmax(0, 1fr); }
-  .setup-col { display: none; }
-  .setup-col.on { display: flex; }
-}
 @media (max-width: 899px) {
   .info-grid { grid-template-columns: minmax(0, 1fr); }
 }

@@ -361,7 +361,6 @@
 
   /* ---------- render helpers ---------- */
   var bumpTeam = null, shakeTeam = null, freshClue = -1, freshDone = false;
-  var setupTab = "teams";
   function commit() { saveGame(); render(); }
 
   function ranked(teams) {
@@ -451,27 +450,34 @@
       ["random", "التحدي العشوائي", "القسم والمستوى يختارهما النظام"],
       ["final", "الجولة النهائية", "مراهنة الفرق على نقاطها"]
     ];
-    var who = window.MAJLIS_WHO && MAJLIS_WHO();
-    var colTeams = '<div class="setup-col panel' + (setupTab === "teams" ? " on" : "") + '">' +
+    var who = window.MAJLIS_WHO && MAJLIS_WHO(), TB = MAJLIS_TABS;
+    // تبويبات فوق (نسخة 0.89): كل تبويب يركب بالشاشة بدون نزول
+    var bar = TB.bar("mak", [["teams", isP ? "<i>🙋</i> اللاعبين" : "<i>👥</i> الفرق"], ["rounds", "<i>🔁</i> الجولات"], ["questions", "<i>❓</i> الأسئلة"], ["modes", "<i>⚡</i> الأوضاع"]], "tab");
+    var colTeams = '<div ' + TB.pane("mak", "teams", "setup-col panel") + '>' +
       (who ? '<div class="field">' + MAJLIS_WHO_NOTE(settings.names.slice(0, n)) + "</div>" :
       '<div class="field"><span class="label">نمط اللعب</span><div class="chips">' +
       formats.map(function (f) { return '<button class="chip" data-format="' + f[0] + '" aria-pressed="' + (settings.format === f[0]) + '">' + f[1] + "</button>"; }).join("") + "</div></div>" +
-      '<div class="field"><span class="label">أسماء ' + (isP ? "اللاعبين" : "الفرق") + '</span><div class="team-inputs">' + names + "</div>" + nmChips(settings.names.slice(0, n)) + "</div>") +
+      '<div class="field"><span class="label">أسماء ' + (isP ? "اللاعبين" : "الفرق") + '</span><div class="team-inputs">' + names + "</div>" + nmChips(settings.names.slice(0, n)) + "</div>") + "</div>";
+    var colRounds = '<div ' + TB.pane("mak", "rounds", "setup-col panel") + '>' +
       '<div class="field"><span class="label">عدد الجولات</span><div class="stepper">' +
       '<button class="btn" data-act="rounds-" aria-label="إنقاص">−</button><output id="rounds-out">' + settings.rounds + "</output>" +
       '<button class="btn" data-act="rounds+" aria-label="زيادة">+</button></div><p class="hint">في «بالدور» يتعدل العدد تلقائياً لأقرب مضاعف لعدد الفرق عشان كل فريق ياخذ نفس عدد الأدوار.</p></div>' +
       '<div class="field"><span class="label">طريقة الإجابة</span><div class="chips">' +
       '<button class="chip" data-answer-mode="turn" aria-pressed="' + (settings.answerMode === "turn") + '">بالدور</button>' +
       '<button class="chip" data-answer-mode="open" aria-pressed="' + (settings.answerMode === "open") + '">الأسرع يجيب</button></div>' +
-      '<p class="hint">' + (settings.answerMode === "turn" ? "كل جولة لفريق يجيب أولاً." : "أي فريق يجيب أولاً، والمخطئ ينتظر المعلومة التالية.") + "</p></div></div>";
-    var colQs = '<div class="setup-col panel' + (setupTab === "questions" ? " on" : "") + '">' +
+      '<p class="hint">' + (settings.answerMode === "turn" ? "كل جولة لفريق يجيب أولاً." : "أي فريق يجيب أولاً، والمخطئ ينتظر المعلومة التالية.") + "</p></div>" +
+      '<div class="field"><span class="label">الوقت والصوت</span><div class="toggles">' +
+      '<label class="toggle"><input type="checkbox" id="opt-timer" data-opt="timer"' + (settings.timer ? " checked" : "") + '><span><b>المؤقت</b><small>' + settings.timerSec + ' ثانية لكل معلومة مع صوت</small></span></label>' +
+      '<label class="toggle"><input type="checkbox" id="opt-sound" data-opt="sound"' + (settings.sound ? " checked" : "") + '><span><b>المؤثرات الصوتية</b><small>عند الكشف والإجابة</small></span></label>' +
+      "</div></div></div>";
+    var colQs = '<div ' + TB.pane("mak", "questions", "setup-col panel") + '>' +
       '<div class="field"><span class="label">مستوى الصعوبة</span><div class="chips">' +
       LEVELS.map(function (l) { return '<button class="chip" data-level="' + l.id + '" aria-pressed="' + (+settings.level === l.id) + '">' + l.name + "</button>"; }).join("") +
       '</div><p class="hint">' + ["", "معلومات معروفة نسبياً تحتاج إلى انتباه وربط.", "معلومات أقل شهرة تتطلب معرفة جيدة بالسيرة والقرآن والتاريخ.", "تفاصيل دقيقة تحتاج إلى معرفة واسعة."][settings.level] + "</p></div>" +
       '<div class="field"><span class="label">الأقسام</span><div class="chips">' +
       CATS.map(function (c) { return '<button class="chip" data-cat="' + c.id + '" aria-pressed="' + (settings.cats.indexOf(c.id) >= 0) + '">' + c.name + "</button>"; }).join("") +
       '</div><div class="chips"><button class="btn small ghost" data-act="cats-all">تحديد الكل</button><button class="btn small ghost" data-act="cats-none">إلغاء الكل</button></div></div></div>';
-    var colModes = '<div class="setup-col panel' + (setupTab === "modes" ? " on" : "") + '">' +
+    var colModes = '<div ' + TB.pane("mak", "modes", "setup-col panel") + '>' +
       '<div class="field"><span class="label">اختيار سريع</span><div class="presets">' +
       Object.keys(PRESETS).map(function (k) { return '<button class="preset" data-preset="' + k + '" aria-pressed="' + presetActive(k) + '"><b>' + PRESETS[k].name + "</b><small>" + PRESETS[k].desc + "</small></button>"; }).join("") +
       "</div></div>" +
@@ -479,14 +485,10 @@
       modeDefs.map(function (m) {
         return '<label class="toggle"><input type="checkbox" id="mode-' + m[0] + '" data-mode="' + m[0] + '"' + (settings.modes[m[0]] ? " checked" : "") + '><span><b>' + m[1] + "</b><small>" + m[2] + "</small></span></label>";
       }).join("") +
-      '<label class="toggle"><input type="checkbox" id="opt-timer" data-opt="timer"' + (settings.timer ? " checked" : "") + '><span><b>المؤقت</b><small>' + settings.timerSec + ' ثانية لكل معلومة مع صوت</small></span></label>' +
-      '<label class="toggle"><input type="checkbox" id="opt-sound" data-opt="sound"' + (settings.sound ? " checked" : "") + '><span><b>المؤثرات الصوتية</b><small>عند الكشف والإجابة</small></span></label>' +
       "</div></div></div>";
-    var tabs = [["teams", "الفرق"], ["questions", "الأسئلة"], ["modes", "الأوضاع"]];
     return '<section class="screen">' +
       '<div class="page-head"><h2>إعداد اللعبة</h2><button class="btn ghost" data-act="home">الصفحة الأولى</button></div>' +
-      '<div class="tabs" role="tablist">' + tabs.map(function (t) { return '<button class="tab" role="tab" data-tab="' + t[0] + '" aria-selected="' + (setupTab === t[0]) + '">' + t[1] + "</button>"; }).join("") + "</div>" +
-      '<div class="setup-body">' + colTeams + colQs + colModes + "</div>" +
+      bar + '<div class="setup-body">' + colTeams + colRounds + colQs + colModes + "</div>" +
       (err ? '<p class="error">' + esc(err) + "</p>" : "") +
       '<div class="setup-foot"><span class="summary">' + esc(settingsSummary()) + '</span><button class="btn primary big" data-act="start">ابدأ التحدي</button></div>' +
       "</section>";
@@ -787,10 +789,10 @@
 
   function startGame() {
     collectNames();
-    if (!settings.cats.length) { view = "setup"; setupTab = "questions"; setupErr = "اختر قسماً واحداً على الأقل."; render(); return; }
+    if (!settings.cats.length) { view = "setup"; MAJLIS_TABS.set("mak", "questions"); setupErr = "اختر قسماً واحداً على الأقل."; render(); return; }
     var seen = {}, dup = "";
     settings.names.slice(0, teamCount()).forEach(function (nm) { nm = (nm || "").trim(); if (nm && !dup) { if (seen[nm]) dup = nm; seen[nm] = 1; } });
-    if (dup) { view = "setup"; setupTab = "teams"; setupErr = "الاسم «" + dup + "» مكرر، غيّروا واحد منهم."; render(); return; }
+    if (dup) { view = "setup"; MAJLIS_TABS.set("mak", "teams"); setupErr = "الاسم «" + dup + "» مكرر، غيّروا واحد منهم."; render(); return; }
     saveSettings();
     if (window.MAJLIS_PASS && !MAJLIS_PASS.gate("mak")) return;
     stopTimer();
@@ -834,7 +836,7 @@
       case "bank": go("bank"); break;
       case "resume": view = "game"; if (game.round && !game.round.done && game.round.revealed > 0 && game.round.timeLeft != null) startTimer(); render(); break;
       case "start": startGame(); break;
-      case "homestart": if (window.MAJLIS_WHO && MAJLIS_WHO()) { startGame(); break; } setupTab = "teams"; go("setup"); break; // الأسماء من المجلس → على طول
+      case "homestart": if (window.MAJLIS_WHO && MAJLIS_WHO()) { startGame(); break; } MAJLIS_TABS.set("mak", "teams"); go("setup"); break; // الأسماء من المجلس → على طول
       case "quick": startGame(); break;
       case "trial": startTrial(); break;
       case "cats-none": collectNames(); settings.cats = []; saveSettings(); render(); break;
@@ -959,7 +961,6 @@
       var sinp = document.getElementById("sc-" + si); if (sinp) sinp.value = modal.vals[si];
       return;
     }
-    if (el.hasAttribute("data-tab")) { collectNames(); setupTab = el.getAttribute("data-tab"); render(); return; }
     if (el.hasAttribute("data-preset")) {
       collectNames(); var pr = PRESETS[el.getAttribute("data-preset")];
       settings.modes = clone(pr.modes); settings.timer = pr.timer; saveSettings(); render(); return;

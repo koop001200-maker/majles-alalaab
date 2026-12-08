@@ -328,3 +328,10 @@ body:not(.phone) .opts .opt { min-height: clamp(64px, 11vh, 150px); }
 body:not(.phone) .board { flex: 0 0 auto; width: min(100%, 1100px); }
 body:not(.phone) .stage.scores, body:not(.phone) .stage.final, body:not(.phone) .stage.vote, body:not(.phone) .stage.reveal { justify-content: center; }
 body:not(.phone) .stage.vote .question.sm, body:not(.phone) .stage.reveal .question.sm { font-size: clamp(22px, min(2.5vw, 4.6vh), 54px); }
+
+/* نافذة الإعدادات بتبويبات (نسخة 0.89 — MAJLIS_TABS، وش السالفة وصور): التبويب المفتوح بس، والنافذة ما تنزل */
+.modal.tabbed { overflow: hidden; align-self: start; margin-top: max(0px, 3vh); } /* فوق: الأزرار ما تتحرك لما يتغيّر طول التبويب */
+.modal.tabbed > .mj-tabs > .chip { min-height: 44px; font-size: clamp(14px, min(1.2vw, 2.4vh), 22px); }
+.modal.tabbed > .wsh-panes, .modal.tabbed > .sw-panes { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.modal.tabbed .mj-pane { flex: 1 1 auto; align-content: start; }
+.modal.tabbed .mj-pane > .field.wide { grid-column: 1 / -1; }

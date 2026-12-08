@@ -119,7 +119,8 @@
   function scrollable(el) {
     if (el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.hasAttribute("data-free-scroll")) return false;
     // شاشات الإعداد: تمرير عادي بدل التصغير، عشان أزرار الاختيار ما تصير أصغر من إصبع على الجوال
-    if (el.matches && el.matches(".setup-col, .setup-body, .setup") && innerHeight < 700) return false;
+    // (لوحات التبويبات mj-pane مستثناة: صغيرة أصلاً، ولو زادت شوي تتصغّر بدل ما تنزل)
+    if (el.matches && el.matches(".setup-col:not(.mj-pane), .setup-body, .setup") && innerHeight < 700) return false;
     var cs = getComputedStyle(el);
     if (cs.display === "none" || cs.visibility === "hidden") return false;
     if (!/(auto|scroll)/.test(cs.overflowY) && !el.hasAttribute("data-majlis-paged")) return false;
@@ -159,7 +160,7 @@
       remember(el); return true;
     }
     if (noFit[key] === sizeKey()) return false; // جربناه بهالمقاس وما ركب: لا نعيد المحاولة كل مرة
-    var min = el.__mjList ? minZoom() : 0.5;
+    var min = el.classList.contains("mj-pane") ? 0.75 : el.__mjList ? minZoom() : 0.5; // لوحة إعدادات: ما تصغر لدرجة ما تنقرا
     for (var z = cur - 0.05; z >= min - 0.001; z -= 0.05) { el.style.zoom = z.toFixed(2); if (!overflowing(el)) { remember(el); return true; } }
     el.style.zoom = ""; delete zoomMemo[key]; noFit[key] = sizeKey();
     return false;
@@ -271,7 +272,7 @@
         }
         if (!overflowing(el) && !(parseFloat(el.style.zoom) < 1)) continue;
         // inside a popup, only a plain list (no buttons in it) may be split into pages
-        el.__mjList = isList(el) && !hasForm(el) && !(inPopup(el) && el.querySelector("button, a[href]"));
+        el.__mjList = !el.classList.contains("mj-pane") && isList(el) && !hasForm(el) && !(inPopup(el) && el.querySelector("button, a[href]")); // لوحة إعدادات ما تنقسم صفحات
         if (fitZoom(el)) continue;
         if (!el.__mjList) continue; // popups, forms and text never get split into pages
         setupPaging(el);
@@ -292,7 +293,16 @@
     ".majlis-pager button{width:40px;height:34px;border:2px solid #111827;border-radius:999px;background:#fbbf24;color:#111827;font:800 22px/1 Changa,sans-serif;cursor:pointer;padding:0 0 3px}" +
     ".majlis-pager button:disabled{background:#e5e7eb;color:#9ca3af;cursor:default}" +
     ".majlis-pager span{min-width:96px;white-space:nowrap;text-align:center}" +
-    "[data-majlis-paged]{overflow:hidden!important;scroll-behavior:auto!important}";
+    "[data-majlis-paged]{overflow:hidden!important;scroll-behavior:auto!important}" +
+    // تبويبات الإعدادات (MAJLIS_TABS تحت): الأزرار بشكل «chip» حق كل لعبة، واللوحة المخفية ما تاخذ مكان
+    ".mj-tabs{display:flex;gap:.5em;flex:none;min-width:0;margin:0;padding:0}" +
+    ".mj-tabs>.mj-tab{flex:1 1 0;min-width:0;margin:0!important;display:block;padding:.45em .5em;line-height:1.3;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:800}" +
+    ".mj-tab>i{font-style:normal}" +
+    "@media (max-width:520px){.mj-tab>i,.mj-tab .mj-long{display:none}.mj-tabs{gap:.3em}.mj-tabs>.mj-tab{padding-inline:.2em;font-size:.92em}}" + // الجوال الضيق: بدون الرمز والكلمة الطويلة
+    ".mj-off{display:none!important}" +
+    ".mj-pane{min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden}" +
+    // الجوال: أسفل الإعدادات سطر ملخّص واحد والأزرار جنب بعض (كانت فوق بعض وتاكل ربع الشاشة)
+    "@media (max-width:600px){html .setup-foot{flex-wrap:wrap;gap:6px}html .setup-foot>.summary{flex:1 1 100%;order:-1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.8em;max-width:100%}html .setup-foot>.btn{flex:1 1 0;min-width:0;width:auto;padding-inline:.5em;white-space:nowrap}html .setup-foot>.btn.huge,html .setup-foot>.btn.big{font-size:clamp(17px,5vw,22px);min-height:48px;padding-block:.15em}}";
   (document.head || document.documentElement).appendChild(css);
 
   function start() {
@@ -435,6 +445,45 @@
     // والسهم يروح لأول زر بالشاشة («→ رجوع») فالضغطة اللي بعدها تطلّعه من الإعدادات
     function arm() { new MutationObserver(function () { if (kb && last && lost()) restore(); }).observe(document.body, { childList: true, subtree: true }); }
     if (document.body) arm(); else document.addEventListener("DOMContentLoaded", arm);
+  })();
+
+  /* ---------------- 4) تبويبات الإعدادات (نسخة 0.89) ----------------
+     كل لعبة: أزرار فوق (الفرق / الجولات / الأسئلة …) مثل «من أنا؟»، ولوحة وحدة ظاهرة تركب بالشاشة بدون نزول.
+     اللعبة ترسم الشريط بـ bar() أول، ثم كل لوحة بـ pane(). التبديل يغيّر الكلاسات بس (بدون إعادة رسم اللعبة)
+     فيصير فوري حتى بالتلفزيون، والسهم على الزر يفتح تبويبه على طول (الريموت ما يحتاج OK). */
+  (function () {
+    var cur = {}, lists = {};
+    function sync(key) {
+      var c = key + ":" + cur[key];
+      [].forEach.call(document.querySelectorAll('[data-mjtabs="' + key + '"] [data-mjtab]'), function (b) { var on = String(b.getAttribute("data-mjtab") === c); b.setAttribute("aria-selected", on); b.setAttribute("aria-pressed", on); });
+      [].forEach.call(document.querySelectorAll('[data-mjpane^="' + key + ':"]'), function (p) { p.classList.toggle("mj-off", p.getAttribute("data-mjpane") !== c); });
+      try { document.dispatchEvent(new CustomEvent("mjtab", { detail: { key: key, id: cur[key] } })); } catch (e) {}
+    }
+    var T = window.MAJLIS_TABS = {
+      // list = [[id, "عنوان"], ...] — العنوان ممكن يبدأ بـ <i>رمز</i> (يختفي بالجوال الضيق). cls = كلاس أزرار اللعبة
+      bar: function (key, list, cls) {
+        lists[key] = list.map(function (t) { return t[0]; });
+        if (lists[key].indexOf(cur[key]) < 0) cur[key] = lists[key][0];
+        return '<div class="mj-tabs" role="tablist" data-mjtabs="' + key + '">' + list.map(function (t) {
+          var on = String(t[0] === cur[key]);
+          return '<button type="button" class="' + (cls || "chip") + ' mj-tab" role="tab" data-mjtab="' + key + ":" + t[0] + '" aria-selected="' + on + '" aria-pressed="' + on + '">' + t[1] + "</button>";
+        }).join("") + "</div>";
+      },
+      // خصائص اللوحة: '<div ' + MAJLIS_TABS.pane("mak", "teams", "panel") + '>'
+      pane: function (key, id, cls) {
+        var c = cur[key] != null ? cur[key] : lists[key] && lists[key][0];
+        return 'class="mj-pane mjp-' + id + (cls ? " " + cls : "") + (c != null && c !== id ? " mj-off" : "") + '" data-mjpane="' + key + ":" + id + '" role="tabpanel"';
+      },
+      get: function (key) { return cur[key]; },
+      set: function (key, id) { if (cur[key] === id) return; cur[key] = id; sync(key); }
+    };
+    function hit(e) { var b = e.target && e.target.closest && e.target.closest("[data-mjtab]"); if (!b) return null; var v = b.getAttribute("data-mjtab"), i = v.indexOf(":"); return [v.slice(0, i), v.slice(i + 1)]; }
+    // بالماوس/اللمس: التبديل مع «click» بس. لو تبدّل مع التركيز (لحظة الضغط) كانت النافذة تصغر قبل ما ينرفع الإصبع
+    // فالضغطة تنحسب على الخلفية وتقفل نافذة «وش السالفة». بالريموت/الكيبورد: السهم على الزر يفتحه على طول
+    var ptr = 0;
+    document.addEventListener("pointerdown", function () { ptr = Date.now(); }, true);
+    document.addEventListener("click", function (e) { ptr = 0; var h = hit(e); if (h) T.set(h[0], h[1]); }, true);
+    document.addEventListener("focusin", function (e) { var h = hit(e); if (h && Date.now() - ptr > 1000) T.set(h[0], h[1]); });
   })();
 })();
 

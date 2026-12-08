@@ -552,17 +552,21 @@
     var st = S.settings, inner = "";
     if (modal === "settings") {
       var chip = function (attr, val, on, label) { return '<button class="chip" data-a="' + attr + '" data-v="' + val + '" aria-pressed="' + on + '">' + label + "</button>"; };
-      inner = '<h2>⚙️ إعدادات اللعبة</h2><div class="sgrid">' +
-        '<div class="field wide"><span class="label">الفئات ' + (st.mode === "family" ? '<small>(وضع العائلة يختار مزيجه بنفسه)</small>' : "") + '</span><div class="chips">' +
-          CATS.map(function (c) { return chip("cat", c.id, st.cats.indexOf(c.id) >= 0, c.icon + " " + c.name); }).join("") +
-          '<button class="chip ghost" data-a="cats-all">الكل</button><button class="chip ghost" data-a="cats-none">لا شيء</button></div></div>' +
-        '<div class="field"><span class="label">الصعوبة</span><div class="chips">' + chip("level", 0, !st.level, "منوّعة") + LEVELS.map(function (l) { return chip("level", l.id, st.level === l.id, l.name); }).join("") + "</div></div>" +
-        '<div class="field"><span class="label">عدد الجولات</span><div class="chips">' + [3, 5, 8, 10, 12, 15].map(function (n) { return chip("rounds", n, st.rounds === n, n); }).join("") + "</div></div>" +
-        '<div class="field"><span class="label">وقت الكتابة</span><div class="chips">' + [30, 45, 60, 90, 120].map(function (n) { return chip("writeSec", n, st.writeSec === n, n + "ث"); }).join("") + "</div></div>" +
-        '<div class="field"><span class="label">وقت التصويت</span><div class="chips">' + [15, 20, 30, 45, 60].map(function (n) { return chip("voteSec", n, st.voteSec === n, n + "ث"); }).join("") + "</div></div>" +
-        '<div class="field"><span class="label">عدد الفرق (في نظام الفرق)</span><div class="chips">' + [2, 3, 4].map(function (n) { return chip("teamsN", n, st.teamsN === n, n + " فرق"); }).join("") + "</div></div>" +
-        '<div class="field"><span class="label">رابط الدخول للجوالات <small>(اتركه فارغاً للتلقائي)</small></span><input id="join-base" dir="ltr" placeholder="' + esc(location.origin + location.pathname) + '" value="' + esc(st.joinBase) + '"></div>' +
-        '<div class="field"><span class="label">غرفة جديدة</span><div class="chips"><button class="chip ghost" data-a="newcode">🔑 رمز جديد</button></div></div>' +
+      // تبويبات فوق (نسخة 0.89 — MAJLIS_TABS): النافذة تركب بالشاشة بدون نزول
+      var TB = MAJLIS_TABS, f = function (label, body, cls) { return '<div class="field' + (cls ? " " + cls : "") + '"><span class="label">' + label + "</span>" + body + "</div>"; };
+      inner = '<h2>⚙️ إعدادات اللعبة</h2>' + TB.bar("wsh", [["cats", "<i>🗂</i> الفئات"], ["time", "<i>⏱</i> الجولات<span class=\"mj-long\"> والوقت</span>"], ["room", "<i>🔗</i> الفرق<span class=\"mj-long\"> والغرفة</span>"]]) + '<div class="wsh-panes">' +
+        '<div ' + TB.pane("wsh", "cats", "sgrid") + '>' +
+        f("الفئات " + (st.mode === "family" ? '<small>(وضع العائلة يختار مزيجه بنفسه)</small>' : ""), '<div class="chips">' + CATS.map(function (c) { return chip("cat", c.id, st.cats.indexOf(c.id) >= 0, c.icon + " " + c.name); }).join("") +
+          '<button class="chip ghost" data-a="cats-all">الكل</button><button class="chip ghost" data-a="cats-none">لا شيء</button></div>', "wide") +
+        f("الصعوبة", '<div class="chips">' + chip("level", 0, !st.level, "منوّعة") + LEVELS.map(function (l) { return chip("level", l.id, st.level === l.id, l.name); }).join("") + "</div>", "wide") + "</div>" +
+        '<div ' + TB.pane("wsh", "time", "sgrid") + '>' +
+        f("عدد الجولات", '<div class="chips">' + [3, 5, 8, 10, 12, 15].map(function (n) { return chip("rounds", n, st.rounds === n, n); }).join("") + "</div>") +
+        f("وقت الكتابة", '<div class="chips">' + [30, 45, 60, 90, 120].map(function (n) { return chip("writeSec", n, st.writeSec === n, n + "ث"); }).join("") + "</div>") +
+        f("وقت التصويت", '<div class="chips">' + [15, 20, 30, 45, 60].map(function (n) { return chip("voteSec", n, st.voteSec === n, n + "ث"); }).join("") + "</div>") + "</div>" +
+        '<div ' + TB.pane("wsh", "room", "sgrid") + '>' +
+        f("عدد الفرق (في نظام الفرق)", '<div class="chips">' + [2, 3, 4].map(function (n) { return chip("teamsN", n, st.teamsN === n, n + " فرق"); }).join("") + "</div>") +
+        f("غرفة جديدة", '<div class="chips"><button class="chip ghost" data-a="newcode">🔑 رمز جديد</button></div>') +
+        f('رابط الدخول للجوالات <small>(اتركه فارغاً للتلقائي)</small>', '<input id="join-base" dir="ltr" placeholder="' + esc(location.origin + location.pathname) + '" value="' + esc(st.joinBase) + '">', "wide") + "</div>" +
         "</div>" + (errMsg ? '<p class="error">' + esc(errMsg) + "</p>" : "") + '<div class="row"><button class="btn go" data-a="close">تم ✓</button></div>';
     } else if (modal === "howto") {
       inner = '<h2>❓ طريقة اللعب</h2><div class="howto"><ol>' +
@@ -581,7 +585,7 @@
     } else if (modal === "redo") {
       inner = '<h2>إعادة الجولة؟</h2><p>تُلغى نقاط هذه الجولة ويظهر سؤال جديد.</p><div class="row"><button class="btn go" data-a="redo-yes">إعادة</button><button class="btn" data-a="close">إلغاء</button></div>';
     }
-    return '<div class="modal-back" data-a="close-back"><div class="modal" role="dialog" aria-modal="true">' + inner + "</div></div>";
+    return '<div class="modal-back" data-a="close-back"><div class="modal' + (modal === "settings" ? " tabbed" : "") + '" role="dialog" aria-modal="true">' + inner + "</div></div>";
   }
   var errMsg = "";
 

@@ -128,3 +128,13 @@ body.g-br .screen:has(> .head .badge) > :last-child { margin-bottom: auto; }
 .card.ask .order, .card .order { gap: 6px; }
 .card.ask .order span, .card .order span { font-size: .85em; padding: .05em .7em; }
 .card.ask .order span.now, .card .order span.now { transform: scale(1.06); }
+
+/* الإعداد بتبويبات فوق (نسخة 0.89 — MAJLIS_TABS): اللوحة المفتوحة تاخذ المساحة بين الشريط وزر «ابدأ» وتركب بدون نزول */
+body.g-br .screen.ts { justify-content: flex-start; align-items: stretch; }
+.screen.ts > .head { flex: none; }
+.screen.ts > .mj-tabs { width: 100%; }
+.screen.ts > .mj-tabs > .chip { min-height: 46px; font-size: 1.05em; }
+.br-panes { flex: 1; min-height: 0; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+.br-panes > .mj-pane { display: flex; flex-direction: column; gap: var(--gap); align-items: stretch; }
+.br-panes > .mjp-rounds > .row { flex-direction: column; align-items: center; gap: clamp(12px, 3vh, 34px); }
+.screen.ts > .btn.huge, .screen.ts > .error { flex: none; align-self: center; }

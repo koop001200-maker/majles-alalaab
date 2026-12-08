@@ -10,7 +10,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   let navs = 0; p.on('framenavigated', fr => { if (fr === p.mainFrame()) navs++; });
   await p.goto('file://' + R + '/hurouf.html'); await p.waitForTimeout(600);
-  await p.click('[data-a=setup]'); await p.mouse.move(5, 1075); await p.waitForTimeout(500);
+  await p.click('[data-a=setup]'); await p.click('[data-mjtab="hu:board"]'); await p.mouse.move(5, 1075); await p.waitForTimeout(500); // «وضع اللعب» بتبويب «اللوحة» (نسخة 0.89)
   const geo = () => p.evaluate(() => [...document.querySelectorAll('#app *')].filter(x => x.getClientRects().length).map(x => { const r = x.getBoundingClientRect(), s = getComputedStyle(x); return x.tagName + '|' + [r.x, r.y, r.width, r.height].map(Math.round) + '|' + s.backgroundColor + '|' + s.color + '|' + s.fontSize; }).join('\n'));
   const g0 = await geo();
   await p.evaluate(() => { window.__same = 1; });
@@ -24,14 +24,15 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   ok(/^الأزرق ضد البرتقالي ضد /.test(s.sum), 'two-team names carry into the lab: ' + s.sum.slice(0, 40));
   await p.click('[data-a="mode"][data-v="colony"]'); await p.waitForTimeout(150);
   ok((await st()).sec === 'الفرق', 'switch to «مستعمرات» inside the lab');
-  await p.click('[data-a="level"][data-v="hard"]'); await p.waitForTimeout(150);
+  await p.click('[data-mjtab="hulab:questions"]'); await p.click('[data-a="level"][data-v="hard"]'); await p.waitForTimeout(150);
+  await p.click('[data-mjtab="hulab:board"]');
   // بالريموت: OK على «فريقان»
   await p.focus('[data-a="hu-two"]'); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
   s = await st();
   ok(s.same && navs === 0 && !s.lab && s.css === 'not all' && s.sec === 'الفريقان', '«فريقان» returns to the two-team settings in place (not the start screen)');
   ok(s.focus === 'hu-two:', 'remote focus lands on «👥 فريقان» (' + s.focus + ')');
   ok(await p.getAttribute('[data-a="level"][data-v="hard"]', 'aria-pressed') === 'true', 'level chosen in the lab shows in the two-team settings');
-  await p.click('[data-a="level"][data-v="mixed"]'); await p.mouse.move(5, 1075); await p.waitForTimeout(200); // الماوس بعيد: تأثير المرور (hover) يحرّك الزر ٢px
+  await p.click('[data-mjtab="hu:questions"]'); await p.click('[data-a="level"][data-v="mixed"]'); await p.click('[data-mjtab="hu:board"]'); await p.mouse.move(5, 1075); await p.waitForTimeout(200); // الماوس بعيد: تأثير المرور (hover) يحرّك الزر ٢px
   ok(await geo() === g0, 'two-team settings look exactly the same after the round trip (lab style fully off)');
   // «→ رجوع» من المختبر = بداية حروف وألوف
   await p.click('[data-a="hu-lab"][data-v="tri"]'); await p.waitForTimeout(200);

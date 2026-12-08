@@ -189,6 +189,8 @@
     var s = settings, lv = { medium: "متوسط", hard: "صعب", mixed: "مختلط" }[s.level];
     return esc(s.teams[0].name) + " ضد " + esc(s.teams[1].name) + " · لوحة " + s.n + "×" + s.n + " · الفوز بـ " + s.target + " " + (s.target === 1 ? "جولة" : "جولات") + " · أسئلة " + lv + " · " + (s.qmode === "turns" ? "سؤال لكل فريق" : "الأسرع") + " · " + s.time + " ثانية · " + (s.mode === "phones" ? "بالجوالات" : "جهاز واحد") + (s.cats.length ? " · " + s.cats.length + " تصنيفات" : " · كل التصنيفات");
   }
+  // تبويبات فوق (نسخة 0.89 — MAJLIS_TABS): نفس الأقسام بالمختبر (ثلاث جهات/مستعمرات) عشان التبديل ما يغيّر مكانك
+  var HU_TABS = [["teams", "<i>👥</i> الفرق"], ["board", "<i>🎮</i> اللوحة"], ["questions", "<i>❓</i> الأسئلة"], ["play", "<i>📱</i> الطريقة"]];
   function vSetup() {
     var s = settings, teams = s.teams.map(function (t, i) {
       var sw = COLORS.map(function (c) { return '<button class="sw" style="--c:' + c + '" data-a="color" data-t="' + i + '" data-v="' + c + '" aria-pressed="' + (t.color === c) + '" aria-label="لون"' + (s.teams[1 - i].color === c ? " disabled" : "") + "></button>"; }).join("");
@@ -196,16 +198,17 @@
         '<div class="swatches">' + sw + '</div><div class="row" style="justify-content:flex-start"><span class="lbl">عدد اللاعبين</span><span class="stepper"><button class="btn sm" data-a="pl-" data-t="' + i + '">−</button><output>' + t.players + '</output><button class="btn sm" data-a="pl+" data-t="' + i + '">+</button></span></div></div>';
     }).join("");
     var cats = '<button class="chip" data-a="cat-all" aria-pressed="' + (s.cats.length === 0) + '">كل التصنيفات</button>' + Object.keys(CATS).map(function (c) { return '<button class="chip" data-a="cat" data-v="' + c + '" aria-pressed="' + (s.cats.indexOf(c) >= 0) + '">' + esc(CATS[c]) + "</button>"; }).join("");
-    return '<section class="screen"><div class="head"><h2>إعداد المباراة</h2><button class="btn" data-a="home">→ رجوع</button></div>' +
-      '<div class="setup"><div class="col"><div class="panel field"><span class="sec-t">الفريقان</span>' + (whoHU() ? MAJLIS_WHO_NOTE() : "") + teams + "</div></div>" +
-      '<div class="col"><div class="panel field"><span class="sec-t">اللوحة والقواعد</span><span class="lbl">وضع اللعب</span><div class="chips"><button class="chip" data-a="hu-two" aria-pressed="true">👥 فريقان</button><button class="chip" data-a="hu-lab" data-v="tri" aria-pressed="false">⬡ ثلاث جهات (٣ فرق)</button><button class="chip" data-a="hu-lab" data-v="colony" aria-pressed="false">🧫 مستعمرات (٣–٦ فرق)</button></div><span class="lbl">حجم اللوحة</span>' + chips([[4, "4×4"], [5, "5×5"], [6, "6×6"]], s.n, "n") +
-      '<span class="lbl">الفوز بالمباراة بـ</span>' + chips([[1, "جولة واحدة"], [2, "جولتين"], [3, "3 جولات"]], s.target, "target") +
-      '<span class="lbl">مستوى الأسئلة</span>' + chips([["medium", "متوسط"], ["hard", "صعب"], ["mixed", "مختلط"]], s.level, "level") +
-      '<span class="lbl">نظام الأسئلة</span>' + chips([["fast", "⚡ الأسرع يجاوب (جرس)"], ["turns", "🔁 لكل فريق سؤال (بالدور)"]], s.qmode, "qmode") + '<span class="lbl">وقت الإجابة</span>' + chips([[5, "5 ث"], [10, "10 ث"], [15, "15 ث"], [20, "20 ث"]], s.time, "time") + "</div></div>" +
-      '<div class="col"><div class="panel field"><span class="sec-t">الطريقة والتصنيفات</span><span class="lbl">طريقة اللعب</span>' + chips([["device", "🖥️ جهاز واحد (أزرار الشاشة)"], ["phones", "📱 بجوالات اللاعبين"]], s.mode, "mode") +
+    var TB = MAJLIS_TABS, bar = TB.bar("hu", HU_TABS);
+    return '<section class="screen ts"><div class="head"><h2>إعداد المباراة</h2><button class="btn" data-a="home">→ رجوع</button></div>' + bar +
+      '<div class="setup tabbed"><div ' + TB.pane("hu", "teams", "col") + '><div class="panel field"><span class="sec-t">الفريقان</span>' + (whoHU() ? MAJLIS_WHO_NOTE() : "") + '<div class="tcards">' + teams + "</div></div></div>" +
+      '<div ' + TB.pane("hu", "board", "col") + '><div class="panel field"><span class="sec-t">اللوحة</span><span class="lbl">وضع اللعب</span><div class="chips"><button class="chip" data-a="hu-two" aria-pressed="true">👥 فريقان</button><button class="chip" data-a="hu-lab" data-v="tri" aria-pressed="false">⬡ ثلاث جهات (٣ فرق)</button><button class="chip" data-a="hu-lab" data-v="colony" aria-pressed="false">🧫 مستعمرات (٣–٦ فرق)</button></div><span class="lbl">حجم اللوحة</span>' + chips([[4, "4×4"], [5, "5×5"], [6, "6×6"]], s.n, "n") +
+      '<span class="lbl">الفوز بالمباراة بـ</span>' + chips([[1, "جولة واحدة"], [2, "جولتين"], [3, "3 جولات"]], s.target, "target") + "</div></div>" +
+      '<div ' + TB.pane("hu", "questions", "col") + '><div class="panel field"><span class="sec-t">الأسئلة</span><span class="lbl">مستوى الأسئلة</span>' + chips([["medium", "متوسط"], ["hard", "صعب"], ["mixed", "مختلط"]], s.level, "level") +
+      '<span class="lbl">نظام الأسئلة</span>' + chips([["fast", "⚡ الأسرع يجاوب (جرس)"], ["turns", "🔁 لكل فريق سؤال (بالدور)"]], s.qmode, "qmode") + '<span class="lbl">وقت الإجابة</span>' + chips([[5, "5 ث"], [10, "10 ث"], [15, "15 ث"], [20, "20 ث"]], s.time, "time") +
+      '<span class="lbl">التصنيفات</span><div class="chips">' + cats + "</div></div></div>" +
+      '<div ' + TB.pane("hu", "play", "col") + '><div class="panel field"><span class="sec-t">الطريقة والإضافات</span><span class="lbl">طريقة اللعب</span>' + chips([["device", "🖥️ جهاز واحد (أزرار الشاشة)"], ["phones", "📱 بجوالات اللاعبين"]], s.mode, "mode") +
       '<span class="lbl">التحكيم</span>' + chips([["auto", "تلقائي — الإجابة مخفية، الحكم يطّلع مطولاً"], ["host", "🎤 مقدم من جواله"]], s.judge, "judge") +
-      '<span class="lbl">التصنيفات</span><div class="chips">' + cats + "</div>" +
-      toggle("sound", s.sound, "المؤثرات الصوتية", "أجراس وأصوات النجاح والخطأ") + toggle("final7", s.final7, "الحسم 7 ثوانٍ", "عند اقتراب الفوز يقصر الوقت وتصعب الأسئلة") + "</div></div></div>" +
+      '<div class="toggles">' + toggle("sound", s.sound, "المؤثرات الصوتية", "أجراس وأصوات النجاح والخطأ") + toggle("final7", s.final7, "الحسم 7 ثوانٍ", "عند اقتراب الفوز يقصر الوقت وتصعب الأسئلة") + "</div></div></div></div>" +
       (setupErr ? '<p class="empty" style="color:#b91c1c;text-align:center">' + esc(setupErr) + "</p>" : "") +
       '<div class="setup-foot"><button class="btn go huge" data-a="play">' + (s.mode === "phones" ? "التالي: ربط الجوالات ▶" : "ابدأ المباراة ▶") + '</button><span class="summary">' + summaryText() + "</span></div></section>";
   }
@@ -348,7 +351,7 @@
     // الإعدادات: نحدّث اللي تغيّر بس (أخف على التلفزيون، والتحديد يبقى على نفس الزر)
     if (view === "setup" && shown === "setup" && window.MAJLIS_MORPH) MAJLIS_MORPH(app, html); else app.innerHTML = html;
     shown = view;
-    if (app.toggleAttribute) app.toggleAttribute("data-free-scroll", innerWidth <= 900 && (view === "setup" || view === "howto" || view === "lobby")); // الجوال: تمرير عادي
+    if (app.toggleAttribute) app.toggleAttribute("data-free-scroll", innerWidth <= 900 && (view === "howto" || view === "lobby")); // الجوال: تمرير عادي (الإعدادات صارت تبويبات تركب بالشاشة — نسخة 0.89)
     if (focusName != null) { var f = $('[data-name="' + focusName + '"]'); if (f) { f.focus(); try { f.setSelectionRange(f.value.length, f.value.length); } catch (e) {} } }
     if (view === "play" && M) layoutBoard();
   }
@@ -457,7 +460,7 @@
     if ([5, 10, 15, 20].indexOf(+sv.time) >= 0) settings.time = +sv.time;
     if (Array.isArray(sv.cats)) settings.cats = sv.cats.filter(function (c) { return CATS[c]; });
     if (Array.isArray(sv.teams)) [0, 1].forEach(function (i) { if (sv.teams[i] && sv.teams[i].name) settings.teams[i].name = String(sv.teams[i].name).slice(0, 16); });
-    view = to === "home" ? "home" : "setup"; setupErr = ""; render();
+    view = to === "home" ? "home" : "setup"; setupErr = ""; if (view === "setup") MAJLIS_TABS.set("hu", "board"); render(); // «وضع اللعب» بتبويب اللوحة
     var b = view === "setup" ? $('#app [data-a="hu-two"]') : $('#app [data-a="setup"]'); if (b) try { b.focus({ preventScroll: true }); } catch (x) {}
   } };
   window.__hu = { get M() { return M; }, settings: settings, get roster() { return roster; }, get room() { return room; }, startMatch: startMatch, act: act };

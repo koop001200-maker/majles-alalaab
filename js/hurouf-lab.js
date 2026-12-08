@@ -421,15 +421,17 @@
     var tog = function (title, note, on) { return '<button class="toggle" disabled aria-pressed="' + on + '"><i>' + (on ? "✓" : "") + "</i><span><b>" + title + "</b><small>" + note + "</small></span></button>"; };
     var knock = m.id === "race" ? '<button class="toggle" data-a="knock-opt" aria-pressed="' + cfg.knock + '"><i>' + (cfg.knock ? "✓" : "") + "</i><span><b>🥊 شيل خلية</b><small>كل فريق مرة وحدة يشيل خلية من المتصدر</small></span></button>" : "";
     var lvName = { medium: "متوسط", hard: "صعب", mixed: "مختلط" }[lvl];
-    return '<section class="screen"><div class="head"><h2>إعداد المباراة</h2>' + (EMB ? '<button class="btn" data-a="hu-back">→ رجوع</button>' : '<a class="btn" href="hurouf.html">→ رجوع</a>') + "</div>" +
-      '<div class="setup"><div class="col"><div class="panel field"><span class="sec-t">' + (m.id === "colony" ? "الفرق" : "الفرق الثلاثة") + "</span>" + teams + "</div></div>" +
-      '<div class="col"><div class="panel field"><span class="sec-t">اللوحة والقواعد</span><span class="lbl">وضع اللعب</span>' + modeChips + teamN +
-      '<span class="lbl">حجم اللوحة</span>' + dis([[37, "٣٧ خلية"]], 37) + '<span class="lbl">الفوز بالمباراة بـ</span>' + dis([[1, "جولة واحدة"]], 1) +
-      '<span class="lbl">مستوى الأسئلة</span>' + chips([["medium", "متوسط"], ["hard", "صعب"], ["mixed", "مختلط"]], lvl, "level") +
-      '<span class="lbl">وقت الإجابة</span>' + chips([[5, "5 ث"], [10, "10 ث"], [15, "15 ث"], [20, "20 ث"]], tm, "time") + "</div></div>" +
-      '<div class="col"><div class="panel field"><span class="sec-t">الطريقة والتصنيفات</span><span class="lbl">طريقة اللعب</span>' + dis([["device", "🖥️ جهاز واحد (أزرار الشاشة)"], ["phones", "📱 بجوالات اللاعبين"]], "device") +
+    var TB = MAJLIS_TABS, bar = TB.bar("hulab", [["teams", "<i>👥</i> الفرق"], ["board", "<i>🎮</i> اللوحة"], ["questions", "<i>❓</i> الأسئلة"], ["play", "<i>📱</i> الطريقة"]]); // نفس تبويبات «فريقان» (نسخة 0.89)
+    return '<section class="screen ts"><div class="head"><h2>إعداد المباراة</h2>' + (EMB ? '<button class="btn" data-a="hu-back">→ رجوع</button>' : '<a class="btn" href="hurouf.html">→ رجوع</a>') + "</div>" + bar +
+      '<div class="setup tabbed"><div ' + TB.pane("hulab", "teams", "col") + '><div class="panel field"><span class="sec-t">' + (m.id === "colony" ? "الفرق" : "الفرق الثلاثة") + '</span><div class="tcards many">' + teams + "</div></div></div>" +
+      '<div ' + TB.pane("hulab", "board", "col") + '><div class="panel field"><span class="sec-t">اللوحة</span><span class="lbl">وضع اللعب</span>' + modeChips + teamN +
+      '<span class="lbl">حجم اللوحة</span>' + dis([[37, "٣٧ خلية"]], 37) + '<span class="lbl">الفوز بالمباراة بـ</span>' + dis([[1, "جولة واحدة"]], 1) + "</div></div>" +
+      '<div ' + TB.pane("hulab", "questions", "col") + '><div class="panel field"><span class="sec-t">الأسئلة</span><span class="lbl">مستوى الأسئلة</span>' + chips([["medium", "متوسط"], ["hard", "صعب"], ["mixed", "مختلط"]], lvl, "level") +
+      '<span class="lbl">وقت الإجابة</span>' + chips([[5, "5 ث"], [10, "10 ث"], [15, "15 ث"], [20, "20 ث"]], tm, "time") +
+      '<span class="lbl">التصنيفات</span><div class="chips">' + catBtns + "</div></div></div>" +
+      '<div ' + TB.pane("hulab", "play", "col") + '><div class="panel field"><span class="sec-t">الطريقة والإضافات</span><span class="lbl">طريقة اللعب</span>' + dis([["device", "🖥️ جهاز واحد (أزرار الشاشة)"], ["phones", "📱 بجوالات اللاعبين"]], "device") +
       '<span class="lbl">التحكيم</span>' + dis([["auto", "تلقائي — الإجابة مخفية، الحكم يطّلع مطولاً"]], "auto") +
-      '<span class="lbl">التصنيفات</span><div class="chips">' + catBtns + "</div>" + knock + tog("المؤثرات الصوتية", "غير متاحة في هذا الوضع", false) + "</div></div></div>" +
+      '<div class="toggles">' + knock + tog("المؤثرات الصوتية", "غير متاحة في هذا الوضع", false) + "</div></div></div></div>" +
       '<div class="setup-foot"><button class="btn go huge" data-a="start">ابدأ المباراة ▶</button><span class="summary">' + esc(cfg.names.slice(0, T).join(" ضد ")) + " · " + m.name + " · أسئلة " + lvName + " · " + tm + " ثانية · " + (cs.length ? cs.length + " تصنيفات" : "كل التصنيفات") + "</span></div></section>";
   }
 
@@ -496,7 +498,7 @@
     if (on) return;
     if (MODES.some(function (m) { return m.id === mode; })) cfg.mode = mode;
     shared(); save(); css(true); document.body.classList.add("lab");
-    on = true; G = null; view = "setup"; shown = "setup"; render();
+    on = true; G = null; view = "setup"; shown = "setup"; MAJLIS_TABS.set("hulab", "board"); render(); // «وضع اللعب» بتبويب اللوحة
     var b = document.querySelector('#app [data-a="mode"][aria-pressed="true"]'); if (b) try { b.focus({ preventScroll: true }); } catch (x) {}
   }
   function leave(to) {

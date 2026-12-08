@@ -169,3 +169,8 @@ html[data-mode="dark"] :is(.cn-hc, .cn-lcol) { background-color: var(--dk-card, 
 
 .cn-back { font-weight: 900; }
 @media (max-width: 900px) { .cn-back .tx { display: inline; } }
+
+/* الإعداد بتبويبات (نسخة 0.89): اللاعبين بأكثر من عمود، والجوال يخفي سطر «اللاعبين: …» بكرت الفريق (موجود بتبويب اللاعبين) */
+.setup.tabbed .cn-pls { grid-template-columns: repeat(auto-fill, minmax(min(100%, 13em), 1fr)); }
+.setup.tabbed .cn-tm { margin-bottom: 0; }
+@media (max-width: 600px) { .setup.tabbed .cn-pls { grid-template-columns: repeat(2, minmax(0, 1fr)); } .setup.tabbed .cn-tm > .note.mem { display: none; } .setup.tabbed .cn-tm { padding: 6px 8px; gap: 4px; } }

@@ -25,6 +25,7 @@
 - Vanilla ES5 داخل IIFE، رندر بـ innerHTML + event delegation (`data-a`, `data-v`, `data-t`)، والتخزين localStorage.
 - مفاتيح مهمة: `cn_set_v1` (الكلمات المشفّرة)، `hu_settings_v1` (حروف وألوف)، `majlis_fam` (بطولة المجلس — الاسم القديم «جولة العائلة»)، `majlis_honor` (سجل النتائج؛ «بطل المجلس» يعرض الجلسة بس: فجوة ٤ ساعات أو `majlis_honor_sess`، ومقسوم فرق/لاعبين حسب `team` بالسجل).
 - بطولة المجلس: `gameList()` في index.html تاخذ كل `a.game:not(.locked)`.
+- إعدادات كل لعبة تبويبات فوق: `MAJLIS_TABS.bar(key, list, cls)` + `MAJLIS_TABS.pane(key, id, cls)` (js/majlis.js)؛ لوحة لخبطة حروف (huruf.html) لها تبويبات `[data-ctab]` خاصة. أي اختبار يضغط زر بتبويب مخفي لازم يفتح التبويب أول (`[data-mjtab="key:id"]`). اختبار `settings-tabs` يتأكد إن كل تبويب يكفي بشاشة.
 
 ## الاختبار (الجربوع)
 - كل الاختبارات: `node jerboa/jerboa.js`

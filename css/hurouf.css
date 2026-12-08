@@ -295,6 +295,18 @@ kbd, .kbd { letter-spacing: 0; word-spacing: 0; }
 /* جوال: شاشات الإعداد والشرح تتمرر عادي */
 @media (max-width: 900px) { #app { overflow-y: auto; overflow-x: hidden; } #app > .screen { flex: none; min-height: 100%; } #app > .screen .setup, #app > .screen .panel.how { flex: none; overflow: visible; } }
 
+/* إعدادات بتبويبات فوق (نسخة 0.89 — MAJLIS_TABS): لوحة وحدة ظاهرة تاخذ المساحة كلها وتركب بدون نزول (حتى بالجوال) */
+.setup.tabbed { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 0; overflow: hidden; align-content: stretch; }
+.setup.tabbed > .mj-pane { display: flex; flex-direction: column; gap: calc(var(--u) * 1.3); min-height: 0; }
+.setup.tabbed > .mj-pane > .panel { flex: none; }
+.tcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20em), 1fr)); gap: calc(var(--u) * 1.4); }
+.tcards.many { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12em), 1fr)); }
+.setup.tabbed .toggles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20em), 1fr)); gap: 8px; }
+.mj-tabs > .chip { min-height: 46px; font-size: 1.05em; }
+.setup.tabbed .sec-t { display: none; } /* اسم القسم صار على زر التبويب */
+@media (min-width: 601px) { .screen.ts > .setup-foot { flex-wrap: nowrap; } .screen.ts > .setup-foot .summary { flex: 0 1 auto; min-width: 0; } }
+@media (max-width: 900px) { #app > .screen.ts { flex: 1; min-height: 0; } #app > .screen .setup.tabbed { flex: 1; min-height: 0; overflow: hidden; } .setup.tabbed { grid-auto-rows: auto; } }
+
 /* تعديل نقاط الجولات يدوياً */
 .wadj { display: flex; gap: 6px; margin-top: 4px; }
 .wadj button { width: 30px; height: 30px; border-radius: 50%; border: 3px solid var(--ink); background: #fff; font: 800 18px/1 var(--font); cursor: pointer; box-shadow: 2px 2px 0 var(--ink); padding: 0; }

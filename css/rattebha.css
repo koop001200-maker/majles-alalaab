@@ -94,10 +94,10 @@ p { margin: 0; }
 .page-head h2 { font-size: clamp(26px, min(3.4vw, 5vh), 50px); color: var(--mint); }
 
 /* ---------- setup ---------- */
-.tabs { display: none; gap: 6px; }
+/* تبويبات فوق بكل المقاسات (نسخة 0.89 — MAJLIS_TABS)، ولوحة وحدة ظاهرة */
 .tab { flex: 1; border: 2px solid var(--line); background: var(--stage); border-radius: 14px; min-height: 44px; font-weight: 700; }
 .tab[aria-selected="true"] { background: var(--mint); color: var(--on-mint); border-color: var(--mint); }
-.setup-body { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
+.setup-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
 .setup-col { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: clamp(10px, 1.6vh, 18px); }
 .field { display: grid; gap: 7px; }
 .label { font-family: var(--font-display); font-weight: 700; color: var(--mint); font-size: 1.1em; }
@@ -105,7 +105,7 @@ p { margin: 0; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { border: 2px solid var(--line); background: var(--card); border-radius: 999px; padding: .15em .9em; min-height: 40px; font-weight: 700; }
 .chip[aria-pressed="true"] { background: var(--mint); color: var(--on-mint); border-color: var(--mint); }
-.team-inputs { display: grid; gap: 6px; }
+.team-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 6px; }
 .team-input { display: flex; gap: 8px; align-items: center; }
 .team-input .sw { width: 18px; height: 18px; border-radius: 6px; flex: none; }
 .team-input input { flex: 1 1 0; width: 100%; min-width: 0; background: var(--bg); border: 2px solid var(--line); border-radius: 12px; padding: .25em .7em; min-height: 42px; }
@@ -120,6 +120,7 @@ p { margin: 0; }
 .toggle b { display: block; }
 .toggle small { display: block; color: var(--muted); font-size: .75em; line-height: 1.35; }
 .setup-foot { display: flex; align-items: center; justify-content: center; gap: 10px 18px; flex-wrap: wrap; }
+@media (min-width: 601px) { .setup-foot { flex-wrap: nowrap; } .setup-foot .summary { flex: 0 1 auto; min-width: 0; } } /* سطر واحد: الملخّص يلتف بدل ما يدف الأزرار تحت بعض (نسخة 0.89) */
 .error { color: var(--rose); font-weight: 700; text-align: center; }
 
 /* ---------- top bar + score strip ---------- */
@@ -257,12 +258,6 @@ kbd { background: var(--card-2); border: 1px solid var(--line); border-radius: 6
 .shake { animation: shake .5s ease; }
 @keyframes shake { 20%, 60% { transform: translateX(-10px); } 40%, 80% { transform: translateX(10px); } }
 
-@media (max-width: 1099px) {
-  .tabs { display: flex; }
-  .setup-body { grid-template-columns: minmax(0, 1fr); }
-  .setup-col { display: none; }
-  .setup-col.on { display: flex; }
-}
 @media (max-width: 760px) {
   .top-actions .lbl { display: none; }
   .strip { grid-template-columns: repeat(min(var(--n), 3), minmax(0, 1fr)); }

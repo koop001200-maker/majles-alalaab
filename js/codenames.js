@@ -365,15 +365,17 @@
         (isAi ? '<p class="note">قائد آلي ولاعبون آليون: يعطي تلميحات ويخمّن بنفسه.</p>' :
           '<span class="lbl">قائد التجسس</span><div class="chips"><button class="chip" data-a="sm" data-t="' + t + '" data-v="player" aria-pressed="' + (mode === "player") + '"' + (m.length ? "" : " disabled") + '>🧑 لاعب</button><button class="chip" data-a="sm" data-t="' + t + '" data-v="auto" aria-pressed="' + (mode === "auto") + '">🤖 آلي</button></div>' +
           (mode === "player" ? '<div class="chips">' + m.map(function (x) { return '<button class="chip" data-a="spy" data-t="' + t + '" data-v="' + x + '" aria-pressed="' + (x === sp) + '">' + esc(plName(x)) + "</button>"; }).join("") + "</div>" : '<p class="note">النظام يعطي التلميحات من الكلمات السرية — ما تحتاجون قائد.</p>') +
-          '<p class="note">' + (m.length ? "اللاعبين: " + m.map(plName).map(esc).join("، ") : "ما فيه لاعبين بعد") + "</p>") + "</div>";
+          '<p class="note mem">' + (m.length ? "اللاعبين: " + m.map(plName).map(esc).join("، ") : "ما فيه لاعبين بعد") + "</p>") + "</div>";
     });
-    return '<section class="screen"><div class="head"><h2>إعداد الجولة</h2><button class="btn" data-a="home">→ رجوع</button></div>' +
-      '<div class="setup"><div class="col"><div class="panel field"><span class="sec-t">اللاعبون (' + n + ')</span><span class="lbl">عدد اللاعبين</span>' +
+    // تبويبات فوق (نسخة 0.89 — MAJLIS_TABS): كل تبويب يركب بالشاشة بدون نزول
+    var TB = MAJLIS_TABS, bar = TB.bar("cn", [["players", "<i>🙋</i> اللاعبون (" + n + ")"], ["teams", "<i>🟥🟦</i> الفريقان"], ["style", "<i>🎮</i> الأسلوب"]]);
+    return '<section class="screen ts"><div class="head"><h2>إعداد الجولة</h2><button class="btn" data-a="home">→ رجوع</button></div>' + bar +
+      '<div class="setup tabbed"><div ' + TB.pane("cn", "players", "col") + '><div class="panel field"><span class="sec-t">اللاعبون (' + n + ')</span><span class="lbl">عدد اللاعبين</span>' +
       '<div class="chips">' + [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (k) { return '<button class="chip" data-a="n" data-v="' + k + '" aria-pressed="' + (n === k) + '">' + k + "</button>"; }).join("") + "</div>" +
       (ai ? '<p class="note">لاعبين إلى ٣: وضع مصغّر — أنتم فريق واحد والحاسب يلعب الفريق المنافس.</p>' : '<div class="chips"><button class="chip" data-a="shuf">🎲 وزّعوا الفرق عشوائياً</button></div><p class="note">اضغط الدائرة جنب الاسم لتبديل فريق اللاعب.</p>') +
       '<div class="cn-pls">' + pl + "</div></div></div>" +
-      '<div class="col"><div class="panel field"><span class="sec-t">الفريقان</span>' + teams + "</div></div>" +
-      '<div class="col"><div class="panel field"><span class="sec-t">أسلوب اللعب</span><span class="lbl">وضع اللعب</span>' + chips(Object.keys(MODES).map(function (k) { return [k, MODES[k]]; }), st.mode, "mode") + '<p class="note">' + (MODE_NOTE[st.mode] || "") + '</p>' +
+      '<div ' + TB.pane("cn", "teams", "col") + '><div class="panel field"><span class="sec-t">الفريقان</span><div class="tcards">' + teams + "</div></div></div>" +
+      '<div ' + TB.pane("cn", "style", "col") + '><div class="panel field"><span class="sec-t">أسلوب اللعب</span><span class="lbl">وضع اللعب</span>' + chips(Object.keys(MODES).map(function (k) { return [k, MODES[k]]; }), st.mode, "mode") + '<p class="note">' + (MODE_NOTE[st.mode] || "") + '</p>' +
       '<span class="lbl">مستوى الكلمات' + (st.mode === "challenge" ? " (التحدي يفرض الصعب)" : "") + '</span>' + chips([["easy", "سهل"], ["medium", "متوسط"], ["hard", "صعب"]], st.mode === "challenge" ? "hard" : st.level, "level") +
       '</div></div></div>' +
       '<div class="setup-foot"><button class="btn go huge" data-a="go">ابدأ الجولة ▶</button><span class="summary">' + esc(st.names.r) + " ضد " + esc(st.names.b) + " · " + MODES[st.mode] + " · " + (st.mode === "challenge" ? "صعب" : LEVELS[st.level]) + "</span></div>" +
@@ -382,12 +384,13 @@
 
   function vSettings() {
     var tg = function (a, title, note, on) { return '<button class="toggle" data-a="' + a + '" aria-pressed="' + on + '"><i>' + (on ? "✓" : "") + "</i><span><b>" + title + "</b><small>" + note + "</small></span></button>"; };
-    return '<section class="screen"><div class="head"><h2>إعدادات اللعبة</h2><button class="btn" data-a="home">→ رجوع</button></div><div class="setup" style="grid-template-columns:repeat(2,minmax(0,1fr))">' +
-      '<div class="col"><div class="panel field"><span class="sec-t">التحكم</span>' +
+    var TB = MAJLIS_TABS, bar = TB.bar("cnset", [["ctl", "<i>🎛</i> التحكم"], ["time", "<i>⏱</i> الوقت"]]); // تبويبات فوق (نسخة 0.89)
+    return '<section class="screen ts"><div class="head"><h2>إعدادات اللعبة</h2><button class="btn" data-a="home">→ رجوع</button></div>' + bar + '<div class="setup tabbed">' +
+      '<div ' + TB.pane("cnset", "ctl", "col") + '><div class="panel field"><span class="sec-t">التحكم</span><div class="toggles">' +
       tg("t-sure", "ضغطة قبل التأكيد", "الضغطة الأولى تعلّم الكلمة (وتقدرون تعلّمون عدة كلمات) والثانية تكشفها (اختياري — الافتراضي ضغطة وحدة تكشف اللون)", st.sure) +
       tg("t-write", "كتابة التلميح", "القائد يكتب التلميح والنظام يرفض المطابق لكلمات اللوحة. لو مطفية: القائد يقول التلميح بصوته ويختار العدد بس", st.write) +
-      tg("t-sound", "المؤثرات الصوتية", "أصوات الإجابة الصح والخطأ والقاتل والفوز", st.sound) + "</div></div>" +
-      '<div class="col"><div class="panel field"><span class="sec-t">الوقت (في الوضع السريع)</span><span class="lbl">وقت التلميح</span>' + chips([[20, "20 ث"], [30, "30 ث"], [45, "45 ث"], [60, "60 ث"]], st.tClue, "tclue") +
+      tg("t-sound", "المؤثرات الصوتية", "أصوات الإجابة الصح والخطأ والقاتل والفوز", st.sound) + "</div></div></div>" +
+      '<div ' + TB.pane("cnset", "time", "col") + '><div class="panel field"><span class="sec-t">الوقت (في الوضع السريع)</span><span class="lbl">وقت التلميح (في الوضع السريع)</span>' + chips([[20, "20 ث"], [30, "30 ث"], [45, "45 ث"], [60, "60 ث"]], st.tClue, "tclue") +
       '<span class="lbl">وقت التخمين</span>' + chips([[45, "45 ث"], [60, "60 ث"], [90, "90 ث"], [120, "120 ث"]], st.tGuess, "tguess") +
       '<p class="note">الأوضاع الثانية (عادي، بدون مؤقت، تحدي) ما فيها عدّاد.</p></div></div></div></section>';
   }

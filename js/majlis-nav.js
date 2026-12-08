@@ -33,6 +33,9 @@
     // وأول ضغطة بدون تركيز: العنصر المعلّم data-nav-first (الرئيسية: أول لعبة بدل «شاشة كاملة» بالزاوية)
     if (!cur || cur === document.body || (list.indexOf(cur) < 0 && !leave)) { e.preventDefault(); if (!(window.MAJLIS_REFOCUS && MAJLIS_REFOCUS())) (list.filter(function (el) { return el.hasAttribute("data-nav-first"); })[0] || list[0]).focus(); return; }
     var c = center(cur), best = null, bestScore = Infinity;
+    // ◀▶ على تبويب: تمشي بين تبويبات نفس الشريط بس (التبويبات عريضة فكان السهم ينط لزر تحته بدل التبويب اللي جنبه) — نسخة 0.89
+    var tabBar = dir[0] && cur.getAttribute("role") === "tab" && cur.closest('[role="tablist"]');
+    if (tabBar) { e.preventDefault(); list = list.filter(function (el) { return el.getAttribute("role") === "tab" && tabBar.contains(el); }); }
     list.forEach(function (el) {
       if (el === cur) return;
       var p = center(el), dx = p.x - c.x, dy = p.y - c.y;
@@ -44,6 +47,8 @@
     // طالع من خانة كتابة وما فيه زر بهالاتجاه (خانة التلميح بالكلمات المشفّرة بآخر سطر والأرقام جنبها): أقرب زر لها
     // نفضّل اللي بنفس السطر (الخطوة التالية بالنموذج: الأرقام ثم «أعطِ التلميح») قبل الأزرار اللي فوق
     if (!best && leave) list.forEach(function (el) { if (el === cur) return; var p = center(el), dy = Math.abs(p.y - c.y), d = Math.abs(p.x - c.x) + dy + (dy < c.r.height / 2 ? 0 : 1e4); if (d < bestScore) { bestScore = d; best = el; } });
+    // داخل لشريط تبويبات من برا (▲ من الإعدادات): نوقف على التبويب المفتوح، مو أقرب زر له — السهم يفتح التبويب اللي يوقف عليه
+    if (best && best.getAttribute("role") === "tab") { var tl = best.closest('[role="tablist"]'), on = tl && !tl.contains(cur) && tl.querySelector('[role="tab"][aria-selected="true"]'); if (on && visible(on)) best = on; }
     if (best) { e.preventDefault(); best.focus(); }
   });
 })();

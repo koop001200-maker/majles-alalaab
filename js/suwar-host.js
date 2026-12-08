@@ -487,7 +487,7 @@
     var st = S.settings, cats = st.cats.length ? st.cats.length + " مجالات" : "كل المجالات";
     var teams = [0, 1].map(function (t) { var T = S.teams[t]; return '<label class="tcard" style="--c:' + T.color + '"><span class="ti">' + T.icon + '</span><input class="tname" data-tname="' + t + '" maxlength="16" value="' + esc(T.name) + '" aria-label="اسم الفريق ' + (t + 1) + '"></label>'; }).join("");
     return '<section class="screen sw-setup"><div class="head"><h2>إعداد المباراة</h2><button class="btn" data-a="ui-home">→ رجوع</button></div>' +
-      '<div class="sw-sbody"><div class="panel sw-steams"><span class="sec-t">الفريقان</span>' + teams + "</div>" + settingsFields(true) + "</div>" +
+      '<div class="sw-sbody">' + settingsFields(true, teams) + "</div>" +
       '<div class="setup-foot"><button class="btn go huge" data-a="go">' + (st.play === "phones" ? "التالي: ربط الجوالات ▶" : "ابدأ المباراة ▶") + '</button><span class="summary">' + esc(S.teams[0].name) + " ضد " + esc(S.teams[1].name) + " · " + MODES[st.mode].name + " · " + (st.rounds === 1 ? "جولة واحدة" : "أفضل من " + st.rounds) + " × " + st.n + " ألغاز · " + (st.level ? lvlName(st.level) : "صعوبة تدريجية") + " · " + cats + " · " + st.sec + " ث</span></div></section>";
   }
   function vRoundEnd() {
@@ -546,23 +546,33 @@
   var ui = S.phase === "final" ? null : "home", modal = null, ed = null, bankF = { cat: "", lvl: 0, q: "" };
   function chip(a, v, on, label) { return '<button class="chip" data-a="' + a + '" data-v="' + v + '" aria-pressed="' + on + '">' + label + "</button>"; }
   function catN(id) { return bank().filter(function (p) { return !p.dbl && p.c === id; }).length; }
-  function settingsFields(compact) {
+  // الإعدادات بتبويبات فوق (نسخة 0.89 — MAJLIS_TABS): نفس التقسيم بشاشة الإعداد ونافذة «إعدادات سريعة»
+  // teamsHtml = الفريقان (شاشة الإعداد بس). بدونها: «الجوالات» تبويب لحاله (طريقة اللعب + رابط الدخول)
+  function settingsFields(compact, teamsHtml) {
     var st = S.settings, need = (st.rounds || 1) * st.n, have = st.mode === "double" ? Math.floor(bank().filter(function (p) { return !p.dbl && (!st.cats.length || st.cats.indexOf(p.c) >= 0); }).length / 2) : pool().length;
-    return '<div class="sgrid">' +
-        '<div class="field wide"><span class="label">المجالات <small>(بدون اختيار = عشوائي من الكل)</small></span><div class="chips">' + CATS.filter(function (c) { return catN(c.id) > 0 || st.cats.indexOf(c.id) >= 0; }).map(function (c) { return chip("cat", c.id, st.cats.indexOf(c.id) >= 0, c.icon + " " + c.name + " (" + catN(c.id) + ")"); }).join("") + '<button class="chip ghost" data-a="cats-none">كل المجالات 🎲</button></div></div>' +
-        '<div class="field fmode"><span class="label">طريقة اللعب</span><div class="chips">' + chip("playmode", "device", st.play !== "phones", "🖥️ جهاز واحد (أزرار الشاشة)") + chip("playmode", "phones", st.play === "phones", "📱 بجوالات اللاعبين") + "</div></div>" +
-        '<div class="field"><span class="label">عدد الجولات</span><div class="chips">' + [1, 3, 5].map(function (n) { return chip("rounds", n, st.rounds === n, n === 1 ? "جولة واحدة" : n === 3 ? "أفضل من 3" : "أفضل من 5"); }).join("") + "</div></div>" +
-        '<div class="field"><span class="label">ألغاز كل جولة</span><div class="chips">' + [5, 10, 15, 20].map(function (n) { return chip("n", n, st.n === n, n); }).join("") + "</div></div>" +
-        '<div class="field"><span class="label">مستوى الصعوبة</span><div class="chips">' + chip("level", 0, !st.level, "مختلط (يصعب تدريجياً)") + LEVELS.map(function (l) { return chip("level", l.id, st.level === l.id, l.name); }).join("") + "</div></div>" +
-        '<div class="field"><span class="label">وقت التفكير قبل الحجز <small>(الإجابة بعد الحجز ' + (ANS_MS / 1000) + ' ثواني)</small></span><div class="chips">' + [15, 30, 45, 60].map(function (n) { return chip("sec", n, st.sec === n, n + " ث"); }).join("") + "</div></div>" +
-        '<div class="field"><span class="label">عدد التلميحات لكل لغز</span>' + (st.mode === "speed" || st.mode === "nohints" ? '<p class="fnote">لا تلميحات في نمط «' + MODES[st.mode].name + '»</p>' : '<div class="chips">' + [0, 1, 2, 3, 4, 5].map(function (n) { return chip("hints", n, st.hints === n, n); }).join("") + "</div>") + "</div>" +
-        '<div class="field wide fmode"><span class="label">نمط اللعب</span><div class="chips">' + Object.keys(MODES).map(function (k) { return chip("mode", k, st.mode === k, MODES[k].icon + " " + MODES[k].name); }).join("") + "</div></div>" +
-        '<div class="field"><span class="label">إجابة صحيحة من أول محاولة</span><div class="chips">' + [50, 100, 150, 200].map(function (n) { return chip("p-first", n, st.pts.first === n, n); }).join("") + "</div></div>" +
-        '<div class="field"><span class="label">بونص لو الفريق الأول أخطأ أو ما جاوب</span><div class="chips">' + [0, 25, 50, 100].map(function (n) { return chip("p-bonus", n, bonusPts() === n, "+" + n); }).join("") + "</div></div>" +
-        '<div class="field"><span class="label">خصم كل تلميح</span><div class="chips">' + [5, 10, 15, 25].map(function (n) { return chip("p-hint", n, st.pts.hint === n, n); }).join("") + "</div></div>" +
-        '<div class="field"><span class="label">خيارات</span><div class="chips">' + chip("sound", st.sound ? 0 : 1, st.sound, "🔊 الأصوات والمؤثرات") + chip("final", st.finalRound ? 0 : 1, st.finalRound, "🔥 الجولة النهائية ×٢") + "</div></div>" +
-        (need > have ? '<div class="field wide"><p class="fnote warn">⚠️ تحتاجون ' + need + " لغز والمتاح " + have + " — بعض الألغاز بتتكرر. قلّلوا الألغاز أو الجولات، أو أضيفوا ألغاز من «إدارة الألغاز».</p></div>" : "") +
-        (compact ? "" : '<div class="field wide"><span class="label">رابط الدخول للجوالات <small>(اتركه فارغاً للتلقائي)</small></span><input id="join-base" value="' + esc(st.joinBase) + '" placeholder="' + esc(location.origin + location.pathname) + '"></div>') + '</div>';
+    var TB = MAJLIS_TABS, f = function (label, body, cls) { return '<div class="field' + (cls ? " " + cls : "") + '"><span class="label">' + label + "</span>" + body + "</div>"; };
+    var play = f("طريقة اللعب", '<div class="chips">' + chip("playmode", "device", st.play !== "phones", "🖥️ جهاز واحد (أزرار الشاشة)") + chip("playmode", "phones", st.play === "phones", "📱 بجوالات اللاعبين") + "</div>", "wide");
+    var join = compact ? "" : f('رابط الدخول للجوالات <small>(اتركه فارغاً للتلقائي)</small>', '<input id="join-base" value="' + esc(st.joinBase) + '" placeholder="' + esc(location.origin + location.pathname) + '">', "wide");
+    var tabs = (teamsHtml ? [["teams", "<i>👥</i> الفريقان"]] : []).concat([["puzzles", "<i>🧩</i> الألغاز"], ["rounds", "<i>🔁</i> الجولات<span class=\"mj-long\"> والوقت</span>"], ["points", "<i>🏅</i> النقاط"]]).concat(teamsHtml ? [] : [["phones", "<i>📱</i> الجوالات"]]);
+    var pane = function (id, html) { return '<div ' + TB.pane("sw", id, "sgrid") + ">" + html + "</div>"; };
+    return TB.bar("sw", tabs) + '<div class="sw-panes">' +
+      (teamsHtml ? pane("teams", '<div class="field wide sw-steams">' + teamsHtml + "</div>" + play) : "") +
+      pane("puzzles",
+        f('المجالات <small>(بدون اختيار = عشوائي من الكل)</small>', '<div class="chips">' + CATS.filter(function (c) { return catN(c.id) > 0 || st.cats.indexOf(c.id) >= 0; }).map(function (c) { return chip("cat", c.id, st.cats.indexOf(c.id) >= 0, c.icon + " " + c.name + " (" + catN(c.id) + ")"); }).join("") + '<button class="chip ghost" data-a="cats-none">كل المجالات 🎲</button></div>', "wide") +
+        f("مستوى الصعوبة", '<div class="chips">' + chip("level", 0, !st.level, "مختلط (يصعب تدريجياً)") + LEVELS.map(function (l) { return chip("level", l.id, st.level === l.id, l.name); }).join("") + "</div>") +
+        f("نمط اللعب", '<div class="chips">' + Object.keys(MODES).map(function (k) { return chip("mode", k, st.mode === k, MODES[k].icon + " " + MODES[k].name); }).join("") + "</div>", "fmode")) +
+      pane("rounds",
+        f("عدد الجولات", '<div class="chips">' + [1, 3, 5].map(function (n) { return chip("rounds", n, st.rounds === n, n === 1 ? "جولة واحدة" : n === 3 ? "أفضل من 3" : "أفضل من 5"); }).join("") + "</div>") +
+        f("ألغاز كل جولة", '<div class="chips">' + [5, 10, 15, 20].map(function (n) { return chip("n", n, st.n === n, n); }).join("") + "</div>") +
+        f('وقت التفكير قبل الحجز <small>(الإجابة بعد الحجز ' + (ANS_MS / 1000) + ' ثواني)</small>', '<div class="chips">' + [15, 30, 45, 60].map(function (n) { return chip("sec", n, st.sec === n, n + " ث"); }).join("") + "</div>") +
+        f("عدد التلميحات لكل لغز", st.mode === "speed" || st.mode === "nohints" ? '<p class="fnote">لا تلميحات في نمط «' + MODES[st.mode].name + '»</p>' : '<div class="chips">' + [0, 1, 2, 3, 4, 5].map(function (n) { return chip("hints", n, st.hints === n, n); }).join("") + "</div>") +
+        f("خيارات", '<div class="chips">' + chip("sound", st.sound ? 0 : 1, st.sound, "🔊 الأصوات والمؤثرات") + chip("final", st.finalRound ? 0 : 1, st.finalRound, "🔥 الجولة النهائية ×٢") + "</div>")) +
+      pane("points",
+        f("إجابة صحيحة من أول محاولة", '<div class="chips">' + [50, 100, 150, 200].map(function (n) { return chip("p-first", n, st.pts.first === n, n); }).join("") + "</div>") +
+        f("بونص لو الفريق الأول أخطأ أو ما جاوب", '<div class="chips">' + [0, 25, 50, 100].map(function (n) { return chip("p-bonus", n, bonusPts() === n, "+" + n); }).join("") + "</div>") +
+        f("خصم كل تلميح", '<div class="chips">' + [5, 10, 15, 25].map(function (n) { return chip("p-hint", n, st.pts.hint === n, n); }).join("") + "</div>")) +
+      (teamsHtml ? "" : pane("phones", play + join)) + "</div>" +
+      (need > have ? '<p class="fnote warn">⚠️ تحتاجون ' + need + " لغز والمتاح " + have + " — بعض الألغاز بتتكرر. قلّلوا الألغاز أو الجولات، أو أضيفوا ألغاز من «إدارة الألغاز».</p>" : "");
   }
   function vModal() {
     if (!modal) return "";
@@ -583,7 +593,7 @@
       inner = '<h2>📱 لوحة المقدّم</h2><p>افتحوا هذا الرابط من جوال المقدّم: يشوف الإجابة وشرحها والتلميحات الخمسة ويتحكم باللعبة. <b>لا تعرضونه على التلفزيون.</b></p><div class="qr" style="margin:auto">' + qrSvg(hu) + '</div><p class="url" dir="ltr" style="text-align:center">' + esc(hu) + '</p><div class="row"><button class="btn go" data-a="close">تم</button></div>';
     } else if (modal === "bank") inner = vBank();
     else if (modal === "bankedit") inner = vBankEdit();
-    return '<div class="modal-back" data-a="close-back"><div class="modal' + (modal === "bank" || modal === "bankedit" ? " wide" : "") + '" role="dialog" aria-modal="true">' + inner + "</div></div>";
+    return '<div class="modal-back" data-a="close-back"><div class="modal' + (modal === "bank" || modal === "bankedit" ? " wide" : modal === "settings" ? " tabbed" : "") + '" role="dialog" aria-modal="true">' + inner + "</div></div>";
   }
   function vBank() {
     var b = loadBank(), hid = {}; b.hide.forEach(function (id) { hid[id] = 1; });

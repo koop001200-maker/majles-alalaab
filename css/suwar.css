@@ -332,3 +332,18 @@ body.sw-host .btn { width: auto; } body.sw-host .sw-hctl .btn { width: 100%; }
   .sw-steams { flex-direction: column; align-items: stretch; }
   .sw-steams .tcard { width: 100%; }
 }
+
+/* الإعدادات بتبويبات فوق (نسخة 0.89 — MAJLIS_TABS): لوحة وحدة ظاهرة تاخذ المساحة كلها وتركب بدون نزول، وخط أكبر (كانت ٤ أعمدة مزحومة) */
+.sw-sbody { display: flex; flex-direction: column; align-items: stretch; gap: clamp(6px, 1.2vh, 14px); overflow: hidden; padding-bottom: 0; align-self: stretch; width: 100%; }
+.sw-panes { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+.sw-panes > .sgrid.mj-pane { align-content: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19em), 1fr)) !important; gap: clamp(8px, 1.6vh, 18px) clamp(12px, 1.6vw, 26px) !important; }
+.sw-panes > .sgrid > .field.wide, .sw-panes > .sgrid > .field.fmode { grid-column: 1 / -1; }
+.sw-sbody .sw-panes .chip { font-size: clamp(13px, min(1.15vw, 2.3vh), 22px); padding: .15em .8em; }
+.sw-sbody .sw-panes .label { font-size: clamp(13px, min(1.1vw, 2.1vh), 20px); }
+.sw-sbody .mj-tabs > .chip, .modal .mj-tabs > .chip { font-size: clamp(14px, min(1.2vw, 2.4vh), 22px); min-height: 44px; padding-block: .3em; }
+.sw-panes .sw-steams { display: flex; align-items: center; gap: 12px; border: 0; box-shadow: none; padding: 0; background: none; }
+.sw-panes .sw-steams .tcard { flex: 1; min-width: 0; }
+.sw-panes .sw-steams .tcard input { min-height: 2.2em; font-size: 1.15em; }
+.sw-sbody > .fnote.warn { flex: none; }
+@media (min-width: 601px) { .sw-setup > .setup-foot { flex-wrap: nowrap; } .sw-setup > .setup-foot .summary { flex: 0 1 auto; min-width: 0; } }
+@media (max-width: 700px) { .sw-panes .sw-steams { flex-direction: column; align-items: stretch; } }

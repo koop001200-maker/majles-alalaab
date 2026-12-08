@@ -210,7 +210,7 @@ button{cursor:pointer}
 textarea{width:100%;min-height:90px;resize:vertical}
 .list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .list li{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center;background:var(--ink-3);border-radius:12px;padding:6px 6px 6px 10px}
-@media (min-width:901px){[data-col=people] .list{grid-template-columns:repeat(2,minmax(0,1fr))}} /* لابتوب/تلفزيون: المتسابقين بعمودين عشان الصفحة تتسع بدون نزول */
+@media (min-width:901px){[data-col=people] .list{grid-template-columns:repeat(auto-fill,minmax(min(100%,22em),1fr))}} /* لابتوب/تلفزيون: المتسابقين بعمودين عشان الصفحة تتسع بدون نزول */
 .list li .nm{font-weight:700;overflow-wrap:anywhere;padding-inline-start:4px}
 .list li .sc{font-family:var(--display);color:var(--saffron);font-size:1.3rem;min-width:2ch;text-align:center;padding-top:.1em}
 .icon-btn{border:0;background:transparent;border-radius:10px;width:38px;height:38px;display:grid;place-items:center;color:var(--muted)}
@@ -267,15 +267,20 @@ textarea{width:100%;min-height:90px;resize:vertical}
 .chip{min-height:30px}.icon-btn{min-width:32px;min-height:32px}.field select,.field input:not([type=checkbox]):not([type=radio]){min-height:36px}
 @media (max-width:900px){.c-grid .col{-webkit-overflow-scrolling:touch}}
 .words{max-height:none}
-.c-tabs{display:none;gap:6px}
+.c-tabs{display:flex;gap:6px;flex:none} /* تبويبات فوق بكل المقاسات (نسخة 0.89) */
+.c-tabs button i{font-style:normal}
+@media (max-width:520px){.c-tabs button i{display:none}}
 .c-tabs button{flex:1;border:1px solid var(--line);background:var(--ink-2);border-radius:12px;min-height:42px;font-weight:700}
 .c-tabs button[aria-selected="true"]{background:var(--saffron);color:var(--ink);border-color:var(--saffron)}
-@media (max-width:1099px){
-  .c-tabs{display:flex}
-  .c-grid{grid-template-columns:minmax(0,1fr)}
-  .c-grid .col{display:none}
-  .c-grid .col.on{display:grid}
-}
+/* لوحة وحدة ظاهرة تاخذ المساحة كلها (نسخة 0.89): المتسابقين والإعدادات صاروا تبويبين */
+.c-grid{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)}
+.c-grid .col{display:none}
+.c-grid .col.on{display:grid}
+[data-col=words].on{grid-template-rows:auto minmax(0,1fr)}
+[data-col=words] .card{display:flex;flex-direction:column;min-height:0;gap:12px}
+[data-col=words] #c-words{flex:1;min-height:0;max-height:none}
+[data-col=words] .card>*{flex:none}
+[data-col=words] .card>#c-words{flex:1 1 auto}
 @media (max-width:900px){
   .display{height:100vh;height:100dvh;overflow:hidden}
   .d-body{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
@@ -321,6 +326,10 @@ textarea{width:100%;min-height:90px;resize:vertical}
 .howto-v .howto h3{margin:.6em 0 .2em}
 @media (max-width:600px){.c-top .sub,[data-col="words"] .note,[data-col="words"] details{display:none}.c-top{gap:6px}[data-col="words"] .row{flex-wrap:nowrap}[data-col="words"] .row .btn{flex:1;padding-inline:.5em}#c-words{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start}#c-words .word{flex:0 0 auto}#c-words .word select,#in-level,#c-open-display,#c-status{display:none}#f-word{display:flex;gap:8px}#f-word input{flex:1;min-width:0}}
 @media (max-width:600px){.home .btn.big,.home .btn.huge{width:100%}.home .row{width:100%}}
+/* شاشة قصيرة (تلفزيون 960×540 ولابتوب): رأس اللوحة سطر واحد عشان التبويب ياخذ المساحة (نسخة 0.89) */
+@media (max-height:700px) and (min-width:601px){.c-top{flex-wrap:nowrap;gap:8px}.c-top .sub{display:none}.c-top .brand{flex:1 1 auto;min-width:0}.c-top .brand h1{font-size:clamp(1.1rem,2.4vw,1.6rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.c-top>.btn,.c-top>a,.c-top>.status{flex:none;white-space:nowrap;font-size:.85em;padding-inline:.8em}.control{gap:8px;padding-block:8px}}
+@media (max-height:700px) and (min-width:601px) and (max-width:1100px){#c-open-display svg{display:none}}
+@media (max-width:600px){.c-top .brand{flex:1 1 calc(100% - 140px);min-width:0}.c-top .brand h1{font-size:clamp(1rem,5vw,1.3rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.c-top>.btn{flex:1 1 26%;min-width:0;font-size:.8em;padding:.35em .4em;min-height:40px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:none}.control{gap:8px;padding-block:8px}}
 /* كلمة الحسم: غير المتعادلين باهتين وما ينضغطون */
 .board li.out{opacity:.4}
 /* «الجولة التالية بعد» خلفيتها بيضاء: نثبت لون النص (بالداكن كان رمادي فاتح على أبيض) */
@@ -430,9 +439,10 @@ textarea{width:100%;min-height:90px;resize:vertical}
     </header>
 
     <div class="c-tabs" role="tablist" aria-label="أقسام لوحة المنظّم">
-      <button type="button" role="tab" data-ctab="round" aria-selected="true">الجولة</button>
-      <button type="button" role="tab" data-ctab="people" aria-selected="false">المتسابقون والإعدادات</button>
-      <button type="button" role="tab" data-ctab="words" aria-selected="false">الكلمات</button>
+      <button type="button" role="tab" data-ctab="round" aria-selected="true"><i>🎯</i> الجولة</button>
+      <button type="button" role="tab" data-ctab="people" aria-selected="false"><i>🙋</i> المتسابقون</button>
+      <button type="button" role="tab" data-ctab="settings" aria-selected="false"><i>⚙️</i> الإعدادات</button>
+      <button type="button" role="tab" data-ctab="words" aria-selected="false"><i>🔤</i> الكلمات</button>
     </div>
     <div class="c-grid">
       <div class="col on" data-col="round" data-free-scroll>
@@ -475,6 +485,8 @@ textarea{width:100%;min-height:90px;resize:vertical}
           <ul class="list" id="c-players"></ul>
         </section>
 
+      </div>
+      <div class="col" data-col="settings">
         <section class="card" aria-labelledby="h-set">
           <h2 id="h-set">الإعدادات</h2>
           <div class="settings">
@@ -1163,11 +1175,15 @@ textarea{width:100%;min-height:90px;resize:vertical}
   $('#a-defaults').onclick = () => addWords(DEFAULT_WORDS, 'auto');
   $('#a-clearwords').onclick = () => ask('حذف كل الكلمات؟', () => commit((s) => { s.words = []; }));
 
-  document.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-ctab]'); if (!t) return;
+  let ptrAt = 0;
+  document.addEventListener('pointerdown', () => { ptrAt = Date.now(); }, true);
+  const openTab = (t) => {
     document.querySelectorAll('[data-ctab]').forEach((b) => b.setAttribute('aria-selected', String(b === t)));
     document.querySelectorAll('[data-col]').forEach((c) => c.classList.toggle('on', c.dataset.col === t.dataset.ctab));
-  });
+  };
+  document.addEventListener('click', (e) => { ptrAt = 0; const t = e.target.closest('[data-ctab]'); if (t) openTab(t); });
+  // بالريموت: السهم على التبويب يفتحه على طول (نسخة 0.89). بالماوس/اللمس: مع الضغطة بس
+  document.addEventListener('focusin', (e) => { const t = e.target.closest && e.target.closest('[data-ctab]'); if (t && Date.now() - ptrAt > 1000) openTab(t); });
 
   setView();
 })();
@@ -1175,7 +1191,8 @@ textarea{width:100%;min-height:90px;resize:vertical}
 <script>
 /* صفحة المنظّم: على اللابتوب والتلفزيون الأعمدة تتصغّر لين تنعرض كاملة بدون نزول؛ على الجوال تبقى تنسحب عادي */
 (function () {
-  function set() { var free = innerWidth <= 900 || innerHeight < 560; document.querySelectorAll('.col[data-col]').forEach(function (c) { c.toggleAttribute('data-free-scroll', free); }); if (window.MAJLIS && MAJLIS.refit) MAJLIS.refit(); }
+  // (نسخة 0.89) تبويبات: كل تبويب يتصغّر شوي لو احتاج بدل النزول — حتى بالجوال
+  function set() { document.querySelectorAll('.col[data-col]').forEach(function (c) { c.removeAttribute('data-free-scroll'); }); if (window.MAJLIS && MAJLIS.refit) MAJLIS.refit(); }
   set(); addEventListener('resize', set);
 })();
 </script>
