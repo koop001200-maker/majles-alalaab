@@ -497,17 +497,19 @@
     if (tag === "input" || tag === "textarea" || tag === "select" || e.ctrlKey || e.metaKey || e.altKey) return;
     if (view !== "play" || !G || modal) return;
     var S = G.state, k = e.key;
+    // OK على زر (دبل/جوابين/وقف/رجوع…) ينضغط الزر نفسه — كان يكشف الإجابة أو يفتح آخر خانة بداله (نسخة 0.93)
+    var onBtn = e.target.closest && e.target.closest("button, a[href], summary, [role=button]");
     if (S.phase === "board") {
       var ci = Math.floor(Math.max(fi, 0) / 6), r = Math.max(fi, 0) % 6, ni = fi;
       // الاتجاه عكسي في RTL: السهم الأيمن = الفئة السابقة
       if (k === "ArrowRight") ci = (ci + 5) % 6; else if (k === "ArrowLeft") ci = (ci + 1) % 6; else if (k === "ArrowUp") r = (r + 5) % 6; else if (k === "ArrowDown") r = (r + 1) % 6;
-      else if (k === "Enter" || k === " ") { var fe = document.activeElement, ti = fe && fe.classList && fe.classList.contains("cell") && fe.getAttribute("data-i") != null ? +fe.getAttribute("data-i") : fi; if (ti >= 0 && S.cells[ti] && !S.cells[ti].st) { e.preventDefault(); fi = ti; doPick(ti); } return; }
+      else if (k === "Enter" || k === " ") { if (onBtn && !onBtn.classList.contains("cell")) return; var fe = document.activeElement, ti = fe && fe.classList && fe.classList.contains("cell") && fe.getAttribute("data-i") != null ? +fe.getAttribute("data-i") : fi; if (ti >= 0 && S.cells[ti] && !S.cells[ti].st) { e.preventDefault(); fi = ti; doPick(ti); } return; }
       else return;
       e.preventDefault(); ni = ci * 6 + r; fi = ni; render(); return;
     }
     if (S.phase !== "q") return;
     var rv = S.cur.revealed;
-    if (k === " " || k === "Enter") { if (!rv) { e.preventDefault(); doReveal(); } }
+    if (k === " " || k === "Enter") { if (!rv && !onBtn) { e.preventDefault(); doReveal(); } }
     else if (!rv) {
       var l = k.toLowerCase();
       if (l === "d") doLife("dbl"); else if (l === "t") doLife("two"); else if (l === "p") doPause(); else if (l === "w") doWrong(); else if (l === "escape") doCancel();
