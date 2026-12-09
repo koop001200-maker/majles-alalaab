@@ -347,3 +347,5 @@ body.sw-host .btn { width: auto; } body.sw-host .sw-hctl .btn { width: 100%; }
 .sw-sbody > .fnote.warn { flex: none; }
 @media (min-width: 601px) { .sw-setup > .setup-foot { flex-wrap: nowrap; } .sw-setup > .setup-foot .summary { flex: 0 1 auto; min-width: 0; } }
 @media (max-width: 700px) { .sw-panes .sw-steams { flex-direction: column; align-items: stretch; } }
+/* (0.100) زر «إدارة الألغاز» داخل تبويب الألغاز بالإعدادات */
+.chips .chip.sw-bankbtn { border-style: dashed; margin-inline-start: auto; }

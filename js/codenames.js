@@ -5,7 +5,8 @@
   "use strict";
   var D = window.CN_DATA, ALL = D.ALL, CL = D.CLUSTERS;
   var app = document.getElementById("app");
-  var KEYS = { set: "cn_set_v1", game: "cn_game_v1", hist: "cn_hist_v1", used: "cn_used_v1" };
+  var KEYS = { set: "cn_set_v1", game: "cn_game_v1", used: "cn_used_v1" };
+  try { localStorage.removeItem("cn_hist_v1"); } catch (e) {} /* (0.100) سجل الجولات انشال */
   var TEAM = {
     r: { id: "r", name: "الفريق الأحمر", ic: "🔴", c: "#ef4444" },
     b: { id: "b", name: "الفريق الأزرق", ic: "🔵", c: "#3b82f6" }
@@ -79,7 +80,7 @@
     } catch (e) { return false; }
   }
   if (!validGame(S)) S = null;
-  var ui = "home";   // home | setup | settings | how | hist | game
+  var ui = "home";   // home | setup | settings | how | game
   var ov = null;     // warn | map | link | quit
   var sel = {};      // بطاقات معلَّمة بانتظار التأكيد (أكثر من وحدة)
   var pendingToast = "", tick = null, mapTimer = null, mapLeft = 0, toast = "", aiBusy = false;
@@ -266,9 +267,6 @@
   function finish(win) {
     clearLater(); S.winner = win; S.phase = "over"; S.deadline = 0; S.tEnd = Date.now(); save();
     try {
-      var hist = ld(KEYS.hist, []); if (!Array.isArray(hist)) hist = [];
-      hist.push({ id: S.id, date: new Date().toISOString(), win: win, reason: S.reason, names: S.cfg.names, found: { r: S.stats.r.found, b: S.stats.b.found }, turns: S.log.length, mode: S.cfg.mode, level: S.cfg.level, dur: Math.round((S.tEnd - S.t0) / 1000) });
-      sv(KEYS.hist, hist.slice(-60));
       if (window.MAJLIS_HONOR) window.MAJLIS_HONOR.record({ game: "cn", uid: "cn" + S.id, winner: tname2(win), allowZero: true, standings: [{ name: tname2("r"), score: S.stats.r.found }, { name: tname2("b"), score: S.stats.b.found }] });
     } catch (e) {}
     SFX.win(); render(); confetti(win);
@@ -348,7 +346,7 @@
     return '<section class="screen home mj-home" data-mjhome="cn"><div class="emoji-row mj-emb" aria-hidden="true"><span>🕵️</span><span>🔑</span><span>🎯</span></div>' +
       '<h1 class="logo mj-title">كود نيمز<small>رمّزوا التلميح… خمّنوا الكلمات… وانتبهوا من القاتل 💀</small></h1>' +
       MAJLIS_HOME.acts({ key: "cn", wrap: "stack", resume: resume ? { a: 'data-a="resume"', t: "كمّل الجولة" } : null,
-        start: { a: 'data-a="start"' }, more: [{ a: 'data-a="settings"', t: "⚙️ الإعدادات" }, { a: 'data-a="hist"', t: "📜 سجل الجولات" }] }) + "</section>";
+        start: { a: 'data-a="start"' }, more: [{ a: 'data-a="settings"', t: "⚙️ الإعدادات" }] }) + "</section>";
   }
 
   function vSetup() {
@@ -418,17 +416,6 @@
     }
   });
 
-  function vHist() {
-    var h = ld(KEYS.hist, []); if (!Array.isArray(h)) h = [];
-    h = h.filter(function (g) { return g && typeof g === "object" && (g.win === "r" || g.win === "b") && g.found && typeof g.date === "string"; });
-    var rows = h.slice().reverse().slice(0, 20).map(function (g) {
-      var d = new Date(g.date), nm = g.names || {};
-      return '<div class="cn-hrow ' + g.win + '"><span>' + TEAM[g.win].ic + " <b>" + esc(nm[g.win] || TEAM[g.win].name) + "</b> فاز " + (g.reason === "assassin" ? "(الخصم لمس القاتل 💀)" : "(كشف كل كلماته)") + '<small> ' + esc(nm.r || "") + " " + (+g.found.r || 0) + " – " + (+g.found.b || 0) + " " + esc(nm.b || "") + " · " + (+g.turns || 0) + " تلميح · " + Math.floor((+g.dur || 0) / 60) + " د</small></span><small>" + d.getDate() + "/" + (d.getMonth() + 1) + "</small></div>";
-    }).join("");
-    return '<section class="screen"><div class="head"><h2>سجل الجولات</h2><button class="btn" data-a="home">→ رجوع</button></div><div class="panel">' + (rows || '<p class="note">ما لعبتوا جولات للحين. أول جولة تخلص تنحفظ هنا.</p>') + '</div>' +
-      (h.length ? '<div class="row"><button class="btn sm" data-a="hist-clear">' + (histArm ? "اضغط مرة ثانية للمسح" : "مسح السجل") + "</button></div>" : "") + "</section>";
-  }
-  var histArm = false;
 
   function cardHTML(i, over) {
     var w = bw(i), rev = S.rev[i], k = S.key.charAt(i), cls = "cn-card";
@@ -526,7 +513,7 @@
 
   /* ---------- الرسم والأحداث ---------- */
   function render() {
-    var html = ui === "home" ? vHome() : ui === "setup" ? vSetup() : ui === "settings" ? vSettings() : ui === "hist" ? vHist() : ui === "game" && S ? vGame() : vHome();
+    var html = ui === "home" ? vHome() : ui === "setup" ? vSetup() : ui === "settings" ? vSettings() : ui === "game" && S ? vGame() : vHome();
     var focusSel = null, a = document.activeElement;
     if (a && a.getAttribute) { var da = a.getAttribute("data-a"), dv = a.getAttribute("data-v"); if (da) focusSel = '[data-a="' + da + '"]' + (dv != null ? '[data-v="' + dv + '"]' : ""); else if (a.id) focusSel = "#" + a.id; }
     app.innerHTML = html;
@@ -566,8 +553,6 @@
       case "start": ui = "setup"; render(); break;
       case "settings": ui = "settings"; render(); break;
       case "how": MAJLIS_HOWTO.open("cn"); break;
-      case "hist": histArm = false; ui = "hist"; render(); break;
-      case "hist-clear": if (histArm) { sv(KEYS.hist, []); histArm = false; } else { histArm = true; setTimeout(function () { histArm = false; if (ui === "hist") render(); }, 4000); } render(); break;
       case "resume": if (S && S.phase !== "over") { ui = "game"; ov = null; if (S.deadline) { var full = (S.phase === "clue" ? S.cfg.tClue : S.cfg.tGuess) * 1000, keep = S.pauseLeft != null ? +S.pauseLeft : S.deadline - Date.now(); S.deadline = Date.now() + Math.min(full, Math.max(10000, keep || 0)); } delete S.pauseLeft; save(); render(); resumeFlow(); } break; // الوقت يكمل من حيث وقف (ما يرجع كامل بالخروج والرجوع)
       case "n": st.n = +v; if (st.n <= 3) st.sm.r = "auto"; saveSet(); render(); break;
       case "pl-team": st.asg = fillAsg(); st.asg[+v] = st.asg[+v] === "r" ? "b" : "r"; saveSet(); render(); break;

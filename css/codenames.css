@@ -12,9 +12,6 @@ body.g-cn { --r: #ef4444; --b: #3b82f6; --sand: #e9d8a6; }
 .f-err { color: #b91c1c; font-weight: 800; text-align: center; min-height: 1.2em; }
 .cn-how { overflow: auto; font-weight: 700; line-height: 1.8; }
 .cn-how ol { margin: 0; padding-inline-start: 1.3em; display: grid; gap: .5em; }
-.cn-hrow { display: flex; justify-content: space-between; gap: 8px; border: 2px solid var(--ink); border-radius: 14px; padding: .3em .8em; margin-bottom: 6px; font-weight: 800; background: #fff; }
-.cn-hrow small { display: block; color: var(--muted); font-weight: 700; }
-.cn-hrow.r { border-inline-start: 10px solid var(--r); } .cn-hrow.b { border-inline-start: 10px solid var(--b); }
 
 /* ---------- شاشة اللعب ---------- */
 .cn-game { gap: clamp(6px, 1.2vh, 14px); }
@@ -147,7 +144,7 @@ body.g-cn { --r: #ef4444; --b: #3b82f6; --sand: #e9d8a6; }
 
 .cn-brief .btn { white-space: normal; min-width: 0; max-width: 100%; }
 /* الوضع الداكن */
-html[data-mode="dark"] :is(.cn-card:not(.rev), .cn-team, .cn-mid, .cn-clueform, .cn-brief, .cn-box, .cn-over, .cn-hrow, .cn-toast, .cn-tm, .cn-dot, .cn-pl input, .cn-tm input, .cn-clueform input) { background-color: var(--dk-card, #382e24) !important; color: #e2d4b8 !important; border-color: var(--dk-line, #8f7a5c) !important; }
+html[data-mode="dark"] :is(.cn-card:not(.rev), .cn-team, .cn-mid, .cn-clueform, .cn-brief, .cn-box, .cn-over, .cn-toast, .cn-tm, .cn-dot, .cn-pl input, .cn-tm input, .cn-clueform input) { background-color: var(--dk-card, #382e24) !important; color: #e2d4b8 !important; border-color: var(--dk-line, #8f7a5c) !important; }
 html[data-mode="dark"] :is(.cn-card:not(.rev) span, .cn-tn, .cn-turn, .cn-sub, .cn-brief p, .cn-box p, .cn-over p, .cn-over h2) { color: #e2d4b8 !important; }
 html[data-mode="dark"] .cn-over.r h2, html[data-mode="dark"] .cn-turn.r { color: #f08a7e !important; }
 html[data-mode="dark"] .cn-over.b h2, html[data-mode="dark"] .cn-turn.b { color: #8fb4f5 !important; }

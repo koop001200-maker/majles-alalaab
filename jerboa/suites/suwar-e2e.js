@@ -99,7 +99,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // ---- bank manager
   await tv.evaluate(() => { const S = window.SW_HOST.state(); S.phase = 'lobby'; window.SW_HOST.render(); }); await sleep(200);
   const n0 = await tv.evaluate(() => window.SW_HOST.bank().length);
-  await tv.click('[data-a=bank]'); await sleep(300); ok(await tv.locator('.bi').count() > 10, 'bank list shows puzzles');
+  ok(await tv.locator('.row [data-a=bank]').count() === 0, 'bank button no longer in the lobby row (0.100)');
+  await tv.click('[data-a=settings]'); await sleep(250); await tv.click('[data-mjtab="sw:puzzles"]'); await sleep(200);
+  await tv.click('[data-a=bank]'); await sleep(300); ok(await tv.locator('.bi').count() > 10, 'bank list shows puzzles (opened from settings → puzzles)');
   await tv.click('[data-a=bank-new]'); await sleep(200);
   await tv.fill('#ed-a', 'قمامة'); await tv.selectOption('#ed-c', 'obj'); await tv.fill('[data-ep-e="0"]', '🌙'); await tv.fill('[data-ep-d="0"]', 'قمر'); await tv.fill('[data-ep-p="0"]', 'قم'); await tv.fill('[data-ep-e="1"]', '🕊️'); await tv.fill('[data-ep-d="1"]', 'حمامة'); await tv.fill('[data-ep-p="1"]', 'ان'); await tv.fill('#ed-alt', 'القطار');
   await tv.click('[data-a=ed-save]'); await sleep(300); ok((await tv.textContent('#ed-err')).includes('نهاية') || (await tv.textContent('#ed-err')).includes('الأجزاء'), 'wrong fragment rejected: ' + await tv.textContent('#ed-err'));
@@ -110,7 +112,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await tv.fill('#bf-q', 'قمامة'); await sleep(300); ok(await tv.locator('.bi').count() === 1, 'bank search works');
   await tv.click('[data-a=bank-del]'); await sleep(200); ok(await tv.evaluate(n => window.SW_HOST.bank().length === n, n0), 'custom puzzle deleted');
   await tv.fill('#bf-q', 'مطار'); await sleep(300); await tv.click('[data-a=bank-del]'); await sleep(200); ok(await tv.evaluate(n => window.SW_HOST.bank().length === n - 1, n0), 'built-in puzzle can be hidden'); await tv.click('[data-a=bank-del]'); await sleep(200); ok(await tv.evaluate(n => window.SW_HOST.bank().length === n, n0), '…and shown again');
-  await tv.click('[data-a=close]'); await sleep(200);
+  await tv.click('.modal [data-a=close]'); await sleep(250); ok(await tv.evaluate(() => !!document.querySelector('[data-mjtab="sw:puzzles"]') && !document.querySelector('.bi')), 'closing the bank returns to settings');
+  await tv.click('.modal [data-a=close]'); await sleep(200);
   // ---- settings modal
   await tv.click('[data-a=settings]'); await sleep(200); await tv.click('[data-mjtab="sw:rounds"]'); await tv.click('[data-a=n][data-v="20"]'); await tv.click('[data-a=sec][data-v="60"]'); await tv.click('[data-a=hints][data-v="5"]'); await tv.click('[data-mjtab="sw:puzzles"]'); await tv.click('[data-a=level][data-v="4"]'); await tv.click('[data-a=cat][data-v="food"]');
   s = await S(); ok(s.settings.n === 20 && s.settings.sec === 60 && s.settings.hints === 5 && s.settings.level === 4 && s.settings.cats.join() === 'food', 'settings chips change the settings');

@@ -448,7 +448,7 @@
       '<div class="side"><div class="lhead"><button class="btn" data-a="ui-setup">→ رجوع للإعدادات</button></div>' +
       '<div class="sw-teams2">' + pl + "</div>" +
       '<div class="lfoot"><span class="summary">' + MODES[st.mode].name + " · " + st.n + " ألغاز · " + (st.level ? lvlName(st.level) : "صعوبة تدريجية") + " · " + cats + " · " + st.sec + " ث · تلميحات " + (st.mode === "speed" || st.mode === "nohints" ? "٠" : st.hints) + "</span>" +
-      '<div class="row"><button class="btn" data-a="settings">⚙️ إعدادات سريعة</button><button class="btn" data-a="bank">🗂 إدارة الألغاز</button><button class="btn" data-a="hostlink">📱 لوحة المقدّم</button>' + MAJLIS_HOWTO.button("sw", "sm") + '<button class="btn go big" data-a="start"' + (n < 2 ? " disabled" : "") + '>ابدأ اللعب ▶</button><button class="btn sm ghost" data-a="start-manual">▶ بدون جوالات (حجز يدوي)</button></div></div></div></section>';
+      '<div class="row"><button class="btn" data-a="settings">⚙️ إعدادات سريعة</button><button class="btn" data-a="hostlink">📱 لوحة المقدّم</button>' + MAJLIS_HOWTO.button("sw", "sm") + '<button class="btn go big" data-a="start"' + (n < 2 ? " disabled" : "") + '>ابدأ اللعب ▶</button><button class="btn sm ghost" data-a="start-manual">▶ بدون جوالات (حجز يدوي)</button></div></div></div></section>';
   }
   function vPlay() {
     var pz = curPz(); if (!pz) return '<section class="stage"><p class="kicker">…</p></section>';
@@ -483,7 +483,7 @@
       '<h1 class="logo mj-title">تحدي الصور<small>اربطوا الصور وركّبوا الكلمة</small></h1>' +
       '<p class="sub mj-sub">فريقان وصور! كل صورة تدل على كلمة، خذوا بداية الأولى ونهاية الأخيرة وركّبوا الإجابة، واحجزوا الإجابة قبل المنافس.</p>' +
       MAJLIS_HOME.acts({ key: "sw", wrap: "stack", resume: inGame ? { a: 'data-a="resume"', t: "كمّل المباراة (" + (S.phase === "roundend" ? "بين الجولتين" : "اللغز " + (S.idx + 1) + " من " + S.queue.length) + ")" } : null,
-        start: { a: 'data-a="go"' }, more: [{ a: 'data-a="ui-setup"', t: "⚙️ الإعدادات" }, { a: 'data-a="bank"', t: "🗂 إدارة الألغاز" }] }) + "</section>";
+        start: { a: 'data-a="go"' }, more: [{ a: 'data-a="ui-setup"', t: "⚙️ الإعدادات" }] }) /* (0.100) «إدارة الألغاز» صارت داخل الإعدادات (تبويب الألغاز) */ + "</section>";
   }
   /* «طريقة اللعب» المصوّرة (نسخة 0.92 — MAJLIS_HOWTO في majlis.js) */
   MAJLIS_HOWTO.add("sw", {
@@ -570,7 +570,7 @@
   }
 
   /* ---------------- modals ---------------- */
-  var ui = S.phase === "final" ? null : "home", modal = null, ed = null, bankF = { cat: "", lvl: 0, q: "" };
+  var ui = S.phase === "final" ? null : "home", modal = null, ed = null, bankF = { cat: "", lvl: 0, q: "" }, bankFrom = null;
   function chip(a, v, on, label) { return '<button class="chip" data-a="' + a + '" data-v="' + v + '" aria-pressed="' + on + '">' + label + "</button>"; }
   function catN(id) { return bank().filter(function (p) { return !p.dbl && p.c === id; }).length; }
   // الإعدادات بتبويبات فوق (نسخة 0.89 — MAJLIS_TABS): نفس التقسيم بشاشة الإعداد ونافذة «إعدادات سريعة»
@@ -585,7 +585,7 @@
     return TB.bar("sw", tabs) + '<div class="sw-panes">' +
       (teamsHtml ? pane("teams", '<div class="field wide sw-steams">' + teamsHtml + "</div>" + play) : "") +
       pane("puzzles",
-        f('المجالات <small>(بدون اختيار = عشوائي من الكل)</small>', '<div class="chips">' + CATS.filter(function (c) { return catN(c.id) > 0 || st.cats.indexOf(c.id) >= 0; }).map(function (c) { return chip("cat", c.id, st.cats.indexOf(c.id) >= 0, c.icon + " " + c.name + " (" + catN(c.id) + ")"); }).join("") + '<button class="chip ghost" data-a="cats-none">كل المجالات 🎲</button></div>', "wide") +
+        f('المجالات <small>(بدون اختيار = عشوائي من الكل)</small>', '<div class="chips">' + CATS.filter(function (c) { return catN(c.id) > 0 || st.cats.indexOf(c.id) >= 0; }).map(function (c) { return chip("cat", c.id, st.cats.indexOf(c.id) >= 0, c.icon + " " + c.name + " (" + catN(c.id) + ")"); }).join("") + '<button class="chip ghost" data-a="cats-none">كل المجالات 🎲</button><button type="button" class="chip sw-bankbtn" data-a="bank">🗂 إدارة الألغاز (' + bank().length + ")</button></div>", "wide") +
         f("مستوى الصعوبة", '<div class="chips">' + chip("level", 0, !st.level, "مختلط (يصعب تدريجياً)") + LEVELS.map(function (l) { return chip("level", l.id, st.level === l.id, l.name); }).join("") + "</div>") +
         f("نمط اللعب", '<div class="chips">' + Object.keys(MODES).map(function (k) { return chip("mode", k, st.mode === k, MODES[k].icon + " " + MODES[k].name); }).join("") + "</div>", "fmode")) +
       pane("rounds",
@@ -689,7 +689,7 @@
     if (a === "more") { moreOpen = !moreOpen; render(); return; }
     if (moreOpen) moreOpen = false;
     switch (a) {
-      case "close": case "close-back": if (modal === "bankedit") { modal = "bank"; ed = null; } else modal = null; render(); return;
+      case "close": case "close-back": if (modal === "bankedit") { modal = "bank"; ed = null; } else if (modal === "bank") { modal = bankFrom; bankFrom = null; } else modal = null; render(); return;
       case "howto": MAJLIS_HOWTO.open("sw"); return;
       case "settings": case "pts": case "hostlink": modal = a; render(); return;
       case "end": modal = "end"; render(); return;
@@ -715,7 +715,7 @@
       case "resume": resumeGame(); return;
       case "ui-setup": ui = "setup"; render(); return;
       case "ui-lobby": ui = null; render(); return;
-      case "bank": modal = "bank"; render(); return;
+      case "bank": bankFrom = modal === "settings" ? "settings" : null; modal = "bank"; render(); return;
       case "bf-lvl": bankF.lvl = +v; render(); return;
       case "bank-new": ed = { isNew: true, c: "prov", l: 2, a: "", alt: [], pics: [{ e: "", w: "", f: "" }, { e: "", w: "", f: "" }], x: "", r: "", t: "", h: ["", "", "", "", ""] }; modal = "bankedit"; render(); return;
       case "bank-edit": var pz = byId(b.dataset.id); if (pz) { ed = JSON.parse(JSON.stringify(pz)); ed.isNew = false; ed.h = ["", "", "", "", ""]; modal = "bankedit"; render(); } return;
@@ -749,7 +749,7 @@
   document.addEventListener("focusout", function (e) { if (e.target.closest && e.target.closest("[data-peek]")) peekOff(); }, true);
   document.addEventListener("keydown", function (e) {
     if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
-    if (e.key === "Escape" && modal) { modal = modal === "bankedit" ? "bank" : null; ed = null; render(); }
+    if (e.key === "Escape" && modal) { if (modal === "bankedit") modal = "bank"; else if (modal === "bank") { modal = bankFrom; bankFrom = null; } else modal = null; ed = null; render(); }
   });
 
   var toastT;
