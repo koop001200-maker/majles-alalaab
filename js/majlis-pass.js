@@ -394,10 +394,14 @@
       gate = document.createElement("div"); gate.setAttribute("role", "dialog"); gate.setAttribute("aria-label", "للمشتركين فقط");
       gate.style.cssText = "position:fixed;inset:0;z-index:2147482500;background:linear-gradient(135deg,#6366f1,#818cf8);display:grid;place-items:center;padding:16px;font-family:Changa,'Segoe UI',Tahoma,sans-serif;direction:rtl";
       gate.innerHTML = '<div style="background:#fff;color:#111827;border:4px solid #111827;border-radius:24px;box-shadow:8px 8px 0 #111827;padding:clamp(16px,3vh,32px);text-align:center;max-width:min(92vw,520px);display:grid;gap:12px"><div style="font-size:clamp(44px,9vh,80px)">🔒</div><h2 style="margin:0;font-size:clamp(22px,4vh,34px)">' + NAMES[g] + " للمشتركين فقط</h2><p style=\"margin:0;font-weight:700\">اشتركوا وتنفتح اللعبة كاملة مع كل الأسئلة.</p>" +
-        '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button type="button" id="mpg-sub" style="font:800 20px Changa,sans-serif;background:#fbbf24;border:3px solid #111827;border-radius:999px;padding:.35em 1.4em;cursor:pointer;box-shadow:3px 3px 0 #111827">⭐ اشترك</button><button type="button" id="mpg-back" style="font:800 20px Changa,sans-serif;background:#fff;border:3px solid #111827;border-radius:999px;padding:.35em 1.4em;cursor:pointer">→ رجوع</button></div></div>';
+        '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button type="button" id="mpg-sub" style="font:800 20px Changa,sans-serif;background:#fbbf24;border:3px solid #111827;border-radius:999px;padding:.35em 1.4em;cursor:pointer;box-shadow:3px 3px 0 #111827">⭐ اشترك</button><button type="button" id="mpg-how" hidden style="font:800 20px Changa,sans-serif;background:#fff;border:3px solid #111827;border-radius:999px;padding:.35em 1.2em;cursor:pointer">👀 طريقة اللعب</button><button type="button" id="mpg-back" style="font:800 20px Changa,sans-serif;background:#fff;border:3px solid #111827;border-radius:999px;padding:.35em 1.4em;cursor:pointer">→ رجوع</button></div></div>';
       document.body.appendChild(gate);
       gate.querySelector("#mpg-sub").onclick = function () { openPaywall(g, true); };
       gate.querySelector("#mpg-back").onclick = home;
+      // «طريقة اللعب» للضيف قبل ما يشترك (نسخة 0.98): الشرح يطلع فوق القفل، وآخر لقطة «⭐ اشترك» بدل «يلا نلعب»
+      var hw = gate.querySelector("#mpg-how"), canHow = function () { return !!(window.MAJLIS_HOWTO && MAJLIS_HOWTO.has && MAJLIS_HOWTO.has(g)); };
+      hw.hidden = !canHow(); if (hw.hidden) window.addEventListener("load", function () { if (gate) hw.hidden = !canHow(); });
+      hw.onclick = function () { if (canHow()) MAJLIS_HOWTO.open(g, 0, { end: { label: "⭐ اشترك", fn: function () { openPaywall(g, true); } } }); };
       gate.querySelector("#mpg-sub").focus();
     }
     listeners.push(paint);

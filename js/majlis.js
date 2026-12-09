@@ -595,7 +595,7 @@
 (function () {
   "use strict";
   if (window.MAJLIS_HOWTO) return;
-  var REG = {}, key = null, list = [], idx = 0, back = null, prevFocus = null, fitT = 0, wheelAt = 0, openedAt = 0, downOnBack = false;
+  var REG = {}, key = null, list = [], idx = 0, back = null, prevFocus = null, fitT = 0, wheelAt = 0, openedAt = 0, downOnBack = false, endOpt = null;
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
   /* ---- أدوات الرسم: (محتوى، كلاس، ترتيب الظهور) — الترتيب يعطي حركة دخول متتابعة ---- */
@@ -691,9 +691,11 @@
   var shell = false; try { shell = window.name === "majlis-play" && window.parent !== window; } catch (e) {}
   function tellShell(on) { if (shell) try { window.parent.postMessage({ majlis: { howto: on } }, "*"); } catch (e) {} }
   if (shell) window.addEventListener("message", function (e) { if (e.source === window.parent && e.data && e.data.majlisHowto === "close") close(); });
-  function open(k, at0) {
+  // opts.end = {label, fn}: زر آخر لقطة يسوي شي ثاني بدل «يلا نلعب» — مثل «⭐ اشترك» على قفل ألعاب المشتركين (نسخة 0.98)
+  function open(k, at0, opts) {
     var c = REG[k]; if (!c) return false;
     ensure(); key = k; list = slidesOf(c); if (!list.length) return false;
+    endOpt = opts && opts.end && typeof opts.end.fn === "function" ? opts.end : null;
     if (!back.contains(document.activeElement)) prevFocus = document.activeElement; // فتح وهو مفتوح ما يضيّع وين نرجع
     openedAt = Date.now(); downOnBack = false;
     back.style.setProperty("--a", c.color || "#a8281f");
@@ -722,6 +724,7 @@
   function shown(sel) { return sel ? [].slice.call(document.querySelectorAll(sel)).filter(function (b) { return !b.disabled && b.getClientRects().length && !b.closest("[hidden]") && !b.closest(".mjh"); })[0] : null; }
   function play() {
     var c = REG[key], sel = c && c.start;
+    if (endOpt) { var e = endOpt; close(); e.fn(); return; } // الضيف على قفل الاشتراك: ما نضغط «ابدأ» اللي ورا القفل
     close();
     var btn = shown(RESUME) || shown(sel);
     if (btn) btn.click();
@@ -737,7 +740,7 @@
     [].forEach.call(back.querySelectorAll(".mjh-dots button"), function (d, k) { d.classList.toggle("on", k === i); d.setAttribute("aria-current", k === i ? "step" : "false"); });
     var pv = back.querySelector(".mjh-prev"), nx = back.querySelector(".mjh-next"), had = document.activeElement === pv;
     pv.disabled = i === 0;
-    nx.textContent = last ? "فهمت! يلا نلعب 🎮" : "التالي ←";
+    nx.textContent = last ? (endOpt ? endOpt.label : "فهمت! يلا نلعب 🎮") : "التالي ←";
     nx.classList.toggle("go", last); back.querySelector(".mjh-foot").classList.toggle("last", last);
     if (had && pv.disabled) nx.focus();
     fit();
@@ -890,7 +893,7 @@
   ].join("\n");
   (document.head || document.documentElement).appendChild(css);
 
-  window.MAJLIS_HOWTO = { add: add, button: button, open: open, close: close, h: h, isOpen: function () { return !!(back && !back.hidden); }, color: function (k) { return REG[k] && REG[k].color; } };
+  window.MAJLIS_HOWTO = { add: add, button: button, open: open, close: close, h: h, isOpen: function () { return !!(back && !back.hidden); }, has: function (k) { return !!REG[k]; }, color: function (k) { return REG[k] && REG[k].color; } };
 })();
 
 /* ================= «بيت اللعبة»: الصفحة الأولى لكل لعبة بنفس الترتيب والمقاسات، وكل لعبة بلونها (نسخة 0.96) =================
