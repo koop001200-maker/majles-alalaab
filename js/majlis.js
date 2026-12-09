@@ -738,7 +738,7 @@
     var pv = back.querySelector(".mjh-prev"), nx = back.querySelector(".mjh-next"), had = document.activeElement === pv;
     pv.disabled = i === 0;
     nx.textContent = last ? "فهمت! يلا نلعب 🎮" : "التالي ←";
-    nx.classList.toggle("go", last);
+    nx.classList.toggle("go", last); back.querySelector(".mjh-foot").classList.toggle("last", last);
     if (had && pv.disabled) nx.focus();
     fit();
   }
@@ -809,7 +809,9 @@
     ".mjh-txt b{color:var(--a)}html[data-mode='dark'] .mjh-txt b{color:var(--sd-gold,#d6a944)}",
     ".mjh-tip{background:var(--ms);border:2px dashed var(--a);border-radius:12px;padding:.4em .7em;font-size:1em!important}",
     ".mjh-foot{display:flex;align-items:center;gap:.8em;padding:.55em 1em;border-top:3px solid var(--mi);background:var(--ms)}",
-    ".mjh-dots{flex:1;display:flex;justify-content:center;align-items:center;gap:.45em;min-width:0}",
+    ".mjh-dots{flex:1;display:flex;justify-content:center;align-items:center;gap:.45em;min-width:0;overflow:hidden}",
+    // جوال ضيّق، آخر لقطة: «فهمت! يلا نلعب» عريض فالنقاط كانت تركب على «السابق» — نخفيها (العداد فوق يكفي) (نسخة 0.94)
+    "@media (max-width:440px){.mjh-foot.last{justify-content:space-between}.mjh-foot.last .mjh-dots{display:none}}",
     ".mjh-dots button{flex:none!important;width:.75em!important;height:.75em!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:99px!important;box-shadow:none!important;background:var(--a)!important;transition:width .3s,background-color .3s}",
     // النقاط الباهتة بلون شفاف مو opacity — الجربوع كان يحسبها «زر أسود» (نسخة 0.94)
     ".mjh-dots button:not(.on){background:rgba(42,29,20,.28)!important}html[data-mode='dark'] .mjh-dots button:not(.on){background:rgba(226,212,184,.3)!important}",

@@ -165,6 +165,23 @@ const GAMES = [['min-akoon.html', 'mak'], ['khammen.html', 'kh'], ['huruf.html',
     await c.close();
   }
 
+  // ===== 10) ذيل الشرح بالجوال الضيّق: ولا زر يركب على زر (آخر لقطة «فهمت! يلا نلعب» عريض) =====
+  for (const [W, H] of [[390, 844], [360, 640], [320, 568]]) {
+    const [c, p] = await ctx(W, H);
+    const bad = [];
+    for (const [page, key] of GAMES) {
+      await p.goto('file://' + R + '/' + page); await p.waitForTimeout(250);
+      const n = await p.evaluate(k => { MAJLIS_HOWTO.open(k); return document.querySelectorAll('.mjh-dots button').length; }, key);
+      for (let i = 0; i < n; i++) {
+        const o = await p.evaluate(([k, i]) => { MAJLIS_HOWTO.open(k, i); const bs = [...document.querySelectorAll('.mjh button')].filter(b => { const r = b.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(b).visibility !== 'hidden'; }).filter(b => { const r = b.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return t && (t === b || b.contains(t)); });
+          for (let a = 0; a < bs.length; a++) for (let z = a + 1; z < bs.length; z++) { const x = bs[a].getBoundingClientRect(), y = bs[z].getBoundingClientRect(); if (Math.min(x.right, y.right) - Math.max(x.left, y.left) > 2 && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > 2) return (bs[a].textContent || bs[a].className).trim().slice(0, 10) + '×' + (bs[z].textContent || bs[z].className).trim().slice(0, 10); } return ''; }, [key, i]);
+        if (o) bad.push(key + ' s' + (i + 1) + ' ' + o);
+      }
+    }
+    ok(bad.length === 0, `howto footer ${W}x${H}: no buttons overlap on any slide ${bad.slice(0, 4).join(' | ')}`);
+    await c.close();
+  }
+
   ok(errs.length === 0, 'no page errors ' + errs.slice(0, 3).join(' | '));
   await b.close();
   console.log(f ? f + ' FAILED' : 'all passed');
