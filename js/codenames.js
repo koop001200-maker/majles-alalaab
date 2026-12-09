@@ -6,7 +6,7 @@
   var D = window.CN_DATA, ALL = D.ALL, CL = D.CLUSTERS;
   var app = document.getElementById("app");
   var KEYS = { set: "cn_set_v1", game: "cn_game_v1", used: "cn_used_v1" };
-  try { localStorage.removeItem("cn_hist_v1"); } catch (e) {} /* (0.100) سجل الجولات انشال */
+  try { localStorage.removeItem("cn_hist_v1"); } catch (e) {} /* (1.00) سجل الجولات انشال */
   var TEAM = {
     r: { id: "r", name: "الفريق الأحمر", ic: "🔴", c: "#ef4444" },
     b: { id: "b", name: "الفريق الأزرق", ic: "🔵", c: "#3b82f6" }

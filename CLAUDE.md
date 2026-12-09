@@ -8,8 +8,8 @@
 
 ## بعد كل تعديل مكتمل ومختبر
 1. أضف ملاحظة نسخة في نافذة المطوّر داخل `index.html`:
-   `<li><b>نسخة 0.N:</b> …</li>` فوق آخر ملاحظة مباشرة (أول عنصر في الـ`<ul>`).
-   ارفع الرقم واحد عن آخر نسخة موجودة (`grep -n "نسخة 0\." index.html | head -1`).
+   `<li><b>نسخة X.YY:</b> …</li>` فوق آخر ملاحظة مباشرة (أول عنصر في الـ`<ul>`).
+   ارفع الرقم 0.01 عن آخر نسخة موجودة (`grep -n "<li><b>نسخة " index.html | head -1`) — بعد 0.99 صارت 1.00، والجاية 1.01 ثم 1.02 … (مو 0.100).
 2. commit ثم push على الفرع `claude/sweet-galileo-8fjmz3` (`git push -u origin claude/sweet-galileo-8fjmz3`).
 3. حدّث المعاينة الخاصة: https://claude.ai/artifact/Py76xm1wrfjrDV59S5ZHDh
    - `file_path` = `index.html`، `url` = الرابط أعلاه، و`files` = ملفات JS/CSS اللي تغيّرت (لا تحط index.html داخل `files`).

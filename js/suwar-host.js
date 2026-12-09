@@ -483,7 +483,7 @@
       '<h1 class="logo mj-title">تحدي الصور<small>اربطوا الصور وركّبوا الكلمة</small></h1>' +
       '<p class="sub mj-sub">فريقان وصور! كل صورة تدل على كلمة، خذوا بداية الأولى ونهاية الأخيرة وركّبوا الإجابة، واحجزوا الإجابة قبل المنافس.</p>' +
       MAJLIS_HOME.acts({ key: "sw", wrap: "stack", resume: inGame ? { a: 'data-a="resume"', t: "كمّل المباراة (" + (S.phase === "roundend" ? "بين الجولتين" : "اللغز " + (S.idx + 1) + " من " + S.queue.length) + ")" } : null,
-        start: { a: 'data-a="go"' }, more: [{ a: 'data-a="ui-setup"', t: "⚙️ الإعدادات" }] }) /* (0.100) «إدارة الألغاز» صارت داخل الإعدادات (تبويب الألغاز) */ + "</section>";
+        start: { a: 'data-a="go"' }, more: [{ a: 'data-a="ui-setup"', t: "⚙️ الإعدادات" }] }) /* (1.00) «إدارة الألغاز» صارت داخل الإعدادات (تبويب الألغاز) */ + "</section>";
   }
   /* «طريقة اللعب» المصوّرة (نسخة 0.92 — MAJLIS_HOWTO في majlis.js) */
   MAJLIS_HOWTO.add("sw", {

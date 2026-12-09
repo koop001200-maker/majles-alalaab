@@ -54,7 +54,7 @@ for(const [dn,d] of DEV){
  ok(await p.locator('.cn-over').count()===1,dn+': assassin ends game with stats');
  ok((await p.textContent('.cn-over')).includes('القاتل'),dn+': result explains assassin');
  await p.screenshot({path:O+dn+'_over.png'});
- const h=await p.evaluate(()=>localStorage.getItem('cn_hist_v1'));ok(h===null,dn+': no round history stored (removed 0.100)');
+ const h=await p.evaluate(()=>localStorage.getItem('cn_hist_v1'));ok(h===null,dn+': no round history stored (removed 1.00)');
  const hon=await p.evaluate(()=>JSON.parse(localStorage.getItem('majlis_honor')||'[]').some(x=>x.game==='cn'));ok(hon,dn+': recorded in شيخ المجلس');
  ok(errs.length===0,dn+': no errors '+errs);
  await c.close();}

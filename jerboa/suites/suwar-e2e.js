@@ -99,7 +99,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // ---- bank manager
   await tv.evaluate(() => { const S = window.SW_HOST.state(); S.phase = 'lobby'; window.SW_HOST.render(); }); await sleep(200);
   const n0 = await tv.evaluate(() => window.SW_HOST.bank().length);
-  ok(await tv.locator('.row [data-a=bank]').count() === 0, 'bank button no longer in the lobby row (0.100)');
+  ok(await tv.locator('.row [data-a=bank]').count() === 0, 'bank button no longer in the lobby row (1.00)');
   await tv.click('[data-a=settings]'); await sleep(250); await tv.click('[data-mjtab="sw:puzzles"]'); await sleep(200);
   await tv.click('[data-a=bank]'); await sleep(300); ok(await tv.locator('.bi').count() > 10, 'bank list shows puzzles (opened from settings → puzzles)');
   await tv.click('[data-a=bank-new]'); await sleep(200);
