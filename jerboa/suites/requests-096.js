@@ -73,8 +73,11 @@ const state = () => {
     await p.goto('file://' + R + '/seenjeem.html'); await p.waitForTimeout(500);
     await p.locator('.home .stack > button:not([data-a="resume"])').first().click(); await p.waitForTimeout(400);
     if (await p.locator('.screen.ts').count()) { if (!(await p.locator('.setup-foot [data-a="start"]:not([disabled])').count())) { await p.evaluate(() => { const t = document.querySelector('[data-mjtab="sj:cats"]'); if (t) t.click(); }); await p.locator('[data-a="rand"]').first().click(); await p.waitForTimeout(200); } await p.locator('.setup-foot [data-a="start"]:not([disabled])').first().click(); await p.waitForTimeout(500); }
+    // (0.97) انتظار حفظ المباراة فعلاً بدل وقت ثابت — مرة من ثلاث تحت الضغط ما لحق
+    const savedOk = await p.waitForFunction(() => { try { const m = JSON.parse(localStorage.getItem('sj_match_v1')); return !!(m && m.state); } catch (e) { return false; } }, null, { timeout: 6000 }).then(() => true).catch(() => false);
+    ok(savedOk, 'sj: starting a match saves it' + (dark ? ' (dark)' : ''));
     ok(!(await p.evaluate(() => document.documentElement.classList.contains('mj-at-home'))), 'sj: inside the game the home background is off' + (dark ? ' (dark)' : ''));
-    await p.goto('file://' + R + '/seenjeem.html'); await p.waitForTimeout(600);
+    await p.goto('file://' + R + '/seenjeem.html'); await p.waitForSelector('[data-a="resume"]', { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(300);
     const s = await p.evaluate(() => { const q = s => document.querySelector(s); const r = q('[data-a="resume"]'), n = q('.mj-acts > [data-a="start"], .mj-acts > [data-a="setup"]'); return { rc: r && r.className, rf: r && r.hasAttribute('data-nav-first'), rbg: r && getComputedStyle(r).backgroundColor, nc: n && n.className, nt: n && n.textContent.trim(), nf: n && n.hasAttribute('data-nav-first'), gc: MAJLIS_HOWTO.color('sj') }; });
     ok(/mj-cta/.test(s.rc) && s.rf && s.rbg === rgb(s.gc), 'sj saved' + (dark ? ' (dark)' : '') + ': «كمّل» is the main button in the game color ' + s.rbg);
     ok(/mj-new/.test(s.nc) && !s.nf && s.nt === 'لعبة جديدة 🎮', 'sj saved' + (dark ? ' (dark)' : '') + ': start becomes «لعبة جديدة 🎮» (' + s.nt + ')');
