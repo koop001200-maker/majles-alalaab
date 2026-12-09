@@ -389,7 +389,8 @@
     var gate = null;
     function home() { try { if (window.name === "majlis-play" && window.parent !== window) { window.parent.postMessage({ majlis: "home" }, "*"); return; } } catch (e) {} location.href = "index.html"; }
     function paint() {
-      if (isSub()) { if (gate) { gate.remove(); gate = null; location.reload(); } return; }
+      // (0.99) بعد الدفع: نخلي «تم الاشتراك بنجاح 🎉» يبان، ونعيد تحميل اللعبة لما تتسكّر نافذة الاشتراك («يلا نلعب ▶») — قبل كانت تنعاد على طول فتختفي رسالة النجاح
+      if (isSub()) { if (gate) { gate.remove(); gate = null; if (overlay) { var wt = setInterval(function () { if (!overlay) { clearInterval(wt); location.reload(); } }, 150); } else location.reload(); } return; }
       if (gate || !document.body) return;
       gate = document.createElement("div"); gate.setAttribute("role", "dialog"); gate.setAttribute("aria-label", "للمشتركين فقط");
       gate.style.cssText = "position:fixed;inset:0;z-index:2147482500;background:linear-gradient(135deg,#6366f1,#818cf8);display:grid;place-items:center;padding:16px;font-family:Changa,'Segoe UI',Tahoma,sans-serif;direction:rtl";

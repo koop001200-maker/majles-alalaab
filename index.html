@@ -446,6 +446,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   <form id="dvform" autocomplete="off"><input id="dvcode" type="password" inputmode="numeric" maxlength="12" placeholder="الرمز" aria-label="رمز المطورين"><button type="submit" class="done">فتح</button></form>
   <p class="dv-err" id="dverr" role="alert" hidden>الرمز غير صحيح</p>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
+    <li><b>نسخة 0.99:</b> 🔧 <b>إصلاح: الضيف ما كان يوصل «👀 طريقة اللعب»</b> — من الرئيسية، ضغط بطاقة لعبة مشتركين (حروف وألوف، سين جيم، تحدي الصور) كان يفتح نافذة الاشتراك على طول فما يشوف قفل اللعبة وزر الشرح (0.98 انختبر بفتح صفحة اللعبة مباشرة بس). الحين البطاقة تفتح اللعبة وفوقها قفلها: ⭐ اشترك · 👀 طريقة اللعب · → رجوع. وبعد الدفع رسالة «تم الاشتراك بنجاح 🎉» تبقى لين تضغط «يلا نلعب ▶» وتدخل اللعبة على طول (قبل كانت الصفحة تنعاد وتختفي الرسالة). صفحة الدفع نفسها ما تغيّرت. اختبار requests-099 يمشي طريق المستخدم كامل من شاشة البداية بدون اختصارات.</li>
     <li><b>نسخة 0.98:</b> 👀 <b>«طريقة اللعب» للضيف قبل الاشتراك</b> — ألعاب المشتركين (حروف وألوف، سين جيم، تحدي الصور) كانت تطلع للضيف قفل بس، و«طريقة اللعب» تحته ما تنضغط. الحين على القفل زر «👀 طريقة اللعب» يفتح الشرح المصوّر فوقه، وآخر لقطة «⭐ اشترك» تفتح الاشتراك بدل «يلا نلعب» (واللعبة ورا القفل ما تبدأ)، و✕ يرجعك للقفل. يشتغل بالريموت. صفحة الدفع نفسها ما تغيّرت. اختبار requests-098.</li>
     <li><b>نسخة 0.97:</b> ✅ <b>خمّن وش هو: زر «تخمين صح» سريع</b> — قالها بصوت وطلعت صح؟ ضغطة وحدة تحسب النقاط المعتادة (15 من أول محاولة، 10 بعدها، + مكافأة السرعة) بدل «خمّن» ← «قلتها بصوت» ← «صح». جنب «❌ تخمين غلط»، وينقفل وقت الإيقاف، وبالمواجهة يعدّ الشيء ويكمّل. أزرار اللعب صارت صفّين مرتبة بالتلفزيون بعد (خمّن · صح · غلط كبار فوق، والتلميح والوقف والتخطي والإعادة تحت). «طريقة اللعب» تشرح الزرين. اختبار requests-097.</li>
     <li><b>نسخة 0.96:</b> 🎨 توحيد الصفحة الأولى لكل الألعاب (طقم MAJLIS_HOME في majlis.js): نفس الترتيب بكل لعبة — شعار، عنوان بنفس الحجم، سطر وصف، زر رئيسي كبير بلون اللعبة مع شريط سدو تحته، وتحته صف ثابت: «طريقة اللعب» + «⚙️ الإعدادات» (+ زر خاص باللعبة إذا فيه). إذا فيه مباراة محفوظة: «▶ كمّل…» يصير الزر الرئيسي و«لعبة جديدة 🎮» تحته بلون أفتح. خلفية تراثية هادية للصفحة الأولى (توهّج كريمي بالوسط + شريط سدو تحت) تختفي داخل اللعب. زر البيت «🏠 الرئيسية» بنفس الاسم والحجم بكل الألعاب. نقش جديد للكلمات المشفّرة (الجوف). أول ضغطة سهم بالريموت تروح للزر الرئيسي. ❓ سين جيم: زر «🗂 الفئات والوقت» انشال من الصفحة الأولى — محتواه صار داخل «⚙️ الإعدادات» (صفحة وحدة بتبويبات: الفرق · الوقت والصعوبة · الفئات · الترتيب · الصوت والأسئلة). اختبار requests-096 يتأكد من اللون والترتيب والمقاسات (تلفزيون/جوال/عرضي) والوضع الليلي ودمج إعدادات سين جيم.</li>
@@ -1266,7 +1267,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
 
   function open(href, push) {
     var gd = document.querySelector('a.game[href="' + href + '"]');
-    if (gd && gd.classList.contains("sublocked") && window.MAJLIS_PASS && !MAJLIS_PASS.isSub()) { MAJLIS_PASS.openPaywall(gd.getAttribute("data-g"), true); return; } // مقفلة لين يشترك
+    // (0.99) ألعاب المشتركين للضيف: تنفتح صفحة اللعبة نفسها وفوقها قفلها (⭐ اشترك · 👀 طريقة اللعب · → رجوع) — قبل كانت تفتح نافذة الاشتراك على طول فما يوصل «طريقة اللعب»
     try { localStorage.setItem("majlis_last", href); } catch (e) {} // «العب آخر لعبة»
     // a new frame each time: its first load adds no browser-history entry of its own
     if (!frame || frame.getAttribute("src") !== href) {
@@ -1293,7 +1294,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   document.querySelector(".games").addEventListener("click", function (e) {
     var a = e.target.closest("a.game"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
     e.preventDefault();
-    if (a.classList.contains("sublocked") && window.MAJLIS_PASS && !MAJLIS_PASS.isSub()) { a.classList.remove("nudge"); void a.offsetWidth; a.classList.add("nudge"); setTimeout(function () { a.classList.remove("nudge"); }, 450); MAJLIS_PASS.openPaywall(a.getAttribute("data-g"), true); return; }
+    if (a.classList.contains("sublocked") && window.MAJLIS_PASS && !MAJLIS_PASS.isSub()) { open(a.getAttribute("href"), true); return; } // (0.99) قفل اللعبة نفسها فيه «👀 طريقة اللعب» و«⭐ اشترك»
     if (a.classList.contains("locked")) { a.classList.remove("nudge"); void a.offsetWidth; a.classList.add("nudge"); setTimeout(function () { a.classList.remove("nudge"); }, 450); return; }
     open(a.getAttribute("href"), true);
   });

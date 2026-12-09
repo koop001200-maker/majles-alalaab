@@ -10,8 +10,8 @@ for(const sub of [false,true]){
  for(const g of ['hu','sj']){
   await p.click('a.game[data-g='+g+']');await p.waitForTimeout(600);
   const pay=await p.locator('.mp-back').count(), fr=await p.locator('#play iframe, #play:not([hidden])').count();
-  ok(sub?(pay===0&&fr>0):(pay===1&&await p.locator('#play[hidden]').count()===1),'sub='+sub+' click '+g+' paywall='+pay+' playOpen='+fr);
-  if(!sub){await p.keyboard.press('Escape');await p.waitForTimeout(200)}
+  ok(pay===0&&fr>0,'sub='+sub+' click '+g+' opens the game (0.99: guest sees the game lock, not the paywall) paywall='+pay+' playOpen='+fr);
+  if(!sub){await p.goto('file://'+R+'/index.html');await p.waitForTimeout(300)}
   else {await p.evaluate(()=>{const b=document.getElementById('hm');});}
   if(sub){await p.goto('file://'+R+'/index.html');await p.waitForTimeout(300)}
  }
