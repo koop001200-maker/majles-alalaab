@@ -149,7 +149,7 @@
       '<h1 class="sj-logo mj-title">سين جيم<small>مسابقة العائلة: من 2 إلى 4 فرق · ست فئات · 36 سؤالاً</small></h1>' +
       MAJLIS_HOME.acts({ key: "sj", wrap: "stack", resume: m ? { a: 'data-a="resume"', t: "كمّل المباراة المحفوظة" } : null,
         start: { a: 'data-a="' + (ready ? "start" : "setup") + '"' },
-        more: (ready ? [{ a: 'data-a="setup"', t: "🗂 الفئات والوقت" }] : []).concat([{ a: 'data-a="settings"', t: "⚙️ الإعدادات" }]) }) + "</section>";
+        more: [{ a: 'data-a="settings"', t: "⚙️ الإعدادات" }] }) + "</section>"; // (0.96) «الفئات والوقت» صارت داخل الإعدادات
   }
   function chipsOf(list, cur, act) { return '<div class="chips">' + list.map(function (x) { var v = Array.isArray(x) ? x[0] : x, l = Array.isArray(x) ? x[1] : x + " ثانية"; return '<button class="chip" data-a="' + act + '" data-v="' + esc(v) + '" aria-pressed="' + (String(cur) === String(v)) + '">' + esc(l) + "</button>"; }).join("") + "</div>"; }
   function vSetup() {
@@ -162,13 +162,14 @@
     }).join("");
     var ord = sel.map(function (id, i) { var c = catOf(id); return '<div class="it"><b>' + (i + 1) + "</b><span>" + c.icon + " " + esc(c.name) + '</span><button class="btn sm" data-a="up" data-v="' + i + '"' + (i === 0 ? " disabled" : "") + ' aria-label="للأعلى">▲</button><button class="btn sm" data-a="down" data-v="' + i + '"' + (i === sel.length - 1 ? " disabled" : "") + ' aria-label="للأسفل">▼</button></div>'; }).join("") || '<p class="hint">لم تُختر فئات بعد.</p>';
     // تبويبات فوق (نسخة 0.89 — MAJLIS_TABS): كل تبويب يركب بالشاشة بدون نزول
-    var TB = MAJLIS_TABS, bar = TB.bar("sj", [["teams", "<i>👥</i> الفرق"], ["rules", "<i>⏱</i> الوقت<span class=\"mj-long\"> والصعوبة</span>"], ["cats", "<i>🗂</i> الفئات " + sel.length + "/6"], ["order", "<i>↕️</i> الترتيب"]]);
-    return '<section class="screen ts"><div class="head"><h2>جهّزوا المباراة</h2><button class="btn ghost" data-a="home">الصفحة الأولى</button></div>' + bar +
+    var TB = MAJLIS_TABS, bar = TB.bar("sj", [["teams", "<i>👥</i> الفرق"], ["rules", "<i>⏱</i> الوقت<span class=\"mj-long\"> والصعوبة</span>"], ["cats", "<i>🗂</i> الفئات<span class=\"mj-long\"> " + sel.length + "/6</span>"], ["order", "<i>↕️</i> الترتيب"], ["more", "<i>🔊</i> الصوت<span class=\"mj-long\"> والأسئلة</span>"]]);
+    return '<section class="screen ts"><div class="head"><h2>إعدادات<span class="mj-long"> سين جيم</span></h2><button class="btn ghost" data-a="home">الصفحة الأولى</button></div>' + bar +
       '<div class="setup tabbed"><div ' + TB.pane("sj", "teams", "col panel") + '><span class="sec-t">الفرق</span><div class="field"><span class="lbl">أسماء الفرق (من 2 إلى 4)</span><div class="tnames">' + teams + "</div></div></div>" +
       '<div ' + TB.pane("sj", "rules", "col panel") + '><span class="sec-t">الوقت والصعوبة</span><div class="field"><span class="lbl">مدة الإجابة</span>' + chipsOf(TIMES, s.time, "time") + '</div>' +
       '<div class="field"><span class="lbl">مستوى صعوبة الأسئلة</span>' + chipsOf(DIFFS, s.diff, "diff") + '<span class="hint">يؤثر على اختيار الأسئلة داخل كل مستوى (200 / 400 / 600).</span></div></div>' +
       '<div ' + TB.pane("sj", "cats", "col panel") + '><span class="sec-t">اختر 6 فئات (' + sel.length + "/6)</span><div class=\"row\"><span class=\"lbl\">اختر 6 فئات (" + sel.length + "/6) — رقمها = مكانها على اللوحة</span><button class=\"btn sm\" data-a=\"rand\">🎲 اختيار عشوائي</button><button class=\"btn sm\" data-a=\"clear\">مسح</button></div><div class=\"catgrid\">" + grid + '</div></div>' +
-      '<div ' + TB.pane("sj", "order", "col panel") + '><span class="sec-t">ترتيب الفئات على اللوحة</span><span class="lbl">ترتيب الفئات على اللوحة (▲▼ للتحريك)</span><div class="ord">' + ord + "</div></div></div>" +
+      '<div ' + TB.pane("sj", "order", "col panel") + '><span class="sec-t">ترتيب الفئات على اللوحة</span><span class="lbl">ترتيب الفئات على اللوحة (▲▼ للتحريك)</span><div class="ord">' + ord + "</div></div>" +
+      '<div ' + TB.pane("sj", "more", "col panel") + '><span class="sec-t">الصوت والأسئلة</span>' + vMore() + "</div></div>" +
       (setupErr ? '<p class="err" role="alert">' + esc(setupErr) + "</p>" : "") +
       '<div class="setup-foot"><button class="btn go huge" data-a="start"' + (sel.length === 6 ? "" : " disabled") + '>ابدأ المباراة ▶</button><span class="summary">' + s.names.map(esc).join(" ضد ") + " · " + s.time + " ث · " + ({ mix: "منوّع", easy: "أسهل", hard: "أصعب" }[s.diff]) + "</span></div></section>";
   }
@@ -194,13 +195,12 @@
     }
   });
 
-  function vSettings() {
-    return '<section class="screen"><div class="head"><h2>إعدادات سين جيم</h2><button class="btn ghost" data-a="home">الصفحة الأولى</button></div><div class="scroll"><div class="panel" style="display:grid;gap:12px;max-width:760px;margin:0 auto">' +
-      '<label class="toggle"><input type="checkbox" data-a="sfx"' + (settings.sound ? " checked" : "") + '><span>🔊 المؤثرات الصوتية</span></label>' +
+  function vMore() { // تبويب «الصوت والأسئلة» داخل الإعدادات (كانت صفحة إعدادات منفصلة قبل 0.96)
+    return '<label class="toggle"><input type="checkbox" data-a="sfx"' + (settings.sound ? " checked" : "") + '><span>🔊 المؤثرات الصوتية</span></label>' +
       '<label class="toggle"><input type="checkbox" data-a="mus"' + (settings.music ? " checked" : "") + '><span>🎵 موسيقى خلفية</span></label>' +
       '<button class="btn big" data-a="editor">✏️ إدارة الأسئلة والفئات (' + allQ().length + " سؤالاً، " + allCats().length + " فئة)</button>" +
       '<button class="btn" data-a="resetused">' + (armed === "used" ? "اضغط مرة ثانية للتأكيد" : "♻️ تصفير سجل الأسئلة التي لُعبت") + "</button>" +
-      '<p class="hint">سجل الأسئلة هو ما يجعل كل مباراة تختار أسئلة جديدة؛ تصفيره يسمح بظهورها من جديد.</p></div></div></section>';
+      '<p class="hint">سجل الأسئلة هو ما يجعل كل مباراة تختار أسئلة جديدة؛ تصفيره يسمح بظهورها من جديد.</p>';
   }
   function vEditor() {
     var cats = allCats(), list = allQ().filter(function (q) { return edCat === "all" || q.c === edCat; });
@@ -211,7 +211,7 @@
       return '<div class="edrow"><span class="tag">' + esc(catOf(q.c).name) + '</span><span class="tag">' + q.p + "</span><span>" + esc(q.q) + "</span><span><b>" + esc(q.a) + "</b></span>" +
         (mine ? '<span><button class="btn sm" data-a="edit" data-v="' + esc(q.id) + '">✏️</button> <button class="btn sm bad" data-a="deleteq" data-v="' + esc(q.id) + '">' + (armed === "q" + q.id ? "تأكيد؟" : "✕") + "</button></span>" : '<span class="tag">أساسي</span>') + "</div>";
     }).join("");
-    return '<section class="screen"><div class="head"><h2>إدارة الأسئلة</h2><button class="btn ghost" data-a="settings">رجوع للإعدادات</button></div>' +
+    return '<section class="screen"><div class="head"><h2>إدارة الأسئلة</h2><button class="btn ghost" data-a="settings" data-v="more">رجوع للإعدادات</button></div>' +
       '<div class="panel" style="display:grid;gap:10px"><div class="edform"><div class="field"><span class="lbl">الفئة</span><select id="ed-c">' + cats.map(function (c) { return '<option value="' + esc(c.id) + '"' + ((ed ? ed.c : (edCat !== "all" ? edCat : "")) === c.id ? " selected" : "") + ">" + esc(c.name) + "</option>"; }).join("") + '</select></div>' +
       '<div class="field"><span class="lbl">القيمة</span><select id="ed-p">' + [200, 400, 600].map(function (p) { return '<option value="' + p + '"' + (ed && ed.p === p ? " selected" : "") + ">" + p + "</option>"; }).join("") + '</select></div>' +
       '<div class="field"><span class="lbl">السؤال</span><input type="text" id="ed-q" maxlength="200" value="' + esc(ed ? ed.q : "") + '"></div><div class="field"><span class="lbl">الجواب (قصير وواضح)</span><input type="text" id="ed-a" maxlength="80" value="' + esc(ed ? ed.a : "") + '"></div>' +
@@ -354,8 +354,8 @@
   var KEEP = "";
   function render() {
     var app = $("#app"), a = document.activeElement, keep = a && (a.id === "ed-q" || a.id === "ed-a" || a.id === "nc-n" || a.id === "nc-i" || /^tn\d$/.test(a.id)) ? { id: a.id, v: a.value } : null;
-    var body = view === "home" ? vHome() : view === "setup" ? vSetup() : view === "settings" ? vSettings() : view === "editor" ? vEditor() : vPlay();
-    (window.MAJLIS_PAINT || function (r, h) { r.innerHTML = h; })(app, body + vModal(), view === "setup" || view === "settings" ? view : ""); gain = null; // الإعدادات: تحديث جزئي (أخف على التلفزيون والتحديد يبقى)
+    var body = view === "home" ? vHome() : view === "setup" ? vSetup() : view === "editor" ? vEditor() : vPlay();
+    (window.MAJLIS_PAINT || function (r, h) { r.innerHTML = h; })(app, body + vModal(), view === "setup" ? view : ""); gain = null; // الإعدادات: تحديث جزئي (أخف على التلفزيون والتحديد يبقى)
     if (app.toggleAttribute) app.toggleAttribute("data-free-scroll", innerWidth <= 900 && view !== "play" && view !== "home" && view !== "setup"); // (الإعدادات صارت تبويبات تركب بالشاشة — نسخة 0.89) الجوال: تمرير عادي بدل التقليب بصفحات
     if (keep) { var el = $("#" + keep.id); if (el) { el.value = keep.v; el.focus(); } }
     if (view === "play" && G && G.state.phase === "board" && !modal) { var s = $(".cell.sel"); if (s) s.focus({ preventScroll: true }); }
@@ -410,9 +410,9 @@
       case "tadd": collectTeams(); if (settings.names.length < 4) settings.names.push(TNAMES[settings.names.length]); saveSettings(); render(); break;
       case "tdel": collectTeams(); if (settings.names.length > 2) settings.names.pop(); saveSettings(); render(); break;
       case "kickphone": Object.keys(roster).forEach(function (k) { blocked[k] = 1; try { net.send(k, { t: "taken", kicked: true }); } catch (e) {} delete roster[k]; }); render(); break;
-      case "setup": view = "setup"; setupErr = ""; render(); break;
+      case "setup": view = "setup"; setupErr = ""; if (MAJLIS_TABS.get("sj") === "more") MAJLIS_TABS.set("sj", "teams"); render(); break;
       case "howto": MAJLIS_HOWTO.open("sj"); break;
-      case "settings": view = "settings"; armed = ""; render(); break;
+      case "settings": view = "setup"; setupErr = ""; armed = ""; if (v) MAJLIS_TABS.set("sj", v); render(); break; // (0.96) صفحة وحدة: الفرق، الوقت، الفئات، الترتيب، الصوت والأسئلة
       case "editor": view = "editor"; edId = null; edMsg = ""; render(); break;
       case "resume": resume(); break;
       case "start": case "rematch": collectTeams(); saveSettings(); if (a === "rematch") { view = "setup"; startNew(); } else startNew(); break;
@@ -452,7 +452,7 @@
       case "mus2": settings.music = !settings.music; A.music(settings.music); saveSettings(); render(); break;
       case "fs": try { if (!document.fullscreenElement) { var pr = document.documentElement.requestFullscreen(); if (pr && pr.catch) pr.catch(function () {}); } else document.exitFullscreen(); } catch (e) {} break;
       case "resetused":
-        if (armed === "used") { Store.set(K.used, {}); armed = ""; toast("تم تصفير السجل"); } else { armed = "used"; setTimeout(function () { if (armed === "used") { armed = ""; if (view === "settings") render(); } }, 4000); }
+        if (armed === "used") { Store.set(K.used, {}); armed = ""; toast("تم تصفير السجل"); } else { armed = "used"; setTimeout(function () { if (armed === "used") { armed = ""; if (view === "setup") render(); } }, 4000); }
         render(); break;
       case "saveq": saveQuestion(); break;
       case "edit": edId = v; edMsg = ""; render(); break;

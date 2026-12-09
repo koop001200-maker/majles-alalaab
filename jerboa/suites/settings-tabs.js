@@ -12,7 +12,7 @@ const G = [
   ['hurouf', 'hurouf', ['[data-a=setup]']],
   ['hurouf-tri', 'hurouf', ['[data-a=setup]', '[data-mjtab="hu:board"]', '[data-a="hu-lab"][data-v=tri]']],
   ['seenjeem', 'seenjeem', ['[data-a=setup]']],
-  ['seenjeem-settings', 'seenjeem', ['[data-a=settings]'], 'fit'], // ٤ خيارات بس: بدون تبويبات، يكفي بشاشة
+  ['seenjeem-settings', 'seenjeem', ['[data-a=settings]']], // (0.96) ⚙️ نفس صفحة التجهيز: الفرق، الوقت، الفئات، الترتيب، الصوت والأسئلة
   ['suwar', 'suwar', ['[data-a=ui-setup]']],
   ['suwar-modal', 'suwar', ['[data-a=ui-setup]', '[data-a=playmode][data-v=phones]', '[data-a=go]', '+[data-a=settings]']],
   ['codenames', 'codenames', ['[data-a=settings]']],

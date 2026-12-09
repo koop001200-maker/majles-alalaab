@@ -95,6 +95,29 @@ const state = () => {
     ok(bad.length === 0, 'remote: first arrow lands on the main button in every game ' + bad.join(' | '));
     await c.close();
   }
+  // ===== 5) سين جيم: «الفئات والوقت» صارت داخل ⚙️ الإعدادات (طلب المستخدم) — زر واحد بالصفحة الأولى =====
+  {
+    const c = await b.newContext({ viewport: { width: 1920, height: 1080 }, reducedMotion: 'reduce' }); await c.addInitScript(sub);
+    const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message));
+    await p.goto('file://' + R + '/seenjeem.html'); await p.waitForTimeout(600);
+    const homeTxt = async () => p.evaluate(() => [...document.querySelectorAll('[data-mjhome] button')].filter(e => e.getClientRects().length).map(e => e.textContent.replace(/\s+/g, ' ').trim()));
+    let t = await homeTxt();
+    ok(!t.some(x => /الفئات والوقت/.test(x)) && t.filter(x => /الإعدادات/.test(x)).length === 1, 'sj home: one ⚙️ الإعدادات, no «الفئات والوقت» button: ' + t.join(' · '));
+    await p.click('[data-mjhome] [data-a="settings"]'); await p.waitForTimeout(400);
+    const tabs = await p.$$eval('[data-mjtabs="sj"] [data-mjtab]', e => e.map(x => x.getAttribute('data-mjtab')));
+    ok(['sj:teams', 'sj:rules', 'sj:cats', 'sj:order', 'sj:more'].every(x => tabs.includes(x)), 'sj ⚙️: one page with teams · time · categories · order · sound tabs (' + tabs.join(',') + ')');
+    ok(/إعدادات سين جيم/.test(await p.textContent('.screen.ts h2')), 'sj ⚙️: titled «إعدادات سين جيم»');
+    // اختيار ٦ فئات من داخل الإعدادات ثم الرجوع: الصفحة الأولى تبقى بزر إعدادات واحد
+    await p.click('[data-mjtab="sj:cats"]'); await p.click('[data-a="rand"]'); await p.waitForTimeout(200);
+    await p.click('[data-mjtab="sj:more"]'); await p.waitForTimeout(150);
+    ok(await p.locator('[data-mjpane="sj:more"] [data-a="sfx"]').isVisible() && await p.locator('[data-mjpane="sj:more"] [data-a="editor"]').isVisible(), 'sj ⚙️ sound tab: sound toggle + question editor');
+    await p.click('[data-a="editor"]'); await p.waitForTimeout(200); await p.click('[data-a="settings"][data-v="more"]'); await p.waitForTimeout(200);
+    ok(await p.evaluate(() => MAJLIS_TABS.get('sj') === 'more' && !!document.querySelector('.screen.ts')), 'sj: «رجوع للإعدادات» from the editor returns to the sound tab');
+    await p.click('[data-a="home"]'); await p.waitForTimeout(300);
+    t = await homeTxt();
+    ok(!t.some(x => /الفئات والوقت/.test(x)) && t.filter(x => /الإعدادات/.test(x)).length === 1, 'sj home after picking 6 categories: still one ⚙️ الإعدادات: ' + t.join(' · '));
+    await c.close();
+  }
   ok(errs.length === 0, 'no page errors ' + errs.slice(0, 3).join(' | '));
   await b.close();
   console.log(f ? f + ' FAILED' : 'all passed');

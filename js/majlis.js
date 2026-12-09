@@ -940,7 +940,7 @@
     "html.mj-at-home .mj-home-bg::after{content:'';position:absolute;left:0;right:0;bottom:0;height:14px;background:" + SADU + " 0 0/72px 14px;box-shadow:0 -2px 0 rgba(42,29,20,.3);opacity:.9}",
     "html[data-mode='dark'].mj-at-home .mj-home-bg{background:radial-gradient(ellipse 62% 58% at 50% 48%,rgba(56,46,36,.95) 0,rgba(56,46,36,.75) 45%,rgba(56,46,36,0) 100%)}",
     /* الترتيب: شعار ← عنوان ← سطر تعريف ← الزر الكبير ← صف الأزرار الثانية — بنفس المسافات بكل لعبة */
-    ".mj-home{display:flex!important;flex:1 1 auto!important;align-self:stretch;flex-direction:column;align-items:center;justify-content:center!important;text-align:center;gap:clamp(8px,1.7vh,22px)!important;min-height:0;padding-bottom:18px!important}",
+    ".mj-home:not([hidden]){display:flex!important;flex:1 1 auto!important;align-self:stretch;flex-direction:column;align-items:center;justify-content:center!important;text-align:center;gap:clamp(8px,1.7vh,22px)!important;min-height:0;padding-bottom:18px!important}",
     ".mj-home .mj-title{margin:0!important;line-height:1.05;font-size:clamp(46px,min(7.2vw,12vh),132px)!important}",
     ".mj-home .mj-title small{display:block;font-size:clamp(15px,min(1.45vw,2.6vh),30px)!important;margin-top:.45em!important;line-height:1.3}",
     /* الشعار فوق العنوان: نفس الارتفاع تقريباً بكل لعبة */
@@ -965,7 +965,7 @@
     /* الصف الثاني: طريقة اللعب + الإعدادات + … كلها نفس الطول */
     "body .mj-acts .mj-row{display:flex!important;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:clamp(8px,1vw,16px)!important;margin:clamp(2px,.6vh,8px) 0 0!important}",
     "body .mj-acts .mj-row>.btn{margin:0!important;align-self:stretch!important;height:auto!important;min-height:clamp(46px,6vh,74px);padding-block:.25em!important;font-size:clamp(15px,min(1.35vw,2.5vh),27px)!important;border-radius:16px!important}",
-    "html:root body [data-mjhome] .btn.mj-sec{display:inline-flex!important;align-items:center;justify-content:center;gap:.35em;padding:.25em 1.1em!important;font-weight:800;border:3px solid var(--sd-ink,#2a1d14)!important;background:var(--sd-cream,#fbf3e2)!important;color:var(--sd-ink,#2a1d14)!important;box-shadow:3px 3px 0 var(--dk-shadow,var(--sd-ink,#2a1d14))!important}",
+    "html:root body [data-mjhome] .btn.mj-sec:not([hidden]){display:inline-flex!important;align-items:center;justify-content:center;gap:.35em;padding:.25em 1.1em!important;font-weight:800;border:3px solid var(--sd-ink,#2a1d14)!important;background:var(--sd-cream,#fbf3e2)!important;color:var(--sd-ink,#2a1d14)!important;box-shadow:3px 3px 0 var(--dk-shadow,var(--sd-ink,#2a1d14))!important}",
     ".mj-row>.mj-howbtn{--a:var(--gc)}",
     "html:root body [data-mjhome] .btn.mj-cta:focus-visible,html:root body [data-mjhome] .btn.mj-new:focus-visible,html:root body [data-mjhome] .btn.mj-sec:focus-visible{outline:4px solid var(--sd-gold,#d4a22a)!important;outline-offset:4px}",
     "@media (hover:hover){html:root body [data-mjhome] .btn.mj-cta:hover{filter:brightness(1.08)}html:root body [data-mjhome] .btn.mj-sec:hover,html:root body [data-mjhome] .btn.mj-new:hover{border-color:var(--gc,#2f5d46)!important}}",

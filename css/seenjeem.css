@@ -289,3 +289,6 @@ kbd, .kbd { letter-spacing: 0; word-spacing: 0; }
   .setup.tabbed .mjp-cats > .row > .lbl, .setup.tabbed .mjp-order > .lbl { display: none; }
 }
 @media (max-width: 900px) { .screen.ts { flex: 1; min-height: 0; } .setup.tabbed { flex: 1; min-height: 0; overflow: hidden; } .screen.ts > .setup-foot { position: static; padding: 0; background: none !important; } }
+/* (0.96) تبويب «الصوت والأسئلة» داخل الإعدادات: الأزرار الطويلة تنكسر لسطرين بالجوال بدل ما تنقص */
+.setup.tabbed .mjp-more .btn { white-space: normal; line-height: 1.25; }
+@media (max-width: 520px) { .screen.ts > .head .mj-long { display: none; } }

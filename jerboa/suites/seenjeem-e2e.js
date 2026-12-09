@@ -47,7 +47,7 @@ ok(await p.locator('.win').count()===1,'end screen');
 await p.screenshot({path:S+'/sj_end.png'});
 console.log('stat',await p.$$eval('.stat b',e=>e.map(x=>+x.textContent)));
 await p.click('[data-a=rematch]');await p.waitForTimeout(300);ok(await p.locator('.cell').count()===36,'rematch new board');
-await p.click('[data-a=home]');await p.click('[data-a=settings]');await p.click('[data-a=editor]');
+await p.click('[data-a=home]');await p.click('[data-a=settings]');await p.click('[data-mjtab="sj:more"]');await p.click('[data-a=editor]');
 await p.selectOption('#ed-c','ksa');await p.fill('#ed-q','سؤال تجريبي؟');await p.fill('#ed-a','جواب');await p.click('[data-a=saveq]');
 ok((await p.textContent('.scroll')).includes('سؤال تجريبي'),'custom q added');
 await p.fill('#nc-n','فئة العائلة');await p.click('[data-a=addcat]');ok((await p.textContent('body')).includes('فئة العائلة'),'custom cat');
