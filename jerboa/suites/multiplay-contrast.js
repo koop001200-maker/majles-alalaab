@@ -20,7 +20,7 @@ const SCAN = () => {
   return out;
 };
 const NAMES = ['فهد', 'نورة', 'سعد'], LIES = ['جمل', 'مكة', 'سبعة', 'الرياض', 'نخلة', 'قهوة'];
-const DENY = /^(kick|newcode|end|end-yes|fs|lobby|sound|close-back|reset-used|howto|settings|team|redo|redo-yes|pause|mode|more)$/;
+const DENY = /^(kick|newcode|end|end-yes|fs|lobby|sound|close-back|reset-used|howto|settings|team|redo|redo-yes|pause|mode|more|bank)$/; // bank: محرر الألغاز ما له دخل باللعب بالجوالات (0.96: ترتيب الصفحة الأولى تغيّر فكان الضغط العشوائي يعلق فيه)
 (async () => {
   const b = await chromium.launch(); let seed = 7; const rnd = n => (seed = (seed * 1103515245 + 12345) % 2147483648) % n;
   for (const dark of [1, 0]) for (const g of ['wsh', 'suwar']) {

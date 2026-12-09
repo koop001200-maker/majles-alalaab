@@ -79,7 +79,7 @@ const GAMES = [['min-akoon.html', 'mak'], ['khammen.html', 'kh'], ['huruf.html',
     await p.goto('file://' + R + '/seenjeem.html'); await p.waitForTimeout(500);
     await sjStart(p);
     for (const [W, H] of [[844, 390], [812, 375], [740, 360], [667, 375], [640, 360], [390, 844], [360, 640]]) {
-      await p.setViewportSize({ width: W, height: H }); await p.goto('file://' + R + '/seenjeem.html'); await p.waitForTimeout(450);
+      await p.setViewportSize({ width: W, height: H }); await p.goto('file://' + R + '/seenjeem.html'); await p.waitForSelector('[data-a="resume"]', { timeout: 4000 }).catch(() => {}); await p.waitForTimeout(250); // (0.96) انتظار الرسم بدل وقت ثابت: مرة بالتشغيل الكامل ما لحق
       const r = await p.evaluate(() => ({ resume: !!document.querySelector('[data-a="resume"]'), off: [...document.querySelectorAll('.home button')].filter(b => b.offsetParent).filter(b => { const r = b.getBoundingClientRect(); return r.bottom > innerHeight + 2 || r.top < -2 || r.right > innerWidth + 2 || r.left < -2; }).map(b => b.textContent.trim().slice(0, 14)) }));
       ok(r.resume && r.off.length === 0, `sj home ${W}x${H} saved match${who ? ' + majlis names' : ''}: every button on screen ${JSON.stringify(r.off)}`);
     }
