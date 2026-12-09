@@ -184,7 +184,7 @@ body.sw-host .btn { width: auto; } body.sw-host .sw-hctl .btn { width: 100%; }
 .sw-home .sub { max-width: 36em; }
 .sw-home .stack { display: flex; flex-direction: column; align-items: center; gap: clamp(8px, 1.8vh, 22px); }
 .sw-home .stack .row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
-.sw-setup { flex-direction: column; gap: clamp(6px, 1.2vh, 14px); }
+.sw-setup { flex-direction: column; gap: clamp(6px, 1.2vh, 14px); min-width: 0; } /* min-width: نص الملخص الطويل كان يمطّها ٥٢٤px على الجوال (نسخة 0.94) */
 .sw-setup .head { display: flex; align-items: center; justify-content: space-between; flex: none; }
 .sw-setup .head h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(24px, min(2.4vw, 4.4vh), 52px); }
 .sw-sbody { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: clamp(10px, 1.6vw, 28px); align-items: start; }

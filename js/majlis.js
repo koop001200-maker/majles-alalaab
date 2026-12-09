@@ -595,7 +595,7 @@
 (function () {
   "use strict";
   if (window.MAJLIS_HOWTO) return;
-  var REG = {}, key = null, list = [], idx = 0, back = null, prevFocus = null, fitT = 0, wheelAt = 0;
+  var REG = {}, key = null, list = [], idx = 0, back = null, prevFocus = null, fitT = 0, wheelAt = 0, openedAt = 0, downOnBack = false;
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
   /* ---- أدوات الرسم: (محتوى، كلاس، ترتيب الظهور) — الترتيب يعطي حركة دخول متتابعة ---- */
@@ -650,13 +650,17 @@
     document.body.appendChild(back);
     back.addEventListener("click", function (e) {
       var b = e.target.closest("[data-mjh]");
-      if (!b) { if (e.target === back) close(); return; }
+      // الخلفية تقفل بس لو الضغطة بدأت عليها — سحب من داخل الكرت، أو ضغطة ثانية مستعجلة على زر الفتح، كانت تقفله (نسخة 0.94)
+      if (!b) { if (e.target === back && downOnBack) close(); downOnBack = false; return; }
       var a = b.getAttribute("data-mjh");
       if (a === "x") close();
       else if (a === "prev") go(idx - 1);
       else if (a === "next") { if (idx < list.length - 1) go(idx + 1); else play(); }
       else if (a.charAt(0) === "d") go(+a.slice(1));
     });
+    var markDown = function (e) { downOnBack = e.target === back && Date.now() - openedAt > 450; };
+    back.addEventListener("mousedown", markDown);
+    back.addEventListener("touchstart", markDown, { passive: true });
     back.addEventListener("wheel", function (e) { e.preventDefault(); var now = Date.now(); if (now - wheelAt < 450 || Math.abs(e.deltaY) < 8) return; wheelAt = now; go(idx + (e.deltaY > 0 ? 1 : -1)); }, { passive: false });
     var sx = null, sy = null;
     back.addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
@@ -683,10 +687,15 @@
     e.preventDefault(); e.stopPropagation();
   }
 
+  // داخل إطار الرئيسية: نبلّغها إن الشرح مفتوح، عشان زر «رجوع» بالريموت (تاريخ المتصفح) يقفل الشرح بس مو اللعبة كلها (نسخة 0.94)
+  var shell = false; try { shell = window.name === "majlis-play" && window.parent !== window; } catch (e) {}
+  function tellShell(on) { if (shell) try { window.parent.postMessage({ majlis: { howto: on } }, "*"); } catch (e) {} }
+  if (shell) window.addEventListener("message", function (e) { if (e.source === window.parent && e.data && e.data.majlisHowto === "close") close(); });
   function open(k, at0) {
     var c = REG[k]; if (!c) return false;
     ensure(); key = k; list = slidesOf(c); if (!list.length) return false;
-    prevFocus = document.activeElement;
+    if (!back.contains(document.activeElement)) prevFocus = document.activeElement; // فتح وهو مفتوح ما يضيّع وين نرجع
+    openedAt = Date.now(); downOnBack = false;
     back.style.setProperty("--a", c.color || "#a8281f");
     back.querySelector(".mjh-ic").textContent = c.icon || "❓";
     back.querySelector("#mjh-t").innerHTML = '<span class="mjh-pre">طريقة اللعب · </span>' + esc(c.name);
@@ -696,21 +705,25 @@
     document.addEventListener("keydown", onKey, true);
     go(Math.max(0, Math.min(list.length - 1, at0 || 0)), true);
     back.querySelector(".mjh-next").focus();
+    tellShell(true);
     return true;
   }
   function close() {
     if (!back || back.hidden) return;
     back.hidden = true; document.documentElement.classList.remove("mjh-open");
     document.removeEventListener("keydown", onKey, true);
+    tellShell(false);
     var f = prevFocus && document.contains(prevFocus) ? prevFocus : document.querySelector('[data-mjhow="' + key + '"]');
     if (f && f.focus) try { f.focus(); } catch (e) {}
   }
   // آخر لقطة: «يلا نلعب» يقفل الشرح ويضغط زر البدء الظاهر (لو موجود ومو معطّل)
+  // ولو فيه لعبة محفوظة («كمّل» ظاهر) يضغطه هو — زر البدء كان يمسحها بدون تأكيد (نسخة 0.94)
+  var RESUME = '[data-a="resume"], [data-ui="resume"], [data-act="resume"]';
+  function shown(sel) { return sel ? [].slice.call(document.querySelectorAll(sel)).filter(function (b) { return !b.disabled && b.getClientRects().length && !b.closest("[hidden]") && !b.closest(".mjh"); })[0] : null; }
   function play() {
     var c = REG[key], sel = c && c.start;
     close();
-    if (!sel) return;
-    var btn = [].slice.call(document.querySelectorAll(sel)).filter(function (b) { return !b.disabled && b.getClientRects().length && !b.closest("[hidden]"); })[0];
+    var btn = shown(RESUME) || shown(sel);
     if (btn) btn.click();
   }
 
@@ -737,12 +750,24 @@
     card.classList.add("mjh-measure");
     var over = function () { return body.scrollHeight > body.clientHeight + 2 || txt.scrollHeight > txt.clientHeight + 2 || art.scrollHeight > art.clientHeight + 2 || art.scrollWidth > art.clientWidth + 2; };
     var k = 1, ka = 1, n; card.style.setProperty("--k", "1"); art.style.setProperty("--ka", "1");
+    var txtOver = function () { return txt.scrollHeight > txt.clientHeight + 2 || txt.scrollWidth > txt.clientWidth + 2; };
     var artOver = function () { return art.scrollHeight > art.clientHeight + 2 || art.scrollWidth > art.clientWidth + 2 || body.scrollHeight > body.clientHeight + 2; };
-    // الرسمة العريضة تصغر هي أول (لين ٠٫٥٥) عشان الكلام يبقى مقروء، وبعدها لو باقي زحمة يصغر الكرت كله
-    for (n = 0; n < 9 && artOver(); n++) { ka -= 0.05; art.style.setProperty("--ka", ka.toFixed(2)); }
-    for (n = 0; n < 12 && over(); n++) { k -= 0.05; card.style.setProperty("--k", k.toFixed(2)); }
+    var setK = function (v) { k = Math.round(v * 100) / 100; card.style.setProperty("--k", k.toFixed(2)); };
+    var setA = function (v) { ka = Math.round(v * 100) / 100; art.style.setProperty("--ka", ka.toFixed(2)); };
+    // الرسمة والكلام ينقاسون كل واحد لحاله (خط الرسمة ما يتأثر بـ--k): الكلام الطويل يصغّر الكلام بس،
+    // والرسمة العريضة تصغر هي (لين ٠٫٥٥) — قبل كانت تصغر مرتين فيطلع خط ٥px بالجوال الأفقي (نسخة 0.94)
+    var stacked = getComputedStyle(body).gridTemplateColumns.split(" ").length < 2;
+    for (n = 0; n < 40; n++) {
+      if (txtOver() && k > 0.5) setK(k - 0.05);
+      else if (artOver() && ka > 0.55) setA(ka - 0.05);
+      // باقي زحمة: تصغير الكلام يفيد بس لو الرسمة تحته (الجوال الطولي) — يكبر مكانها
+      else if (stacked && over() && k > 0.75) setK(k - 0.05);
+      else if (artOver() && ka > 0.4) setA(ka - 0.05);
+      else if (stacked && over() && k > 0.5) setK(k - 0.05);
+      else break;
+    }
     // والرسمة تكبر لين تعبّي مكانها (التلفزيون الكبير كانت صغيرة بوسط صندوق فاضي)
-    if (ka === 1) for (var g = 0; g < 7; g++) { var nk = ka + 0.1; art.style.setProperty("--ka", nk.toFixed(2)); if (artOver()) { art.style.setProperty("--ka", ka.toFixed(2)); break; } ka = nk; }
+    if (ka >= 1) for (var g = 0; g < 7; g++) { var was = ka; setA(ka + 0.1); if (artOver()) { setA(was); break; } }
     void card.offsetWidth; card.classList.remove("mjh-measure");
   }
 
@@ -775,7 +800,7 @@
     ".mjh button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}",
     ".mjh-x{flex:none;min-width:44px;min-height:44px;width:2.1em;height:2.1em;border-radius:.6em;border:3px solid #2a1d14;background:var(--lt);color:#2a1d14;font-weight:900;font-size:1.05em;box-shadow:2px 2px 0 #2a1d14}",
     ".mjh-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:1em;padding:1em 1.1em;overflow:hidden}",
-    ".mjh-art{position:relative;min-height:0;min-width:0;border:3px solid var(--mi);border-radius:16px;background:var(--ms);background-image:repeating-linear-gradient(135deg,transparent 0 22px,rgba(0,0,0,.035) 22px 24px);display:flex;align-items:center;justify-content:center;padding:.9em;overflow:hidden;font-size:calc(var(--ka,1) * 1.05em);font-weight:800}",
+    ".mjh-art{position:relative;min-height:0;min-width:0;border:3px solid var(--mi);border-radius:16px;background:var(--ms);background-image:repeating-linear-gradient(135deg,transparent 0 22px,rgba(0,0,0,.035) 22px 24px);display:flex;align-items:center;justify-content:center;padding:.9em;overflow:hidden;font-size:calc(var(--ka,1) * 1.05em / var(--k,1));font-weight:800}",
     ".mjh-art::before{content:'';position:absolute;inset:auto 0 0 0;height:8px;background:repeating-linear-gradient(90deg,var(--a) 0 18px,var(--mi) 18px 22px,var(--ms2) 22px 40px,var(--mi) 40px 44px)}",
     ".mjh-txt{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:.55em;min-width:0;min-height:0}",
     ".mjh-no{display:grid;place-items:center;width:1.9em;height:1.9em;border-radius:50%;background:var(--a);color:var(--lt);border:3px solid var(--mi);font-family:Lalezar,Changa,sans-serif;font-size:1.45em;line-height:1;box-shadow:3px 3px 0 var(--msh)}",
@@ -785,15 +810,17 @@
     ".mjh-tip{background:var(--ms);border:2px dashed var(--a);border-radius:12px;padding:.4em .7em;font-size:1em!important}",
     ".mjh-foot{display:flex;align-items:center;gap:.8em;padding:.55em 1em;border-top:3px solid var(--mi);background:var(--ms)}",
     ".mjh-dots{flex:1;display:flex;justify-content:center;align-items:center;gap:.45em;min-width:0}",
-    ".mjh-dots button{flex:none!important;width:.75em!important;height:.75em!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:99px!important;box-shadow:none!important;background:var(--mi)!important;opacity:.28;transition:width .3s,opacity .3s}",
-    ".mjh-dots button.on{width:2.2em!important;opacity:1;background:var(--a)!important}@media (max-width:760px){.mjh-dots{gap:.3em}.mjh-dots button{width:.55em!important;height:.55em!important}.mjh-dots button.on{width:1.4em!important}}",
+    ".mjh-dots button{flex:none!important;width:.75em!important;height:.75em!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:99px!important;box-shadow:none!important;background:var(--a)!important;transition:width .3s,background-color .3s}",
+    // النقاط الباهتة بلون شفاف مو opacity — الجربوع كان يحسبها «زر أسود» (نسخة 0.94)
+    ".mjh-dots button:not(.on){background:rgba(42,29,20,.28)!important}html[data-mode='dark'] .mjh-dots button:not(.on){background:rgba(226,212,184,.3)!important}",
+    ".mjh-dots button.on{width:2.2em!important}@media (max-width:760px){.mjh-dots{gap:.3em}.mjh-dots button{width:.55em!important;height:.55em!important}.mjh-dots button.on{width:1.4em!important}}",
     ".mjh-prev,.mjh-next{min-height:46px;border:3px solid var(--mi);border-radius:12px;padding:.3em 1.1em;font-weight:800;box-shadow:3px 3px 0 var(--msh);white-space:nowrap}",
     ".mjh-prev{background:var(--mp);color:var(--mi)}.mjh-prev:disabled{opacity:.35;box-shadow:none;cursor:default}",
     ".mjh-next{background:var(--a);color:var(--lt);font-size:1.12em}.mjh-next.go{background:var(--sd-green,#2f5d46);animation:mjhGlow 1.6s infinite}",
     ".mjh button:focus-visible{outline:4px solid var(--sd-gold,#d4a22a);outline-offset:3px}",
     ".mjh button:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--msh)}",
-    "@media (max-width:760px),(max-aspect-ratio:1/1){.mjh-body{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:.7em;padding:.7em}.mjh-txt{justify-content:flex-start;gap:.4em}.mjh-txt h3{font-size:1.75em}.mjh-no{display:none}.mjh-card{font-size:calc(var(--k) * clamp(13px, 3.9vw, 22px))}.mjh-head h2{font-size:1.3em}.mjh-pre{display:none}.mjh-prev{padding-inline:.7em}}",
-    "@media (max-height:460px){.mjh{padding:6px}.mjh-body{padding:.5em .7em;gap:.6em}.mjh-no{display:none}}",
+    "@media (max-width:560px),(max-aspect-ratio:1/1){.mjh-body{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:.7em;padding:.7em}.mjh-txt{justify-content:flex-start;gap:.4em}.mjh-txt h3{font-size:1.75em}.mjh-no{display:none}.mjh-card{font-size:calc(var(--k) * clamp(13px, 3.9vw, 22px))}.mjh-head h2{font-size:1.3em}.mjh-pre{display:none}.mjh-prev{padding-inline:.7em}}",
+    "@media (max-height:460px){.mjh{padding:6px}.mjh-body{padding:.5em .7em;gap:.6em}.mjh-no{display:none}.mjh-head{padding:.2em .6em}.mjh-ic{width:1.7em;height:1.7em}.mjh-head h2{font-size:1.35em}.mjh-x{min-width:38px;min-height:38px}.mjh-foot{padding:.3em .8em}.mjh-prev,.mjh-next{min-height:38px;padding-block:.15em}.mjh-art{padding:.5em;border-radius:12px}.mjh-txt{gap:.35em}.mjh-txt p{line-height:1.5}}",
     "/* أدوات الرسم (كلاس mh-… + تعديلات data-m) */",
     ".mjh-art .mh-sc{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.6em;max-width:100%}",
     ".mjh-art .mh-col{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.55em;max-width:100%}",
@@ -803,14 +830,14 @@
     ".mjh-art .mh-bub[data-m~=me]{background:var(--a);color:var(--lt)}.mjh-art .mh-bub[data-m~=ok]{background:#2f5d46;color:#fff8ec}.mjh-art .mh-bub[data-m~=no]{background:#a8281f;color:#fff8ec}.mjh-art .mh-bub[data-m~=y]{background:#d4a22a;color:#2a1d14}",
     ".mjh-art .mh-chat{display:flex;flex-direction:column;gap:.45em;width:min(100%,24em)}.mjh-art .mh-chat [data-m~=r]{align-self:flex-start;border-bottom-right-radius:.2em}.mjh-art .mh-chat [data-m~=l]{align-self:flex-end;border-bottom-left-radius:.2em}",
     ".mjh-art .mh-cd{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:.1em;background:var(--mp);color:var(--mi);border:3px solid var(--mi);border-radius:.6em;padding:.35em .75em;box-shadow:3px 3px 0 var(--msh);text-align:center;line-height:1.25}",
-    ".mjh-art .mh-cd small{font-size:.72em;font-weight:700;opacity:.85}",
+    ".mjh-art .mh-cd small{font-size:.72em;font-size:max(.72em,9px);font-weight:700;opacity:.85}",
     ".mjh-art .mh-tl{display:inline-grid;place-items:center;width:1.95em;height:1.95em;font-family:Lalezar,Changa,sans-serif;font-weight:400;font-size:1.7em;line-height:1;background:var(--mp);color:var(--mi);border:3px solid var(--mi);border-radius:.3em;box-shadow:3px 3px 0 var(--msh);padding-top:.12em}",
     ".mjh-art .mh-pl{display:inline-flex;align-items:center;gap:.3em;border:2px solid var(--mi);border-radius:99px;padding:.12em .7em;background:var(--mp);color:var(--mi);white-space:nowrap}",
     ".mjh-art [data-m~=big]{font-family:Lalezar,Changa,sans-serif;font-weight:400;font-size:2.3em;line-height:1}",
     ".mjh-art .mh-tv{position:relative;display:flex;align-items:center;justify-content:center;gap:.4em;min-width:7.5em;min-height:4.6em;padding:.55em .9em;margin-bottom:.7em;background:#2a1d14;color:#fbf3e2;border:.28em solid #1b150f;border-radius:.6em}",
     ".mjh-art .mh-tv::after{content:\"\";position:absolute;bottom:-.8em;left:50%;width:3em;height:.42em;margin-left:-1.5em;background:#1b150f;border-radius:0 0 .3em .3em}",
     ".mjh-art .mh-ph{display:inline-flex;flex-direction:column;width:6.6em;min-height:9.5em;padding:.55em .35em;background:#2a1d14;border:2px solid #1b150f;border-radius:1.05em;box-shadow:3px 3px 0 var(--msh)}",
-    ".mjh-art .mh-scr{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3em;padding:.35em;background:#fbf3e2;color:#2a1d14;border-radius:.55em;font-size:.82em;text-align:center}",
+    ".mjh-art .mh-scr{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3em;padding:.35em;background:#fbf3e2;color:#2a1d14;border-radius:.55em;font-size:.82em;font-size:max(.82em,9px);text-align:center}",
     ".mjh-art .mh-gr{display:grid;grid-template-columns:repeat(var(--c),max-content);gap:.28em;justify-content:center}",
     ".mjh-art .mh-gc{display:grid;place-items:center;min-width:2.15em;height:2.15em;padding:0 .3em;border:2px solid var(--mi);border-radius:.35em;background:var(--mp);color:var(--mi);font-size:.95em}",
     ".mjh-art .mh-gr[data-m~=big] .mh-gc{min-width:2.6em;height:2.6em;font-size:1.15em}",

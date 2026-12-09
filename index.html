@@ -446,6 +446,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   <form id="dvform" autocomplete="off"><input id="dvcode" type="password" inputmode="numeric" maxlength="12" placeholder="الرمز" aria-label="رمز المطورين"><button type="submit" class="done">فتح</button></form>
   <p class="dv-err" id="dverr" role="alert" hidden>الرمز غير صحيح</p>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
+    <li><b>نسخة 0.94:</b> 🐭 <b>إصلاحات من الجربوع</b> على «طريقة اللعب»: (١) زر «فهمت! يلا نلعب» وفيه لعبة محفوظة صار يضغط <b>«كمّل»</b> — كان يبدأ لعبة جديدة ويمسح المحفوظة بدون تأكيد. (٢) الشرح ما يتسكّر بضغطتين مستعجلة على زره (وش الصح؟ بالتلفزيون والآيباد) ولا بسحب من داخل الكرت للخلفية. (٣) زر «رجوع» بالريموت والشرح مفتوح داخل الرئيسية يقفل الشرح بس مو اللعبة كلها. (٤) خط الرسومات بالجوال (أفقي وطولي) ما يصغر تحت ٩px — كان يوصل ٥px. (٥) سين جيم بالجوال الأفقي: «إعدادات» كانت تطلع تحت الشاشة. (٦) تحدي الصور: شاشة الإعداد كانت أعرض من الجوال، ونقاط خربانة بالتخزين كانت تطلع NaN وتنحقن بالشرح. (٧) نقاط اللقطات صارت بلون شفاف (كانت تنحسب «زر أسود»).</li>
     <li><b>نسخة 0.93:</b> 🎮 <b>سين جيم بالريموت</b> (من التجربة الحيّة): وقت السؤال كان OK على أي زر (×2 دبل النقاط، ② جاوب جوابين، ⏸ وقف…) <b>يكشف الإجابة</b> بدل ما يضغط الزر، وعلى اللوحة OK على «✕ إنهاء» كان يفتح آخر خانة. الحين الزر اللي عليه التركيز هو اللي ينضغط، وOK بدون زر يكشف الإجابة مثل قبل.</li>
     <li><b>نسخة 0.92:</b> 🧹 <b>«تجربة سريعة» انشالت من كل الألعاب</b> (الزر والكود). 🎬 <b>«طريقة اللعب» صارت شرح مصوّر لكل لعبة</b>: زر بلون اللعبة وأيقوناتها وسؤال خاص فيها (مثل «كيف نخمّن؟»، «كيف نفك الشفرة؟»، «كيف نربط اللوحة؟»)، يفتح نافذة لقطات (٤–٦) فيها رسمة متحركة لكل خطوة + كلام قصير + نصيحة. تتنقل بالأسهم ◀ ▶ أو السحب أو النقاط، وتقفل بـ Escape/رجوع، وآخر لقطة «فهمت! يلا نلعب 🎮» تبدأ اللعبة. كل لقطة تكفي بالشاشة (تلفزيون · لابتوب · جوال · داكن)، والرسمة تصغر قبل الكلام. الصفحات القديمة لطريقة اللعب انشالت (رابط لخبطة حروف القديم <code>#howto</code> يفتح الشرح الجديد). 🌙 إصلاح: أرقام لوحة رمز ⚙️ كانت شبه مختفية بالوضع الداكن (فاتح على أبيض).</li>
     <li><b>نسخة 0.91:</b> 👑 <b>«بطل المجلس» صار اسمه «شيخ المجلس»</b>: الزر بالرئيسية وعنوان النافذة، ورسالة «انحسبت النتيجة في «شيخ المجلس»» آخر كل لعبة وبطولة، واللي يتصدّر الجلسة (فريق أو لاعب) مكتوب تحته «شيخ الجلسة». السجل نفسه ما تغيّر — كل النتائج المحفوظة باقية.</li>
@@ -1268,7 +1269,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
       if (frame) frame.remove();
       frame = document.createElement("iframe");
       frame.name = "majlis-play"; frame.title = "اللعبة"; frame.setAttribute("allow", "fullscreen; autoplay"); frame.setAttribute("allowfullscreen", "");
-      frame.setAttribute("src", href); frame.addEventListener("load", tellFrame);
+      frame.setAttribute("src", href); frame.addEventListener("load", tellFrame); frame.addEventListener("load", function () { howtoOpen = false; });
       var ld = document.createElement("div"); ld.className = "play-loading"; ld.setAttribute("role", "status");
       ld.innerHTML = "<i aria-hidden=\"true\"></i><span>جارٍ فتح «" + fesc(gameName(href)) + "»…</span>";
       var dropLoading = function () { ld.classList.add("out"); setTimeout(function () { if (ld.parentNode) ld.remove(); }, 260); };
@@ -1279,8 +1280,9 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     if (push) try { history.pushState({ play: href }, "", "#play=" + href); } catch (e) {}
     setTimeout(function () { try { frame.contentWindow.focus(); } catch (e) {} }, 300);
   }
+  var howtoOpen = false;
   function close() {
-    play.hidden = true; if (frame) { frame.remove(); frame = null; } refresh();
+    play.hidden = true; howtoOpen = false; if (frame) { frame.remove(); frame = null; } refresh();
     var first = document.querySelector(".game"); if (first) first.focus();
     paintFamBar(); famAfterGame(); if (window.__paintFit) window.__paintFit();
   }
@@ -1315,6 +1317,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   window.addEventListener("message", function (e) {
     if (!frame || e.source !== frame.contentWindow || !e.data || !e.data.majlis) return;
     var m = e.data.majlis;
+    if (m && typeof m === "object" && typeof m.howto === "boolean") { howtoOpen = m.howto; return; }
     if (m && typeof m === "object" && (Array.isArray(m.famscores) || Array.isArray(m.famwin))) { famScores = {}; famOrder = []; if (Array.isArray(m.famscores)) m.famscores.slice(0, 8).forEach(function (x) { if (x && typeof x.n === "string" && isFinite(+x.s)) famScores[x.n.trim()] = +x.s; }); else m.famwin.slice(0, 6).forEach(function (n) { famScores[String(n).trim()] = 1; }); return; }
     if (m === "who") { close(); openWho(); return; }
     if (m === "home") { close(); try { history.replaceState(null, "", location.pathname + location.search); } catch (err) {} }
@@ -1323,7 +1326,11 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     else if (m === "hello") tellFrame();
   });
   window.addEventListener("popstate", function (e) {
-    if (e.state && e.state.play) open(e.state.play, false); else if (!play.hidden) close();
+    if (e.state && e.state.play) { open(e.state.play, false); return; }
+    if (play.hidden) return;
+    // «رجوع» بالريموت والشرح مفتوح داخل اللعبة: يقفل الشرح بس ونبقى باللعبة (نسخة 0.94)
+    if (howtoOpen && frame) { howtoOpen = false; try { frame.contentWindow.postMessage({ majlisHowto: "close" }, "*"); history.pushState({ play: frame.getAttribute("src") }, "", "#play=" + frame.getAttribute("src")); } catch (x) {} return; }
+    close();
   });
   var m = /^#play=([\w.-]+\.html)$/.exec(location.hash);
   if (m && document.querySelector('a.game:not(.locked)[href="' + m[1] + '"]')) { try { history.replaceState({ play: m[1] }, "", location.hash); } catch (e) {} open(m[1], false); }

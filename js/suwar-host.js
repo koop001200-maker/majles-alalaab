@@ -63,6 +63,8 @@
     S = { code: newCode(), hostKey: newKey(), settings: JSON.parse(JSON.stringify(DEF)), teams: teams, players: [], phase: "lobby", used: [], queue: [], idx: 0, scores: [0, 0] };
   }
   S.settings = Object.assign({}, DEF, S.settings || {}); S.settings.pts = Object.assign({}, DEF.pts, S.settings.pts || {});
+  // النقاط أرقام بس — قيمة خربانة بالتخزين كانت تطلع NaN/null بالشرح وتنحقن فيه كـHTML (نسخة 0.94)
+  Object.keys(DEF.pts).forEach(function (k) { var v = S.settings.pts[k]; S.settings.pts[k] = typeof v !== "boolean" && v !== null && v !== "" && isFinite(+v) && +v >= 0 ? Math.round(+v) : DEF.pts[k]; });
   if (!Array.isArray(S.settings.cats)) S.settings.cats = [];
   S.settings.rounds = +S.settings.rounds >= 4 ? 5 : +S.settings.rounds >= 2 ? 3 : 1; // ١ أو ٣ أو ٥ (الأول لـ٢ أو ٣)
   if (typeof S.code !== "string" || !/^\d{5}$/.test(S.code)) S.code = newCode();
