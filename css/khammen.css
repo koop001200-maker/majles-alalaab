@@ -335,16 +335,24 @@ a.btn { text-decoration: none; }
 
 /* شريط التخمين (نسخة 0.90): «خمّن» و«❌ تخمين غلط» صف، والتلميح والوقف والتخطي والإعادة صف تحته — على الجوال والتلفزيون الصغير */
 .actionbar .hint-btn .hc { font-size: 1em; font-weight: inherit; }
+/* (0.97) التلفزيون: نفس الصفين — «خمّن · ✅ صح · ❌ غلط» كبار فوق، والتلميح والوقف والتخطي والإعادة تحت (كان صف واحد ينكسر ويطيح زر لحاله) */
+@media (min-width: 1101px) {
+  .actionbar.ab-guess { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px 16px; width: min(100%, 1500px); margin-inline: auto; align-items: stretch; }
+  .actionbar.ab-guess > .btn { grid-column: span 3; flex: none; min-width: 0; margin: 0; white-space: normal; line-height: 1.15; }
+  .actionbar.ab-guess.duel > .btn { grid-column: span 4; }
+  .actionbar.ab-guess > .btn.huge, .actionbar.ab-guess > .quick-wrong, .actionbar.ab-guess > .quick-right { grid-column: span 4; }
+}
 @media (max-width: 1100px) {
   .actionbar.ab-guess { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px 10px; width: 100%; }
   .actionbar.ab-guess > .btn { grid-column: span 3; flex: none; min-width: 0; margin: 0; padding-inline: .4em; white-space: normal; line-height: 1.15; }
   .actionbar.ab-guess.duel > .btn { grid-column: span 4; }
-  .actionbar.ab-guess > .btn.huge, .actionbar.ab-guess > .quick-wrong { grid-column: span 6; }
-  .actionbar.ab-guess > .btn:not(.huge):not(.quick-wrong) { font-size: .88em; min-height: 46px; padding-block: .25em; }
+  .actionbar.ab-guess > .btn.huge, .actionbar.ab-guess > .quick-wrong, .actionbar.ab-guess > .quick-right { grid-column: span 4; } /* (0.97) صف أول: خمّن · ✅ صح · ❌ غلط */
+  .actionbar.ab-guess > .btn:not(.huge):not(.quick-wrong):not(.quick-right) { font-size: .88em; min-height: 46px; padding-block: .25em; }
 }
 @media (max-width: 600px) {
   .actionbar.ab-guess { gap: 6px; }
   .actionbar.ab-guess .hint-btn .hc { display: none; }
-  .actionbar.ab-guess > .btn:not(.huge):not(.quick-wrong) { font-size: .8em; min-height: 42px; }
-  .actionbar.ab-guess > .quick-wrong { font-size: 1.05em; }
+  .actionbar.ab-guess > .btn:not(.huge):not(.quick-wrong):not(.quick-right) { font-size: .8em; min-height: 42px; }
+  .actionbar.ab-guess > .quick-wrong, .actionbar.ab-guess > .quick-right { font-size: 1.05em; }
+  .actionbar.ab-guess .kh-w { display: none; } /* الجوال: «✅ صح» و«❌ غلط» بدون «تخمين» */
 }

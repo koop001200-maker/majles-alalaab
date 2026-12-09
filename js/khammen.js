@@ -351,7 +351,7 @@
     saveGame();
   }
 
-  var ACT_PHASE = { peek: "handoff", memdone: "memorize", start: "ready", pause: "guess", guess: "guess", "quick-wrong": "guess", spoken: "guess", check: "guess", "judge-yes": "guess", "judge-no": "guess", "judge-vote": "guess", object: "guess", "vote-done": "guess", skip: "guess", redo: "guess", next: "result", "accept-end": "guess" };
+  var ACT_PHASE = { peek: "handoff", memdone: "memorize", start: "ready", pause: "guess", guess: "guess", "quick-wrong": "guess", "quick-right": "guess", spoken: "guess", check: "guess", "judge-yes": "guess", "judge-no": "guess", "judge-vote": "guess", object: "guess", "vote-done": "guess", skip: "guess", redo: "guess", next: "result", "accept-end": "guess" };
   function act(name, el) {
     var c = game && game.cur;
     if (!game || (ACT_PHASE[name] && game.phase !== ACT_PHASE[name])) return;
@@ -372,6 +372,8 @@
       case "spoken": modal = { type: "judge" }; render(); break;
       // زر سريع (نسخة 0.90): المخمّن قال جواب بصوت وطلع غلط — ضغطة وحدة تنقص محاولة بدل «خمّن» ← «قلتها بصوت» ← «غلط»
       case "quick-wrong": if (!c.paused && !c.pendingEnd) wrong(null, false); break;
+      // زر سريع (نسخة 0.97): قالها بصوت وطلعت صح — ضغطة وحدة بدل «خمّن» ← «قلتها بصوت» ← «صح ✅»
+      case "quick-right": if (game.phase === "guess" && !c.paused && !c.pendingEnd) correct(null); break;
       case "pickopt": if (game.phase === "guess" && !c.paused && !c.pendingEnd) { var ov = el.getAttribute("data-v") || ""; if (c.guesses.indexOf(ov) >= 0) return; if (matches(ov, item(c.itemId))) correct(ov); else wrong(ov, false); } break;
       case "check":
         var v = (document.getElementById("guess-input") || {}).value || "";
@@ -570,7 +572,8 @@
         (c.lastTyped && !c.pendingEnd ? '<button class="btn small ghost" data-act="object">🙋 اعتراض! كانت صح</button>' : "");
       if (c.pendingEnd) actions = '<button class="btn huge" data-act="object">🙋 اعتراض</button><button class="btn go huge" data-act="accept-end">تمام ▶</button>';
       else actions = '<button class="btn go huge" data-act="guess"' + (c.paused ? " disabled" : "") + ">خمّن 💡</button>" +
-        '<button class="btn no big quick-wrong" data-act="quick-wrong"' + (c.paused ? " disabled" : "") + ' title="قال جواب غلط: تنقص محاولة">❌ تخمين غلط</button>' +
+        '<button class="btn yes big quick-right" data-act="quick-right"' + (c.paused ? " disabled" : "") + ' title="قالها بصوت وطلعت صح: تنحسب النقاط على طول">✅ <span class="kh-w">تخمين </span>صح</button>' +
+        '<button class="btn no big quick-wrong" data-act="quick-wrong"' + (c.paused ? " disabled" : "") + ' title="قال جواب غلط: تنقص محاولة">❌ <span class="kh-w">تخمين </span>غلط</button>' +
         '<button class="btn big hint-btn" data-act="hint"' + (c.paused || (c.hintFor === c.itemId && (c.hintN || 1) >= HINT_MAX) ? " disabled" : "") + ">" + (function () { var nx = c.hintFor === c.itemId ? Math.min(HINT_MAX, (c.hintN || 1) + 1) : 1; return "💡 " + HINT_NAME[nx].replace(/^\S+ /, "") + ' <small class="hc">(' + hintCostText(nx) + ")</small>"; })() + "</button>" +
         '<button class="btn big" data-act="pause">' + (c.paused ? "▶ كمّل" : "⏸ وقف") + "</button>" +
         '<button class="btn big" data-act="skip">' + (s.mode === "duel" ? "باص ⏭" : "تخطي ⏭") + "</button>" +
@@ -714,7 +717,7 @@
           art: h.r(h.v(h.e("🙈", "xl wig", 0) + h.p("صاحب الدور", "", 0)) + h.tv(h.e("🐪", "pop", 1) + h.x("جمل", "big", 1.4)) + h.v(h.e("👀", "xl", 2) + h.p("العائلة", "", 2)), "nw") },
         { t: "أسئلة جوابها «إيه» أو «لا» بس", p: "يلتفت ويضغط <b>«يلا نبدأ»</b>، ويسأل والعائلة تجاوب. ممنوع أحد يقول الاسم أو يأشّر عليه!",
           art: h.chat(h.b("هو حيوان؟", "me r", 0) + h.b("إيه ✅", "ok l", 0.8) + h.b("يطير؟", "me r", 1.6) + h.b("لا ❌", "no l", 2.4) + h.b("يعيش بالصحراء؟", "me r", 3.2) + h.b("إيه ✅", "ok l", 4)) },
-        { t: "خمّن قبل لا يخلص الوقت ⏱️", p: "عرفها؟ يضغط <b>«خمّن 💡»</b> ويكتبها، أو يقولها بصوت والعائلة تحكم. قالها غلط؟ <b>«❌ تخمين غلط»</b> وتنقص محاولة من الخمس.",
+        { t: "خمّن قبل لا يخلص الوقت ⏱️", p: "عرفها؟ يضغط <b>«خمّن 💡»</b> ويكتبها، أو يقولها بصوت: صح؟ <b>«✅ تخمين صح»</b>. غلط؟ <b>«❌ تخمين غلط»</b> وتنقص محاولة من الخمس.",
           art: h.v(h.r(h.b("جمل!", "me", 0) + h.e("✅", "pop", 1) + h.c("+10", "g big pop", 1.5)) + h.r(h.e("❤️", "sm", 2) + h.e("❤️", "sm", 2.1) + h.e("❤️", "sm", 2.2) + h.e("❤️", "sm", 2.3) + h.e("❤️", "sm gone", 2.4), "tight") + h.p("5 محاولات · كل غلط ينقص واحدة", "", 3)) },
         { t: "علقت؟ خذ تلميح 💡", p: "التلميح ينقص من وقتك: <b>🗣️ كلمة من العائلة</b> توصف الشيء بدون اسمه، أو <b>🎯 " + HINT_OPTS + " خيارات</b> وفرصة وحدة بس.",
           tip: "مع التلميح ما فيه مكافأة السرعة.",
