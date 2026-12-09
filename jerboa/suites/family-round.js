@@ -15,6 +15,7 @@ ok(await p.locator('#famdlg').isVisible(),'family dialog opens');await p.screens
 await p.fill('[data-ft="1"]',await p.inputValue('[data-ft="0"]'));await p.click('[data-f=start]');ok((await p.textContent('#fambox')).includes('مختلفة'),'duplicate team names refused');
 await p.fill('[data-ft="1"]','العيال');await p.click('[data-f=addteam]');await p.fill('[data-ft="2"]','البنات');
 ok(await p.locator('[data-fg][aria-pressed=true]').count()===3,'3 games preselected');
+ok(await p.locator('[data-f-ev]').isChecked(),'🎴 surprise cards on by default (1.01)');await p.uncheck('[data-f-ev]'); // هذا الاختبار للقوانين الأساسية: بدون بطاقات
 await p.click('[data-f=start]');await p.waitForTimeout(150);
 ok((await p.textContent('#fambox')).includes('اللعبة 1 من 3'),'stage 1 shown');await p.screenshot({path:S+'/fam_stage.png'});
 for(let g=0;g<3;g++){

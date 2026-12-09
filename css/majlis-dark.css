@@ -105,6 +105,12 @@ html[data-mode="dark"] #fambox :is(.f-games span, .f-games small, .f-race b) { c
 html[data-mode="dark"] #fambox .f-mp { background-color: #5c2a24 !important; }
 html[data-mode="dark"] #fambox .f-hot { color: #f87171 !important; }
 html[data-mode="dark"] #fambox .f-win small { color: #86efac !important; }
+/* (1.01) 🎴 بطاقة المفاجأة + 🏅 الدوري */
+html[data-mode="dark"] #fambox .f-lore span { background-color: #3b3152 !important; color: #ece6f7 !important; border-color: #8f7a5c !important; }
+html[data-mode="dark"] #fambox div.f-card.f-card.f-card { background-color: #2e2545 !important; color: #ece6f7 !important; }
+html[data-mode="dark"] #fambox .f-card b { color: #d8b4fe !important; }
+html[data-mode="dark"] #fambox div.f-league.f-league.f-league { background-color: #2b2540 !important; color: #ece6f7 !important; }
+html[data-mode="dark"] #fambox .f-league .f-sea { color: #fcd34d !important; }
 /* نافذة الاشتراك: بطاقة الشهر الذهبية والعلامة الدائرية */
 html[data-mode="dark"] .plan.on { color: #2b231b !important; }
 html[data-mode="dark"] .plan .pd, html[data-mode="dark"] .plan .pd.off { background-color: #3f7a5c !important; color: #fbf3e2 !important; border-color: #8f7a5c !important; }

@@ -3,7 +3,7 @@ const fs = require('fs'), path = require('path');
 const { chromium, ROOT, QUICK, err, warn, pages, url, files, open, pick } = require('./lib');
 const BAD = ['{', 'null', '[]', '"x"', '123', '-1', '{"a":1}', '{"names":null}', '{"names":"ab"}', '{"players":[null]}', '{"teams":[null,{}]}', '[null]', '[1,2,3]', '{"idx":-4,"teams":[{"pts":null}],"games":[]}', '{"n":99999999,"mode":"zzz"}', '"' + 'ع'.repeat(5000) + '"', '{"__proto__":{"x":1}}'];
 function keys() {
-  const set = new Set(['majlis_who', 'majlis_names', 'majlis_mode', 'majlis_prefs', 'majlis_last', 'majlis_fam', 'majlis_honor', 'majlis_dev', 'majlis_dark', 'majlis_sets_v1', 'majlis_pick_v1', 'majlis_free_v1']);
+  const set = new Set(['majlis_who', 'majlis_names', 'majlis_mode', 'majlis_prefs', 'majlis_last', 'majlis_fam', 'majlis_honor', 'majlis_league', 'majlis_dev', 'majlis_dark', 'majlis_sets_v1', 'majlis_pick_v1', 'majlis_free_v1']);
   files(ROOT, ['.js', '.html']).filter(f => !/(vendor|jerboa|\.claude)/.test(f)).forEach(f => { const t = fs.readFileSync(f, 'utf8'); [...t.matchAll(/(?:localStorage\.(?:get|set|remove)Item|Store\.(?:get|set)|ld|sv|get|set)\(\s*["']([a-z][a-z0-9_]{2,}(?:_v\d+)?)["']/g)].forEach(m => /_/.test(m[1]) && set.add(m[1])); [...t.matchAll(/\b[A-Z_]*KEY[A-Z_]*\s*[:=]\s*["']([a-z][a-z0-9_]{2,})["']/g)].forEach(m => /_/.test(m[1]) && set.add(m[1])); [...t.matchAll(/\b(?:set|hist|used|game):\s*["']([a-z]{2,4}_[a-z0-9_]+)["']/g)].forEach(m => set.add(m[1])); });
   set.delete('majlis_sub_v1'); return [...set].sort();
 }

@@ -14,6 +14,7 @@ await p.evaluate(()=>{localStorage.removeItem('majlis_fam');localStorage.setItem
 ok(await p.locator('[data-f-jk]').count()===1,'joker option in setup');
 await p.check('[data-f-jk]');await p.click('[data-fn="3"]');await p.waitForTimeout(100);
 ok(await p.locator('[data-f-jk]').isChecked(),'joker choice survives re-render');
+await p.uncheck('[data-f-ev]'); // الجوكر لحاله (البطاقات لها اختبارها requests-101)
 await p.click('[data-f=start]');await p.waitForTimeout(150);let s=await F();ok(s&&s.joker===true,'tournament stores joker rule');
 // 2) اللعبة الأولى: النخيل يلعب الجوكر (ويقدر يتراجع قبل البداية)
 ok(await p.locator('[data-fjk]').count()===2,'joker buttons for each team');
