@@ -111,6 +111,26 @@ html[data-mode="dark"] #fambox div.f-card.f-card.f-card { background-color: #2e2
 html[data-mode="dark"] #fambox .f-card b { color: #d8b4fe !important; }
 html[data-mode="dark"] #fambox div.f-league.f-league.f-league { background-color: #2b2540 !important; color: #ece6f7 !important; }
 html[data-mode="dark"] #fambox .f-league .f-sea { color: #fcd34d !important; }
+/* 1.02: البطولة شاشة كاملة (قهوة هادية) + بابين شاشة البداية */
+html[data-mode="dark"] #famdlg { background-color: #2b231b; }
+html[data-mode="dark"] #famdlg > #fambox { background: radial-gradient(130% 90% at 50% -20%, #3a2f24 0%, #2b231b 62%) !important; color: #e2d4b8 !important; border: 0 !important; box-shadow: none !important; }
+html[data-mode="dark"] #famdlg :is(.f-main, .f-side) { background-color: var(--dk-card) !important; border-color: #8f7a5c !important; box-shadow: 0 6px 0 rgba(0, 0, 0, .3) !important; }
+html[data-mode="dark"] #famdlg .f-side { background-color: #30271e !important; }
+html[data-mode="dark"] #famdlg #fambox div:is(.f-body, .f-row, .f-teams, .f-pick, .f-awards, .f-after, .f-ceremony, .f-titles, .f-podium) { background-color: transparent !important; border-color: transparent !important; }
+html[data-mode="dark"] #famdlg .f-home { background-color: var(--dk-card) !important; color: #e2d4b8 !important; border-color: #8f7a5c !important; box-shadow: 3px 3px 0 #1b150f !important; }
+html[data-mode="dark"] #famdlg .f-home:is(:hover, :focus-visible) { background-color: #d6a944 !important; color: #2b231b !important; }
+html[data-mode="dark"] #famdlg .f-prog li { background-color: var(--dk-card); border-color: #8f7a5c; color: #e2d4b8; }
+html[data-mode="dark"] #famdlg .f-prog li.done { background-color: #3f7a5c !important; border-color: #3f7a5c !important; color: #fbf3e2 !important; }
+html[data-mode="dark"] #famdlg .f-prog li.now { background-color: #d6a944 !important; border-color: #d6a944 !important; color: #2b231b !important; }
+html[data-mode="dark"] #famdlg :is(.f-h, .f-step, .f-brand small) { color: #cdb894 !important; }
+html[data-mode="dark"] #famdlg .f-main > .f-step:first-child { background-color: #2b231b; color: #e2d4b8 !important; }
+html[data-mode="dark"] #famdlg .f-rules .f-dbl { background-color: var(--dk-card-2); border-color: #8f7a5c; color: #e2d4b8; }
+html[data-mode="dark"] #famdlg .f-rules .f-dbl:has(input:checked) { background-color: #5a4720; box-shadow: inset 0 0 0 1px #d6a944; }
+html[data-mode="dark"] #famdlg .f-foot { box-shadow: none; }
+html[data-mode="dark"] .sp-card { border-color: #8f7a5c !important; box-shadow: 6px 6px 0 #1b150f !important; }
+html[data-mode="dark"] .sp-fam { background-color: #d6a944 !important; color: #2b231b !important; }
+html[data-mode="dark"] .sp-free { background-color: #3f7a5c !important; color: #fbf3e2 !important; }
+html[data-mode="dark"] .sp-card:focus-visible { outline-color: #e2d4b8 !important; }
 /* نافذة الاشتراك: بطاقة الشهر الذهبية والعلامة الدائرية */
 html[data-mode="dark"] .plan.on { color: #2b231b !important; }
 html[data-mode="dark"] .plan .pd, html[data-mode="dark"] .plan .pd.off { background-color: #3f7a5c !important; color: #fbf3e2 !important; border-color: #8f7a5c !important; }
