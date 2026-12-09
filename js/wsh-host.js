@@ -424,7 +424,7 @@
     }).join("") : '<p class="empty">امسحوا الرمز بالجوال وادخلوا بأسمائكم 📱</p>';
     var cats = st.mode === "family" ? "الفئات: مزيج العائلة" : st.cats.length === CATS.length ? "كل الفئات" : st.cats.length + " فئات";
     var tip = n > 10 && st.mode !== "teams" ? '<p class="tip">عددكم كبير 👏 جرّبوا <button class="link" data-a="mode" data-v="teams">نظام الفرق</button> حتى تبقى الإجابات واضحة.</p>' : "";
-    return '<section class="lobby">' +
+    return '<section class="lobby" data-mjhome="wsh">' +
       '<div class="join">' +
         '<h1 class="title">وش <em>الصح؟</em></h1>' +
         '<p class="sub">اكتبوا كذبة مقنعة… واكتشفوا الحقيقة بين إجابات العائلة!</p>' +
@@ -437,7 +437,7 @@
         '<div class="modes">' + Object.keys(MODES).map(function (k) { return '<button class="mode' + (st.mode === k ? " on" : "") + '" data-a="mode" data-v="' + k + '"><span>' + MODES[k].icon + "</span><b>" + MODES[k].name + "</b><small>" + MODES[k].hint + "</small></button>"; }).join("") + "</div>" +
         '<div class="plist"><h2>اللاعبون <span>' + n + "</span></h2><div class=\"pgrid\">" + playersHtml + "</div>" + tip + "</div>" +
         '<div class="lfoot"><span class="summary">' + esc(MODES[st.mode].name) + " · " + (st.mode === "quick" ? Math.min(st.rounds, 6) : st.rounds) + " جولات · " + (st.level ? LEVELS[st.level - 1].name : "صعوبة منوّعة") + " · " + cats + " · كتابة " + (st.mode === "quick" ? Math.min(st.writeSec, 40) : st.writeSec) + "ث · تصويت " + (st.mode === "quick" ? Math.min(st.voteSec, 20) : st.voteSec) + "ث" + (st.mode === "teams" ? " · " + st.teamsN + " فرق" : "") + "</span>" +
-        '<div class="row"><button class="btn" data-a="settings">⚙️ الإعدادات</button>' + MAJLIS_HOWTO.button("wsh", "sm") + '<button class="btn go big" data-a="start"' + (n < 2 ? " disabled" : "") + ">ابدأ اللعب ▶</button></div></div>" +
+        '<div class="row mj-lrow"><button class="btn mj-sec" data-a="settings">⚙️ الإعدادات</button>' + MAJLIS_HOWTO.button("wsh", "sm") + '<button class="btn go big mj-cta" data-a="start"' + (n < 2 ? " disabled" : " data-nav-first") + ">ابدأ اللعب 🎮</button></div></div>" +
       "</div></section>";
   }
   /* «طريقة اللعب» المصوّرة (نسخة 0.92 — MAJLIS_HOWTO في majlis.js) */

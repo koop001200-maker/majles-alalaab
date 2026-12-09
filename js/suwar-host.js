@@ -478,12 +478,12 @@
   /* ---------- الرئيسية وصفحة الإعداد (نفس تدفّق «حروف وألوف») ---------- */
   function vHome() {
     var inGame = S.phase === "play" || S.phase === "roundend";
-    return '<section class="screen home sw-home"><div class="emoji-row" aria-hidden="true"><span>🖼️</span><span>🧩</span></div>' +
-      '<h1 class="logo">تحدي الصور<small>اربطوا الصور وركّبوا الكلمة</small></h1>' +
-      '<p class="sub">فريقان وصور! كل صورة تدل على كلمة، خذوا بداية الأولى ونهاية الأخيرة وركّبوا الإجابة، واحجزوا الإجابة قبل المنافس.</p>' +
-      '<div class="stack">' + (inGame ? '<button class="btn go huge" data-a="resume">▶ كمّل المباراة (' + (S.phase === "roundend" ? "بين الجولتين" : "اللغز " + (S.idx + 1) + " من " + S.queue.length) + ")</button>" : "") + '<button class="btn ' + (inGame ? "" : "go ") + 'huge" data-a="go">' + (inGame ? "لعبة جديدة 🎮" : "ابدأ اللعب 🎮") + "</button>" +
-      '<div class="row">' + MAJLIS_HOWTO.button("sw") + "</div>" +
-      '<div class="row"><button class="btn big" data-a="ui-setup">الإعدادات</button><button class="btn big" data-a="bank">🗂 إدارة الألغاز</button></div></div></section>';
+    // «بيت اللعبة» الموحّد (نسخة 0.96 — MAJLIS_HOME في majlis.js)
+    return '<section class="screen home sw-home mj-home" data-mjhome="sw"><div class="emoji-row mj-emb" aria-hidden="true"><span>🖼️</span><span>🧩</span></div>' +
+      '<h1 class="logo mj-title">تحدي الصور<small>اربطوا الصور وركّبوا الكلمة</small></h1>' +
+      '<p class="sub mj-sub">فريقان وصور! كل صورة تدل على كلمة، خذوا بداية الأولى ونهاية الأخيرة وركّبوا الإجابة، واحجزوا الإجابة قبل المنافس.</p>' +
+      MAJLIS_HOME.acts({ key: "sw", wrap: "stack", resume: inGame ? { a: 'data-a="resume"', t: "كمّل المباراة (" + (S.phase === "roundend" ? "بين الجولتين" : "اللغز " + (S.idx + 1) + " من " + S.queue.length) + ")" } : null,
+        start: { a: 'data-a="go"' }, more: [{ a: 'data-a="ui-setup"', t: "⚙️ الإعدادات" }, { a: 'data-a="bank"', t: "🗂 إدارة الألغاز" }] }) + "</section>";
   }
   /* «طريقة اللعب» المصوّرة (نسخة 0.92 — MAJLIS_HOWTO في majlis.js) */
   MAJLIS_HOWTO.add("sw", {

@@ -173,14 +173,13 @@
 
   function vHome() {
     var saved = Store.get(K.match, null), can = saved && saved.state && saved.state.phase && saved.state.phase !== "matchwin", lr = lastResult();
-    return '<section class="screen home"><div class="emoji-row" aria-hidden="true"><span>🔔</span><span>🏆</span></div>' +
-      '<h1 class="logo">حروف وألوف<small>مسابقة العائلة على التلفزيون</small></h1>' +
-      '<p class="sub">فريقان، لوحة من الحروف، وأجراس! أجيبوا بسرعة واربطوا جانبي اللوحة قبل المنافس.</p>' +
-      '<div class="stack">' + (can ? '<button class="btn gold huge" data-a="resume">كمّل المباراة (الجولة ' + saved.state.round + ")</button>" : "") +
-      '<button class="btn ' + (can ? "" : "go ") + 'huge" data-a="start">ابدأ اللعب 🎮</button>' +
-      '<div class="row">' + MAJLIS_HOWTO.button("hu") + "</div>" +
-      '<button class="btn big" data-a="setup">الإعدادات</button>' +
-      (lr ? '<p class="sub">آخر مباراة: <b>' + esc(lr.a) + "</b> " + lr.sa + " – " + lr.sb + " <b>" + esc(lr.b) + "</b></p>" : "") + "</div></section>";
+    // «بيت اللعبة» الموحّد (نسخة 0.96 — MAJLIS_HOME في majlis.js)
+    return '<section class="screen home mj-home" data-mjhome="hu"><div class="emoji-row mj-emb" aria-hidden="true"><span>🔔</span><span>🏆</span></div>' +
+      '<h1 class="logo mj-title">حروف وألوف<small>مسابقة العائلة على التلفزيون</small></h1>' +
+      '<p class="sub mj-sub">فريقان، لوحة من الحروف، وأجراس! أجيبوا بسرعة واربطوا جانبي اللوحة قبل المنافس.</p>' +
+      MAJLIS_HOME.acts({ key: "hu", wrap: "stack", resume: can ? { a: 'data-a="resume"', t: "كمّل المباراة (الجولة " + saved.state.round + ")" } : null,
+        start: { a: 'data-a="start"' }, more: [{ a: 'data-a="setup"', t: "⚙️ الإعدادات" }] }) +
+      (lr ? '<p class="sub mj-last">آخر مباراة: <b>' + esc(lr.a) + "</b> " + lr.sa + " – " + lr.sb + " <b>" + esc(lr.b) + "</b></p>" : "") + "</section>";
   }
 
   function chips(list, cur, a, label) { return '<div class="chips">' + list.map(function (v) { return '<button class="chip" data-a="' + a + '" data-v="' + v[0] + '" aria-pressed="' + (String(cur) === String(v[0])) + '">' + v[1] + "</button>"; }).join("") + "</div>"; }

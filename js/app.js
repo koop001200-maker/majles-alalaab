@@ -419,16 +419,14 @@
   /* ---------- views ---------- */
   function vHome() {
     var resumable = game && game.status !== "over";
-    return '<section class="home">' +
-      '<div class="logo-star" aria-hidden="true"><span>؟</span></div>' +
-      '<h1 class="title">من أنا؟</h1>' +
-      '<p class="subtitle">أربع معلومات تنكشف تباعاً، ومن يعرف الجواب أولاً يكسب النقاط الأعلى.</p>' +
-      '<div class="home-stack">' +
-      (resumable ? '<button class="btn primary big" data-act="resume">استئناف اللعبة (الجولة ' + (game.idx + 1) + ")</button>" : "") +
-      '<button class="btn ' + (resumable ? "" : "primary ") + 'big start" data-act="homestart">ابدأ اللعب</button>' +
-      '<div class="row">' + MAJLIS_HOWTO.button("mak") + "</div>" +
-      '<button class="btn big" data-act="setup">الإعدادات</button>' +
-      "</div></section>";
+    // «بيت اللعبة» الموحّد (نسخة 0.96 — MAJLIS_HOME في majlis.js)
+    return '<section class="home mj-home" data-mjhome="mak">' +
+      '<div class="logo-star mj-emb" aria-hidden="true"><span>؟</span></div>' +
+      '<h1 class="title mj-title">من أنا؟</h1>' +
+      '<p class="subtitle mj-sub">أربع معلومات تنكشف تباعاً، ومن يعرف الجواب أولاً يكسب النقاط الأعلى.</p>' +
+      MAJLIS_HOME.acts({ key: "mak", wrap: "home-stack", resume: resumable ? { a: 'data-act="resume"', t: "كمّل اللعبة (الجولة " + (game.idx + 1) + ")" } : null,
+        start: { a: 'data-act="homestart"', cls: "start" }, more: [{ a: 'data-act="setup"', t: "⚙️ الإعدادات" }] }) +
+      "</section>";
   }
 
   function vSetup(err) {

@@ -344,11 +344,11 @@
 
   function vHome() {
     var resume = S && S.phase !== "over";
-    return '<section class="screen home"><div class="emoji-row" aria-hidden="true"><span>🕵️</span><span>🔑</span><span>🎯</span></div>' +
-      '<h1 class="logo">كود نيمز<small>رمّزوا التلميح… خمّنوا الكلمات… وانتبهوا من القاتل 💀</small></h1>' +
-      '<div class="stack"><button class="btn go huge" data-a="start">ابدأ اللعب 🎮</button>' +
-      (resume ? '<button class="btn gold big" data-a="resume">إكمال الجولة ⏵</button>' : "") +
-      '<div class="row">' + MAJLIS_HOWTO.button("cn") + '</div><div class="row"><button class="btn big" data-a="settings">إعدادات اللعبة</button><button class="btn big" data-a="hist">سجل الجولات</button></div></div></section>';
+    // «بيت اللعبة» الموحّد (نسخة 0.96 — MAJLIS_HOME في majlis.js)
+    return '<section class="screen home mj-home" data-mjhome="cn"><div class="emoji-row mj-emb" aria-hidden="true"><span>🕵️</span><span>🔑</span><span>🎯</span></div>' +
+      '<h1 class="logo mj-title">كود نيمز<small>رمّزوا التلميح… خمّنوا الكلمات… وانتبهوا من القاتل 💀</small></h1>' +
+      MAJLIS_HOME.acts({ key: "cn", wrap: "stack", resume: resume ? { a: 'data-a="resume"', t: "كمّل الجولة" } : null,
+        start: { a: 'data-a="start"' }, more: [{ a: 'data-a="settings"', t: "⚙️ الإعدادات" }, { a: 'data-a="hist"', t: "📜 سجل الجولات" }] }) + "</section>";
   }
 
   function vSetup() {

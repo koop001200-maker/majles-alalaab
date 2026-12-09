@@ -516,15 +516,13 @@
 
   function vHome() {
     var resumable = game && game.phase !== "over";
-    return '<section class="home"><div class="logo" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span></div>' +
-      '<h1 class="title">رتّب <em>وفوز</em></h1>' +
-      '<p class="subtitle">بطاقات مبعثرة… وعليكم ترتيبها: من الأقدم للأحدث، من الأصغر للأكبر، من البداية للنهاية.</p>' +
-      '<div class="home-stack">' +
-      (resumable ? '<button class="btn hot big" data-ui="resume">كمّل المباراة</button>' : "") +
-      '<button class="btn ' + (resumable ? "" : "go ") + 'big start" data-ui="homestart">ابدأ اللعب ▶</button>' +
-      '<div class="row">' + MAJLIS_HOWTO.button("rt") + "</div>" +
-      '<button class="btn big" data-ui="setup">الإعدادات</button>' +
-      "</div></section>";
+    // «بيت اللعبة» الموحّد (نسخة 0.96 — MAJLIS_HOME في majlis.js)
+    return '<section class="home mj-home" data-mjhome="rt"><div class="logo mj-emb" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span></div>' +
+      '<h1 class="title mj-title">رتّب <em>وفوز</em></h1>' +
+      '<p class="subtitle mj-sub">بطاقات مبعثرة… وعليكم ترتيبها: من الأقدم للأحدث، من الأصغر للأكبر، من البداية للنهاية.</p>' +
+      MAJLIS_HOME.acts({ key: "rt", wrap: "home-stack", resume: resumable ? { a: 'data-ui="resume"', t: "كمّل المباراة" } : null,
+        start: { a: 'data-ui="homestart"', cls: "start" }, more: [{ a: 'data-ui="setup"', t: "⚙️ الإعدادات" }] }) +
+      "</section>";
   }
 
   function vSetup() {

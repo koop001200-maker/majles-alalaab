@@ -648,15 +648,13 @@
 
   function vHome() {
     var resumable = game && game.phase !== "over";
-    return '<section class="home"><div class="emoji-row" aria-hidden="true"><span>🐪</span><span>☕</span><span>🎲</span></div>' +
-      '<h1 class="title">خمّن وش هو؟</h1><div class="sadu" aria-hidden="true"></div>' +
-      '<p class="subtitle">واحد ما يشوف الشاشة، والباقين يشوفون الشيء. يسأل أسئلة جوابها «إيه» أو «لا» ويخمّن قبل لا يخلص الوقت!</p>' +
-      '<div class="home-stack">' +
-      (resumable ? '<button class="btn go big" data-ui="resume">كمّل اللعبة (الجولة ' + game.round + ")</button>" : "") +
-      '<button class="btn ' + (resumable ? "" : "go ") + 'big start" data-ui="quick">ابدأ اللعب 🎮</button>' +
-      '<div class="row">' + MAJLIS_HOWTO.button("kh") + "</div>" +
-      '<button class="btn big" data-ui="setup">الإعدادات</button>' +
-      "</div></section>";
+    // «بيت اللعبة» الموحّد (نسخة 0.96 — MAJLIS_HOME في majlis.js)
+    return '<section class="home mj-home" data-mjhome="kh"><div class="emoji-row mj-emb" aria-hidden="true"><span>🐪</span><span>☕</span><span>🎲</span></div>' +
+      '<h1 class="title mj-title">خمّن وش هو؟</h1>' +
+      '<p class="subtitle mj-sub">واحد ما يشوف الشاشة، والباقين يشوفون الشيء. يسأل أسئلة جوابها «إيه» أو «لا» ويخمّن قبل لا يخلص الوقت!</p>' +
+      MAJLIS_HOME.acts({ key: "kh", wrap: "home-stack", resume: resumable ? { a: 'data-ui="resume"', t: "كمّل اللعبة (الجولة " + game.round + ")" } : null,
+        start: { a: 'data-ui="quick"', cls: "start" }, more: [{ a: 'data-ui="setup"', t: "⚙️ الإعدادات" }] }) +
+      "</section>";
   }
 
   function vSetup() {

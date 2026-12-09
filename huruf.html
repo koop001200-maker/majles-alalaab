@@ -352,19 +352,18 @@ textarea{width:100%;min-height:90px;resize:vertical}
 <script src="js/majlis.js"></script><script src="js/majlis-nav.js"></script>
 <script src="js/majlis-pass.js"></script>
 </head>
-<body class="g-hf">
+<body class="g-hf" data-home-label="الرئيسية">
 <div class="app" id="app">
   <!-- ========== الرئيسية (نفس ترتيب «رتّب وفوز») ========== -->
-  <section class="home" id="view-home" hidden aria-label="الرئيسية">
-    <div class="logo" aria-hidden="true"><span>ل</span><span>خ</span><span>ب</span><span>ط</span><span>ة</span></div>
-    <h1 class="title">لخبطة <em>حروف</em></h1>
-    <p class="subtitle">حروف مبعثرة على الشاشة… أول واحد يرتّبها ويقول الكلمة بصوت عالي ياخذ النقطة!</p>
-    <div class="home-stack">
-      <button class="btn primary big" id="h-resume" type="button" hidden>كمّل المسابقة</button>
-      <button class="btn good big start" id="h-start" type="button">ابدأ اللعب ▶</button>
-      <div class="row" id="h-howrow"></div>
-      <button class="btn big" id="h-setup" type="button">الإعدادات</button>
-      
+  <!-- «بيت اللعبة» الموحّد (نسخة 0.96 — MAJLIS_HOME في majlis.js) -->
+  <section class="home mj-home" id="view-home" data-mjhome="hf" hidden aria-label="الرئيسية">
+    <div class="logo mj-emb" aria-hidden="true"><span>ل</span><span>خ</span><span>ب</span><span>ط</span><span>ة</span></div>
+    <h1 class="title mj-title">لخبطة <em>حروف</em></h1>
+    <p class="subtitle mj-sub">حروف مبعثرة على الشاشة… أول واحد يرتّبها ويقول الكلمة بصوت عالي ياخذ النقطة!</p>
+    <div class="home-stack mj-acts">
+      <button class="btn big mj-cta mj-resume" id="h-resume" type="button" hidden data-nav-first>▶ كمّل المسابقة</button>
+      <button class="btn big start mj-cta" id="h-start" type="button" data-nav-first>ابدأ اللعب 🎮</button>
+      <div class="row mj-row" id="h-howrow"></div>
     </div>
   </section>
 
@@ -895,7 +894,9 @@ textarea{width:100%;min-height:90px;resize:vertical}
   function renderHome() {
     const g = G(), R = +S.settings.rounds || 0, T = +S.settings.timer || 0, n = S.players.length;
     $('#h-resume').hidden = !inRound(g.status);
-    $('#h-start').textContent = inRound(g.status) ? 'مسابقة جديدة ▶' : 'ابدأ ▶';
+    { const rr = inRound(g.status), hs = $('#h-start'); // نفس منطق «بيت اللعبة»: كمّل فوق بلون اللعبة، و«لعبة جديدة» تحته فاتح
+      hs.textContent = rr ? 'لعبة جديدة 🎮' : 'ابدأ اللعب 🎮'; hs.classList.toggle('mj-cta', !rr); hs.classList.toggle('mj-new', rr);
+      if (rr) hs.removeAttribute('data-nav-first'); else hs.setAttribute('data-nav-first', ''); }
   }
   function passSync() {
     try { const seenN = S.words.filter((w) => S.seen.includes(w.id)).length; window.MAJLIS_PASS && MAJLIS_PASS.sets('hf', S.words.length, S.words.length - seenN, { ids: S.words.map((w) => w.id), used: S.seen, reset: () => commit((x) => { x.seen = []; }) }); } catch (e) {}
@@ -927,7 +928,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
       ];
     }
   });
-  $('#h-howrow').innerHTML = MAJLIS_HOWTO.button('hf');
+  $('#h-howrow').innerHTML = MAJLIS_HOWTO.button('hf') + '<button class="btn big mj-sec" id="h-setup" type="button">⚙️ الإعدادات</button>';
   const VIEWS = ['home', 'display', 'control'];
   function setView() {
     const h = location.hash.slice(1);

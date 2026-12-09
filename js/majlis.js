@@ -718,7 +718,7 @@
   }
   // آخر لقطة: «يلا نلعب» يقفل الشرح ويضغط زر البدء الظاهر (لو موجود ومو معطّل)
   // ولو فيه لعبة محفوظة («كمّل» ظاهر) يضغطه هو — زر البدء كان يمسحها بدون تأكيد (نسخة 0.94)
-  var RESUME = '[data-a="resume"], [data-ui="resume"], [data-act="resume"]';
+  var RESUME = '[data-a="resume"], [data-ui="resume"], [data-act="resume"], #h-resume';
   function shown(sel) { return sel ? [].slice.call(document.querySelectorAll(sel)).filter(function (b) { return !b.disabled && b.getClientRects().length && !b.closest("[hidden]") && !b.closest(".mjh"); })[0] : null; }
   function play() {
     var c = REG[key], sel = c && c.start;
@@ -890,5 +890,91 @@
   ].join("\n");
   (document.head || document.documentElement).appendChild(css);
 
-  window.MAJLIS_HOWTO = { add: add, button: button, open: open, close: close, h: h, isOpen: function () { return !!(back && !back.hidden); } };
+  window.MAJLIS_HOWTO = { add: add, button: button, open: open, close: close, h: h, isOpen: function () { return !!(back && !back.hidden); }, color: function (k) { return REG[k] && REG[k].color; } };
+})();
+
+/* ================= «بيت اللعبة»: الصفحة الأولى لكل لعبة بنفس الترتيب والمقاسات، وكل لعبة بلونها (نسخة 0.96) =================
+ * MAJLIS_HOME.acts({ key, wrap, resume:{a,t}|null, start:{a,cls}, more:[{a,t}] }) يرسم الأزرار:
+ *   كمّل (لو فيه لعبة محفوظة) → ابدأ اللعب / لعبة جديدة → صف: طريقة اللعب · ⚙️ الإعدادات · …
+ * أول زر (كمّل أو ابدأ) بلون اللعبة (من MAJLIS_HOWTO) وعليه data-nav-first عشان أول ضغطة سهم بالريموت توصله.
+ * وأي عنصر عليه [data-mjhome] يلبس خلفية تراثية هادية (نور بالوسط وشريط سدو تحت) ويلوّن أزراره بلون اللعبة. */
+(function () {
+  "use strict";
+  if (window.MAJLIS_HOME) return;
+  var root = document.documentElement;
+  function btn(o, cls, first) {
+    return '<button type="button" class="btn big ' + cls + (o.cls ? " " + o.cls : "") + '" ' + o.a + (first ? " data-nav-first" : "") + ">" + o.t + "</button>";
+  }
+  function acts(o) {
+    var r = o.resume, st = o.start || {};
+    var start = { a: st.a, cls: st.cls, t: r ? "لعبة جديدة 🎮" : "ابدأ اللعب 🎮" };
+    return '<div class="mj-acts' + (o.wrap ? " " + o.wrap : "") + '">' +
+      (r ? btn({ a: r.a, cls: r.cls, t: "▶ " + r.t }, "mj-cta mj-resume", true) : "") +
+      btn(start, r ? "mj-new" : "mj-cta", !r) +
+      '<div class="row mj-row">' + (window.MAJLIS_HOWTO ? MAJLIS_HOWTO.button(o.key) : "") + (o.more || []).map(function (m) { return btn(m, "mj-sec"); }).join("") + "</div></div>";
+  }
+  // لون اللعبة + علامة «بالصفحة الأولى» على html (للخلفية) — نراقب الرسم لأن الألعاب ترسم بـ innerHTML
+  var bg = null, rq = false;
+  function sync() {
+    rq = false;
+    var el = document.querySelector("[data-mjhome]"), on = !!(el && el.getClientRects().length && !el.closest("[hidden]"));
+    if (on) {
+      var c = window.MAJLIS_HOWTO && MAJLIS_HOWTO.color(el.getAttribute("data-mjhome"));
+      if (c && root.style.getPropertyValue("--gc") !== c) root.style.setProperty("--gc", c);
+      if (!bg) { bg = document.createElement("div"); bg.className = "mj-home-bg"; bg.setAttribute("aria-hidden", "true"); document.body.insertBefore(bg, document.body.firstChild); }
+    }
+    if (root.classList.contains("mj-at-home") !== on) root.classList.toggle("mj-at-home", on);
+  }
+  function queue() { if (!rq) { rq = true; (window.requestAnimationFrame || setTimeout)(sync); } }
+  function watch() { sync(); try { new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] }); } catch (e) {} window.addEventListener("hashchange", queue); }
+  if (document.body) watch(); else document.addEventListener("DOMContentLoaded", watch);
+
+  var SADU = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='14'%3E%3Crect width='72' height='14' fill='%23a8281f'/%3E%3Crect width='72' height='2' fill='%232a1d14'/%3E%3Crect y='12' width='72' height='2' fill='%232a1d14'/%3E%3Cpath d='M0 7 L9 3 L18 7 L9 11Z M36 7 L45 3 L54 7 L45 11Z' fill='%23fbf3e2'/%3E%3Cpath d='M18 7 L27 3 L36 7 L27 11Z M54 7 L63 3 L72 7 L63 11Z' fill='%23d4a22a'/%3E%3C/svg%3E\")";
+  var css = document.createElement("style"); css.id = "mj-home-css";
+  css.textContent = [
+    /* الخلفية: الزخرفة تبقى على الأطراف، والوسط نور رملي هادي ورا الكلام، وشريط سدو منسوج تحت يقابل اللي فوق */
+    ".mj-home-bg{display:none}",
+    "html.mj-at-home .mj-home-bg{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none;" +
+      "background:radial-gradient(ellipse 62% 58% at 50% 48%,rgba(251,243,226,.94) 0,rgba(251,243,226,.78) 45%,rgba(251,243,226,0) 100%)," +
+      "linear-gradient(180deg,rgba(42,29,20,0) 0,rgba(42,29,20,0) 82%,rgba(42,29,20,.07) 100%)}",
+    "html.mj-at-home .mj-home-bg::after{content:'';position:absolute;left:0;right:0;bottom:0;height:14px;background:" + SADU + " 0 0/72px 14px;box-shadow:0 -2px 0 rgba(42,29,20,.3);opacity:.9}",
+    "html[data-mode='dark'].mj-at-home .mj-home-bg{background:radial-gradient(ellipse 62% 58% at 50% 48%,rgba(56,46,36,.95) 0,rgba(56,46,36,.75) 45%,rgba(56,46,36,0) 100%)}",
+    /* الترتيب: شعار ← عنوان ← سطر تعريف ← الزر الكبير ← صف الأزرار الثانية — بنفس المسافات بكل لعبة */
+    ".mj-home{display:flex!important;flex:1 1 auto!important;align-self:stretch;flex-direction:column;align-items:center;justify-content:center!important;text-align:center;gap:clamp(8px,1.7vh,22px)!important;min-height:0;padding-bottom:18px!important}",
+    ".mj-home .mj-title{margin:0!important;line-height:1.05;font-size:clamp(46px,min(7.2vw,12vh),132px)!important}",
+    ".mj-home .mj-title small{display:block;font-size:clamp(15px,min(1.45vw,2.6vh),30px)!important;margin-top:.45em!important;line-height:1.3}",
+    /* الشعار فوق العنوان: نفس الارتفاع تقريباً بكل لعبة */
+    ".mj-home .emoji-row.mj-emb{font-size:clamp(30px,6.4vh,74px)!important;gap:.3em}",
+    ".mj-home .logo-star.mj-emb{width:clamp(58px,10.5vh,118px)!important}.mj-home .logo-star.mj-emb span{font-size:clamp(26px,5vh,52px)!important}",
+    ".mj-home .logo.mj-emb span{width:clamp(44px,min(5.6vw,8.6vh),92px)!important;font-size:clamp(24px,min(3.2vw,5vh),52px)!important}",
+    ".mj-home .mj-title::after{content:'';display:block;width:min(4.2em,60%);height:.13em;min-height:5px;margin:.22em auto 0;border-radius:99px;background:repeating-linear-gradient(90deg,var(--gc,#2f5d46) 0 .55em,var(--sd-gold,#d4a22a) .55em .75em,var(--gc,#2f5d46) .75em 1.3em,var(--sd-ink,#2a1d14) 1.3em 1.42em)}",
+    ".mj-home .mj-title small::after,.mj-home .mj-title em::after{display:none}",
+    ".mj-home .mj-sub{margin:0!important;max-width:min(36em,92vw);font-size:clamp(15px,min(1.35vw,2.5vh),28px)!important;font-weight:700;line-height:1.55;color:var(--sd-brown,#6b4a2f)!important}",
+    "html[data-mode='dark'] .mj-home .mj-sub{color:#cdbb98!important}",
+    ".mj-home .sadu{display:none!important}",
+    /* زر «🏠 الرئيسية» فوق: نفس المقاس بكل الألعاب وهي بصفحتها الأولى */
+    "html.mj-at-home .home-pill{font-size:clamp(14px,min(1.15vw,2.1vh),24px)!important;min-height:clamp(36px,4.6vh,54px)!important;padding:.2em 1em!important}",
+    "body .mj-acts{display:flex!important;flex-direction:column!important;align-items:center;gap:clamp(8px,1.5vh,18px)!important;margin:clamp(4px,1vh,14px) 0 0!important;width:auto!important;max-width:none!important}",
+    /* الزر الكبير: لون اللعبة وحافة سدو منسوجة */
+    "html:root body [data-mjhome] .btn.mj-cta{--b:var(--gc,#2f5d46);position:relative;overflow:hidden;min-width:min(9.5em,86vw);min-height:2.35em;padding:.32em 1.5em .42em!important;font-size:clamp(22px,min(2.5vw,4.4vh),50px)!important;font-weight:800;line-height:1.2;border:3px solid var(--sd-ink,#2a1d14)!important;border-radius:20px!important;background:var(--b)!important;color:#fff8ec!important;box-shadow:5px 5px 0 var(--dk-shadow,var(--sd-ink,#2a1d14))!important;text-shadow:0 2px 0 rgba(0,0,0,.25)}",
+    "html:root body [data-mjhome] .btn.mj-cta::after{content:'';position:absolute;left:0;right:0;bottom:0;height:.2em;background:repeating-linear-gradient(90deg,rgba(0,0,0,.28) 0 .5em,var(--sd-gold,#d4a22a) .5em .72em,rgba(255,248,236,.55) .72em .86em,var(--sd-gold,#d4a22a) .86em 1.08em);pointer-events:none}",
+    "html:root body [data-mjhome] .btn.mj-cta:disabled{filter:grayscale(.65);opacity:.6;box-shadow:none!important}",
+    /* لعبة جديدة (لما فيه محفوظة): نفس العرض، فاتح بحافة بلون اللعبة */
+    "html:root body [data-mjhome] .btn.mj-new{min-width:min(9.5em,86vw);min-height:2.1em;padding:.28em 1.4em!important;font-size:clamp(18px,min(1.9vw,3.4vh),38px)!important;font-weight:800;border:3px solid var(--sd-ink,#2a1d14)!important;border-radius:18px!important;background:var(--sd-cream,#fbf3e2)!important;color:var(--gc,#2f5d46)!important;box-shadow:4px 4px 0 var(--dk-shadow,var(--sd-ink,#2a1d14))!important}",
+    "html[data-mode='dark']:root body [data-mjhome] .btn.mj-new{color:var(--sd-ink,#e2d4b8)!important}",
+    /* الصف الثاني: طريقة اللعب + الإعدادات + … كلها نفس الطول */
+    "body .mj-acts .mj-row{display:flex!important;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:clamp(8px,1vw,16px)!important;margin:clamp(2px,.6vh,8px) 0 0!important}",
+    "body .mj-acts .mj-row>.btn{margin:0!important;align-self:stretch!important;height:auto!important;min-height:clamp(46px,6vh,74px);padding-block:.25em!important;font-size:clamp(15px,min(1.35vw,2.5vh),27px)!important;border-radius:16px!important}",
+    "html:root body [data-mjhome] .btn.mj-sec{display:inline-flex!important;align-items:center;justify-content:center;gap:.35em;padding:.25em 1.1em!important;font-weight:800;border:3px solid var(--sd-ink,#2a1d14)!important;background:var(--sd-cream,#fbf3e2)!important;color:var(--sd-ink,#2a1d14)!important;box-shadow:3px 3px 0 var(--dk-shadow,var(--sd-ink,#2a1d14))!important}",
+    ".mj-row>.mj-howbtn{--a:var(--gc)}",
+    "html:root body [data-mjhome] .btn.mj-cta:focus-visible,html:root body [data-mjhome] .btn.mj-new:focus-visible,html:root body [data-mjhome] .btn.mj-sec:focus-visible{outline:4px solid var(--sd-gold,#d4a22a)!important;outline-offset:4px}",
+    "@media (hover:hover){html:root body [data-mjhome] .btn.mj-cta:hover{filter:brightness(1.08)}html:root body [data-mjhome] .btn.mj-sec:hover,html:root body [data-mjhome] .btn.mj-new:hover{border-color:var(--gc,#2f5d46)!important}}",
+    "html:root body [data-mjhome] .btn.mj-cta:active:not(:disabled),html:root body [data-mjhome] .btn.mj-new:active,html:root body [data-mjhome] .btn.mj-sec:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--sd-ink,#2a1d14)!important}",
+    /* جوال طولي: الأزرار بعرض مريح، والصف الثاني تحت بعض لو ما كفى */
+    "@media (max-width:560px){.mj-home{gap:clamp(8px,1.6vh,16px)!important}html:root body [data-mjhome] .btn.mj-cta,html:root body [data-mjhome] .btn.mj-new{width:min(20em,86vw);font-size:clamp(20px,5.6vw,26px)!important}body .mj-acts .mj-row{width:min(100%,92vw)}body .mj-acts .mj-row>.btn{flex:1 1 0;min-width:0}body .mj-acts .mj-row>.mj-howbtn{flex:1 1 100%}}",
+    /* جوال أفقي / شاشة قصيرة: نصغّر الشعار والعنوان عشان كل شي يكفي بدون نزول */
+    "@media (max-height:520px){.mj-home{gap:6px!important;padding-bottom:16px!important}.mj-home .mj-emb{display:none!important}.mj-home .mj-title{font-size:clamp(28px,9vh,48px)!important}.mj-home .mj-title small{font-size:13px!important;margin-top:.2em!important}.mj-home .mj-title::after{margin-top:.12em}.mj-home .mj-sub{display:none!important}body .mj-acts{gap:6px!important;margin-top:2px!important}html:root body [data-mjhome] .btn.mj-cta{font-size:20px!important;min-height:2em;padding-block:.15em .3em!important}html:root body [data-mjhome] .btn.mj-new{font-size:17px!important}body .mj-acts .mj-row{margin-top:0!important}body .mj-acts .mj-row>.btn{min-height:40px;font-size:14px!important}}"
+  ].join("");
+  (document.head || root).appendChild(css);
+  window.MAJLIS_HOME = { acts: acts };
 })();
