@@ -310,7 +310,9 @@ const URL = 'file://' + R + '/jawlat.html';
     await p.click('[data-f=play]'); await p.waitForTimeout(1300);
     const fr = p.frame({ name: 'majlis-play' });
     ok(!!fr && /jawlat/.test(fr.url()), 'tournament opens جولات');
-    const names = await fr.evaluate(() => JW_HOST.state().teams.map((t, i) => JW_HOST.core.tInfo(i).name));
+    // تحت الضغط (الجربوع الكامل) الإطار ياخذ وقت لين يقرا فرق البطولة — ننتظر بدل قراءة وحدة (كانت متقطّعة)
+    let names = [];
+    for (let i = 0; i < 40; i++) { names = await fr.evaluate(() => (window.JW_HOST ? JW_HOST.state().teams.map((t, i) => JW_HOST.core.tInfo(i).name) : [])).catch(() => []); if (names[0] === 'البنات') break; await p.waitForTimeout(200); }
     ok(names[0] === 'البنات' && names[1] === 'الشباب', 'جولات uses the tournament team names (' + names.join('، ') + ')');
     await fr.evaluate(() => { const s = JW_HOST.state(); s.settings.games = ['quiz']; s.settings.rounds = 1; JW_HOST.core.save(); });
     // لاعبين ينضمون

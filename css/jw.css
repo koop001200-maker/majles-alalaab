@@ -255,5 +255,7 @@ html[data-mode="dark"] .pst:not([aria-pressed="true"]) { color: #8f7a5c !importa
 /* نقاط الجولة: أخضر فاتح على البني، وبني غامق على الذهبي (كان أخضر على ذهبي) */
 html[data-mode="dark"] .jw-rpt em { color: #7fd1a3 !important; }
 html[data-mode="dark"] .jw-rpt.best em { color: #1f4d36 !important; }
+/* رقم ترتيب اللعبة: خلفيته الحبر (يصير رملي بالداكن) فالرقم بني غامق بدل الأبيض */
+html[data-mode="dark"] .jw-gc i { color: #2b231b !important; }
 /* خلايا سرعة البديهة تبقى ورق فاتح: ألوان الأشكال لازم تبين مثل ما هي */
 html[data-mode="dark"] :is(.jw-c:not(.ok), .pcell:not(.ok):not(.no):not(.sent)) { background-color: #f3ead8 !important; }

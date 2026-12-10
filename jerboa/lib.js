@@ -2,6 +2,7 @@
 const path = require('path'), fs = require('fs');
 let chromium;
 try { ({ chromium } = require('playwright')); } catch (e) { ({ chromium } = require(require('child_process').execSync('npm root -g').toString().trim() + '/playwright')); }
+{ const FA = '--allow-file-access-from-files', l = chromium.launch.bind(chromium); chromium = Object.assign(Object.create(chromium), { launch: (o, ...a) => { o = Object.assign({}, o); o.args = (o.args || []).concat((o.args || []).includes(FA) ? [] : [FA]); return l(o, ...a); } }); } // نفس سبب noshot.js: إطار file:// يشوف تخزين الصفحة الأم
 const ROOT = path.resolve(__dirname, '..');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : (process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? process.argv[i + 1] : true); };
 const QUICK = !!arg('quick', false);
