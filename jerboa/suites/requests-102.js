@@ -91,7 +91,10 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     await p.click('[data-f=famok]'); await p.waitForTimeout(300); await nx(p);
     ok(await p.evaluate(() => { const li = [...document.querySelectorAll('#fambox .f-prog li')]; return li[0].classList.contains('done') && li[1].classList.contains('now'); }), 'after approving: dot 1 done, dot 2 lit');
     for (const ord of [[0, 2], [2, 1]]) { await playBack(p); for (const i of ord) await p.click('[data-fw="' + i + '"]'); await p.click('[data-f=famok]'); await p.waitForTimeout(400); await nx(p); }
-    ok((await T(p)).includes('بطل بطولة المجلس') && await p.locator('#fambox .f-foot [data-f=again]').count() === 1, 'final: champion screen with 🔁 الثأر in the bottom bar');
+    ok((await T(p)).includes('بطل بطولة المجلس') && await p.locator('#fambox .f-foot [data-f=results]').count() === 1, 'final: crowning stage with «📜 استعراض النتائج» in the bottom bar');
+    await checkLayout(p, 'TV stage');
+    await p.click('#fambox [data-f=results]'); await p.waitForTimeout(250); 
+    ok(await p.locator('#fambox .f-foot [data-f=again]').count() === 1, 'results: 🔁 الثأر in the bottom bar');
     await checkLayout(p, 'TV final');
     await p.screenshot({ path: S + '/r102_tv_final.png' });
     await p.click('#fambox .f-foot [data-f=league]'); await p.waitForTimeout(300);

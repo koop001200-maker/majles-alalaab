@@ -160,7 +160,9 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     await playBack(p); await rank(p, [0, 1]); await p.click('[data-f=famok]'); await p.waitForTimeout(250); await next(p);
     await playBack(p); await rank(p, [1, 2]); await p.click('[data-f=famok]'); await p.waitForTimeout(300);
     ok(await p.locator('#fambox [data-f=next]').count() === 0 && (await T(p)).includes('بطل بطولة المجلس'), 'last game → straight to the ceremony (no spoiler screen)');
-    ok(await p.locator('#fambox .f-side .f-board').count() === 1 && await p.locator('#fambox .f-secret').count() === 0, 'ceremony reveals the full standings');
+    ok(+(await p.$eval('#fambox .f-podium', e => e.textContent.replace(/\D/g, '').length)) > 0 && await p.locator('#fambox .f-secret').count() === 0, 'ceremony reveals the points on the podium');
+    await p.click('#fambox [data-f=results]'); await p.waitForTimeout(250);
+    ok(await p.locator('#fambox .f-main .f-board').count() === 1 && await p.locator('#fambox .f-secret').count() === 0, '«📜 استعراض النتائج» shows the full standings');
     await c.close();
   }
 

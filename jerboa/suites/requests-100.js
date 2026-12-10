@@ -63,7 +63,9 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
         const txt = await fr.evaluate(() => document.body.textContent);
         ok(!/سجل الجولات/.test(txt) && !(await fr.$('[data-a=hist]')), tag + 'codenames home has no «📜 سجل الجولات»');
         ok(/الإعدادات/.test(txt), tag + 'codenames home still has ⚙️ الإعدادات');
-        ok(await p.evaluate(() => localStorage.getItem('cn_hist_v1') === null), tag + 'old stored round history is cleared');
+        // الحذف يصير بصفحة اللعبة نفسها؛ وصوله للرئيسية ممكن يتأخر شوي تحت الضغط (تزامن التخزين بين الإطارات) — ننتظره بدل ما نقرا مرة وحدة
+        const gone = await fr.evaluate(() => localStorage.getItem('cn_hist_v1') === null) && await p.waitForFunction(() => localStorage.getItem('cn_hist_v1') === null, null, { timeout: 3000 }).then(() => true, () => false);
+        ok(gone, tag + 'old stored round history is cleared');
       }
       await c.close();
     }

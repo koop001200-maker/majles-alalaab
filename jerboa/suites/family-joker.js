@@ -50,6 +50,7 @@ ok(!(await T()).includes('ماتش بوينت'),'no match point while the rival 
 await p.click('[data-fjk="0"]');ok((await T()).includes('ماتش بوينت لـأ'),'leader declaring the joker creates a match point');
 // 8) جائزة أنجح جوكر في الختام
 await setF({kind:'teams',teams:[{name:'أ',pts:2},{name:'ب',pts:4,jk:1}],n:2,nReg:2,idx:2,joker:true,started:13,results:[{order:[[0],[1]],pts:[2,0],mult:1},{order:[[1],[0]],pts:[0,4],mult:1,jk:[1]}]});await open();
+await p.click('#fambox [data-f=results]');await p.waitForTimeout(150); // 1.04: الجوائز بـ«📜 استعراض النتائج»
 t=await T();ok(t.includes('أنجح جوكر: ب')&&t.includes('+2'),'final awards «أنجح جوكر»');
 // 9) بيانات خربانة ما تكسر
 await setF({kind:'teams',teams:[{name:'أ',pts:0,jk:'x'},{name:'ب',pts:0,jk:99}],n:2,nReg:2,idx:0,joker:true,started:14,results:[]});await open();

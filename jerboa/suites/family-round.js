@@ -41,7 +41,8 @@ for(let g=0;g<3;g++){
   if(g===2)ok(pts.join()==='2,6,4','final points '+pts);
 }
 const txt=await p.textContent('#fambox');ok(txt.includes('بطل بطولة المجلس')&&txt.includes('العيال'),'final: العيال champion (3+2+1=6)');
-ok(/6/.test(txt)&&await p.locator('.f-podium').count()===1,'score 6 + podium shown');ok(txt.includes('أكثر انتصارات'),'awards shown');await p.screenshot({path:S+'/fam_final.png'});
+ok(/6/.test(txt)&&await p.locator('.f-podium').count()===1,'score 6 + podium shown');await p.screenshot({path:S+'/fam_final.png'});
+await p.click('#fambox [data-f=results]');await p.waitForTimeout(200);ok((await p.textContent('#fambox')).includes('أكثر انتصارات'),'awards shown in «📜 استعراض النتائج»');
 await p.click('[data-f=done]');await p.waitForTimeout(200);
 await p.click('#honorbtn');await p.waitForTimeout(200);ok((await p.textContent('#honorbox')).includes('العيال'),'honor board shows the champion');await p.screenshot({path:S+'/fam_honor.png'});
 await p.keyboard.press('Escape');ok(await p.locator('#honordlg').isHidden(),'Esc closes honor board');

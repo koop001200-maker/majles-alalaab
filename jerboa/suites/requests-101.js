@@ -56,6 +56,8 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     s = await F(p); ok(Array.isArray(s.results[1].evx) && s.results[1].ev === s.ev['1'].c, tag + 'result stores what the card gave each one');
     if (await p.locator('.f-draw').count()) { await p.click('.f-draw'); await p.waitForTimeout(250); }
     await playBack(p); await rank(p, [2, 1]); await p.click('[data-f=famok]'); await p.waitForTimeout(200); await nx(p); await nx(p); await p.waitForTimeout(3600);
+    ok(await p.locator('#fambox .f-theater').count() === 1, tag + 'final opens on the crowning stage');
+    await p.click('#fambox [data-f=results]'); await p.waitForTimeout(250); // 1.04: التفاصيل بـ«📜 استعراض النتائج»
     const fin = await T(p);
     ok(fin.includes('بطل بطولة المجلس') && fin.includes('🔁 الثأر'), tag + 'final: champion + «🔁 الثأر» button');
     ok(await p.locator('#fambox .f-league').count() === 1 && fin.includes('الموسم 1 (بعد 1 من 5)'), tag + 'final shows the league/season line');
@@ -73,6 +75,8 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     // 🔁 الثأر: نفس الأسماء، حامل اللقب، والأخير يختار أول لعبة
     const before = await F(p);
     const champ = before.teams.reduce((a, t) => (t.pts > a.pts ? t : a)).name;
+    ok(await p.locator('#fambox .f-theater').count() === 1, tag + 're-confirm after undo opens the stage again');
+    await p.click('#fambox [data-f=results]'); await p.waitForTimeout(250);
     await p.click('[data-f=again]'); await p.waitForTimeout(250);
     const rv = await T(p); s = await F(p);
     ok(s.idx === 0 && s.cards === true && s.rev && s.rev.champ.length >= 1, tag + 'rematch keeps names and rules: ' + JSON.stringify(s.rev));
@@ -123,6 +127,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     });
     await setF(p, { kind: 'players', teams: [{ name: 'سعود', pts: 3 }, { name: 'فهد', pts: 1 }, { name: 'نورة', pts: 0 }], n: 2, nReg: 2, idx: 1, started: 555, waiting: true, results: [{ order: [[0], [1], [2]], pts: [3, 1, 0], mult: 1 }] });
     await reopen(p); await rank(p, [0, 1]); await p.click('[data-f=famok]'); await p.waitForTimeout(200); await nx(p); await nx(p); await p.waitForTimeout(3600);
+    await p.click('#fambox [data-f=results]'); await p.waitForTimeout(250); 
     const t = await T(p);
     ok(t.includes('خلص الموسم 1') && t.includes('شيخ الموسم: سعود'), 'fifth tournament closes the season and crowns «شيخ الموسم»');
     ok(t.includes('لقب جديد لـسعود: «🗡️ فارس المجلس»'), 'third title unlocks «🗡️ فارس المجلس»');
