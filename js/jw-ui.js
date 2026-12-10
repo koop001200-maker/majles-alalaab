@@ -124,5 +124,9 @@
     var m = s.match(/-?\d+(\.\d+)?/); return m ? parseFloat(m[0]) : NaN;
   }
 
-  window.JW_UI = { esc: esc, AV: AV, AVS: AVS, TEAMS: TEAMS, px: px, py: py, box: box, unproj: unproj, km: km, mapSvg: mapSvg, pinsMarkup: pinsMarkup, COLS: COLS, SHAPES: SHAPES, cellSvg: cellSvg, strokesSvg: strokesSvg, normSp: normSp, stripAl: stripAl, lev: lev, same: same, fmtNum: fmtNum, parseNum: parseNum };
+  /* (1.12) العدد بالعربي: ١ مرة وحدة · ٢ مرتين · ٣–١٠ مرات · ١١+ مرة */
+  function cnt(n, one, two, few, many) { n = +n || 0; return n === 1 ? one : n === 2 ? two : n >= 3 && n <= 10 ? n + " " + few : n + " " + many; }
+  function times(n) { return cnt(n, "مرة وحدة", "مرتين", "مرات", "مرة"); }
+  function pts(n) { return cnt(n, "نقطة وحدة", "نقطتين", "نقاط", "نقطة"); }
+  window.JW_UI = { cnt: cnt, times: times, pts: pts, esc: esc, AV: AV, AVS: AVS, TEAMS: TEAMS, px: px, py: py, box: box, unproj: unproj, km: km, mapSvg: mapSvg, pinsMarkup: pinsMarkup, COLS: COLS, SHAPES: SHAPES, cellSvg: cellSvg, strokesSvg: strokesSvg, normSp: normSp, stripAl: stripAl, lev: lev, same: same, fmtNum: fmtNum, parseNum: parseNum };
 })();

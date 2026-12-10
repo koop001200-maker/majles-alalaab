@@ -344,6 +344,23 @@ const URL = 'file://' + R + '/jawlat.html';
     await c.close();
   }
 
+  // ===== 11) شاشة النهاية: المنصة ما تركب على العنوان والأزرار كلها تبين (فوز وتعادل، ٣ فرق) =====
+  for (const tie of [false, true]) for (const [w, h] of [[1920, 1080], [1366, 768], [1280, 720], [768, 1024]]) {
+    const { c, tv } = await room(3, { w, h, games: ['quiz'], names: ['عبدالرحمن', 'نورة', 'سارة'] });
+    await act(tv, 'teamsN', '3'); await tv.click('[data-a=start]'); await tv.waitForTimeout(200);
+    await tv.evaluate(tie => { const s = JW_HOST.state(); s.plan = JW_HOST.core.ORDER.slice(); s.hist = s.plan.map((k, gi) => ({ gi, ri: 0, k, pts: { 0: 90 - gi * 5, 1: 40 + gi * 3, 2: 20 } })); s.teams[0].score = 500; s.teams[1].score = tie ? 500 : 380; s.teams[2].score = 160; s.aw = { fast: { n: 'نورة', ms: 812 }, eye: { n: 'سارة', v: 64 }, close: { 0: 3 } }; JW_HOST.act('end-yes'); }, tie);
+    await tv.waitForTimeout(500);
+    const r = await tv.evaluate(() => {
+      const H = innerHeight, out = [], t = document.querySelector('.jw-final .stitle').getBoundingClientRect();
+      if (document.scrollingElement.scrollHeight > H + 2) out.push('scroll');
+      [...document.querySelectorAll('.jw-final button')].forEach(x => { if (x.getBoundingClientRect().bottom > H + 1) out.push('button below the screen'); });
+      [...document.querySelectorAll('.pod .pav, .pod b, .jw-bt, .award, .mj-tie')].forEach(e => { const q = e.getBoundingClientRect(); if (q.width && q.top < t.bottom - 2 && q.bottom > t.top && q.left < t.right && q.right > t.left) out.push(e.className || e.tagName); });
+      return out;
+    });
+    ok(!r.length, w + 'x' + h + (tie ? ' tie' : ' win') + ': final screen fits, nothing on the title ' + r.join(','));
+    await c.close();
+  }
+
   ok(errs.length === 0, 'no page errors ' + errs.slice(0, 3).join(' | '));
   await b.close();
   console.log(f ? f + ' failed' : 'all passed'); process.exit(f ? 1 : 0);

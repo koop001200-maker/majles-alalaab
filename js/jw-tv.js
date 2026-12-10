@@ -88,7 +88,7 @@
         }).join("") : '<p class="jw-empty">ينتظر لاعبين…</p>') + "</div></div>";
     }
     var on = C.plan();
-    var sum = on.length + " ألعاب · " + st.rounds + (st.rounds === 1 ? " جولة" : " جولات") + " لكل لعبة · صعوبة " + C.LV[st.lvl] + " · " + (st.pace < 1 ? "وقت سريع" : st.pace > 1 ? "وقت مريح" : "وقت عادي") + (st.pack ? " · حزمة «" + esc(st.pack) + "»" : "");
+    var sum = U.cnt(on.length, "لعبة وحدة", "لعبتين", "ألعاب", "لعبة") + " · " + U.cnt(st.rounds, "جولة وحدة", "جولتين", "جولات", "جولة") + " لكل لعبة · صعوبة " + C.LV[st.lvl] + " · " + (st.pace < 1 ? "وقت سريع" : st.pace > 1 ? "وقت مريح" : "وقت عادي") + (st.pack ? " · حزمة «" + esc(st.pack) + "»" : "");
     return '<section class="lobby jw-lobby" data-mjhome="jw">' +
       '<div class="join"><h1 class="title"><em>جولات</em></h1><p class="sub">ثماني ألعاب بجلسة وحدة — فريق ضد فريق 📱📺</p>' +
         '<div class="qr">' + qrSvg(url) + '</div><p class="howjoin">امسح الرمز بكاميرا الجوال، أو افتح الرابط واكتب الرمز</p>' +
@@ -228,8 +228,8 @@
       (Object.keys(adj).length ? "<tr><td>✏️ تعديل المقدّم</td>" + r.map(function (t) { return "<td>" + (adj[t.i] || 0) + "</td>"; }).join("") + "</tr>" : "") + "</tbody></table>" : "";
     var aw = [];
     if (s.aw && s.aw.fast) aw.push(["⚡", "أسرع يد", s.aw.fast.n, (s.aw.fast.ms / 1000).toFixed(1) + " ث"]);
-    if (s.aw && s.aw.eye && s.aw.eye.v > 0) aw.push(["👁️", "عين الصقر", s.aw.eye.n, s.aw.eye.v + " نقطة وصف"]);
-    var cl = s.aw && s.aw.close && Object.keys(s.aw.close).sort(function (a, b) { return s.aw.close[b] - s.aw.close[a]; })[0]; if (cl != null) aw.push(["🎯", "أدق تقدير", C.tInfo(+cl).name, s.aw.close[cl] + " مرات الأقرب"]);
+    if (s.aw && s.aw.eye && s.aw.eye.v > 0) aw.push(["👁️", "عين الصقر", s.aw.eye.n, U.pts(s.aw.eye.v) + " وصف"]);
+    var cl = s.aw && s.aw.close && Object.keys(s.aw.close).sort(function (a, b) { return s.aw.close[b] - s.aw.close[a]; })[0]; if (cl != null) aw.push(["🎯", "أدق تقدير", C.tInfo(+cl).name, "الأقرب " + U.times(s.aw.close[cl])]);
     return '<section class="stage final jw-final"><h2 class="stitle">' + esc(title) + "</h2>" + (pending ? "" : tieHtml) + '<div class="podium">' + order.join("") + "</div>" + (pending ? tieHtml : "") +
       '<div class="jw-fin2"' + (pending ? " hidden" : "") + ">" + table + (aw.length ? '<div class="awards">' + aw.map(function (a) { return '<div class="award"><span>' + a[0] + "</span><div><small>" + a[1] + "</small><b>" + esc(a[2]) + "</b><em>" + esc(a[3]) + "</em></div></div>"; }).join("") + "</div>" : "") + "</div>" +
       '<div class="row"><button class="btn go big" data-a="again">🔁 جلسة جديدة بنفس الفرق</button><button class="btn" data-a="lobby">⚙️ الإعدادات واللاعبين</button></div></section>';

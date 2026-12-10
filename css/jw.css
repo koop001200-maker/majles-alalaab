@@ -155,6 +155,21 @@ body.g-jw { --violet: #0f766e; --violet-2: #14b8a6; --deep: #134e4a; --soft: #e6
 @keyframes jwgrow { from { width: var(--w0); } }
 .srow.jw-srow { grid-template-columns: 2em minmax(0, 10em) minmax(0, 1fr) 3.4em; }
 .jw-final .podium { max-height: 38vh; }
+.jw-final .pod.p1 .step { height: clamp(60px, 15vh, 220px); } .jw-final .pod.p2 .step { height: clamp(44px, 10vh, 150px); } .jw-final .pod.p3 .step { height: clamp(32px, 6.5vh, 110px); }
+.jw-final .pod .pav { font-size: clamp(34px, min(4vw, 7vh), 90px); }
+.jw-final .awards { gap: clamp(6px, 1vw, 14px); }
+.jw-final .award { gap: 8px; padding: .2em .8em; border-radius: 18px; }
+.jw-final .award > span { font-size: clamp(26px, min(2.6vw, 5vh), 60px); }
+.jw-final .award b { font-size: clamp(15px, min(1.3vw, 2.5vh), 30px); }
+/* (1.12) بالشاشة العريضة: المنصة يمين والجدول والجوائز يسار — مكدّسة فوق بعض كانت أطول من الشاشة والمنصة تركب على العنوان */
+@media (min-aspect-ratio: 5/4) {
+  .stage.jw-final { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: center; justify-items: center; align-items: end; column-gap: clamp(12px, 2vw, 40px); row-gap: clamp(8px, 1.6vh, 22px); }
+  .stage.jw-final > * { grid-column: 1 / -1; }
+  .stage.jw-final > .podium { grid-column: 1; max-height: none; height: min(52vh, 560px); align-self: center; }
+  .stage.jw-final > .jw-fin2 { grid-column: 2; align-self: center; flex-direction: column; }
+  .stage.jw-final > .jw-fin2[hidden] { display: none; }
+  .stage.jw-final > .podium:has(+ .mj-tie), .stage.jw-final > .podium:has(+ .jw-fin2[hidden]) { grid-column: 1 / -1; height: min(36vh, 400px); }
+}
 .jw-fin2 { display: flex; gap: clamp(10px, 1.6vw, 30px); align-items: center; justify-content: center; flex-wrap: wrap; }
 .jw-bt { border-collapse: separate; border-spacing: 0; background: #fff; border: var(--line); border-radius: 16px; overflow: hidden; font-weight: 800; font-size: clamp(12px, min(1vw, 1.8vh), 21px); }
 .jw-bt th, .jw-bt td { padding: .15em .7em; text-align: center; border-bottom: 1px solid #e5e7eb; }
@@ -222,3 +237,20 @@ body.g-jw { --violet: #0f766e; --violet-2: #14b8a6; --deep: #134e4a; --soft: #e6
 .psug .pchip { cursor: pointer; font-size: 15px; min-height: 34px; }
 body.phone .pbody { overflow-y: auto; }
 body.phone .pbody > .row { gap: 8px; }
+
+/* (1.12) كلمة الرسّام كبيرة وواضحة */
+body.phone .pq.jw-dw { font-size: 17px; }
+body.phone .pq.jw-dw b { font-size: 1.6em; color: var(--green); display: inline-block; vertical-align: middle; }
+
+/* (1.12) الوضع الداكن «سدو الليل»: البطاقات البيضاء والفاتحة تصير بني غامق والنص رملي (كان نص فاتح على أبيض) */
+html[data-mode="dark"] :is(.jw-team, .jw-ib:not(.kick), .jw-gc, .jw-m, .jw-how li, .jw-scoring, .jw-fast span, .jw-prod, .jw-mk i, .jw-mk b, .jw-credit, .jw-steps span, .jw-hint, .jw-bt, .jw-gs, .jw-crow, .jw-adr, .jw-badge, .jw-form select, .jw-form input, .jw-dup, .jw-log, .phow, .pprod, .pst, .jw-tchip, .jw-sa2, .jw-rpt, .jw-col, .pri, .jw-badge.b-hid, .jw-badge.b-ed) { background-color: var(--dk-card) !important; color: #e2d4b8 !important; border-color: var(--dk-line) !important; }
+/* الحقول بقاعدة منفصلة: الـ#id داخل :is() يرفع أولوية القاعدة كلها ويغطّي ألوان الحالات (الأخضر/الذهبي/الأحمر) */
+html[data-mode="dark"] :is(#pv, #pd) { background-color: var(--dk-card) !important; color: #e2d4b8 !important; border-color: var(--dk-line) !important; }
+html[data-mode="dark"] .jw-bt th { background-color: var(--dk-card-2) !important; color: #e2d4b8 !important; }
+html[data-mode="dark"] .jw-bt td { border-color: #5a4a39 !important; }
+html[data-mode="dark"] :is(.jw-bt td.b, .jw-tchip.ok, .jw-hits u, .jw-c.ok, .pcell.ok) { background-color: #3f7a5c !important; color: #fbf3e2 !important; }
+html[data-mode="dark"] :is(.jw-steps span.on, .jw-stg, .jw-ans b, .jw-mk.truth i, .jw-mk.truth b, .jw-rpt.best, .pcell.sent, .jw-badge.b-draft, .jw-crown.on, .pst[aria-pressed="true"]) { background-color: #d6a944 !important; color: #2b231b !important; }
+html[data-mode="dark"] :is(.pcell.no, .jw-hits u.no, .jw-badge.b-old) { background-color: #b94a3e !important; color: #fbf3e2 !important; }
+html[data-mode="dark"] .pst:not([aria-pressed="true"]) { color: #8f7a5c !important; }
+/* خلايا سرعة البديهة تبقى ورق فاتح: ألوان الأشكال لازم تبين مثل ما هي */
+html[data-mode="dark"] :is(.jw-c:not(.ok), .pcell:not(.ok):not(.no):not(.sent)) { background-color: #f3ead8 !important; }

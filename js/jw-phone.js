@@ -138,7 +138,7 @@
     if (g === "draw") {
       if (!p.drawer) return '<div class="msg">✏️ <b>' + esc(p.dn || "رسّام فريقك") + '</b> يرسم الحين<br><small>شوفوا التلفزيون 👀 وشجّعوه!</small></div>';
       if (p.done) return '<div class="msg ok">✅ خلصت رسمتك!<br><small>المطلوب كان: ' + esc(p.w) + " " + esc(p.e) + "</small></div>";
-      return '<p class="pq sm">ارسم: <b>' + esc(p.w) + "</b>" + (p.tw ? '<br><small>🎯 ' + esc(p.tw.t) + "</small>" : "") + '</p><div class="pcanvas"><canvas id="pcv" width="1000" height="1000" aria-label="لوحة الرسم"></canvas></div>' +
+      return '<p class="pq sm jw-dw">🤫 ارسم: <b>' + esc(p.w) + "</b>" + (p.tw ? '<br><small>🎯 ' + esc(p.tw.t) + "</small>" : "") + '</p><div class="pcanvas"><canvas id="pcv" width="1000" height="1000" aria-label="لوحة الرسم"></canvas></div>' +
         '<div class="row"><button class="btn sm" data-p="undo">↩️ تراجع</button><button class="btn sm" data-p="clear">🗑 مسح</button><button class="btn go" data-p="done">✅ خلصت</button></div>';
     }
     /* ألعاب القائد: price · num · snap · pin */

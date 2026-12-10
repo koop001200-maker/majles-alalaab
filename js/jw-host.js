@@ -479,9 +479,9 @@
     if (!window.MAJLIS_HONOR || S.recorded === S.gameUid) return;
     var aw = [];
     if (S.aw && S.aw.fast) aw.push({ icon: "⚡", title: "أسرع يد", who: S.aw.fast.n, note: (S.aw.fast.ms / 1000).toFixed(1) + " ث" });
-    if (S.aw && S.aw.eye && S.aw.eye.v > 0) aw.push({ icon: "👁️", title: "عين الصقر", who: S.aw.eye.n, note: S.aw.eye.v + " نقطة وصف" });
-    var cl = topTeam(S.aw && S.aw.close); if (cl) aw.push({ icon: "🎯", title: "أدق تقدير", who: tInfo(cl.i).name, note: cl.v + " مرات الأقرب" });
-    var ar = topTeam(S.aw && S.aw.art); if (ar) aw.push({ icon: "🎨", title: "أحلى رسمة", who: tInfo(ar.i).name, note: ar.v + " مرات" });
+    if (S.aw && S.aw.eye && S.aw.eye.v > 0) aw.push({ icon: "👁️", title: "عين الصقر", who: S.aw.eye.n, note: U.pts(S.aw.eye.v) + " وصف" });
+    var cl = topTeam(S.aw && S.aw.close); if (cl) aw.push({ icon: "🎯", title: "أدق تقدير", who: tInfo(cl.i).name, note: "الأقرب " + U.times(cl.v) });
+    var ar = topTeam(S.aw && S.aw.art); if (ar) aw.push({ icon: "🎨", title: "أحلى رسمة", who: tInfo(ar.i).name, note: "الأعلى " + U.times(ar.v) });
     MAJLIS_HONOR.record({ game: "jw", uid: "jw" + S.gameUid, team: true, winner: S.tie && S.tie.winnerName, standings: S.result, awards: aw });
     S.recorded = S.gameUid;
   }
