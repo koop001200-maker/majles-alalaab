@@ -245,7 +245,7 @@
       if (game.round.timeLeft <= 5 && game.round.timeLeft > 0) SFX.tick();
       if (game.round.timeLeft <= 0) {
         game.round.timeLeft = 0; game.round.timedOut = true; stopTimer(); SFX.timeout();
-        setMsg("انتهى الوقت! يقرر مقدم اللعبة: إجابة خاطئة أو كشف المعلومة التالية.", "bad");
+        setMsg("⏰ انتهى الوقت! اكشفوا المعلومة التالية، أو اكشفوا الحل وقرّروا مين جابها.", "bad");
         render();
         return;
       }
@@ -325,19 +325,33 @@
     commit();
   }
 
+  /* (1.10) «اكشف الحل» ثم نقرر: الحل يطلع أول، وبعدها المقدّم يختار مين جابها (بنقاط المعلومة اللي وصلوا لها) أو «محد جابها».
+     قبل كانت «اكشف الحل» تقفل الجولة بصفر، والمقدّم ما يقدر يتأكد من الجواب قبل ما يعطي النقطة. وأزرار ✓ ✗ فوق انشالت */
   function revealAnswer() {
     var r = game.round;
     if (!r || r.done) return;
-    r.done = true; r.doneAt = Date.now(); r.winner = null; r.points = 0; freshDone = true;
-    game.log.push({ qid: game.plan[game.idx].qid, team: null, points: 0, clue: r.revealed });
+    r.done = true; r.doneAt = Date.now(); r.winner = null; r.points = 0; r.judge = true; freshDone = true;
     stopTimer();
     SFX.reveal();
     commit();
+    var a0 = document.querySelector("[data-award]"); if (a0) a0.focus();
+  }
+  function award(t) {
+    var r = game.round;
+    if (!r || !r.done || !r.judge) return;
+    r.judge = false; r.doneAt = Date.now(); freshDone = true;
+    if (t >= 0 && game.teams[t]) {
+      var pts = pointsAt(r.revealed);
+      r.winner = t; r.points = pts; game.teams[t].score += pts; bumpTeam = t; SFX.correct();
+      game.log.push({ qid: game.plan[game.idx].qid, team: t, points: pts, clue: r.revealed });
+    } else game.log.push({ qid: game.plan[game.idx].qid, team: null, points: 0, clue: r.revealed });
+    commit();
+    var nb = document.querySelector('.hostbar [data-act="next"]'); if (nb) nb.focus();
   }
 
   function nextRound() {
     window.__mkRoundAt = Date.now(); // يمنع النقر المتكرر على «الجولة التالية» من كشف معلومة بالخطأ
-    if (!game.round || !game.round.done) return;
+    if (!game.round || !game.round.done || game.round.judge) return;
     if (game.idx + 1 < game.plan.length) {
       if (window.MAJLIS_PASS && !MAJLIS_PASS.gate("mak")) return;
       game.idx++;
@@ -505,9 +519,9 @@
         { t: "مين يجاوب؟ 🙋", p: "<b>بالدور:</b> كل جولة لفريق يجاوب أول. <b>الأسرع يجيب:</b> أي فريق يسبق يجاوب، واللي يغلط ينتظر المعلومة الجاية.",
           tip: "مع «فرصة السرقة»: لو غلط صاحب الدور، الفرق الثانية تقدر تجاوب.",
           art: h.r(h.c(h.e("🔁", "sm") + "بالدور<small>فريق ورا فريق</small>", "", 0) + h.x("أو", "big", 1) + h.c(h.e("⚡", "sm") + "الأسرع يجيب<small>اللي يسبق ياخذها</small>", "y", 2), "nw") },
-        { t: "المقدّم يحكم ✓ ✗", p: "جاوب فريق؟ اضغطوا <b>✓</b> أو <b>✗</b> على بطاقته فوق الشاشة. الغلط ما ياخذ نقاط، وتكمل المعلومات لين ينكشف الحل.",
-          tip: "بعدها «اكشف الحل» ثم «الجولة التالية» — ومع الحل شرح ومعلومة زيادة ومصدر.",
-          art: h.r(h.v(h.c("الفريق الأول<small>صح!</small>", "w", 0) + h.r(h.c("✓", "g pop", 1) + h.c("+3", "g pop", 1.5), "nw")) + h.v(h.c("الفريق الثاني<small>غلط…</small>", "w", 0.4) + h.r(h.c("✗", "rd sh", 2.2) + h.p("0", "", 2.6), "nw")), "nw wide") },
+        { t: "اكشفوا الحل وقرّروا ✅", p: "قلتوا جوابكم بصوت عالي؟ اضغطوا <b>«اكشف الحل»</b>: يطلع الجواب، وبعدها تختارون <b>مين جابها</b> (النقاط حسب كم معلومة انكشفت) أو <b>«محد جابها»</b>.",
+          tip: "ومع الحل شرح ومعلومة زيادة ومصدر، وبعدها «الجولة التالية».",
+          art: h.r(h.c("الحل<small>انكشف!</small>", "w", 0) + h.v(h.r(h.c("✅ الفريق الأول", "g pop", 1) + h.c("+3", "g pop", 1.5), "nw") + h.r(h.c("❌ محد جابها", "rd", 2.2) + h.p("0", "", 2.6), "nw")), "nw wide") },
         { t: "بهارات اللعبة 🌶️", p: "فعّلوا اللي يعجبكم من الإعدادات ← تبويب <b>«الأوضاع»</b>، وكل واحد يقلب الجو.",
           art: h.r(h.c("🥷 فرصة السرقة<small>بعد خطأ صاحب الدور</small>", "", 0) + h.c("⚡ التحدي السريع<small>30 ثانية لكل معلومة</small>", "", 0.3) + h.c("✖️2 التحدي المزدوج<small>جولة بنقاط مضاعفة</small>", "y", 0.6) + h.c("🌟 الجولة الذهبية<small>سؤال خبراء يبدأ بـ6</small>", "a", 0.9) + h.c("🎲 التحدي العشوائي<small>القسم والمستوى عشوائي</small>", "", 1.2) + h.c("🏁 الجولة النهائية<small>الفرق تراهن على نقاطها</small>", "k", 1.5)) }
       ];
@@ -531,15 +545,19 @@
 
     var inner, bar;
     if (r.done) {
-      var award = r.winner != null
+      var jp = pointsAt(r.revealed);
+      var award = r.judge ? '<div class="award judge">🤔 مين جابها؟ <small>(بعد المعلومة ' + r.revealed + " = " + jp + " " + pointsWord(jp) + ")</small></div>"
+        : r.winner != null
         ? '<div class="award good">' + esc(game.teams[r.winner].name) + " + " + r.points + " " + pointsWord(r.points) + " (بعد المعلومة " + r.revealed + ")</div>"
-        : '<div class="award muted">لم يحصل أحد على نقاط في هذه الجولة</div>';
+        : '<div class="award muted">محد جابها — ما فيه نقاط بهذي الجولة</div>';
       inner = '<div class="reveal-box' + (freshDone ? " fresh" : "") + '"><div class="muted">الإجابة الصحيحة</div><div class="answer">' + esc(q.answer) + "</div>" + award +
         '<div class="info-grid"><div class="info"><h4>الشرح</h4><p>' + esc(q.explain) + '</p></div>' +
         '<div class="info"><h4>معلومة إضافية</h4><p>' + esc(q.extra) + '</p></div>' +
         '<div class="info"><h4>المصدر</h4><p>' + esc(q.source) + "</p></div></div>" + rankingChips(game.teams) + "</div>";
       var last = game.idx + 1 >= game.plan.length;
-      bar = '<button class="btn primary big" data-act="next">' + (last ? (game.finalQ ? "إلى الجولة النهائية" : "عرض النتائج") : "الجولة التالية") + "</button>";
+      bar = r.judge
+        ? game.teams.map(function (t, i) { return '<button class="btn big award-btn" data-award="' + i + '" style="--team:' + t.color + '">✅ <span class="dot" style="background:' + t.color + '"></span>' + esc(t.name) + ' <b dir="ltr">+' + jp + "</b></button>"; }).join("") + '<button class="btn big" data-award="-1">❌ محد جابها</button>'
+        : '<button class="btn primary big" data-act="next">' + (last ? (game.finalQ ? "إلى الجولة النهائية" : "عرض النتائج") : "الجولة التالية") + "</button>";
     } else {
       var clues = "";
       for (var i = 0; i < 4; i++) {
@@ -558,7 +576,7 @@
       if (r.msg) { statusText = r.msg; statusCls = r.msgType; }
       else if (r.revealed === 0) statusText = game.settings.answerMode === "turn" ? "دور " + game.teams[r.active].name + " — اكشف المعلومة الأولى" : "جاهزون؟ اكشف المعلومة الأولى";
     }
-    var marks = !r.done && r.revealed > 0;
+    var marks = false; // (1.10) ما فيه ✓ ✗ وقت اللعب: الحكم بعد «اكشف الحل»
     return '<section class="screen game">' + topbarHTML(badges) +
       scoreboardHTML(game.settings.answerMode === "turn" && !r.done ? r.active : -1, r.done ? [] : r.locked, marks) +
       '<article class="qcard' + (p.type === "golden" ? " golden" : "") + (r.done && r.winner != null && freshDone ? " flash-good" : "") + '">' +
@@ -922,9 +940,9 @@
   }
 
   document.addEventListener("click", function (e) {
-    var el = e.target.closest("[data-act],[data-sc-step],[data-tab],[data-preset],[data-format],[data-level],[data-cat],[data-answer-mode],[data-correct],[data-wrong],[data-edit],[data-del],[data-del-yes],[data-del-no],[data-wager-set],[data-mark]");
+    var el = e.target.closest("[data-act],[data-sc-step],[data-tab],[data-preset],[data-format],[data-level],[data-cat],[data-answer-mode],[data-correct],[data-wrong],[data-award],[data-edit],[data-del],[data-del-yes],[data-del-no],[data-wager-set],[data-mark]");
     if (!el) return;
-    if (e.detail > 1 && (el.hasAttribute("data-correct") || el.hasAttribute("data-wrong") || (el.hasAttribute("data-act") && ["rounds-", "rounds+"].indexOf(el.getAttribute("data-act")) < 0))) return;
+    if (e.detail > 1 && (el.hasAttribute("data-correct") || el.hasAttribute("data-wrong") || el.hasAttribute("data-award") || (el.hasAttribute("data-act") && ["rounds-", "rounds+"].indexOf(el.getAttribute("data-act")) < 0))) return;
     if (el.hasAttribute("data-act")) {
       var act = el.getAttribute("data-act");
       if (act === "modal-back" && e.target !== el) return;
@@ -950,6 +968,7 @@
       if (i >= 0) settings.cats.splice(i, 1); else settings.cats.push(c);
       saveSettings(); render(); return;
     }
+    if (el.hasAttribute("data-award")) return award(+el.getAttribute("data-award"));
     if (el.hasAttribute("data-correct")) return markCorrect(+el.getAttribute("data-correct"));
     if (el.hasAttribute("data-wrong")) return markWrong(+el.getAttribute("data-wrong"));
     if (el.hasAttribute("data-edit")) { var q = findQ(el.getAttribute("data-edit")); if (q) { modal = { type: "edit", isNew: false, q: clone(q) }; render(); } return; }
@@ -1031,7 +1050,7 @@
         e.preventDefault();
         // guard against a stuck or repeated Enter: a new round needs 1.5s before its answer can be revealed, and a revealed answer 0.6s before moving on
         var rr = game.round, now = Date.now();
-        if (rr.done) { if (now - (rr.doneAt || 0) > 600) nextRound(); }
+        if (rr.done) { if (!rr.judge && now - (rr.doneAt || 0) > 600) nextRound(); }
         else if (rr.revealed > 0 && now - (rr.startedAt || 0) > 1500) revealAnswer();
       }
     } else if (game.status === "final" && game.final.stage === "play") {

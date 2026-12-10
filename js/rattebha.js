@@ -21,6 +21,11 @@
     decider: { name: "جولة الحسم 🔥", desc: "سؤال صعب والنقاط مضاعفة" }
   };
   var SPEED_TIME = 25, UNKNOWN_DELAY = 8, PICK_TIME = 25, pickLeft = null;
+  /* (1.10) اللعبة ما تلعب نفسها: الاختيار التلقائي للرقم وانتهاء الوقت «تصرفات بدالكم». لو صار واحد منها ومحد لمس شي بعده،
+     الثاني ما يصير — اللعبة توقف وتنتظركم (محد قاعد: فتحوا الباب، يصبّون الشاهي…). أي ضغطة أو زر ريموت يرجّع العدّاد */
+  var autoRun = 0, pickIdle = false;
+  function woke() { autoRun = 0; if (pickIdle) { pickIdle = false; pickLeft = null; if (game && game.phase === "pick" && view === "game") { var pc = document.querySelector(".pickcd"); if (pc) pc.innerHTML = '⏱ يُفتح رقم عشوائي بعد <b id="pick-left">' + PICK_TIME + "</b> ث"; } } }
+  document.addEventListener("pointerdown", woke, true); document.addEventListener("keydown", woke, true);
 
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -326,10 +331,14 @@
     if (!game || view !== "game") return;
     var c = game.cur;
     if (game.phase !== "pick") pickLeft = null;
-    if (game.phase === "pick" && !modal && game.settings.host !== "host") {
+    if (game.phase === "pick" && !modal && game.settings.host !== "host" && !pickIdle) {
       pickLeft = pickLeft == null ? PICK_TIME : pickLeft - 1;
       var pl = document.getElementById("pick-left"); if (pl) pl.textContent = Math.max(0, pickLeft);
-      if (pickLeft <= 0) { pickLeft = null; var free = []; game.tiles.forEach(function (t, i) { if (!t.opened) free.push(i); }); if (free.length) openTile(free[Math.floor(Math.random() * free.length)]); return; }
+      if (pickLeft <= 0) {
+        pickLeft = null;
+        if (autoRun >= 1) { pickIdle = true; render(); return; } // محد لمس شي من آخر تصرف تلقائي: ننتظرهم
+        autoRun++; var free = []; game.tiles.forEach(function (t, i) { if (!t.opened) free.push(i); }); if (free.length) openTile(free[Math.floor(Math.random() * free.length)]); return;
+      }
     }
     if (game.phase === "play" && c && !c.paused && !modal) {
       c.elapsed++;
@@ -341,7 +350,10 @@
       if (c.limit) {
         c.timeLeft--;
         if (c.timeLeft <= 5 && c.timeLeft > 0) SFX.beep(c.timeLeft <= 3);
-        if (c.timeLeft <= 0) { c.timeLeft = 0; SFX.beep(true); submit(true); return; }
+        if (c.timeLeft <= 0) {
+          if (autoRun >= 1) { c.paused = true; c.idle = true; c.timeLeft = c.limit; c.elapsed = 0; c.order = c.start.slice(); c.ruleLeft = c.special === "unknown" ? UNKNOWN_DELAY : 0; commit(); return; } // الرقم انفتح لحاله ومحد لعب: نوقف ونرجّع الوقت كامل
+          autoRun++; c.timeLeft = 0; SFX.beep(true); submit(true); return;
+        }
         var el = document.getElementById("timer"); if (el) { el.textContent = c.timeLeft; el.classList.toggle("warn", c.timeLeft <= 10); }
       }
       saveGame();
@@ -383,7 +395,7 @@
       return '<button class="tile" data-tile="' + i + '" id="tile-' + i + '"' + (x.opened ? " disabled" : "") + ' aria-label="رقم ' + x.n + '">' + (x.opened ? '<span class="used">' + esc(game.teams[x.team].name) + "</span>" : x.n) + "</button>";
     }).join("");
     return '<section class="screen">' + topbar("<span>" + turnLabel() + "</span>") + strip(team) +
-      '<div class="spot" style="--c:' + t.color + '"><span class="muted">الدور على</span><span class="who">' + esc(t.name) + '</span><span class="muted">اختاروا رقماً ليفتح سؤالكم — بعض الأرقام فيها مفاجآت 🎁</span>' + (game.settings.host !== "host" ? '<span class="muted pickcd">⏱ يُفتح رقم عشوائي بعد <b id="pick-left">' + (pickLeft == null ? PICK_TIME : Math.max(0, pickLeft)) + "</b> ث</span>" : "") + '</div>' +
+      '<div class="spot" style="--c:' + t.color + '"><span class="muted">الدور على</span><span class="who">' + esc(t.name) + '</span><span class="muted">اختاروا رقماً ليفتح سؤالكم — بعض الأرقام فيها مفاجآت 🎁</span>' + (game.settings.host !== "host" ? '<span class="muted pickcd">' + (pickIdle ? "⏸ اللعبة واقفة لين ترجعون — اختاروا رقم" : '⏱ يُفتح رقم عشوائي بعد <b id="pick-left">' + (pickLeft == null ? PICK_TIME : Math.max(0, pickLeft)) + "</b> ث") + "</span>" : "") + '</div>' +
       '<div class="board" style="--cols:' + cols + '">' + tiles + "</div></section>";
   }
 
@@ -421,6 +433,7 @@
       '<div class="qhead"><div class="t"><h2><span style="color:' + team.color + '">' + esc(team.name) + "</span> · " + esc(qq.title) + "</h2>" +
       '<div class="rule' + (ruleHidden ? " hidden" : "") + '">' + (ruleHidden ? '❓ طريقة الترتيب تنكشف بعد <span id="rule-left">' + c.ruleLeft + '</span> ثوانٍ… خمّنوا!' : "رتّبوها " + esc(qq.rule)) + "</div></div>" + timer + "</div>" +
       '<div class="arena"><div class="end">⬆ ' + (ruleHidden ? "؟" : esc(qq.top)) + '</div><ol class="cards' + (dealAnim ? " enter" : "") + '" id="cards" style="--n:' + n + '">' + cards + '</ol><div class="end">⬇ ' + (ruleHidden ? "؟" : esc(qq.bottom)) + "</div></div>" +
+      (c.paused && c.idle ? '<p class="idle-note" role="status">😴 وقفنا اللعبة لأن محد لعب — الوقت رجع من البداية. اضغطوا «▶ كمّلوا» لما تجهزون</p>' : "") +
       '<div class="actionbar"><button class="btn go huge" data-ui="submit" id="submit-btn">اعتماد الترتيب ✅</button>' +
       (c.paused ? '<button class="btn hot big" data-ui="pause">▶ كمّلوا</button>' : (c.limit ? '<button class="btn big" data-ui="pause">⏸</button>' : "")) +
       (game.settings.host === "host" ? '<button class="btn big" data-ui="skip">تخطي السؤال</button>' : "") +
@@ -727,7 +740,7 @@
       case "scores-save": readScoreInputs(); game.teams.forEach(function (t, i) { t.score = modal.vals[i]; }); modal = null; toast("تم تعديل النقاط"); commit(); break;
       case "start-play": startPlay(); break;
       case "submit": submit(false); break;
-      case "pause": game.cur.paused = !game.cur.paused; commit(); break;
+      case "pause": game.cur.paused = !game.cur.paused; game.cur.idle = false; commit(); break;
       case "reveal": doReveal(); break;
       case "to-scores": toScores(); break;
       case "next": nextTurn(); break;

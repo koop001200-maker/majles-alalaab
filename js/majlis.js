@@ -53,35 +53,51 @@
         if (pg === "codenames.html") return st("cn_game_v1").phase === "over";
         return false;
       }
+      /* (1.10) الشريط ما يغطي أزرار نتيجة اللعبة: يصير شريط بأسفل الشاشة، وصفحة اللعبة كلها تصغر شوي فوقه (scale من فوق)
+         عشان كل شي فيها يبان كامل. الشريط والزر الصغير داخل <html> برا <body> فما يصغرون معها */
+      var fitCss = null, fitEl = null;
+      function fit(el) {
+        fitEl = el;
+        if (!fitCss) {
+          fitCss = document.createElement("style"); fitCss.id = "mj-famend-css";
+          fitCss.textContent = "html.mj-famend body{transform:scale(var(--mj-k,1));transform-origin:50% 0;transition:transform .35s ease}@media (prefers-reduced-motion:reduce){html.mj-famend body{transition:none}}";
+          (document.head || document.documentElement).appendChild(fitCss);
+          window.addEventListener("resize", function () { if (fitEl) fit(fitEl); });
+        }
+        var de = document.documentElement, top = el && el.isConnected ? el.getBoundingClientRect().top : innerHeight;
+        var k = Math.max(.55, Math.min(1, (top - 8) / Math.max(1, innerHeight)));
+        de.style.setProperty("--mj-k", k.toFixed(4)); de.classList.add("mj-famend");
+      }
       function back() {
         if (done) return; done = true;
         var left = 10, box = document.createElement("div"), ink = "var(--sd-ink, #111827)";
         box.setAttribute("role", "status"); box.className = "mj-famback";
-        box.style.cssText = "position:fixed;z-index:2147483001;left:50%;bottom:clamp(12px,3vh,34px);transform:translateX(-50%);width:min(94vw,760px);box-sizing:border-box;background:var(--sd-cream,#fffbeb);color:" + ink + ";border:3px solid " + ink + ";border-radius:22px;box-shadow:0 6px 0 rgba(0,0,0,.25),0 18px 44px rgba(0,0,0,.28);padding:.6em 1em .9em;font:800 clamp(15px,min(1.5vw,2.6vh),26px)/1.35 Changa,sans-serif;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:.15em .8em;direction:rtl;overflow:hidden";
+        box.style.cssText = "position:fixed;z-index:2147483001;left:0;right:0;bottom:0;box-sizing:border-box;background:var(--sd-cream,#fffbeb);color:" + ink + ";border-top:3px solid " + ink + ";box-shadow:0 -8px 30px rgba(0,0,0,.22);padding:.45em clamp(12px,3vw,40px) .55em;font:800 clamp(14px,min(1.35vw,2.4vh),24px)/1.3 Changa,sans-serif;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.25em 1em;direction:rtl;overflow:hidden";
         var ic = document.createElement("span"), head = document.createElement("b"), txt = document.createElement("span"), row = document.createElement("span"), go = document.createElement("button"), stay = document.createElement("button"), bar = document.createElement("i");
-        ic.textContent = "🏁"; ic.setAttribute("aria-hidden", "true"); ic.style.cssText = "grid-row:span 3;font-size:2.4em;line-height:1";
-        head.textContent = "خلصت اللعبة! 🎉"; head.style.cssText = "font-size:1.15em";
-        row.style.cssText = "display:flex;gap:.5em;flex-wrap:wrap;margin-top:.2em";
+        ic.textContent = "🏁"; ic.setAttribute("aria-hidden", "true"); ic.style.cssText = "font-size:1.6em;line-height:1";
+        head.textContent = "خلصت اللعبة! 🎉"; head.style.cssText = "font-size:1.1em";
+        row.style.cssText = "display:flex;gap:.5em;flex-wrap:wrap";
         go.textContent = "📊 النتيجة الحين"; go.setAttribute("data-mj-famback", ""); stay.textContent = "خلّونا هنا";
-        [go, stay].forEach(function (x, j) { x.type = "button"; x.style.cssText = "font:800 .85em Changa,sans-serif;color:" + (j ? ink : "#fff") + ";border:2px solid " + ink + ";border-radius:999px;padding:.25em 1em;background:" + (j ? "transparent" : "var(--sd-green,#047857)") + ";cursor:pointer"; });
-        bar.style.cssText = "position:absolute;inset-inline:0;bottom:0;height:6px;background:var(--sd-gold,#fbbf24);transform-origin:right;transition:transform 1s linear";
-        row.appendChild(go); row.appendChild(stay); [ic, head, txt, row, bar].forEach(function (x) { box.appendChild(x); }); document.body.appendChild(box);
-        try { box.animate([{ transform: "translate(-50%, 130%)", opacity: 0 }, { transform: "translateX(-50%)", opacity: 1 }], { duration: 420, easing: "cubic-bezier(.2,1.3,.4,1)" }); } catch (e) {}
+        [go, stay].forEach(function (x, j) { x.type = "button"; x.style.cssText = "font:800 .95em Changa,sans-serif;color:" + (j ? ink : "#fff") + ";border:2px solid " + ink + ";border-radius:999px;padding:.2em 1em;background:" + (j ? "transparent" : "var(--sd-green,#047857)") + ";cursor:pointer"; });
+        bar.style.cssText = "position:absolute;inset-inline:0;top:0;height:5px;background:var(--sd-gold,#fbbf24);transform-origin:right;transition:transform 1s linear";
+        row.appendChild(go); row.appendChild(stay); [ic, head, txt, row, bar].forEach(function (x) { box.appendChild(x); }); document.documentElement.appendChild(box);
+        fit(box);
+        try { box.animate([{ transform: "translateY(100%)" }, { transform: "none" }], { duration: 380, easing: "cubic-bezier(.2,1.2,.4,1)" }); } catch (e) {}
         var tick = function () { txt.textContent = "🏆 بطولة المجلس: نشوف نتيجة اللعبة وترتيب البطولة بعد " + left + " ث"; bar.style.transform = "scaleX(" + (left / 10) + ")"; };
         tick();
         var iv = setInterval(function () { left--; if (left <= 0) { clearInterval(iv); send("home"); } else tick(); }, 1000);
         go.onclick = function () { clearInterval(iv); send("home"); };
-        var halt = function (ev) { if (box.contains(ev.target)) return; clearInterval(iv); bar.style.display = "none"; txt.textContent = "🏆 بطولة المجلس: اضغطوا «📊 النتيجة الحين» لما تخلصون"; document.removeEventListener("pointerdown", halt, true); document.removeEventListener("keydown", halt, true); };
+        var halt = function (ev) { if (box.contains(ev.target)) return; clearInterval(iv); bar.style.display = "none"; txt.textContent = "🏆 بطولة المجلس: اضغطوا «📊 النتيجة الحين» لما تخلصون"; fit(box); document.removeEventListener("pointerdown", halt, true); document.removeEventListener("keydown", halt, true); };
         document.addEventListener("pointerdown", halt, true); document.addEventListener("keydown", halt, true);
         stay.onclick = function () { clearInterval(iv); box.remove(); pill(); };
       }
-      /* (1.05) «خلّونا هنا» ما يشيل طريق الرجوع: يبقى زر صغير «🏆 رجوع للبطولة» بالزاوية لين يرجعون */
+      /* (1.05) «خلّونا هنا» ما يشيل طريق الرجوع: يبقى زر صغير «🏆 رجوع للبطولة» بالزاوية لين يرجعون (1.10: والصفحة تبقى مصغّرة فوقه شوي) */
       function pill() {
         var b = document.createElement("button"), ink = "var(--sd-ink, #111827)";
         b.type = "button"; b.className = "mj-fampill"; b.setAttribute("data-mj-famback", ""); b.textContent = "🏆 رجوع للبطولة";
-        b.style.cssText = "position:fixed;z-index:2147483001;left:clamp(10px,2vw,26px);bottom:clamp(10px,2.5vh,28px);font:800 clamp(14px,min(1.3vw,2.4vh),22px)/1.2 Changa,sans-serif;color:#fff;background:var(--sd-green,#047857);border:3px solid " + ink + ";border-radius:999px;padding:.45em 1.1em;box-shadow:0 5px 0 rgba(0,0,0,.25),0 10px 24px rgba(0,0,0,.25);cursor:pointer;direction:rtl";
+        b.style.cssText = "position:fixed;z-index:2147483001;left:clamp(10px,2vw,26px);bottom:clamp(6px,1.2vh,14px);font:800 clamp(14px,min(1.3vw,2.4vh),22px)/1.2 Changa,sans-serif;color:#fff;background:var(--sd-green,#047857);border:3px solid " + ink + ";border-radius:999px;padding:.4em 1.1em;box-shadow:0 5px 0 rgba(0,0,0,.25),0 10px 24px rgba(0,0,0,.25);cursor:pointer;direction:rtl";
         b.onclick = function () { send("home"); };
-        document.body.appendChild(b);
+        document.documentElement.appendChild(b); fit(b);
       }
       /* نقترح الفايز على المجلس من نتيجة اللعبة المحفوظة: أي قائمة فيها أسماء فرق الجولة ونقاطها */
       function winners() {
@@ -511,6 +527,14 @@
   var KEY = "majlis_honor";
   var TEAM_GAMES = { cn: 1, hu: 1, sj: 1, sw: 1, mak: 1, rt: 1 }; // فرق (من أنا؟ ورتّبها يرسلون team لأن فيهم وضع لاعبين)؛ برا السالفة ووش الصح وخبطة حروف وخمّن بدون team = لاعبين
   function isTeam(o) { return o.team != null ? !!o.team : !!TEAM_GAMES[o.game]; }
+  /* (1.10) داخل بطولة المجلس: البطولة هي اللي تحدد فرق ولا لاعبين (خمّن مثلاً تاخذ الفرق كأنهم لاعبين فكانت تنحفظ «لاعبين») */
+  function famTeam(rows) {
+    try {
+      var ft = window.MAJLIS_FAM_TEAMS && MAJLIS_FAM_TEAMS(); if (!ft) return null;
+      if (!rows.every(function (x) { return ft.indexOf(x.n) >= 0; })) return null;
+      return JSON.parse(localStorage.getItem("majlis_fam") || "{}").kind !== "players";
+    } catch (e) { return null; }
+  }
   var NAMES = { mak: "من أنا؟", kh: "خمّن وش هو؟", hf: "لخبطة حروف", rt: "رتّب وفوز", wsh: "وش الصح؟", br: "برا السالفة", hu: "حروف وألوف", sj: "سين جيم", sw: "تحدي الصور", cn: "كود نيمز" };
   function load() { try { var h = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(h) ? h : []; } catch (e) { return []; } }
   function ranked(rows) {
@@ -526,6 +550,7 @@
       var rows = o.standings.map(function (x) { return { n: String(x && x.name != null ? x.name : "").trim().slice(0, 24), s: Math.round(+(x && x.score) || 0) }; }).filter(function (x) { return x.n; });
       if (rows.length < 2) return null;
       var rk = ranked(rows); if (rk[0].s <= 0 && !o.allowZero) return null;
+      var ftm = famTeam(rows); if (ftm != null) { o = Object.create(o); o.team = ftm; }
       // كسر التعادل (جولة حسم أو إحصاء): الفايز المحدد يبقى الأول، والباقين المتعادلين معه يصيرون ثاني
       var fw = o.winner != null ? String(o.winner).trim().slice(0, 24) : "";
       if (fw && rk.some(function (x) { return x.r === 1 && x.n === fw; })) rk.forEach(function (x) { if (x.r === 1 && x.n !== fw) x.r = 2; }), rk.sort(function (a, b) { return a.r - b.r; }); else fw = "";

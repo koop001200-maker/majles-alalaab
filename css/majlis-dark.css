@@ -231,3 +231,6 @@ html[data-mode="dark"] .fam .f-tabs button[aria-pressed="true"] { background-col
 /* 1.04: شاشة «استعراض النتائج» — بطاقات الجوائز وتفصيل الألعاب بالليلي (المسرح نفسه ألوانه ثابتة بالوضعين) */
 html[data-mode="dark"] #famdlg .f-awards p { background-color: var(--dk-card-2) !important; border-color: #8f7a5c !important; color: #e2d4b8 !important; }
 html[data-mode="dark"] #famdlg .f-gd b { color: #86efac !important; }
+/* (1.11) زر مذكر/مؤنث جنب الأسماء بتجهيز البطولة */
+html[data-mode="dark"] #fambox .f-tn .f-gen { background-color: var(--dk-card-2) !important; color: #e2d4b8 !important; border-color: #8f7a5c !important; }
+html[data-mode="dark"] #fambox .f-tn .f-gen[aria-pressed="true"] { background-color: #5a2a45 !important; color: #fbe7f1 !important; }

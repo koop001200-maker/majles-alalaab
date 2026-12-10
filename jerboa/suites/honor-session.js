@@ -29,7 +29,7 @@ const mk = (g, gn, rows, hAgo, team) => { const r = { date: new Date(Date.now() 
   // 1.07: الواجهة = الشيخ بس، والباقي ورا «📊 إحصائيات»
   const hero = () => p.evaluate(() => (document.querySelector('#honorbox .f-big') || {}).textContent || '');
   let t = await box();
-  ok(await hero() === 'فهد' && /2 فوز من 3 ألعاب · 🏆 بطل البطولة/.test(t), 'main view: the sheikh = فهد (latest kind: players), 2 wins of 3 + won the tournament — ' + t.replace(/\s+/g, ' '));
+  ok(await hero() === 'فهد' && /فوزين من 3 ألعاب · 🏆 بطل البطولة/.test(t), 'main view: the sheikh = فهد (latest kind: players), 2 wins of 3 + won the tournament — ' + t.replace(/\s+/g, ' '));
   ok(/👥 شيخ الفرق: الصقور/.test(t), 'main view: one small line for the other kind\'s sheikh (teams: الصقور)');
   ok(!(await p.$('#honorbox [data-hk]')) && !(await p.$('#honorbox .f-board')) && !(await p.$('#honorbox [data-h=new]')) && !/الترتيب|آخر الفايزين|هذي الجلسة/.test(t), 'main view: no tabs, rankings, lists or session info');
   ok(await p.$('#honorbox.h-main [data-h=stats]') && (await p.textContent('#honorbox [data-h=stats]')).trim() === '📊 إحصائيات', 'small «📊 إحصائيات» button at the bottom');

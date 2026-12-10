@@ -286,6 +286,12 @@ main > h1 { margin-top: clamp(12px, 3vh, 36px); }
 #famdlg .f-win button { font-size: 1.25em; }
 #famdlg .f-teams { grid-template-columns: repeat(auto-fit, minmax(9em, 1fr)); }
 #famdlg .f-teams input { font-size: 1em; max-width: none; }
+/* (1.11) زر مذكر/مؤنث جنب كل اسم */
+.fam .f-tn { display: flex; gap: 6px; align-items: stretch; min-width: 0; }
+.fam .f-tn input { flex: 1 1 auto; min-width: 0; }
+.fam .f-tn .f-gen { flex: none; font: 800 1.1em/1 var(--body); color: var(--ink); background: #fff; border: 3px solid var(--ink); border-radius: 14px; padding: 0 .4em; cursor: pointer; min-width: 2.4em; }
+.fam .f-tn .f-gen[aria-pressed="true"] { background: #fce7f3; }
+.fam .f-gnote { margin: .3em 0 0; font-size: .85em; }
 #famdlg .f-pick { grid-template-columns: repeat(auto-fit, minmax(9.5em, 1fr)); }
 #famdlg .f-muted, #famdlg .f-lore span { font-size: .82em; }
 #famdlg .f-link { font-size: .82em !important; }
@@ -780,6 +786,8 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   <form id="dvform" autocomplete="off"><input id="dvcode" type="password" inputmode="numeric" maxlength="12" placeholder="الرمز" aria-label="رمز المطورين"><button type="submit" class="done">فتح</button></form>
   <p class="dv-err" id="dverr" role="alert" hidden>الرمز غير صحيح</p>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
+    <li><b>نسخة 1.11:</b> 👩 <b>المجلس يخاطب كل واحد بالمذكر أو المؤنث</b>: من الاسم نعرف ولد ولا بنت (نورة، سارة، العنود… بنت؛ وحمزة وأسامة وعلاء ومصطفى أولاد)، والفرق بالجمع (البنات والأمهات = مؤنث). صار: «نورة فازت!»، «البنات فازن!»، «الصقور فازوا!»، «أول متصدرة»، «خطفت الصدارة»، «ضمنت اللقب»، «بطلة بطولة المجلس»، الألقاب (شيخة الموسم، فارسة المجلس، ملكة العودات…)، و<b>«👑 شيخة المجلس»</b> (و«شيخات المجلس» لفريق البنات)، و«فوزين من لعبتين» بدل «2 فوز». وبـ«خمّن»: «يا نورة لفّي وجهك»، «يا بنات لفّن وجيهكن»، «باقي لك محاولتين». لو خمّنا غلط (مثل «جود») فيه زر 👨/👩 (👬/👭 للفرق) جنب كل اسم بتجهيز البطولة، وضغطة وحدة تصحّحه وتنحفظ.</li>
+    <li><b>نسخة 1.10:</b> 🔒 <b>لما ينحسم اللقب نسألكم: «🏆 نتوّج الحين ولا ▶ نكمل للمتعة؟»</b> (والتراجع يرجّع كل شي، ومع الترتيب المخفي ما نسأل عشان ما نحرق النتيجة). 🙋 <b>«من أنا؟»: اكشفوا الحل ثم قرّروا مين جابها</b> — انشالت أزرار ✓/✗ اللي فوق البطاقات وقت اللعب، وبعد الكشف أزرار «✅ الفريق +النقاط» و«❌ محد جابها». ⏸ <b>«رتّب وفوز» ما تلعب نفسها</b>: لو محد لمس شي توقف وتنتظركم والوقت يرجع من البداية. 📊 <b>شريط «خلصت اللعبة» صار تحت</b> والصفحة تصغر فوقه — ما يغطي أزرار نتيجة اللعبة. 🐞 «خمّن» داخل بطولة فرق كانت تحفظ الفرق كأنهم لاعبين (يطلع «شيخ اللاعبين: البنات») — انصلحت. ومع فريقين بس: «والباقي يلعبون على الشرف» بدل «الوصافة».</li>
     <li><b>نسخة 1.09:</b> 🪟 <b>درايش ونخيل وشاهي بمجلس الشيخ</b>: دريشتين نجدية جنب التاج بشبابيك خشب مفتوحة ملوّنة بنقش المثلثات، ويبان منها غروب نجد ونخيل بعيد على الكثبان، والهلال بوحدة منها. الدلة صارت <b>واقعية</b> (نحاس بلمعة وخصر ومنقار طويل وغطا بقبّة وسن ونقوش)، وجنب الزولية <b>إبريق قزاز فيه شاهي</b> و<b>بيالة شاهي</b> بحافة ذهب وورق نعناع على صينية نحاس، ويطلع من البيالة والإبريق والدلة <b>بخار حرارة</b> ملتوي. الفتحات المثلثة القديمة انشالت (الدرايش أوضح). بالجوال: الدلة والشاهي بس (المبخرة تبان من ٥٢٠ بكسل وفوق). مع «حركة أقل» ما فيه بخار.</li>
     <li><b>نسخة 1.08:</b> 🏠 <b>نافذة «شيخ المجلس» صارت مجلس نجدي أرضي</b>: جدار طين بنقشة المثلثات النجدية فوق، وفتحات مثلثة قرب السقف يبان منها ليل نجد، وفانوسين معلّقين يتمايلون ونورهم دافي على اسم الشيخ، وتحت مساند حمر بنقشة السدو ومراكي بينها على المطارح، وزولية حمرا بحزام سدو وعليها زر «تم»، ودلة وفناجيل من جهة ومبخرة يطلع منها دخان من الجهة الثانية. كلها مرسومة بالموقع نفسه (بدون صور من برا)، وما تغطي الاسم ولا الأزرار حتى مع الأسماء الطويلة، وتكفي التلفزيون والجوال (طولي وعرضي) بدون تمرير. مع «حركة أقل» الفوانيس ثابتة وبدون دخان.</li>
     <li><b>نسخة 1.07:</b> 👑 <b>نافذة «شيخ المجلس» صارت للشيخ بس</b>: تنفتح على نافذة ملكية — تاج كبير واسم الشيخ بالذهبي وأشعة تدور وراه، وتحته كم فوز له بالجلسة (و«🏆 بطل البطولة» لو هو البطل)، وسطر صغير لشيخ الفرق/اللاعبين الثاني لو فيه. لو ما خلصت ولا لعبة: «لسا ما فيه شيخ». كل الباقي (الترتيب الكامل، التبويبات، اللوحات، «🆕 جلسة جديدة») انتقل لزر صغير تحت «📊 إحصائيات»، ومنه «👑 رجوع للشيخ». تكفي التلفزيون والجوال (طولي وعرضي) بدون تمرير، وتنمشي بالريموت. 🔇 <b>شلنا التصفيق بعد كل لعبة بالبطولة</b> (الصوت وزر «👏 صفّقوا للفايز») — نتيجة اللعبة صارت طبل وتنبيهات ونفير بس، والتصفيق محفوظ للتتويج عشان يبقى له حماسه.</li>
@@ -982,6 +990,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
 <div id="play" hidden></div>
 <script src="js/majlis-pass.js"></script>
 <script src="js/majlis-nav.js"></script>
+<script src="js/majlis-gender.js"></script>
 <script>
 (function () {
   function saved(key, field, done) {
@@ -1500,7 +1509,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     famPaint({ view: "round", prog: famProg(f), mcls: "f-center",
       main: '<p class="f-step">نتيجة اللعبة ' + (k + 1) + " من " + f.nReg + "</p><h2>🏁 «" + fesc(gameName(f.games[k])) + "»</h2>" +
         (tags.length ? '<p class="f-lore">' + tags.map(function (t) { return "<span>" + fesc(t) + "</span>"; }).join("") + "</p>" : "") +
-        '<p class="f-big f-champ" style="--at:' + at[1] + 'ms">🏆 ' + fesc(wins.join(" و ")) + (wins.length > 1 ? " فازوا!" : " فاز!") + "</p>" +
+        '<p class="f-big f-champ" style="--at:' + at[1] + 'ms">🏆 ' + fesc(wins.join(" و ")) + " " + famG(f, wins, "فاز!", "فازت!", "فازوا!", "فازن!") + "</p>" +
         famPodHTML(f, st, lab, at, true) +
         (hidAll ? '<p class="f-secret f-after" style="--at:' + (at[1] + 900) + 'ms">🙈 ترتيب البطولة مخفي لين التتويج</p>' : ""),
       side: '<section class="f-sec"><h3 class="f-h">🗺️ ألعاب البطولة</h3>' + famGamesHTML(f) + "</section>", // الترتيب الجديد ينكشف بالشاشة الجاية
@@ -1512,16 +1521,17 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     var before = famStanding(f, k), now = famStanding(f), had = f.results.slice(0, k).some(function (r) { return r && r.pts; });
     var nm = function (a) { return a.map(function (s) { return f.teams[s.i].name; }).join(" و "); };
     var L = now.filter(function (s) { return s.pos === 1; }), Lb = before.filter(function (s) { return s.pos === 1; }).map(function (s) { return s.i; }), head, swap = false;
-    if (!had) head = "👑 " + nm(L) + (L.length > 1 ? " يتصدّرون" : " أول متصدر للبطولة!");
+    var gn = function (a, m, fe, mp, fp) { return famG(f, a.map(function (s) { return f.teams[s.i].name; }), m, fe, mp, fp); };
+    if (!had) head = "👑 " + nm(L) + (L.length > 1 ? " " + gn(L, "", "", "يتصدّرون", "يتصدّرن") : " " + gn(L, "أول متصدر للبطولة!", "أول متصدرة للبطولة!", "أول متصدرين للبطولة!", "أول متصدرات للبطولة!"));
     else if (L.length > 1) head = "🤝 تعادل على الصدارة: " + nm(L);
-    else if (Lb.indexOf(L[0].i) < 0) { head = "🔄 " + nm(L) + " خطف الصدارة!"; swap = true; }
-    else head = "👑 " + nm(L) + " باقي بالصدارة" + (now[1] ? " — بفارق " + ptsTxt(L[0].pts - now[1].pts) : "");
+    else if (Lb.indexOf(L[0].i) < 0) { head = "🔄 " + nm(L) + " " + gn(L, "خطف", "خطفت", "خطفوا", "خطفن") + " الصدارة!"; swap = true; }
+    else head = "👑 " + nm(L) + " " + gn(L, "باقي", "باقية", "باقين", "باقيات") + " بالصدارة" + (now[1] ? " — بفارق " + ptsTxt(L[0].pts - now[1].pts) : "");
     var bp = {}, up = null; before.forEach(function (s) { bp[s.i] = s; });
     if (had) now.forEach(function (s) { var c = bp[s.i].pos - s.pos; if (c >= 1 && (!up || c > up.c)) up = { s: s, c: c }; });
     var nextG = f.idx < f.games.length ? gameName(f.games[f.idx]) : "";
     famPaint({ view: "table", prog: famProg(f),
       main: '<p class="f-step">بعد اللعبة ' + (k + 1) + " من " + f.nReg + "</p><h2>📊 ترتيب البطولة</h2>" +
-        '<p class="f-head">' + fesc(head) + "</p>" + (up && !(swap && up.s.pos === 1) ? '<p class="f-muted">📈 ' + fesc(f.teams[up.s.i].name) + " طلع من المركز " + bp[up.s.i].pos + " إلى " + up.s.pos + "</p>" : "") +
+        '<p class="f-head">' + fesc(head) + "</p>" + (up && !(swap && up.s.pos === 1) ? '<p class="f-muted">📈 ' + fesc(f.teams[up.s.i].name) + " " + famG(f, f.teams[up.s.i].name, "طلع", "طلعت", "طلعوا", "طلعن") + " من المركز " + bp[up.s.i].pos + " إلى " + up.s.pos + "</p>" : "") +
         famBoardHTML(f) + famRaceLine(f),
       side: '<section class="f-sec"><h3 class="f-h">🗺️ ألعاب البطولة</h3>' + famGamesHTML(f) + "</section>",
       foot: '<div class="f-row"><button type="button" class="f-go" data-f="next">▶ اللعبة الجاية' + (nextG ? ": «" + fesc(nextG) + "»" : "") + "</button></div>" +
@@ -1595,6 +1605,9 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     { ic: "🌟", n: "أول لقب", g: "w", ok: function (x) { return x.w >= 1; } },
     { ic: "🌱", n: "بطل قادم", ok: function (x) { return x.w === 0 && x.p >= 3; } }
   ];
+  /* (1.11) الألقاب بالمؤنث لو صاحبها بنت/بنات: «شيخة الموسم»، «فارسة المجلس»… */
+  var LG_TF = { "فارس المجلس": "فارسة المجلس", "شيخ الموسم": "شيخة الموسم", "ما ينطاح": "ما تنطاح", "ملك العودات": "ملكة العودات", "ملك الجوكر": "ملكة الجوكر", "بطل قادم": "بطلة قادمة" };
+  function lgTN(tn, who, kind) { return window.MAJLIS_G && LG_TF[tn] && MAJLIS_G.isF(who, kind !== "players") ? LG_TF[tn] : tn; }
   var LG_TIP = { "🌟": "فاز ببطولة", "🗡️": "٣ بطولات", "🦅": "٥ بطولات", "🐪": "١٠ بطولات", "🎖️": "تصدّر موسم كامل", "🛡️": "بطولتين ورا بعض", "📈": "طلع مركزين أو أكثر في بطولة", "🃏": "أنجح جوكر في بطولة", "🧱": "على المنصة ٣ بطولات ورا بعض", "🌱": "لعب ٣ بطولات وباقي على أول لقب" };
   function lgStats(kind, skipFid) {
     var l = lgGet(kind).filter(function (e) { return skipFid == null || e.fid !== skipFid; }), S = {};
@@ -1618,13 +1631,13 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   function lgNextTitle(x) { var w = x ? x.w : 0, tiers = [[1, "🌟 أول لقب"], [3, "🗡️ فارس المجلس"], [5, "🦅 صقر المجلس"], [10, "🐪 أسطورة المجلس"]]; for (var i = 0; i < tiers.length; i++) if (w < tiers[i][0]) return { left: tiers[i][0] - w, t: tiers[i][1] }; return null; }
   function lgBadges(kind) { // شارة صغيرة جنب الاسم: 👑 حامل اللقب + أعلى لقب
     var S = lgStats(kind), hold = lgHolder(kind);
-    return function (n) { var t = lgTitles(S["k" + n])[0]; return (hold.indexOf(n) >= 0 ? ' <small class="f-bdg" title="حامل اللقب">👑</small>' : "") + (t ? ' <small class="f-bdg" title="' + fesc(t.n) + '">' + t.ic + "</small>" : ""); };
+    return function (n) { var t = lgTitles(S["k" + n])[0]; return (hold.indexOf(n) >= 0 ? ' <small class="f-bdg" title="حامل اللقب">👑</small>' : "") + (t ? ' <small class="f-bdg" title="' + fesc(lgTN(t.n, n, kind)) + '">' + t.ic + "</small>" : ""); };
   }
   function famLore(f) { // قبل أول لعبة: الموسم، حامل اللقب، الثأر، وأشهر مواجهة
     if (f.idx !== 0 || f.results.length) return "";
     var kind = famKind(f), names = f.teams.map(function (t) { return t.name; }), nx = lgNext(kind), out = ["📅 الموسم " + nx.s + " · البطولة " + nx.q + " من " + SEASON_N];
     var hold = lgHolder(kind).filter(function (n) { return names.indexOf(n) >= 0; });
-    if (hold.length) out.push("👑 حامل اللقب: " + hold.join(" و "));
+    if (hold.length) out.push("👑 " + famG(f, hold, "حامل", "حاملة", "حامل", "حاملات") + " اللقب: " + hold.join(" و "));
     if (f.rev && f.rev.last.length && f.rev.champ.length) out.push("🔥 جولة الثأر: " + f.rev.last.join(" و ") + " ضد " + f.rev.champ.join(" و "));
     var rv = lgRivals(kind, names, 1)[0]; if (rv) out.push("⚔️ " + rv.a + " " + rv.wa + "–" + rv.wb + " " + rv.b);
     return '<p class="f-lore">' + out.map(function (x) { return "<span>" + fesc(x) + "</span>"; }).join("") + "</p>";
@@ -1639,14 +1652,14 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     if (ph.length) {
       var kept = ph.filter(function (n) { return champs.indexOf(n) >= 0; });
       if (kept.length) { var run = (S["k" + kept[0]] || {}).run || 0; out.push("🛡️ اللقب باقي عند " + kept.join(" و ") + (run >= 2 ? " — " + (run === 2 ? "بطولتين" : run + " بطولات") + " ورا بعض!" : "!")); }
-      else out.push("💥 سقط حامل اللقب " + ph.join(" و ") + "! واللقب راح لـ" + champs.join(" و "));
+      else out.push("💥 اللقب طاح من " + ph.join(" و ") + "! وراح " + famLam(champs.join(" و ")));
     }
     var ru = me.st.filter(function (r) { return r.pos > 1; }).sort(function (a, b) { return a.pos - b.pos; })[0];
     if (champs.length === 1 && ru) { var h = lgH2H(kind, champs[0], ru.n); if (h.a + h.b + h.t >= 2) out.push("⚔️ المواجهات: " + champs[0] + " " + h.a + "–" + h.b + " " + ru.n + (h.t ? " (وتعادل " + h.t + ")" : "")); }
-    names.forEach(function (n) { var b = lgTitles(S0["k" + n]), a = lgTitles(S["k" + n]); a.forEach(function (t) { if (t.ic !== "🎖️" && !b.some(function (x) { return x.n === t.n; })) out.push("🏅 لقب جديد لـ" + n + ": «" + t.ic + " " + t.n + "»"); }); });
+    names.forEach(function (n) { var b = lgTitles(S0["k" + n]), a = lgTitles(S["k" + n]); a.forEach(function (t) { if (t.ic !== "🎖️" && !b.some(function (x) { return x.n === t.n; })) out.push("🏅 لقب جديد " + famLam(n) + ": «" + t.ic + " " + lgTN(t.n, n, kind) + "»"); }); });
     var se = lgSeason(kind, me.s), top = se.rows.filter(function (r) { return r.pos === 1; });
-    if (me.q >= SEASON_N) out.push("🎖️ خلص الموسم " + me.s + "! شيخ الموسم: " + top.map(function (r) { return r.n; }).join(" و ") + " (" + ptsTxt(top[0].pts) + ")");
-    else if (top.length) out.push("📅 الموسم " + me.s + " (بعد " + me.q + " من " + SEASON_N + "): المتصدر " + top.map(function (r) { return r.n; }).join(" و ") + " (" + ptsTxt(top[0].pts) + ")");
+    if (me.q >= SEASON_N) out.push("🎖️ خلص الموسم " + me.s + "! " + famG(f, top.map(function (r) { return r.n; }), "شيخ", "شيخة", "شيخ", "شيخات") + " الموسم: " + top.map(function (r) { return r.n; }).join(" و ") + " (" + ptsTxt(top[0].pts) + ")");
+    else if (top.length) out.push("📅 الموسم " + me.s + " (بعد " + me.q + " من " + SEASON_N + "): " + famG(f, top.map(function (r) { return r.n; }), "المتصدر", "المتصدرة", "المتصدر", "المتصدرات") + " " + top.map(function (r) { return r.n; }).join(" و ") + " (" + ptsTxt(top[0].pts) + ")");
     return '<div class="f-league">' + out.map(function (x, i) { return "<p" + (x.indexOf("🎖️") === 0 ? ' class="f-sea"' : "") + ">" + fesc(x) + "</p>"; }).join("") + "</div>";
   }
   /* 1.02: البطولة شاشة كاملة — شريط فوق (الاسم ومسار الألعاب و🏠)، والساحة (main) وجنبها الترتيب (side)، والأزرار ثابتة تحت (foot) */
@@ -1689,7 +1702,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
         (past.length ? '<p class="f-muted">🎖️ شيوخ المواسم: ' + fesc(past.join(" · ")) + "</p>" : "");
       side = '<section class="f-sec"><h3 class="f-h">🏅 الألقاب</h3><div class="f-titles">' + names.map(function (x) {
           var ts = lgTitles(x), nt = lgNextTitle(x);
-          return "<p><b>" + fesc(x.n) + "</b> 🏆" + x.w + " · " + (ts.length ? ts.map(function (t) { return t.ic + " " + t.n; }).join(" · ") : '<span class="f-muted">بدون لقب</span>') + (nt ? ' <small class="f-muted">(باقي ' + nt.left + " على " + nt.t + ")</small>" : "") + "</p>";
+          return "<p><b>" + fesc(x.n) + "</b> 🏆" + x.w + " · " + (ts.length ? ts.map(function (t) { return t.ic + " " + lgTN(t.n, x.n, kind); }).join(" · ") : '<span class="f-muted">بدون لقب</span>') + (nt ? ' <small class="f-muted">(باقي ' + nt.left + " على " + lgTN(nt.t, x.n, kind) + ")</small>" : "") + "</p>";
         }).join("") + "</div></section>" +
         (function () { var rv = lgRivals(kind, names.map(function (x) { return x.n; }), 3); return rv.length ? '<section class="f-sec"><h3 class="f-h">⚔️ مين غلب مين</h3><div class="f-titles">' + rv.map(function (r) { return "<p>" + fesc(r.a) + " <b>" + r.wa + "–" + r.wb + "</b> " + fesc(r.b) + ' <small class="f-muted">(' + r.m + " مواجهات)</small></p>"; }).join("") + "</div></section>" : ""; })();
     }
@@ -1714,13 +1727,25 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     try { localStorage.setItem("majlis_who", JSON.stringify({ kind: w ? w.kind : "teams", names: all })); localStorage.setItem("majlis_names", JSON.stringify(all)); } catch (e) {}
     try { paintWhoBtn(); } catch (e) {}
   }
+  /* (1.11) زر المذكر/المؤنث جنب كل اسم: يخمّن من الاسم (MAJLIS_G) والضغطة تقلبه وتنحفظ (majlis_gender) */
+  function famGenBtn(d, i, name) {
+    if (!window.MAJLIS_G) return "";
+    var grp = d.kind !== "players", fe = MAJLIS_G.isF(String(name || "").trim(), grp), who = grp ? "الفريق" : "اللاعب";
+    return '<button type="button" class="f-gen" data-fgen="' + i + '" aria-pressed="' + fe + '" title="' + (fe ? "نخاطبهم بالمؤنث" : "نخاطبهم بالمذكر") + '" aria-label="' + who + " " + (i + 1) + ": " + (grp ? (fe ? "بنات" : "شباب") : (fe ? "بنت" : "ولد")) + ' — اضغط للتغيير">' + (grp ? (fe ? "👭" : "👬") : (fe ? "👩" : "👨")) + "</button>";
+  }
+  function famGenSync(i) {
+    var inp = famBox.querySelector('[data-ft="' + i + '"]'), old = famBox.querySelector('[data-fgen="' + i + '"]'); if (!inp || !old || !famDraft) return;
+    var tmp = document.createElement("span"); tmp.innerHTML = famGenBtn(famDraft, i, inp.value); var nb = tmp.firstChild; if (!nb) return;
+    ["aria-pressed", "title", "aria-label"].forEach(function (a) { old.setAttribute(a, nb.getAttribute(a)); }); old.textContent = nb.textContent;
+  }
   function famSetup() {
     if (!famDraft) { var w = whoGet(); famDraft = { kind: w ? w.kind : "teams", teams: famDraftTeams(), n: 3, dbl: false, pick: false, cards: true, hide: "", games: gameList().slice(0, 3).map(function (g) { return g.href; }), err: "" }; }
     var d = famDraft, list = gameList(), N = Math.min(d.n, list.length), who = d.kind === "players" ? "لاعب" : "فريق";
     famPaint({ sub: "· التجهيز",
       main: '<p class="f-lead">سلسلة ألعاب ورا بعض، وبعد كل لعبة نرتّب المراكز. <b>كل مركز له نقاط</b>: نقطة عن كل ' + who + ' تسبقه، والأول +1 مكافأة — يعني حتى الثاني والثالث يجمعون ولا أحد يطيح من المنافسة.</p>' +
         '<section class="f-sec">' + '<p class="f-step">١) مين يلعب؟</p><div class="f-row f-kind"><button type="button" data-f-kind="teams" aria-pressed="' + (d.kind !== "players") + '">👥 فرق</button><button type="button" data-f-kind="players" aria-pressed="' + (d.kind === "players") + '">🙋 أشخاص</button></div>' +
-        '<div class="f-teams">' + d.teams.map(function (t, i) { return '<input data-ft="' + i + '" maxlength="20" value="' + fesc(t) + '" placeholder="اسم ال' + who + " " + (i + 1) + '" aria-label="اسم ال' + who + " " + (i + 1) + '">'; }).join("") + '</div>' +
+        '<div class="f-teams">' + d.teams.map(function (t, i) { return '<span class="f-tn"><input data-ft="' + i + '" maxlength="20" value="' + fesc(t) + '" placeholder="اسم ال' + who + " " + (i + 1) + '" aria-label="اسم ال' + who + " " + (i + 1) + '">' + famGenBtn(d, i, t) + "</span>"; }).join("") + '</div>' +
+        (window.MAJLIS_G ? '<p class="f-muted f-gnote">' + (d.kind === "players" ? "👨/👩" : "👬/👭") + " نخاطب كل " + who + " بالمذكر أو المؤنث حسب اسمه — لو غلطنا اضغطوا الزر جنب الاسم</p>" : "") +
         '<div class="f-row">' + (d.teams.length < famMax(d) ? '<button type="button" data-f="addteam">➕ ' + who + '</button>' : "") + (d.teams.length > 2 ? '<button type="button" data-f="delteam">➖ ' + who + '</button>' : "") + '</div>' + '</section>' +
         '<section class="f-sec">' + '<p class="f-step">٢) كم لعبة؟</p><div class="f-row f-n">' + [2, 3, 4, 5].filter(function (k) { return k <= list.length; }).map(function (k) { return '<button type="button" data-fn="' + k + '" aria-pressed="' + (d.n === k) + '">' + k + "</button>"; }).join("") + "</div>" + '</section>' +
         '<section class="f-sec">' + '<p class="f-step">٣) اختاروا ' + N + " ألعاب بالترتيب (" + d.games.length + " من " + N + ') <button type="button" class="f-link" data-f="randgames">🎲 اختاروا لنا</button></p><div class="f-pick">' +
@@ -1741,7 +1766,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     return '<ol class="f-games f-gd">' + f.games.map(function (g, i) {
       var r = f.results[i]; if (!r) return "";
       var po = i >= f.nReg, rk = r.order ? famRankOf(r.order) : {}, tag = (r.mult > 1 ? " 🔥" : "") + (r.ev ? " 🎴" : "") + (Array.isArray(r.jk) && r.jk.length ? " 🃏" : "");
-      var body = r.skipped ? "⏭ تخطيناها" : r.order ? r.order.map(function (grp) { return grp.map(function (k) { return (MEDAL[rk[k] - 1] || rk[k] + ".") + " " + fesc(f.teams[k].name) + (r.pts ? ' <b dir="ltr">+' + r.pts[k] + "</b>" : ""); }).join(" · "); }).join(" · ") : "";
+      var body = r.skipped ? (r.early ? "⏭ ما لعبناها — توّجنا قبلها" : "⏭ تخطيناها") : r.order ? r.order.map(function (grp) { return grp.map(function (k) { return (MEDAL[rk[k] - 1] || rk[k] + ".") + " " + fesc(f.teams[k].name) + (r.pts ? ' <b dir="ltr">+' + r.pts[k] + "</b>" : ""); }).join(" · "); }).join(" · ") : "";
       return '<li class="done"><span>' + (po ? "⚡ فاصلة: " : i + 1 + ". ") + fesc(gameName(g)) + tag + "</span><small>" + body + "</small></li>";
     }).join("") + "</ol>";
   }
@@ -1749,7 +1774,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     var res = f.results;
     return '<ol class="f-games">' + f.games.map(function (g, i) {
       var r = res[i], po = i >= f.nReg, st, ce = famEv(f, i);
-      if (r) st = r.skipped ? "⏭ تخطيناها" : r.order ? (po ? "⚡ " : "🏆 ") + r.order[0].map(function (k) { return f.teams[k].name; }).join(" و ") + (r.order[0].length > 1 ? " (تعادل)" : "") + (r.mult > 1 && !(ce && ce.c === "dbl") ? " (دبل)" : "") + (Array.isArray(r.jk) && r.jk.length ? " · 🃏 " + r.jk.map(function (k) { return f.teams[k] ? f.teams[k].name : ""; }).join(" و ") : "") : Array.isArray(r.w) ? "🏆 " + r.w.join(" و ") : "";
+      if (r) st = r.skipped ? (r.early ? "⏭ توّجنا قبلها" : "⏭ تخطيناها") : r.order ? (po ? "⚡ " : "🏆 ") + r.order[0].map(function (k) { return f.teams[k].name; }).join(" و ") + (r.order[0].length > 1 ? " (تعادل)" : "") + (r.mult > 1 && !(ce && ce.c === "dbl") ? " (دبل)" : "") + (Array.isArray(r.jk) && r.jk.length ? " · 🃏 " + r.jk.map(function (k) { return f.teams[k] ? f.teams[k].name : ""; }).join(" و ") : "") : Array.isArray(r.w) ? "🏆 " + r.w.join(" و ") : "";
       else st = i === f.idx ? "◀ الحين" : (f.dbl && i === f.nReg - 1 ? "🔥 دبل" : famEvOk(f, i) ? "🎴" : "");
       if (ce && r && !r.skipped) st += " · 🎴 " + FAM_CARDS[ce.c].n; else if (ce && i === f.idx) st += " · 🎴 " + FAM_CARDS[ce.c].n;
       return '<li class="' + (i === f.idx && !r ? "now" : r ? "done" : "") + '"><span>' + (po ? "⚡ فاصلة: " : "") + fesc(gameName(g)) + "</span><small>" + fesc(st) + "</small></li>";
@@ -1771,7 +1796,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     var mx = function (s) { return famTeamMax(f, s.i, f.idx); }, jkLeft = f.teams.some(function (t) { return famJkHas(f, t); }), evLeft = false;
     for (var e = f.idx; e < f.nReg; e++) if (famEvOk(f, e)) evLeft = true;
     var alive = st.filter(function (s) { return s.pts + mx(s) >= L; }), out = st.filter(function (s) { return s.pts + mx(s) < L; });
-    if (st[1] && st.slice(1).every(function (s) { return L - s.pts > mx(s); })) return '<p class="f-race">🔒 <b>' + fesc(f.teams[st[0].i].name) + "</b> ضمن اللقب! الباقي يتنافسون على الوصافة 🥈</p>";
+    if (st[1] && st.slice(1).every(function (s) { return L - s.pts > mx(s); })) return '<p class="f-race">🔒 <b>' + fesc(f.teams[st[0].i].name) + "</b> " + famG(f, f.teams[st[0].i].name, "ضمن", "ضمنت", "ضمنوا", "ضمنن") + " اللقب!" + (st.length > 2 ? " الباقي يتنافسون على الوصافة 🥈" : " والباقي يلعبون على الشرف 💪") + "</p>";
     // ماتش بوينت: لو المتصدر فاز بهذي اللعبة، ما أحد يقدر يلحقه حتى لو جا ثاني (ومع جوكره لو باقي)
     var m0 = famMult(f, f.idx), lead = st[0];
     var mp = f.idx < f.nReg - 1 && st.length > 1 && st[1].pos > 1 && !(famEvOk(f, f.idx) && !famEv(f, f.idx)) && st.slice(1).every(function (s) {
@@ -1782,20 +1807,46 @@ main { gap: clamp(8px, 1.8vh, 24px); }
       var jx = t.jk == null ? (later ? T : famJkOk(f, f.idx) ? p[s.i] : 0) : 0;
       return lead.pts + p[lead.i] > s.pts + p[s.i] + aft + jx;
     });
-    if (mp) return '<p class="f-race f-mp">🎯 ماتش بوينت لـ<b>' + fesc(f.teams[lead.i].name) + "</b>: لو فاز بهذي اللعبة يضمن اللقب! والباقين لازم يوقفونه 🛑</p>";
+    var ln = f.teams[lead.i].name, lg = function (m, fe, mp2, fp) { return famG(f, ln, m, fe, mp2, fp); };
+    if (mp) return '<p class="f-race f-mp">🎯 ماتش بوينت ' + (/^ال/.test(ln) ? "لل<b>" + fesc(ln.slice(2)) : "لـ<b>" + fesc(ln)) + "</b>: لو " + lg("فاز", "فازت", "فازوا", "فازن") + " بهذي اللعبة " + lg("يضمن", "تضمن", "يضمنون", "يضمنن") + " اللقب! والباقين لازم " + lg("يوقفونه", "يوقفونها", "يوقفونهم", "يوقفونهن") + " 🛑</p>";
     var txt = f.idx === f.nReg - 1 ? "🔥 كل شي يتحدد بالأخيرة" + (famMult(f, f.idx) > 1 ? " (دبل)" : "") + "! يقدرون يفوزون: <b>" + fesc(nm(alive)) + "</b>" + (famEvOk(f, f.idx) && !famEv(f, f.idx) ? " — وبطاقة المفاجأة 🎴 ممكن تقلبها" : "") : "🎯 أقصى نقاط باقية: " + remMax + (jkLeft && evLeft ? " (والجوكر 🃏 وبطاقات المفاجأة 🎴 تزيدها)" : jkLeft ? " (والجوكر يزيدها 🃏)" : evLeft ? " (وبطاقات المفاجأة 🎴 تقدر تزيدها)" : "") + " — المنافسة مفتوحة لـ<b>" + fesc(nm(alive)) + "</b>";
-    return '<p class="f-race">' + txt + (out.length ? ' <small class="f-muted">(' + fesc(nm(out)) + " يلعبون على الشرف)</small>" : "") + "</p>";
+    return '<p class="f-race">' + txt + (out.length ? ' <small class="f-muted">(' + fesc(nm(out)) + " " + famG(f, out.map(function (s) { return f.teams[s.i].name; }), "يلعب", "تلعب", "يلعبون", "يلعبن") + " على الشرف)</small>" : "") + "</p>";
   }
+  /* (1.11) المذكر والمؤنث: فرق = جمع (مذكر، ومؤنث لو «البنات»…)، أشخاص = حسب الاسم (js/majlis-gender.js) — والتصحيح من زر 👨/👩 بالتجهيز */
+  function famG(f, names, m, fe, mp, fp) {
+    var G = window.MAJLIS_G, grp = !f || f.kind !== "players"; names = [].concat(names);
+    if (!G) return names.length > 1 || grp ? (mp != null ? mp : m) : m;
+    return G.many(names, grp, m, fe, mp, fp);
+  }
+  function famLam(n) { n = String(n); return /^ال/.test(n) ? "لل" + n.slice(2) : "لـ" + n; } // «للبنات» بدل «لـالبنات»
+  /* (1.10) انحسم اللقب قبل آخر لعبة؟ (نفس حساب «ضمن اللقب»: ما أحد يلحقه حتى بالجوكر والبطاقات) */
+  function famClinched(f) {
+    if (!f || f.idx === 0 || f.idx >= f.nReg) return false;
+    var st = famStanding(f), L = st[0].pts;
+    return !!st[1] && st.slice(1).every(function (s) { return L - s.pts > famTeamMax(f, s.i, f.idx); });
+  }
+  function famLeftTxt(n) { return n === 1 ? "باقي لعبة وحدة" : n === 2 ? "باقي لعبتين" : "باقي " + n + " ألعاب"; }
   function famStage() {
     var f = famGet(); if (!f) return famSetup();
     if (f.idx >= f.games.length) return famFinal(f);
     var g = f.games[f.idx], po = f.idx >= f.nReg, mult = famMult(f, f.idx), pickHTML = "", losers = null;
+    // (1.10) اللقب انحسم والألعاب باقية: نسألهم «نتوّج الحين ولا نكمل؟» (مع الإخفاء الكامل ما نسأل — السؤال يكشف البطل)
+    if (!po && !famHid(f) && !(f.goOn != null && f.goOn <= f.idx) && famClinched(f)) {
+      var cl = f.teams[famStanding(f)[0].i].name, cg = function (m, fe, mp, fp) { return famG(f, cl, m, fe, mp, fp); };
+      famPaint({ view: "clinch", prog: famProg(f), mcls: "f-center",
+        main: '<p class="f-step">اللعبة ' + (f.idx + 1) + " من " + f.nReg + '</p><p class="f-big f-clinch">🔒 ' + fesc(cl) + " " + cg("ضمن", "ضمنت", "ضمنوا", "ضمنن") + " اللقب!</p>" +
+          "<p>" + famLeftTxt(f.nReg - f.idx) + " وما أحد يقدر " + cg("يلحقه", "يلحقها", "يلحقهم", "يلحقهن") + ". <b>نتوّج الحين ولا نكمل للمتعة؟</b></p>",
+        side: famSide(f, "📊 الترتيب", false),
+        foot: '<div class="f-row"><button type="button" class="f-go" data-f="crownnow">🏆 نتوّج الحين</button><button type="button" data-f="goon">▶ نكمل للمتعة</button></div>' +
+          '<div class="f-row f-links"><button type="button" class="f-link" data-f="undo">↩ تراجع عن آخر نتيجة</button><button type="button" class="f-link" data-f="quit">إنهاء البطولة</button></div>' });
+      return;
+    }
     if (f.pick && f.hide !== "all" && !po && f.nReg - f.idx > 1) { // «الأخير يختار» يكشف الأخير، فما يمشي مع الترتيب المخفي
       if (f.idx > 0) { var st = famStanding(f), lastPos = st[st.length - 1].pos; losers = st.filter(function (s) { return s.pos === lastPos; }).map(function (s) { return f.teams[s.i].name; }); }
       else if (f.rev && f.rev.last.length) { losers = f.rev.last.filter(function (n) { return f.teams.some(function (t) { return t.name === n; }); }); if (!losers.length) losers = null; } // 🔁 الثأر: أخير البطولة اللي فاتت يختار أول لعبة
     }
     if (losers) {
-      pickHTML = '<p class="f-step">🎯 ' + fesc(losers.join(" و ")) + (f.idx > 0 ? " (المركز الأخير)" : " (أخير البطولة اللي فاتت)") + " يختار" + (losers.length > 1 ? "ون" : "") + ' اللعبة الجاية:</p><div class="f-pick">' +
+      pickHTML = '<p class="f-step">🎯 ' + fesc(losers.join(" و ")) + (f.idx > 0 ? " (المركز الأخير)" : " (أخير البطولة اللي فاتت)") + " " + famG(f, losers, "يختار", "تختار", "يختارون", "يختارن") + ' اللعبة الجاية:</p><div class="f-pick">' +
         f.games.slice(f.idx, f.nReg).map(function (h) { return '<button type="button" data-fpick="' + fesc(h) + '" aria-pressed="' + (h === g) + '">' + fesc(gameName(h)) + "</button>"; }).join("") + "</div>";
     }
     var jkHTML = "", evPend = !po && famEvOk(f, f.idx) && !famEv(f, f.idx), cardHTML = "";
@@ -1807,7 +1858,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
       else {
         var lastOk = true; for (var q = f.idx + 1; q < f.nReg; q++) if (famJkOk(f, q)) lastOk = false;
         jkHTML = '<p class="f-step">🃏 مين يلعب الجوكر في هذي اللعبة؟ (نقاطه دبل — مرة وحدة بالبطولة)' + (lastOk ? ' <b class="f-hot">آخر فرصة!</b>' : "") + '</p><div class="f-pick f-jk">' +
-          f.teams.map(function (t, i) { var on = t.jk === f.idx, used = t.jk != null && !on; return '<button type="button" data-fjk="' + i + '" aria-pressed="' + on + '"' + (used ? " disabled" : "") + ">" + (on ? "🃏 " : "") + fesc(t.name) + (used ? " <small>(لعبه)</small>" : on ? " <small>دبل!</small>" : "") + "</button>"; }).join("") + "</div>";
+          f.teams.map(function (t, i) { var on = t.jk === f.idx, used = t.jk != null && !on; return '<button type="button" data-fjk="' + i + '" aria-pressed="' + on + '"' + (used ? " disabled" : "") + ">" + (on ? "🃏 " : "") + fesc(t.name) + (used ? " <small>(" + famG(f, t.name, "لعبه", "لعبته", "لعبوه", "لعبنه") + ")</small>" : on ? " <small>دبل!</small>" : "") + "</button>"; }).join("") + "</div>";
       }
     }
     var head = po ? '<p class="f-step">⚡ لعبة فاصلة بين: ' + fesc((f.tb || []).map(function (i) { return f.teams[i].name; }).join(" و ")) + "</p>"
@@ -1872,15 +1923,15 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     // 🎴 مين استفاد من البطاقات
     var ex = []; f.results.forEach(function (r) { if (r && r.pts && Array.isArray(r.evx)) r.evx.forEach(function (x, i) { ex[i] = (ex[i] || 0) + x; }); });
     var eb = -1; ex.forEach(function (x, i) { if (x > 0 && (eb < 0 || x > ex[eb])) eb = i; });
-    if (eb >= 0 && f.teams[eb]) out.push("🎴 أكثر واحد خدمته بطاقات المفاجأة: " + f.teams[eb].name + " (+" + ex[eb] + ")");
+    if (eb >= 0 && f.teams[eb]) out.push("🎴 بطاقات المفاجأة خدمت " + f.teams[eb].name + " أكثر شي (+" + ex[eb] + ")");
     // 🎢 أكثر واحد طلع ونزل بالترتيب
     if (T >= 3 && reg >= 3) {
       var mv = {}, pp = null; f.results.forEach(function (r, k) { if (!r || !r.pts) return; var pm = famPosMap(famStanding(f, k + 1)); if (pp) Object.keys(pm).forEach(function (i) { mv[i] = (mv[i] || 0) + Math.abs(pm[i] - pp[i]); }); pp = pm; });
       var mi = null; Object.keys(mv).forEach(function (i) { if (mv[i] >= 3 && (mi == null || mv[i] > mv[mi])) mi = i; });
-      if (mi != null) out.push("🎢 ترتيبه طلوع ونزول: " + f.teams[mi].name);
+      if (mi != null) out.push("🎢 " + famG(f, f.teams[mi].name, "ترتيبه", "ترتيبها", "ترتيبهم", "ترتيبهن") + " طلوع ونزول: " + f.teams[mi].name);
     }
     // 📏 / 🚀 الفارق
-    if (st[1] && st[0].pos === 1 && st[1].pos > 1) { var gap = st[0].pts - st[1].pts; if (gap === 1) out.push("📏 حسمها بفارق نقطة وحدة!"); else if (gap >= 2 * T) out.push("🚀 فوز ساحق بفارق " + ptsTxt(gap)); }
+    if (st[1] && st[0].pos === 1 && st[1].pos > 1) { var gap = st[0].pts - st[1].pts; if (gap === 1) out.push("📏 " + famG(f, f.teams[st[0].i].name, "حسمها", "حسمتها", "حسموها", "حسمنها") + " بفارق نقطة وحدة!"); else if (gap >= 2 * T) out.push("🚀 فوز ساحق بفارق " + ptsTxt(gap)); }
     return out;
   }
   /* 🎭 (1.04) التتويج مسرح: الشاشة كلها تطفى وتصير مسرح والستارة تنفتح. تحت: «📜 استعراض النتائج» (الترتيب والجوائز والدوري) و«🎬 أعد التتويج».
@@ -1993,7 +2044,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   function famFinRes(f, st, names, how) {
     var aw = famAwards(f, st);
     famPaint({ view: "final-res", prog: famProg(f), sub: "النتائج",
-      main: '<p class="f-step">📜 نتائج البطولة</p><h2>👑 ' + fesc(names.join(" و ")) + " — بطل " + T_NAME + "</h2>" + (how ? '<p class="f-muted">⚖️ ' + how + "</p>" : "") +
+      main: '<p class="f-step">📜 نتائج البطولة</p><h2>👑 ' + fesc(names.join(" و ")) + " — " + famG(f, names, "بطل", "بطلة", "بطل", "بطلات") + " " + T_NAME + "</h2>" + (how ? '<p class="f-muted">⚖️ ' + how + "</p>" : "") +
         '<section class="f-sec"><h3 class="f-h">📊 الترتيب النهائي</h3>' + famBoardHTML(f) + "</section>" +
         (aw.length ? '<section class="f-sec"><h3 class="f-h">🎖️ جوائز البطولة</h3><div class="f-awards">' + aw.map(function (a) { return "<p>" + fesc(a) + "</p>"; }).join("") + "</div></section>" : "") +
         famLeagueLines(f) + '<p class="f-muted">انحفظ في «شيخ المجلس» 👑 و«دوري المجلس» 🏅</p>',
@@ -2019,6 +2070,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   famBox.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
     var f = famGet();
+    if (b.hasAttribute("data-fgen")) { var gi = b.getAttribute("data-fgen"), gin = famBox.querySelector('[data-ft="' + gi + '"]'), gn = gin ? gin.value.trim() : ""; if (gn && window.MAJLIS_G && famDraft) { var gg = famDraft.kind !== "players", gf = MAJLIS_G.isF(gn, gg); MAJLIS_G.set(gn, gg ? (gf ? "mp" : "fp") : (gf ? "m" : "f")); famGenSync(gi); } else if (gin) gin.focus(); return; }
     if (b.hasAttribute("data-fg")) { famReadTeams(); var h = b.getAttribute("data-fg"), k = famDraft.games.indexOf(h); if (k >= 0) famDraft.games.splice(k, 1); else if (famDraft.games.length < famDraft.n) famDraft.games.push(h); famDraft.err = ""; famSetup(); return; }
     if (b.hasAttribute("data-f-kind")) { famReadTeams(); var nk = b.getAttribute("data-f-kind"); if (nk !== famDraft.kind) { famDraft.alt = famDraft.alt || {}; famDraft.alt[famDraft.kind] = famDraft.teams; var wq = whoGet(); famDraft.kind = nk; famDraft.teams = famDraft.alt[nk] || (wq && wq.kind === nk ? wq.names.slice(0, famMax({ kind: nk })) : nk === "players" ? ["", ""] : funTeams(2)); famDraft.err = ""; } famSetup(); return; }
     if (b.hasAttribute("data-fn")) { famReadTeams(); famDraft.n = +b.getAttribute("data-fn"); famDraft.games = famDraft.games.slice(0, famDraft.n); famDraft.err = ""; famSetup(); return; }
@@ -2063,9 +2115,10 @@ main { gap: clamp(8px, 1.8vh, 24px); }
         f.shared = false;
         var u = f.results.length - 1; while (u >= 0 && !f.results[u]) u--; if (u < 0) break;
         var ur = f.results[u];
+        if (ur.early) while (u > 0 && f.results[u - 1] && f.results[u - 1].early) u--; // «نتوّج الحين» ترجع كل الألعاب اللي ما انلعبت مرة وحدة
         if (ur.pts) ur.pts.forEach(function (p, i) { f.teams[i].pts -= p; });
         if (ur.po) { f.tb = [].concat.apply([], ur.order); }
-        f.results.length = u; f.idx = u;
+        f.results.length = u; f.idx = u; if (f.goOn != null && f.goOn > u) delete f.goOn;
         if (ur.skipped) { f.waiting = false; famSet(f); famStage(); }
         else { f.waiting = true; famSet(f); famResult(); }
         break;
@@ -2084,6 +2137,11 @@ main { gap: clamp(8px, 1.8vh, 24px); }
       case "randgames": famReadTeams(); var pool = gameList().map(function (g) { return g.href; }); for (var q = pool.length - 1; q > 0; q--) { var z = Math.floor(Math.random() * (q + 1)), tmp = pool[q]; pool[q] = pool[z]; pool[z] = tmp; } famDraft.games = pool.slice(0, Math.min(famDraft.n, pool.length)); famDraft.err = ""; famSetup(); break;
       case "play": if (!f) break; famClearPick(); f.waiting = true; famSet(f); closeDlg(famDlg); open(f.games[f.idx], true); break;
       case "replay": if (!f) break; famClearPick(); f.waiting = true; famSet(f); closeDlg(famDlg); open(f.games[f.idx], true); break;
+      case "crownnow": // (1.10) اللقب انحسم: نتوّج على طول والباقي ما ينلعب (التراجع يرجّعها كلها)
+        if (!f || !famClinched(f)) break;
+        for (var ck = f.idx; ck < f.nReg; ck++) { f.teams.forEach(function (t) { if (t.jk === ck) delete t.jk; }); f.results[ck] = { skipped: true, early: true }; }
+        f.idx = f.nReg; famView = null; famSet(f); famStage(); var cr = famBox.querySelector("[data-f=results], [data-f=playoff]"); if (cr) cr.focus(); break;
+      case "goon": if (!f) break; f.goOn = f.idx; famSet(f); famStage(); var gp = famBox.querySelector(".f-draw, [data-f=play]"); if (gp) gp.focus(); break;
       case "skipgame": if (!f || f.idx >= f.nReg) break; f.teams.forEach(function (t) { if (t.jk === f.idx) delete t.jk; }); f.results[f.idx] = { skipped: true }; f.idx++; famSet(f); famStage(); break;
       case "playoff":
         if (!f) break; var stp = famStanding(f), tbi = stp.filter(function (s) { return s.pos === 1; }).map(function (s) { return s.i; }); if (tbi.length < 2) break;
@@ -2109,6 +2167,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
       case "done": if (f && !f.saved && f.idx >= f.games.length) { var cs = famStanding(f).filter(function (s) { return s.pos === 1; }); famSave(f, cs.map(function (s) { return f.teams[s.i].name; })); } famSet(null); closeDlg(famDlg); break;
     }
   });
+  famBox.addEventListener("input", function (e) { if (e.target.matches && e.target.matches("[data-ft]")) famGenSync(e.target.getAttribute("data-ft")); });
   famBox.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.matches("[data-ft]")) { e.preventDefault(); var g = famBox.querySelector("[data-f=start]"); if (g) g.click(); } });
   var spFam = document.getElementById("spfam"); if (spFam) spFam.addEventListener("click", function () {
     try { sessionStorage.setItem("majlis_started", "1"); } catch (e) {}
@@ -2156,7 +2215,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     var champ = players.length && players[0].w ? players[0] : null, ties = champ ? players.filter(function (p) { return p.w === champ.w; }) : [];
     var fav = function (p) { return Object.keys(p.by).sort(function (a, b) { return p.by[b] - p.by[a]; })[0]; };
     var sessLine = '<p class="f-muted">🕘 ' + (any.length ? "هذي الجلسة من الساعة " + clock(from) + (sess.length ? " · " + (sess.length === 1 ? "لعبة وحدة" : sess.length === 2 ? "لعبتين" : sess.length + (sess.length <= 10 ? " ألعاب" : " لعبة")) : "") + (sFam.length ? " · " + (sFam.length === 1 ? "بطولة" : sFam.length + " بطولات") : "") : "جلسة جديدة — تبدأ مع أول لعبة تخلص") + "</p>";
-    var hero = champ ? '<div class="f-hero"><div class="f-crown">👑</div><div class="f-big">' + fesc(ties.map(function (p) { return p.n; }).join(" و ")) + '</div><p class="f-muted">' + "شيخ الجلسة" + (ties.length > 1 ? " · متعادلون بـ " : " · ") + champ.w + " فوز من " + champ.g + " لعبة" + (ties.length === 1 && champ.run >= 2 ? " · 🔥 " + champ.run + " انتصارات ورا بعض" : "") + (ties.length === 1 && fav(champ) ? " · أحسن لعبة: " + fesc(fav(champ)) : "") + "</p></div>"
+    var hero = champ ? '<div class="f-hero"><div class="f-crown">👑</div><div class="f-big">' + fesc(ties.map(function (p) { return p.n; }).join(" و ")) + '</div><p class="f-muted">' + (window.MAJLIS_G ? MAJLIS_G.many(ties.map(function (p) { return p.n; }), isT, "شيخ", "شيخة", "شيخ", "شيخات") : "شيخ") + " الجلسة" + (ties.length > 1 ? " · " + (window.MAJLIS_G ? MAJLIS_G.many(ties.map(function (p) { return p.n; }), isT, "متعادلون", "متعادلات", "متعادلون", "متعادلات") : "متعادلون") + " بـ " : " · ") + champ.w + " فوز من " + champ.g + " لعبة" + (ties.length === 1 && champ.run >= 2 ? " · 🔥 " + champ.run + " انتصارات ورا بعض" : "") + (ties.length === 1 && fav(champ) ? " · أحسن لعبة: " + fesc(fav(champ)) : "") + "</p></div>"
       : '<p class="f-muted">' + (any.length ? "ما فيه ألعاب " + (isT ? "فرق" : "لاعبين") + " بهالجلسة للحين." : "أي لعبة تخلص ينحسب فايزها هنا تلقائياً، واللي يجمع أكثر فوز بالجلسة يصير «شيخ المجلس» 👑") + "</p>";
     var pRow = function (p, i) {
       var rate = p.g ? Math.round(100 * p.w / p.g) : 0;
@@ -2191,13 +2250,17 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     var other = kd === "teams" ? "players" : "teams", c = honorChamp(sess, sFam, K, T, kd), c2 = honorChamp(sess, sFam, K, T, other), any = sess.length + sFam.length;
     if (!c && c2) { c = c2; c2 = null; kd = other; other = kd === "teams" ? "players" : "teams"; }
     var games = function (n) { return n === 1 ? "لعبة وحدة" : n === 2 ? "لعبتين" : n + (n <= 10 ? " ألعاب" : " لعبة"); };
-    var sub = !c ? "أول لعبة تخلص بهالجلسة يطلع شيخها هنا" : c.t ? "🏆 بطل بطولة المجلس" + (c.t > 1 ? " ×" + c.t : "")
-      : c.n.length > 1 ? "متعادلين على المشيخة · <b>" + c.w + "</b> فوز لكل واحد" : "<b>" + c.w + "</b> فوز من " + games(c.g) + (c.cup ? " · 🏆 بطل البطولة" : "");
-    return '<span class="h-scene" aria-hidden="true"><i class="h-frieze"></i><i class="h-lamp"></i><i class="h-lamp h-l2"></i></span><p class="h-kick">شيخ المجلس</p>' +
+    /* (1.11) مذكر/مؤنث: «شيخة المجلس»، «بطلة البطولة»، «متعادلات»… (MAJLIS_G، والتصحيح من إعداد البطولة) */
+    var hg = function (names, k, m, fe, mp, fp) { var grp = k === "teams"; names = names || []; return window.MAJLIS_G ? MAJLIS_G.many(names, grp, m, fe, mp, fp) : names.length > 1 && mp != null ? mp : m; };
+    var W = function (n) { return window.MAJLIS_G ? MAJLIS_G.wins(n) : n + " فوز"; };
+    var nm = c ? c.n : [], sh = c ? hg(nm, kd, "شيخ", "شيخة", "شيخ", "شيخات") : "شيخ";
+    var sub = !c ? "أول لعبة تخلص بهالجلسة يطلع شيخها هنا" : c.t ? "🏆 " + hg(nm, kd, "بطل", "بطلة", "بطل", "بطلات") + " بطولة المجلس" + (c.t > 1 ? " ×" + c.t : "")
+      : c.n.length > 1 ? hg(nm, kd, "متعادلين", "متعادلات", "متعادلين", "متعادلات") + " على المشيخة · <b>" + W(c.w) + "</b> " + hg(nm, kd, "لكل واحد", "لكل وحدة", "لكل واحد", "لكل وحدة") : "<b>" + W(c.w) + "</b> من " + games(c.g) + (c.cup ? " · 🏆 " + hg(nm, kd, "بطل", "بطلة", "بطل", "بطلات") + " البطولة" : "");
+    return '<span class="h-scene" aria-hidden="true"><i class="h-frieze"></i><i class="h-lamp"></i><i class="h-lamp h-l2"></i></span><p class="h-kick">' + sh + " المجلس</p>" +
       '<div class="h-crow"><i class="h-win" aria-hidden="true"></i><div class="h-crown' + (c ? "" : " h-none") + '" aria-hidden="true">👑</div><i class="h-win h-w2" aria-hidden="true"></i></div>' +
       '<div class="h-name' + (c ? " f-big" : " h-none") + '">' + (c ? fesc(c.n.join(" و ")) : "لسا ما فيه شيخ") + "</div>" +
       '<p class="h-sub">' + sub + "</p>" +
-      (c2 ? '<p class="h-also">' + (other === "teams" ? "👥 شيخ الفرق" : "🙋 شيخ اللاعبين") + ": <b>" + fesc(c2.n.join(" و ")) + "</b></p>" : "") +
+      (c2 ? '<p class="h-also">' + (other === "teams" ? "👥 " + hg(c2.n, other, "شيخ", "شيخة", "شيخ", "شيخات") + " الفرق" : "🙋 " + hg(c2.n, other, "شيخ", "شيخة", "شيخ", "شيخات") + " اللاعبين") + ": <b>" + fesc(c2.n.join(" و ")) + "</b></p>" : "") +
       '<footer class="h-ground"><span class="h-floor" aria-hidden="true"><i class="h-dallah"><b class="h-st"></b></i><i class="h-tea"><b class="h-st"></b><b class="h-st"></b><b class="h-st"></b></i><i class="h-bakh"><b></b><b></b></i></span>' +
       '<div class="f-row"><button type="button" class="f-go" data-h="close">تم</button></div>' +
       (any ? '<button type="button" class="h-stats" data-h="stats">📊 إحصائيات</button>' : "") + "</footer>";

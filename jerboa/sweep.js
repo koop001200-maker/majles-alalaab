@@ -76,7 +76,7 @@ module.exports = async function () {
     await p.goto(url(file)).catch(e => err('sweep', `${name} @ ${scr}`, 'load: ' + e.message));
     await p.waitForTimeout(250); await invariants(p, name, scr);
     for (let i = 0; i < (QUICK ? 10 : 24); i++) {
-      const sel = ['[data-act=answer]', '[data-act=next]', '[data-ui=next]', '[data-ui=to-scores]', '[data-a=start]', '[data-a=go]', '[data-a=brief-go]', '[data-a=play]', '[data-a=ui-setup]', '.tile:not([disabled])', '#d-next', '#h-start', '[data-act=quick]', '[data-ui=quick]', '.btn.go:not([disabled])', '.btn.primary:not([disabled])', '.start'];
+      const sel = ['[data-act=answer]', '[data-award]', '[data-act=next]', '[data-ui=next]', '[data-ui=to-scores]', '[data-a=start]', '[data-a=go]', '[data-a=brief-go]', '[data-a=play]', '[data-a=ui-setup]', '.tile:not([disabled])', '#d-next', '#h-start', '[data-act=quick]', '[data-ui=quick]', '.btn.go:not([disabled])', '.btn.primary:not([disabled])', '.start'];
       let done = false;
       for (const q of sel) { const e = await p.$(q).catch(() => null); if (e && await e.isVisible().catch(() => false)) { await e.click({ timeout: 700, noWaitAfter: true }).catch(() => {}); done = true; break; } }
       await p.waitForTimeout(done ? 220 : 80);

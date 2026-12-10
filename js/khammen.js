@@ -16,6 +16,16 @@
   var ATTEMPTS = 5, QUICK_BONUS_SEC = 20;
 
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  /* (1.11) مذكر/مؤنث: اللاعب يتخاطب حسب اسمه (MAJLIS_G)، وفرق البطولة بالجمع («يا بنات لفّن وجيهكن») */
+  function gOf(name) {
+    var grp = false;
+    try { var FT = window.MAJLIS_FAM_TEAMS && MAJLIS_FAM_TEAMS(); if (FT && FT.indexOf(name) >= 0) grp = JSON.parse(localStorage.getItem("majlis_fam") || "{}").kind !== "players"; } catch (e) {}
+    return window.MAJLIS_G ? MAJLIS_G.of(name, grp) : "m";
+  }
+  function gw(name, m, f, mp, fp) { return window.MAJLIS_G ? MAJLIS_G.form(gOf(name), m, f, mp, fp) : m; }
+  function gVoc(name) { name = String(name == null ? "" : name); return gOf(name).length > 1 ? name.replace(/^ال(?=\S{2})/, "") : name; } // «يا بنات» بدل «يا البنات»
+  function gAtt(n) { return n === 1 ? "محاولة وحدة" : n === 2 ? "محاولتين" : n + (n <= 10 ? " محاولات" : " محاولة"); }
+  function curName() { var c = game && game.cur, p = c && game.players[c.player]; return p ? p.name : ""; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
@@ -79,7 +89,7 @@
   function hintHTML(it, lv) {
     var out = [];
     out.push('<div class="hint-row"><b>🗣️</b> العائلة تعطيك <b>كلمة وحدة</b> توصف الشيء — بدون اسمه ولا حروفه</div>');
-    if (lv >= 2) out.push('<div class="hint-row"><b>🎯</b> اختار واحد — عندك <b>فرصة وحدة</b></div><div class="hint-opts">' + hintOpts(it).map(function (nm) { return '<button class="chip" data-act="pickopt" data-v="' + esc(nm) + '">' + esc(nm) + "</button>"; }).join("") + "</div>");
+    if (lv >= 2) out.push('<div class="hint-row"><b>🎯</b> ' + gw(curName(), "اختار", "اختاري", "اختاروا", "اختارن") + " واحد — " + gw(curName(), "عندك", "عندك", "عندكم", "عندكن") + ' <b>فرصة وحدة</b></div><div class="hint-opts">' + hintOpts(it).map(function (nm) { return '<button class="chip" data-act="pickopt" data-v="' + esc(nm) + '">' + esc(nm) + "</button>"; }).join("") + "</div>");
     return out.join("");
   }
   function item(id) { for (var i = 0; i < bank.length; i++) if (bank[i].id === id) return bank[i]; return null; }
@@ -447,7 +457,7 @@
       if (typed) { c.pendingEnd = true; c.paused = true; c.feedback = { text: "خلصت المحاولات 💔 — إذا تشوفون إنها صح اعترضوا", cls: "bad" }; commit(); return; }
       acceptEnd(); return;
     }
-    c.feedback = { text: pick(LINES.wrong) + " — باقي لك " + c.attempts + (c.attempts === 1 ? " محاولة" : " محاولات"), cls: "bad" };
+    c.feedback = { text: pick(LINES.wrong) + " — باقي " + gw(curName(), "لك", "لك", "لكم", "لكن") + " " + gAtt(c.attempts), cls: "bad" };
     commit();
   }
 
@@ -549,7 +559,7 @@
         : '<div class="feedback bad">' + (c.flash.why === "pass" ? "⏭ باص" : "💔 خلصت المحاولات") + " — كانت: " + esc(c.flash.name) + "</div>";
       var banner = (!c.flash && game.k === 0 && (c.double || c.surprise)) ? '<div class="banner ' + (c.double ? "hot" : "surprise") + ' pop">' + (c.double ? "🔥 الجولة الأخيرة دبل! النقاط ×2" : "🎉 جولة المفاجأة! أشياء غريبة وغير متوقعة") + "</div>" : "";
       stage = banner + flash + '<div class="peek-icon" aria-hidden="true">🙈</div><div class="who"><small>الدور على</small>' + who + "</div>" +
-        '<p class="instr">يا ' + esc(p.name) + " لف وجهك عن الشاشة! والباقين اضغطوا «وريني» 👀</p>" +
+        '<p class="instr">يا ' + esc(gVoc(p.name)) + " " + gw(p.name, "لف وجهك", "لفّي وجهك", "لفّوا وجيهكم", "لفّن وجيهكن") + " عن الشاشة! والباقين اضغطوا «وريني» 👀</p>" +
         (s.mode === "duel" && c.elapsed ? '<p class="muted">باقي من وقتك ' + c.timeLeft + " ثانية · ✅ " + c.duelCount + "</p>" : "");
       actions = '<button class="btn go huge" data-act="peek">وريني 👀</button>';
     } else if (game.phase === "memorize") {
@@ -558,8 +568,8 @@
         '<p class="instr warn">احفظوها بسرعة! 🤫 لا أحد يقولها</p>';
       actions = '<button class="btn yes huge" data-act="memdone">حفظناها ✅</button>';
     } else if (game.phase === "ready") {
-      stage = '<div class="peek-icon" aria-hidden="true">✅</div><div class="who"><small>اختفت! التفت للشاشة يا</small>' + who + "</div>" +
-        '<p class="instr">اسأل أسئلة جوابها «إيه» أو «لا» بس. عندك ' + ATTEMPTS + " محاولات و" + (s.mode === "duel" ? c.timeLeft : s.turnTime) + " ثانية" + (s.mode === "duel" ? " لأكبر عدد من الأشياء" : "") + ".</p>";
+      stage = '<div class="peek-icon" aria-hidden="true">✅</div><div class="who"><small>اختفت! ' + gw(p.name, "التفت", "التفتي", "التفتوا", "التفتن") + " للشاشة يا</small>" + who + "</div>" +
+        '<p class="instr">' + gw(p.name, "اسأل", "اسألي", "اسألوا", "اسألن") + " أسئلة جوابها «إيه» أو «لا» بس. " + gw(p.name, "عندك", "عندك", "عندكم", "عندكن") + " " + ATTEMPTS + " محاولات و" + (s.mode === "duel" ? c.timeLeft : s.turnTime) + " ثانية" + (s.mode === "duel" ? " لأكبر عدد من الأشياء" : "") + ".</p>";
       actions = '<button class="btn go huge" data-act="start">يلا نبدأ ⏱</button>';
     } else if (game.phase === "guess") {
       var hearts = ""; for (var i = 0; i < ATTEMPTS; i++) hearts += '<span class="' + (i < c.attempts ? "" : "off") + '">❤️</span>';
@@ -758,9 +768,9 @@
       inner = "<h2>وش تخمينك؟ 🤔</h2>" +
         '<form id="guess-form" class="form-grid" style="text-align:center"><input class="guess-input" id="guess-input" autocomplete="off" maxlength="40" placeholder="اكتب هنا…" aria-label="التخمين">' +
         '<div class="actions"><button class="btn go big" type="submit">تحقق ✅</button><button class="btn big" type="button" data-act="spoken">قلتها بصوت — احكموا 🗣️</button></div></form>' +
-        '<p class="muted">الوقت واقف وأنت تكتب. باقي لك ' + game.cur.attempts + " " + (game.cur.attempts === 1 ? "محاولة" : "محاولات") + '.</p><div class="actions"><button class="btn small ghost" data-ui="close">رجوع</button></div>';
+        '<p class="muted">الوقت واقف ' + gw(curName(), "وأنت تكتب", "وأنتي تكتبين", "وأنتم تكتبون", "وأنتن تكتبن") + ". باقي " + gw(curName(), "لك", "لك", "لكم", "لكن") + " " + gAtt(game.cur.attempts) + '.</p><div class="actions"><button class="btn small ghost" data-ui="close">رجوع</button></div>';
     } else if (m.type === "judge") {
-      inner = "<h2>العائلة تحكم ⚖️</h2><p>" + esc(game.players[game.cur.player].name) + " قال جوابه بصوت. صح ولا غلط؟</p>" +
+      inner = "<h2>العائلة تحكم ⚖️</h2><p>" + esc(game.players[game.cur.player].name) + " " + gw(curName(), "قال جوابه", "قالت جوابها", "قالوا جوابهم", "قالن جوابهن") + " بصوت. صح ولا غلط؟</p>" +
         '<div class="actions"><button class="btn yes big" data-act="judge-yes">صح ✅</button><button class="btn no big" data-act="judge-no">غلط ❌</button><button class="btn big" data-act="judge-vote">مختلفين؟ تصويت 🗳️</button></div>';
     } else if (m.type === "vote") {
       var vs = voters(), yes = 0, no = 0;
