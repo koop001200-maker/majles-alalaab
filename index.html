@@ -210,7 +210,6 @@ main > h1 { margin-top: clamp(12px, 3vh, 36px); }
 .fam .f-big { font: 400 clamp(30px, 5vh, 56px)/1.15 var(--display); margin: 0; }
 .fam .f-muted { color: #6b7280; font-weight: 700; font-size: 14px; }
 .fam .f-link { background: none !important; border: 0 !important; box-shadow: none !important; text-decoration: underline; font-size: 14px !important; color: #4b5563 !important; }
-.fam .f-up { color: #047857; font-weight: 900; } .fam .f-down { color: #b91c1c; font-weight: 900; }
 .fam .f-race { margin: 0; background: #fff7ed; border: 3px dashed var(--ink); border-radius: 14px; padding: .3em .8em; font-weight: 800; }
 .fam .f-podium { display: flex; justify-content: center; align-items: flex-end; gap: 8px; }
 .fam .f-podium div { display: grid; justify-items: center; gap: 2px; min-width: 6.5em; max-width: 12em; border: 3px solid var(--ink); border-radius: 14px 14px 4px 4px; padding: .3em .5em; background: #fff; font-weight: 800; }
@@ -377,16 +376,9 @@ main > h1 { margin-top: clamp(12px, 3vh, 36px); }
 :root #famdlg.f-stage .f-live .f-cr { animation: fcurR 1.6s .25s cubic-bezier(.65, 0, .3, 1) both; }
 @keyframes fcurL { from { transform: none; } to { transform: translateX(-94%); } }
 @keyframes fcurR { from { transform: none; } to { transform: translateX(94%); } }
-/* كشافات تدور مع لفّة الطبل وتنطفي لما ينكشف البطل */
-:root #famdlg.f-stage .f-beam { position: absolute; z-index: 1; bottom: -4%; width: clamp(90px, 14vw, 260px); height: 125%; transform-origin: 50% 100%; pointer-events: none; background: linear-gradient(to top, rgba(255, 240, 205, .36), rgba(255, 240, 205, 0) 88%); clip-path: polygon(42% 100%, 58% 100%, 100% 0, 0 0); opacity: 0; }
-:root #famdlg.f-stage .f-b1 { left: 6%; animation: fsweep 1.5s ease-in-out infinite alternate, fbeamin .4s 1.2s both, fbeamout .5s var(--t1, 0ms) forwards; }
-:root #famdlg.f-stage .f-b2 { right: 6%; animation: fsweep 1.5s ease-in-out infinite alternate-reverse, fbeamin .4s 1.2s both, fbeamout .5s var(--t1, 0ms) forwards; }
-@keyframes fsweep { from { transform: rotate(-30deg); } to { transform: rotate(30deg); } }
-@keyframes fbeamin { from { opacity: 0; } to { opacity: 1; } }
-@keyframes fbeamout { from { opacity: 1; } to { opacity: 0; } }
 /* العنوان والطبل واسم البطل */
 :root #famdlg.f-stage .f-st-kick { position: relative; z-index: 2; font: 900 clamp(15px, 1.7vw, 28px)/1.2 var(--body); color: #f6d27a; text-shadow: 0 2px 10px rgba(0, 0, 0, .6); }
-:root #famdlg.f-stage .f-st-head { position: relative; z-index: 2; display: grid; justify-items: center; min-width: min(100%, 14em); }
+:root #famdlg.f-stage .f-st-head { position: relative; z-index: 3; display: grid; justify-items: center; min-width: min(100%, 14em); }
 :root #famdlg.f-stage .f-drum { color: #f3e6c8; font-size: clamp(22px, min(3vw, 5vh), 50px); text-shadow: 0 3px 14px rgba(0, 0, 0, .7); }
 :root #famdlg.f-stage .f-st-champ { display: grid; justify-items: center; line-height: 1; }
 :root #famdlg.f-stage .f-st-champ b { font: 400 clamp(42px, min(7vw, 11vh), 150px)/1.08 var(--display); color: #ffe08a; text-shadow: 0 0 18px rgba(255, 200, 80, .55), 0 4px 0 #7a4a12, 0 10px 30px rgba(0, 0, 0, .6); overflow-wrap: anywhere; animation: fglow 2.4s ease-in-out infinite alternate; }
@@ -401,16 +393,56 @@ main > h1 { margin-top: clamp(12px, 3vh, 36px); }
 :root #famdlg.f-stage #fambox .f-podium > div.p1 { background: linear-gradient(#fff3c4, #f2c75c 60%, #d4a22a) !important; min-height: 8.4em; }
 :root #famdlg.f-stage #fambox .f-podium > div.p2 { background: linear-gradient(#f8f9fb, #cfd5de) !important; }
 :root #famdlg.f-stage #fambox .f-podium > div.p3 { background: linear-gradient(#fbe7d3, #d9a273) !important; }
-:root #famdlg.f-stage .f-podium > div::before { content: ""; position: absolute; z-index: -1; left: 50%; bottom: calc(100% - .5em); width: 240%; height: 80vh; transform: translateX(-50%); clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); background: linear-gradient(to bottom, rgba(255, 246, 220, 0), rgba(255, 240, 200, .14) 55%, rgba(255, 236, 190, .32)); pointer-events: none; }
-:root #famdlg.f-stage .f-podium > div.p1::before { width: 300%; background: linear-gradient(to bottom, rgba(255, 220, 120, 0), rgba(255, 214, 102, .3) 50%, rgba(255, 206, 84, .6)); }
-:root #famdlg.f-stage .f-podium > div::after { content: ""; position: absolute; z-index: -1; left: 50%; top: -1em; width: 190%; height: 2em; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 240, 200, .5), rgba(255, 240, 200, 0)); pointer-events: none; }
-:root #famdlg.f-stage .f-podium > div.p1::after { background: radial-gradient(closest-side, rgba(255, 214, 102, .8), rgba(255, 214, 102, 0)); }
-:root #famdlg.f-stage .f-podium:not(.f-rv) > div:not(.p1)::before, :root #famdlg.f-stage .f-podium:not(.f-rv) > div:not(.p1)::after { opacity: .4; }
-:root #famdlg.f-stage .f-podium.f-rv > div::before, :root #famdlg.f-stage .f-podium.f-rv > div::after { animation: fspot .7s var(--at, 0ms) ease-out both; }
-:root #famdlg.f-stage .f-podium.f-rv > div:not(.p1)::before, :root #famdlg.f-stage .f-podium.f-rv > div:not(.p1)::after { animation: fspot .7s var(--at, 0ms) ease-out both, fdim 1s var(--t1, 0ms) ease forwards; }
-@keyframes fspot { 0% { opacity: 0; } 35% { opacity: 1; } 55% { opacity: .45; } 100% { opacity: 1; } }
-@keyframes fdim { from { opacity: 1; } to { opacity: .4; } }
-:root #famdlg.f-stage #fambox .f-podium > div.p1 { animation-name: fpod1; }
+/* 🎬 1.05 الإضاءة: كل عمود عليه «ظلام» (u.f-dk) يخفي الاسم لين يجيه ضوءه، وكشافات (s.f-ray) تنزل من سقف المسرح لراس العمود —
+   طولها --rh من JS، وحركتها clip-path (الراس ثابت فوق والقاعدة تمشي). الثابت (رجوع للمسرح/حركة أقل) = آخر لقطة */
+:root #famdlg.f-stage .f-podium > div > u.f-dk { position: absolute; inset: -4px; z-index: 3; border-radius: inherit; background: linear-gradient(#1b120c, #0e0906); box-shadow: inset 0 1px 0 rgba(255, 230, 190, .07); opacity: 0; pointer-events: none; }
+:root #famdlg.f-stage .f-podium > div:not(.p1) > u.f-dk { opacity: .3; }
+/* الشكل (clip-path) على ::before والتنعيم (blur) على الكشاف نفسه — عشان حواف الضوء تطلع ناعمة مثل الضباب مو مثلث حاد */
+:root #famdlg.f-stage .f-ray { position: absolute; z-index: -1; left: 50%; bottom: calc(100% - .4em); width: 400%; height: var(--rh, 70vh); transform: translateX(-50%); pointer-events: none; filter: blur(5px); }
+:root #famdlg.f-stage .f-ray::before { content: ""; position: absolute; inset: 0; clip-path: polygon(48.5% 0, 51.5% 0, 64% 100%, 36% 100%); }
+:root #famdlg.f-stage .f-ray.f-bz::before { background: linear-gradient(rgba(240, 150, 74, .55), rgba(236, 146, 72, .26) 70%, rgba(236, 146, 72, .4)); }
+:root #famdlg.f-stage .f-ray.f-sv::before { background: linear-gradient(rgba(214, 228, 250, .55), rgba(206, 222, 246, .25) 70%, rgba(206, 222, 246, .4)); }
+:root #famdlg.f-stage .f-ray.f-g::before { background: linear-gradient(rgba(255, 214, 104, .42), rgba(255, 204, 80, .2) 70%, rgba(255, 204, 80, .32)); }
+:root #famdlg.f-stage .f-ray.f-g1::before { clip-path: polygon(4% 0, 7% 0, 64% 100%, 36% 100%); }
+:root #famdlg.f-stage .f-ray.f-g3::before { clip-path: polygon(93% 0, 96% 0, 64% 100%, 36% 100%); }
+:root #famdlg.f-stage .f-ray.f-r { opacity: .35; }
+/* بقعة الضوء على راس كل عمود بلونه: برونزي، فضي، ذهبي */
+:root #famdlg.f-stage .f-podium > div::after { content: ""; position: absolute; z-index: -1; left: 50%; top: -1em; width: 190%; height: 2em; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(236, 146, 72, .7), rgba(236, 146, 72, 0)); pointer-events: none; }
+:root #famdlg.f-stage .f-podium > div.p2::after { background: radial-gradient(closest-side, rgba(214, 228, 250, .7), rgba(214, 228, 250, 0)); }
+:root #famdlg.f-stage .f-podium > div.p1::after { background: radial-gradient(closest-side, rgba(255, 214, 102, .85), rgba(255, 214, 102, 0)); }
+:root #famdlg.f-stage .f-podium > div:not(.p1)::after { opacity: .4; }
+/* الحركة (أول مرة بس): الأعمدة واقفة من البداية بالظلام (بدل ما تطلع من تحت) وتنبض لما يجيها الضوء */
+:root #famdlg.f-stage .f-live .f-podium.f-rv > div { animation: fping .6s var(--at, 0ms) ease-out both; }
+:root #famdlg.f-stage #fambox .f-live .f-podium.f-rv > div.p1 { animation: fping1 1s var(--at, 0ms) cubic-bezier(.3, 1.4, .5, 1) both; }
+@keyframes fping { 0%, 100% { transform: none; } 40% { transform: translateY(-5px) scale(1.035); } }
+@keyframes fping1 { 0% { transform: none; box-shadow: 0 14px 28px rgba(0, 0, 0, .55); } 45% { transform: translateY(-10px) scale(1.07); } 100% { transform: none; box-shadow: 0 0 0 4px rgba(255, 214, 102, .35), 0 0 60px rgba(255, 206, 84, .45), 0 14px 28px rgba(0, 0, 0, .55); } }
+:root #famdlg.f-stage .f-live .f-podium > div > u.f-dk { animation: fdkon .45s var(--at, 0ms) ease-out both; }
+:root #famdlg.f-stage .f-live .f-podium > div:not(.p1) > u.f-dk { animation: fdkon .45s var(--at, 0ms) ease-out both, fdkoff .3s var(--off, 0ms) ease-in forwards, fdksoft 1.2s var(--back, 0ms) ease forwards; }
+@keyframes fdkon { from { opacity: 1; } to { opacity: 0; } }
+@keyframes fdkoff { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fdksoft { from { opacity: 1; } to { opacity: .3; } }
+/* البرونزي والفضي: يشتغل قبل وقته بـ1.1 ث موجّه لنص المسرح، يدوّر ويعدّي صاحبه شوي ويرجع يثبت عليه، وينطفي مع --off ويرجع خفيف مع --back */
+:root #famdlg.f-stage .f-live .f-ray.f-r { animation: fron .3s calc(var(--at, 0ms) - 1100ms) both, froff .2s var(--off, 0ms) forwards, frsoft 1.2s var(--back, 0ms) forwards; }
+:root #famdlg.f-stage .f-live .f-ray.f-r::before { animation: frayL 1.1s calc(var(--at, 0ms) - 1100ms) cubic-bezier(.45, 0, .25, 1) both; }
+:root #famdlg.f-stage .f-live .f-podium > div:first-child .f-ray.f-r::before { animation-name: frayR; }
+@keyframes fron { from { opacity: 0; } to { opacity: 1; } }
+@keyframes froff { from { opacity: 1; } to { opacity: 0; } }
+@keyframes frsoft { from { opacity: 0; } to { opacity: .35; } }
+@keyframes frayL { 0% { clip-path: polygon(48.5% 0, 51.5% 0, 96% 100%, 68% 100%); } 62% { clip-path: polygon(48.5% 0, 51.5% 0, 55% 100%, 27% 100%); } 82% { clip-path: polygon(48.5% 0, 51.5% 0, 67% 100%, 39% 100%); } 100% { clip-path: polygon(48.5% 0, 51.5% 0, 64% 100%, 36% 100%); } }
+@keyframes frayR { 0% { clip-path: polygon(48.5% 0, 51.5% 0, 32% 100%, 4% 100%); } 62% { clip-path: polygon(48.5% 0, 51.5% 0, 73% 100%, 45% 100%); } 82% { clip-path: polygon(48.5% 0, 51.5% 0, 61% 100%, 33% 100%); } 100% { clip-path: polygon(48.5% 0, 51.5% 0, 64% 100%, 36% 100%); } }
+/* الذهبية: تطلع من سقف المسرح (الوسط أول ثم اليمين ثم اليسار) وتنزل وتمشي لين تتلاقى على الأول بنفس اللحظة */
+:root #famdlg.f-stage .f-live .f-ray.f-g2 { animation: fron .25s calc(var(--at, 0ms) - 1300ms) both; } :root #famdlg.f-stage .f-live .f-ray.f-g2::before { animation: fgc 1.3s calc(var(--at, 0ms) - 1300ms) cubic-bezier(.55, 0, .3, 1) both; }
+:root #famdlg.f-stage .f-live .f-ray.f-g3 { animation: fron .25s calc(var(--at, 0ms) - 1150ms) both; } :root #famdlg.f-stage .f-live .f-ray.f-g3::before { animation: fgr 1.15s calc(var(--at, 0ms) - 1150ms) cubic-bezier(.55, 0, .3, 1) both; }
+:root #famdlg.f-stage .f-live .f-ray.f-g1 { animation: fron .25s calc(var(--at, 0ms) - 1000ms) both; } :root #famdlg.f-stage .f-live .f-ray.f-g1::before { animation: fgl 1s calc(var(--at, 0ms) - 1000ms) cubic-bezier(.55, 0, .3, 1) both; }
+/* أرضية المسرح الذهبية تضوي مع البطل */
+:root #famdlg.f-stage .f-live .f-floor { animation: fron 1s var(--t1, 0ms) both; }
+@keyframes fgc { from { clip-path: polygon(48.5% 0, 51.5% 0, 52.5% 14%, 47.5% 14%); } to { clip-path: polygon(48.5% 0, 51.5% 0, 64% 100%, 36% 100%); } }
+@keyframes fgl { from { clip-path: polygon(4% 0, 7% 0, 9.5% 14%, 1.5% 14%); } 55% { clip-path: polygon(4% 0, 7% 0, 26% 70%, 8% 70%); } to { clip-path: polygon(4% 0, 7% 0, 64% 100%, 36% 100%); } }
+@keyframes fgr { from { clip-path: polygon(93% 0, 96% 0, 98.5% 14%, 90.5% 14%); } 55% { clip-path: polygon(93% 0, 96% 0, 92% 70%, 74% 70%); } to { clip-path: polygon(93% 0, 96% 0, 64% 100%, 36% 100%); } }
+:root #famdlg.f-stage .f-live .f-podium > div::after { animation: fpool .5s var(--at, 0ms) ease-out both; }
+:root #famdlg.f-stage .f-live .f-podium > div:not(.p1)::after { animation: fpool .5s var(--at, 0ms) ease-out both, froff .2s var(--off, 0ms) forwards, fpsoft 1.2s var(--back, 0ms) forwards; }
+@keyframes fpool { 0% { opacity: 0; transform: translateX(-50%) scale(.4); } 60% { opacity: 1; transform: translateX(-50%) scale(1.08); } 100% { opacity: 1; transform: translateX(-50%); } }
+@keyframes fpsoft { from { opacity: 0; } to { opacity: .4; } }
 :root #famdlg.f-stage .f-podium:not(.f-rv) > div.p1 { box-shadow: 0 0 0 4px rgba(255, 214, 102, .35), 0 0 60px rgba(255, 206, 84, .45), 0 14px 28px rgba(0, 0, 0, .55); }
 :root #famdlg.f-stage .f-floor { display: block; position: relative; z-index: 1; width: min(100%, 52em); height: clamp(16px, 3.2vh, 32px); margin-top: calc(-1 * clamp(10px, 2vh, 20px)) !important; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 214, 102, .35), rgba(255, 214, 102, 0)); }
 /* زر «استعراض النتائج» ينبض لما يخلص الكشف */
@@ -433,7 +465,7 @@ main > h1 { margin-top: clamp(12px, 3vh, 36px); }
   :root #famdlg.f-stage .f-st-champ b { font-size: 34px; }
   :root #famdlg.f-stage .f-crown { font-size: 26px; }
 }
-@media (prefers-reduced-motion: reduce) { :root #famdlg.f-stage :is(.f-theater, .f-curtain, .f-st-champ b, .f-resbtn, .f-podium > div), :root #famdlg.f-stage .f-theater::before, :root #famdlg.f-stage .f-podium > div::before, :root #famdlg.f-stage .f-podium > div::after { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { :root #famdlg.f-stage :is(.f-theater, .f-curtain, .f-st-champ b, .f-resbtn, .f-podium > div), :root #famdlg.f-stage .f-theater::before, :root #famdlg.f-stage :is(.f-ray, .f-dk, .f-floor), :root #famdlg.f-stage .f-ray::before, :root #famdlg.f-stage .f-podium > div::after { animation: none !important; } }
 @media (max-height: 520px) {
   #famdlg .f-top { padding-top: 16px; padding-bottom: 6px; }
   #famdlg .f-foot { padding-top: 6px; padding-bottom: 8px; gap: 2px; }
@@ -667,6 +699,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   <form id="dvform" autocomplete="off"><input id="dvcode" type="password" inputmode="numeric" maxlength="12" placeholder="الرمز" aria-label="رمز المطورين"><button type="submit" class="done">فتح</button></form>
   <p class="dv-err" id="dverr" role="alert" hidden>الرمز غير صحيح</p>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
+    <li><b>نسخة 1.05:</b> 🎬 <b>إضاءة المسرح صارت سينمائية</b>: الأسماء على المنصة موجودة بس بالظلام لين يجيها ضوءها — كشاف <b>برونزي</b> يدوّر على المسرح ويلقى الثالث، بعده كشاف <b>فضي</b> للثاني، ينطفون الاثنين (المسرح يظلم مع طبل ثاني)، وتطلع <b>ثلاث كشافات ذهبية</b> من فوق (وسط ويمين ويسار) وتمشي لين تتلاقى على الأول، وبعدها يرجع للثاني والثالث ضوء خفيف. لكل كشاف «طَق» وهو يشتغل. 👏 <b>صوت التصفيق انعاد من الصفر</b>: القديم كان نفس الصفقة تتكرر فيطلع مثل الطقطقة؛ الحين كل مصفّق له كفّه وإيقاعه ومكانه (يمين/يسار) وصدى غرفة، ويبدأون ويخلصون ورا بعض. 📊 <b>ترتيب البطولة</b>: شلنا «+٣» و«(−٢)» و«▲١» من جنب الأسماء — نقاط اللعبة تبان على منصة نتيجتها، والتغيير يبان بحركة الصفوف وعدّ النقاط. 🏆 <b>نهاية كل لعبة</b>: «الكلمات المشفّرة» و«صور وألغاز» ما كان يطلع لهم شريط الرجوع للبطولة — الحين يطلع، و«خلّونا هنا» يخلّي زر صغير <b>«🏆 رجوع للبطولة»</b> بالزاوية.</li>
     <li><b>نسخة 1.04:</b> 🎭 <b>التتويج صار مسرح</b>: لما تخلص البطولة الشاشة كلها تطفى وتصير مسرح (بالفاتح والليلي) — الستارة تنفتح، كشافين يدورون مع لفّة الطبل، الثالث ثم الثاني ينكشفون كل واحد تحت ضوءه، والأول ينزل عليه كشاف ذهبي والتاج 👑 واسمه يلمع وضوء الباقين يخفت. تحت زر <b>«📜 استعراض النتائج»</b>: الترتيب النهائي وجوائز البطولة والدوري و<b>نتيجة كل لعبة</b> (مين جاب أي مركز وكم نقطة)، ومنها «🎭 رجوع للمسرح» و«🎬 أعد التتويج». الطبل والتصفيق ينقطعون لما تنتقلون لشاشة ثانية، والتراجع عن آخر نتيجة ثم اعتمادها يعيد التتويج، وفتح البطولة بعدين يوريكم المسرح مضاء بدون ما يعيد. «حركة أقل» = مسرح مضاء ثابت.</li>
     <li><b>نسخة 1.03:</b> 🎬 <b>الانتقال بعد كل لعبة صار مرحلتين</b>: لما تخلص اللعبة يطلع شريط «خلصت اللعبة! 🎉» داخلها مع عدّاد (١٠ ث) وزر «📊 النتيجة الحين»، وبعد «اعتماد» تطلع <b>نتيجة اللعبة</b> على منصة تنكشف الثالث ← الثاني ← الأول مع طبل وتصفيق 👏 وقصاصات، ثم «📊 ترتيب البطولة» والصفوف تتحرك لمكانها الجديد والنقاط تعدّ («🔄 فلان خطف الصدارة!» و«📈 طلع من المركز…»)، ثم «▶ اللعبة الجاية». وحفل التتويج صار بطبل وتصفيق لكل مركز. زر «👏 صفّقوا» بضغطة، و🔊/🔇 فوق للصوت (ينحفظ). 🙈 <b>إخفاء الترتيب</b> بالتجهيز: «👀 ظاهر» أو «🤫 آخر جولة مخفية» (نتيجة آخر لعبة تنكشف بالتتويج) أو «🙈 مخفي لين التتويج» (لا ترتيب ولا نقاط ولا سباق — بس فايز كل لعبة). كل شي يمشي بالريموت، والحركة تخفّ لو الجهاز طالب حركة أقل.</li>
     <li><b>نسخة 1.02:</b> 🚪 <b>شاشة البداية صارت بابين</b>: «🏆 بطولة المجلس» (عليه التركيز أول — ضغطة OK من الريموت وتبدأ تجهيز البطولة، ولو فيه بطولة شغالة يكتب «▶ كمّلوا: اللعبة 2 من 3») و«🎮 لعب حر» (للرئيسية مثل قبل). 🏟️ <b>بطولة المجلس صارت شاشة كاملة</b> برمل هادي: شريط فوق فيه الاسم ونقاط مسار الألعاب (✔ خلصت · المضيئة الحين) وزر «🏠 الرئيسية» (يخفيها وتبقى محفوظة)، وتحته لوحتين: الساحة (اللعبة الحين، البطاقة، الجوكر، الترتيب، التتويج) وجنبها الترتيب ومسار الألعاب، والأزرار المهمة (ابدأ · اعتماد · الثأر) ثابتة تحت دايم تبين. نفس الشي للتجهيز (القوانين بطاقات تنضغط) والدوري. الجوال الطولي عمود واحد يتمرر، والليلي قهوة هادية. وتصحيح: «+3» و«(−2)» صارت تنقرا صح بالعربي. اختبار <code>requests-102</code> يمشي من شاشة البداية بخمس مقاسات وبالليلي ويتأكد ما فيه تداخل ولا تمرير عرضي.</li>
@@ -1226,20 +1259,51 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   function famOut(ac) { if (!famBus) { famBus = ac.createGain(); famBus.connect(ac.destination); } return famBus; }
   function famAudio() { if (!famSndOn()) return null; try { famAC = famAC || new (window.AudioContext || window.webkitAudioContext)(); if (famAC.state === "suspended") famAC.resume(); return famAC; } catch (e) { return null; } }
   function famNoise(ac, dur) { var n = Math.max(1, Math.floor(ac.sampleRate * dur)), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); for (var i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; return b; }
-  var FAM_SND = {
-    clap: function (sec, rate, vol) { // تصفيق: صفقات قصيرة بأوقات عشوائية (ضوضاء بفلتر) وتخف بالنهاية
-      var ac = famAudio(); if (!ac) return;
-      var t0 = ac.currentTime + .02, buf = famNoise(ac, .06), out = ac.createGain(), n = Math.round(sec * (rate || 30)); out.gain.value = vol || .55; out.connect(famOut(ac));
-      for (var i = 0; i < n; i++) {
-        var t = Math.random() * sec, a = (.35 + Math.random() * .65) * Math.min(1, (sec - t) / (sec * .45) + .15), src = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain();
-        src.buffer = buf; bp.type = "bandpass"; bp.frequency.value = 800 + Math.random() * 1800; bp.Q.value = 1.1;
-        g.gain.setValueAtTime(.0001, t0 + t); g.gain.linearRampToValueAtTime(a, t0 + t + .004); g.gain.exponentialRampToValueAtTime(.0001, t0 + t + .05);
-        src.connect(bp); bp.connect(g); g.connect(out); src.start(t0 + t); src.stop(t0 + t + .07);
+  function famT(ac, d) { return ac.currentTime + .02 + Math.max(0, d || 0) / 1000; } // d: بعد كم ملي ثانية (الأصوات تنجدول على ساعة الصوت وتنقطع كلها مع famStopFx)
+  var famIRb = null;
+  function famRoomIR(ac) { // صدى غرفة (مجلس) قصير: ضوضاء تخفت وتغمق مع الوقت
+    var sr = ac.sampleRate; if (famIRb && famIRb.sampleRate === sr) return famIRb;
+    var n = Math.floor(sr * .8), b = ac.createBuffer(2, n, sr), k = Math.exp(-1 / (sr * .14));
+    for (var c = 0; c < 2; c++) { var d = b.getChannelData(c), y = 0, e = 1; for (var i = 0; i < n; i++) { y += (.7 - .62 * Math.min(1, i / (sr * .4))) * ((Math.random() * 2 - 1) - y); d[i] = y * e * Math.min(1, i / (sr * .004)); e *= k; } }
+    return (famIRb = b);
+  }
+  /* 👏 تصفيق جمهور (1.05): كل مصفّق له «كف» (رنين ثابت له بين ٦٠٠ و٢٤٠٠ هرتز) ومكان (يمين/يسار) وإيقاع (٤–٦ صفقات بالثانية)،
+     يبدأون ورا بعض ويوقفون ورا بعض، وكل صفقة دفعة ضوضاء تخفت بأقل من ١٠ ملي ثانية وترنّ برنين الكف — مع صدى غرفة خفيف.
+     (القديم كان نفس الصفقة بالضبط تتكرر بأوقات عشوائية فيطلع مثل الطقطقة أو المطر) */
+  function famClapBuf(ac, sec, n) {
+    var sr = ac.sampleRate, len = Math.ceil((sec + .15) * sr), b = ac.createBuffer(2, len, sr), L = b.getChannelData(0), R = b.getChannelData(1), m = Math.floor(.035 * sr), lp = 1 - Math.exp(-2 * Math.PI * 4500 / sr), pk = 0, i, j, k;
+    for (var c = 0; c < n; c++) {
+      // ٣ صفقات مختلفة شوي لكل شخص (نفس الكف، دفعة ضوضاء مختلفة) — أسرع بكثير من فلترة كل صفقة لحالها
+      var f0 = 600 + Math.random() * 1800, q = 1.2 + Math.random() * 2.3, w = 2 * Math.PI * f0 / sr, al = Math.sin(w) / (2 * q), a0 = 1 + al, b0 = al / a0, a1 = -2 * Math.cos(w) / a0, a2 = (1 - al) / a0, vs = [];
+      for (j = 0; j < 3; j++) {
+        var v = new Float32Array(m), e = 1, dk = Math.exp(-1 / ((.003 + Math.random() * .005) * sr)), x1 = 0, x2 = 0, y1 = 0, y2 = 0, xl = 0, vp = 0;
+        for (k = 0; k < m; k++) { var x = (Math.random() * 2 - 1) * e, y = b0 * (x - x2) - a1 * y1 - a2 * y2; x2 = x1; x1 = x; y2 = y1; y1 = y; xl += lp * (x - xl); e *= dk; v[k] = y * 2 + xl * .6; if (Math.abs(v[k]) > vp) vp = Math.abs(v[k]); }
+        if (vp > 0) for (k = 0; k < m; k++) v[k] /= vp;
+        vs.push(v);
       }
+      var pan = Math.random() * 1.5 - .75, amp = .45 + Math.random() * .55, gl = Math.cos((pan + 1) * Math.PI / 4), gr = Math.sin((pan + 1) * Math.PI / 4),
+        per = 1 / (4.2 + Math.random() * 1.6), t = Math.random() * .3 + c / n * .12, end = sec * (.5 + Math.random() * .5);
+      while (t < end) {
+        var s0 = Math.floor(t * sr), cv = vs[Math.floor(Math.random() * 3)], g = amp * (.7 + Math.random() * .3) * Math.min(1, (end - t) / .6 + .35), l = g * gl, r = g * gr, kk = Math.min(m, len - s0);
+        for (k = 0; k < kk; k++) { L[s0 + k] += cv[k] * l; R[s0 + k] += cv[k] * r; }
+        t += per * (.88 + Math.random() * .24);
+      }
+    }
+    for (i = 0; i < len; i++) { var a = Math.abs(L[i]), z = Math.abs(R[i]); if (a > pk) pk = a; if (z > pk) pk = z; }
+    if (pk > 0) for (i = 0; i < len; i++) { L[i] /= pk; R[i] /= pk; }
+    return b;
+  }
+  var FAM_SND = {
+    clap: function (sec, n, vol, d) { // تصفيق: sec ثواني، n مصفّقين، vol الصوت، d بعد كم ملي ثانية
+      var ac = famAudio(); if (!ac) return;
+      var t0 = famT(ac, d), src = ac.createBufferSource(), hp = ac.createBiquadFilter(), lo = ac.createBiquadFilter(), dry = ac.createGain(), wet = ac.createGain(), cv = ac.createConvolver(), out = famOut(ac);
+      src.buffer = famClapBuf(ac, sec, n || 10); hp.type = "highpass"; hp.frequency.value = 220; lo.type = "lowpass"; lo.frequency.value = 5800; lo.Q.value = .6; cv.buffer = famRoomIR(ac);
+      dry.gain.value = vol || .55; wet.gain.value = (vol || .55) * .32;
+      src.connect(hp); hp.connect(lo); lo.connect(dry); lo.connect(cv); cv.connect(wet); dry.connect(out); wet.connect(out); src.start(t0);
     },
-    drum: function (sec) { // لفّة طبل تتسارع وتعلى، وضربة بالنهاية
+    drum: function (sec, d) { // لفّة طبل تتسارع وتعلى، وضربة بالنهاية
       var ac = famAudio(); if (!ac || sec <= .2) return;
-      var t0 = ac.currentTime + .02, buf = famNoise(ac, .08), t = 0, step = .12;
+      var t0 = famT(ac, d), buf = famNoise(ac, .08), t = 0, step = .12;
       while (t < sec) {
         var src = ac.createBufferSource(), lp = ac.createBiquadFilter(), g = ac.createGain();
         src.buffer = buf; lp.type = "lowpass"; lp.frequency.value = 380 + 500 * t / sec;
@@ -1250,8 +1314,8 @@ main { gap: clamp(8px, 1.8vh, 24px); }
       var o = ac.createOscillator(), g2 = ac.createGain(); o.type = "sine"; o.frequency.setValueAtTime(150, t0 + sec); o.frequency.exponentialRampToValueAtTime(48, t0 + sec + .35);
       g2.gain.setValueAtTime(.9, t0 + sec); g2.gain.exponentialRampToValueAtTime(.0001, t0 + sec + .4); o.connect(g2); g2.connect(famOut(ac)); o.start(t0 + sec); o.stop(t0 + sec + .45);
     },
-    fanfare: function () { // تا-تا-تا-تاااا
-      var ac = famAudio(); if (!ac) return; var t0 = ac.currentTime + .02;
+    fanfare: function (d) { // تا-تا-تا-تاااا
+      var ac = famAudio(); if (!ac) return; var t0 = famT(ac, d);
       [[523.25, 0, .16], [659.25, .15, .16], [783.99, .3, .16], [1046.5, .45, .7]].forEach(function (n) {
         [[1, "triangle", .2], [2, "sine", .06], [1.005, "sawtooth", .03]].forEach(function (h) {
           var o = ac.createOscillator(), g = ac.createGain(); o.type = h[1]; o.frequency.value = n[0] * h[0];
@@ -1260,9 +1324,17 @@ main { gap: clamp(8px, 1.8vh, 24px); }
         });
       });
     },
-    ding: function (f0) { // نغمة كشف
-      var ac = famAudio(); if (!ac) return; var t0 = ac.currentTime + .02;
+    ding: function (f0, d) { // نغمة كشف
+      var ac = famAudio(); if (!ac) return; var t0 = famT(ac, d);
       [1, 1.5].forEach(function (m, j) { var o = ac.createOscillator(), g = ac.createGain(), at = t0 + j * .09; o.type = "triangle"; o.frequency.value = f0 * m; g.gain.setValueAtTime(.0001, at); g.gain.linearRampToValueAtTime(.18, at + .02); g.gain.exponentialRampToValueAtTime(.0001, at + .45); o.connect(g); g.connect(famOut(ac)); o.start(at); o.stop(at + .5); });
+    },
+    lamp: function (lo, d) { // «طَق-دُم» كشاف مسرح يشتغل (lo: ينطفي، أثقل)
+      var ac = famAudio(); if (!ac) return; var t0 = famT(ac, d), out = famOut(ac), src = ac.createBufferSource(), hp = ac.createBiquadFilter(), g = ac.createGain(), o = ac.createOscillator(), g2 = ac.createGain();
+      src.buffer = famNoise(ac, .04); hp.type = "highpass"; hp.frequency.value = 1800; g.gain.setValueAtTime(.2, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + .035);
+      src.connect(hp); hp.connect(g); g.connect(out); src.start(t0); src.stop(t0 + .05);
+      o.type = "sine"; o.frequency.setValueAtTime(lo ? 85 : 130, t0); o.frequency.exponentialRampToValueAtTime(lo ? 38 : 70, t0 + .3);
+      g2.gain.setValueAtTime(.0001, t0); g2.gain.linearRampToValueAtTime(lo ? .45 : .26, t0 + .01); g2.gain.exponentialRampToValueAtTime(.0001, t0 + (lo ? .5 : .3));
+      o.connect(g2); g2.connect(out); o.start(t0); o.stop(t0 + .55);
     }
   };
   function famConfetti(n) {
@@ -1276,15 +1348,16 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   function famCheer(at, big) {
     var first = Math.min(at[3] || 1e9, at[2] || 1e9, at[1]);
     FAM_SND.drum(first / 1000 - .1);
-    if (at[3]) famLater(function () { FAM_SND.ding(392); FAM_SND.clap(1.1, 22, .4); }, at[3]);
-    if (at[2]) famLater(function () { FAM_SND.ding(494); FAM_SND.clap(1.4, 28, .5); }, at[2]);
-    famLater(function () { FAM_SND.fanfare(); FAM_SND.clap(big ? 3.4 : 2.4, big ? 46 : 34, .6); famConfetti(big ? 150 : 70); }, at[1]);
+    if (at[3]) { FAM_SND.ding(392, at[3]); FAM_SND.clap(1.3, 7, .42, at[3]); }
+    if (at[2]) { FAM_SND.ding(494, at[2]); FAM_SND.clap(1.6, 9, .5, at[2]); }
+    FAM_SND.fanfare(at[1]); FAM_SND.clap(big ? 4.2 : 2.8, big ? 18 : 12, .62, at[1]);
+    famLater(function () { famConfetti(big ? 150 : 70); }, at[1]);
   }
   /* أوقات الكشف حسب المراكز الموجودة بأول ثلاث (التعادل ينكشف سوا) */
   function famPodAt(st, start, gap) { var ps = []; st.slice(0, 3).forEach(function (s) { var p = Math.min(s.pos, 3); if (ps.indexOf(p) < 0) ps.push(p); }); ps.sort(function (a, b) { return b - a; }); var at = {}; ps.forEach(function (p, k) { at[p] = start + k * gap; }); return at; }
-  function famPodHTML(f, st, lab, at, rv) {
+  function famPodHTML(f, st, lab, at, rv, xt) { // xt(p): زيادات داخل كل عمود (أضواء المسرح)
     var cols = [1, 0, 2].map(function (k) { return st[k]; }).filter(Boolean);
-    var html = '<div class="f-podium' + (rv ? " f-rv" : "") + '">' + cols.map(function (s) { var p = Math.min(s.pos, 3); return '<div class="p' + p + '" style="--at:' + (at[p] || 0) + 'ms"><i>' + (MEDAL[s.pos - 1] || s.pos) + "</i><span>" + fesc(f.teams[s.i].name) + "</span><b>" + lab(s) + "</b>" + (rv ? '<em aria-hidden="true">👏</em>' : "") + "</div>"; }).join("") + "</div>";
+    var html = '<div class="f-podium' + (rv ? " f-rv" : "") + '">' + cols.map(function (s) { var p = Math.min(s.pos, 3); return '<div class="p' + p + '" style="--at:' + (at[p] || 0) + 'ms"><i>' + (MEDAL[s.pos - 1] || s.pos) + "</i><span>" + fesc(f.teams[s.i].name) + "</span><b>" + lab(s) + "</b>" + (rv ? '<em aria-hidden="true">👏</em>' : "") + (xt ? xt(p) : "") + "</div>"; }).join("") + "</div>";
     var rest = st.slice(3); if (rest.length) html += '<p class="f-rest" style="--at:' + (at[3] || at[2] || 0) + 'ms">' + rest.map(function (s) { var l = lab(s); return s.pos + ". " + fesc(f.teams[s.i].name) + (l !== "" ? " " + l : ""); }).join(" · ") + "</p>";
     return html;
   }
@@ -1338,7 +1411,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
       if (n && to !== from) { n.textContent = from; famLater(function () { var t0 = Date.now(), iv = setInterval(function () { var p = Math.min(1, (Date.now() - t0) / 900); n.textContent = Math.round(from + (to - from) * p); if (p >= 1) clearInterval(iv); }, 40); famTimers.push(iv); }, 500); }
     });
     void famBox.offsetWidth;
-    famLater(function () { rows.forEach(function (row) { row.style.transition = "transform .9s cubic-bezier(.3,1.25,.5,1)"; row.style.transform = ""; }); FAM_SND.ding(523); if (swap) { FAM_SND.clap(1.6, 30, .45); } }, 600);
+    famLater(function () { rows.forEach(function (row) { row.style.transition = "transform .9s cubic-bezier(.3,1.25,.5,1)"; row.style.transform = ""; }); FAM_SND.ding(523); if (swap) { FAM_SND.clap(1.6, 8, .45); } }, 600);
   }
 
   /* ---- 🏅 دوري المجلس (نسخة 1.01): سجل مختصر لكل بطولة تخلص (majlis_league) ومنه نحسب كل شي:
@@ -1558,12 +1631,11 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     }).join("") + "</ol>";
   }
   function famBoardHTML(f, anim) {
-    var st = famStanding(f), li = famLastIdx(f), prev = li >= 0 && f.results.slice(0, li).some(function (r) { return r && r.pts; }) ? famPosMap(famStanding(f, li)) : null, last = li >= 0 ? f.results[li].pts : null, top = st[0].pts, bd = lgBadges(famKind(f));
+    // (1.05) بدون «+٣» و«(−٢)» و«▲١» جنب كل اسم: كانت تلخبط (الفارق عن الأول ينقرا كأنه نقاط انخصمت). نقاط اللعبة تبان بمنصة نتيجتها،
+    // والتغيير يبان بحركة الصفوف وعدّ النقاط بشاشة الترتيب، والفارق عن المتصدر بسطر العنوان فوق
+    var st = famStanding(f), li = famLastIdx(f), top = st[0].pts, bd = lgBadges(famKind(f));
     return '<div class="f-board' + (anim ? " f-anim" : "") + '" style="--n:' + st.length + '">' + st.map(function (s, k) {
-      var mv = prev && prev[s.i] !== s.pos ? (prev[s.i] > s.pos ? ' <small class="f-up">▲' + (prev[s.i] - s.pos) + "</small>" : ' <small class="f-down">▼' + (s.pos - prev[s.i]) + "</small>") : "";
-      var gain = last && last[s.i] ? ' <small class="f-muted" dir="ltr">+' + last[s.i] + "</small>" : "";
-      var gap = s.pts < top ? ' <small class="f-muted" dir="ltr">(−' + (top - s.pts) + ")</small>" : "";
-      return '<div class="' + (s.pos === 1 && top > 0 ? "top" : "") + '" data-ti="' + s.i + '" style="--k:' + (st.length - 1 - k) + '"><span>' + (top > 0 || li >= 0 ? (MEDAL[s.pos - 1] || s.pos + ".") + " " : "") + fesc(f.teams[s.i].name) + bd(f.teams[s.i].name) + (famJkHas(f, f.teams[s.i]) ? ' <small title="الجوكر باقي معه">🃏</small>' : "") + mv + '</span><b><span class="f-n">' + s.pts + "</span>" + gain + gap + "</b></div>";
+      return '<div class="' + (s.pos === 1 && top > 0 ? "top" : "") + '" data-ti="' + s.i + '" style="--k:' + (st.length - 1 - k) + '"><span>' + (top > 0 || li >= 0 ? (MEDAL[s.pos - 1] || s.pos + ".") + " " : "") + fesc(f.teams[s.i].name) + bd(f.teams[s.i].name) + (famJkHas(f, f.teams[s.i]) ? ' <small title="الجوكر باقي معه">🃏</small>' : "") + '</span><b><span class="f-n">' + s.pts + "</span></b></div>";
     }).join("") + "</div>";
   }
   /* سطر التشويق: مين ضمن، ومين له أمل، وهل الأخيرة تحسم */
@@ -1686,8 +1758,9 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     if (st[1] && st[0].pos === 1 && st[1].pos > 1) { var gap = st[0].pts - st[1].pts; if (gap === 1) out.push("📏 حسمها بفارق نقطة وحدة!"); else if (gap >= 2 * T) out.push("🚀 فوز ساحق بفارق " + ptsTxt(gap)); }
     return out;
   }
-  /* 🎭 (1.04) التتويج مسرح: الشاشة كلها تطفى وتصير مسرح، الستارة تنفتح، كشافات تدور مع الطبل، وكل مركز ينكشف تحت ضوءه —
-     والأول تحت كشاف ذهبي وينزل عليه التاج والباقين يخفت ضوءهم. تحت: «📜 استعراض النتائج» (الترتيب والجوائز والدوري) و«🎬 أعد التتويج» */
+  /* 🎭 (1.04) التتويج مسرح: الشاشة كلها تطفى وتصير مسرح والستارة تنفتح. تحت: «📜 استعراض النتائج» (الترتيب والجوائز والدوري) و«🎬 أعد التتويج».
+     🎬 (1.05) الإضاءة سينمائية: الأسماء على المنصة موجودة بس بالظلام؛ كشاف برونزي يدوّر ويلقى الثالث، بعده فضي للثاني،
+     ينطفون الاثنين، وتطلع ثلاث كشافات ذهبية من فوق (وسط ويمين ويسار) وتمشي لين تتلاقى على الأول — وبعدها يرجع للثاني والثالث ضوء خفيف */
   var famFinV = "stage";
   function famFinal(f) {
     var st = famStanding(f), champs = st.filter(function (s) { return s.pos === 1; }), tied = champs.length > 1 && !f.shared;
@@ -1706,24 +1779,46 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     if (cer) famFinV = "stage";
     if (famFinV === "res") famFinRes(f, st, names, how); else famFinStage(f, st, names, how, cer);
   }
+  var FAM_RAY = 1100; // كم ياخذ الكشاف البرونزي/الفضي وهو يدوّر لين يثبت (لازم يطابق frayL/frayR بالـCSS)
+  function famStageAt(st, live) { // مواعيد الكشف: {3, 2, 1, off: انطفاء البرونزي والفضي, back: رجوعهم خفيف}
+    var ps = [3, 2].filter(function (p) { return st.slice(0, 3).some(function (s) { return Math.min(s.pos, 3) === p; }); }), at = { 1: 0, off: 0, back: 0 }, t = 2700;
+    ps.forEach(function (p) { at[p] = live ? t : 0; t += 1700; });
+    if (live) { if (ps.length) { at.off = t - 600; at[1] = at.off + 1700; } else at[1] = 2700; at.back = at[1] + 1800; }
+    return at;
+  }
   function famFinStage(f, st, names, how, cer) {
-    var fat = { 1: 5200 }; st.slice(0, 3).forEach(function (s) { if (s.pos === 2) fat[2] = 3600; if (s.pos >= 3) fat[3] = 2200; });
-    if (!cer || famReduce()) fat = { 1: 0, 2: fat[2] ? 0 : undefined, 3: fat[3] ? 0 : undefined };
-    var live = cer && !famReduce(), who = fesc(names.join(" و "));
+    var live = cer && !famReduce(), who = fesc(names.join(" و ")), at = famStageAt(st, live);
+    var lights = function (p) { return '<u class="f-dk" aria-hidden="true"></u>' + (p === 1 ? '<s class="f-ray f-g f-g1" aria-hidden="true"></s><s class="f-ray f-g f-g2" aria-hidden="true"></s><s class="f-ray f-g f-g3" aria-hidden="true"></s>' : '<s class="f-ray f-r ' + (p === 2 ? "f-sv" : "f-bz") + '" aria-hidden="true"></s>'); };
     famPaint({ view: "final", prog: famProg(f), mcls: "f-center f-stagewrap",
-      main: '<section class="f-theater' + (live ? " f-live" : "") + '" style="--t1:' + fat[1] + 'ms" aria-label="حفل التتويج">' +
+      main: '<section class="f-theater' + (live ? " f-live" : "") + '" style="--t1:' + at[1] + "ms;--off:" + at.off + "ms;--back:" + at.back + 'ms" aria-label="حفل التتويج">' +
         '<span class="f-curtain f-cl" aria-hidden="true"></span><span class="f-curtain f-cr" aria-hidden="true"></span>' +
-        (live ? '<span class="f-beam f-b1" aria-hidden="true"></span><span class="f-beam f-b2" aria-hidden="true"></span>' : "") +
         '<p class="f-st-kick">🏆 بطل ' + T_NAME + "</p>" +
-        '<span class="f-st-head">' + (live ? '<span class="f-drum" aria-hidden="true" style="--dur:' + (fat[1] / 1000) + 's">🥁 لحظة الحسم… والبطل هو ...</span>' : "") +
-        '<span class="f-st-champ' + (live ? " f-champ" : "") + '" style="--at:' + fat[1] + 'ms"><span class="f-crown" aria-hidden="true">👑</span><b>' + who + "</b></span></span>" +
-        famPodHTML(f, st, function (s) { return s.pts; }, fat, live) + '<span class="f-floor" aria-hidden="true"></span>' +
-        (how ? '<p class="f-st-how f-after" style="--at:' + (fat[1] + 900) + 'ms">⚖️ ' + how + "</p>" : "") +
+        '<span class="f-st-head">' + (live ? '<span class="f-drum" aria-hidden="true" style="--dur:' + (at[1] / 1000) + 's">🥁 لحظة الحسم… والبطل هو ...</span>' : "") +
+        '<span class="f-st-champ' + (live ? " f-champ" : "") + '" style="--at:' + at[1] + 'ms"><span class="f-crown" aria-hidden="true">👑</span><b>' + who + "</b></span></span>" +
+        famPodHTML(f, st, function (s) { return s.pts; }, at, live, lights) + '<span class="f-floor" aria-hidden="true"></span>' +
+        (how ? '<p class="f-st-how f-after" style="--at:' + (at[1] + 900) + 'ms">⚖️ ' + how + "</p>" : "") +
         "</section>",
-      foot: '<div class="f-row"><button type="button" class="f-go f-resbtn" data-f="results" style="--at:' + (fat[1] + 1400) + 'ms">📜 استعراض النتائج</button><button type="button" data-f="done">تم</button></div>' +
+      foot: '<div class="f-row"><button type="button" class="f-go f-resbtn" data-f="results" style="--at:' + (at[1] + 1400) + 'ms">📜 استعراض النتائج</button><button type="button" data-f="done">تم</button></div>' +
         '<div class="f-row f-links"><button type="button" class="f-link" data-f="clap">👏 صفّقوا للبطل</button><button type="button" class="f-link" data-f="recrown">🎬 أعد التتويج</button><button type="button" class="f-link" data-f="undo">↩ تراجع عن آخر نتيجة</button></div>' });
-    famDlg.classList.add("f-stage");
-    if (live) famCheer(fat, true); else if (cer) { FAM_SND.fanfare(); FAM_SND.clap(2.6, 40, .55); }
+    famDlg.classList.add("f-stage"); famRays();
+    if (live) famStageFx(at); else if (cer) { FAM_SND.fanfare(); FAM_SND.clap(2.8, 14, .55); }
+  }
+  /* طول كل كشاف = من سقف المسرح لين راس العمود (يتغيّر مع المقاس، فينحسب بعد الرسم ومع تغيير حجم الشاشة) */
+  function famRays() {
+    var pod = famBox.querySelector(".f-theater .f-podium"); if (!pod) return;
+    [].forEach.call(pod.children, function (c) { var fs = parseFloat(getComputedStyle(c).fontSize) || 16; c.style.setProperty("--rh", Math.max(60, Math.round(pod.offsetTop + c.offsetTop + c.clientTop + fs * .4)) + "px"); });
+  }
+  window.addEventListener("resize", function () { if (famDlg.classList.contains("f-stage")) famRays(); });
+  /* أصوات المسرح كلها تنجدول من البداية على ساعة الصوت (التصفيق يتجهّز قبل وقته فما يعلّق الحركة): طبل لين أول كشف،
+     «طَق» لكل كشاف يشتغل، نغمة وتصفيق للثالث والثاني، «دُم» لما ينطفون وطبل ثاني، ثلاث طقّات للذهبية، وفانفار وتصفيق كبير للبطل */
+  function famStageFx(at) {
+    var first = Math.min(at[3] || 1e9, at[2] || 1e9, at[1]);
+    FAM_SND.drum(first / 1000 - .1);
+    [3, 2].forEach(function (p) { if (!at[p]) return; FAM_SND.lamp(0, at[p] - FAM_RAY); FAM_SND.ding(p === 3 ? 392 : 494, at[p]); FAM_SND.clap(p === 3 ? 1.3 : 1.6, p === 3 ? 7 : 9, p === 3 ? .42 : .5, at[p]); });
+    if (at.off) { FAM_SND.lamp(1, at.off); FAM_SND.drum((at[1] - at.off - 250) / 1000, at.off + 150); }
+    [1300, 1150, 1000].forEach(function (d) { FAM_SND.lamp(0, at[1] - d); });
+    FAM_SND.fanfare(at[1]); FAM_SND.clap(4.2, 18, .62, at[1]);
+    famLater(function () { famConfetti(150); }, at[1]);
   }
   function famFinRes(f, st, names, how) {
     var aw = famAwards(f, st);
@@ -1789,7 +1884,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
         if (famView && famView.v === "round" && f.hide !== "all" && f.idx < f.nReg && f.results[famView.k]) { famView.v = "table"; famTable(f, famView.k); }
         else { famView = null; famStage(); }
         var nn = famBox.querySelector("[data-f=next], [data-f=results], .f-draw, [data-f=play], [data-f=again], [data-f=playoff]"); if (nn) nn.focus(); break;
-      case "clap": FAM_SND.clap(2.4, 40, .6); famConfetti(60); b.classList.remove("f-boom"); void b.offsetWidth; b.classList.add("f-boom"); break;
+      case "clap": FAM_SND.clap(2.8, 14, .62); famConfetti(60); b.classList.remove("f-boom"); void b.offsetWidth; b.classList.add("f-boom"); break;
       case "snd": try { localStorage.setItem("majlis_fam_snd", famSndOn() ? "0" : "1"); } catch (e3) {} b.textContent = famSndOn() ? "🔊" : "🔇"; b.setAttribute("aria-pressed", String(famSndOn())); if (famSndOn()) FAM_SND.ding(523); else famStopFx(); break;
       case "undo":
         if (!f) break; famClearPick(); famView = null; famCeremony = ""; // نتيجة جديدة بعد التراجع = تتويج جديد

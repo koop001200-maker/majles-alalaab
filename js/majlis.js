@@ -49,6 +49,8 @@
         if (pg === "hurouf.html") { var t = document.querySelector(".win .trophy"); return !!(t && t.textContent.indexOf("🏆") >= 0); }
         if (pg === "bara.html") return st("br_game_v1").phase === "over";
         if (pg === "wsh.html") return st("wsh_host_v1").phase === "final";
+        if (pg === "suwar.html") return st("sw_host_v1").phase === "final"; // (1.05) صور وألغاز والكلمات المشفّرة ما كان يطلع لهم زر الرجوع
+        if (pg === "codenames.html") return st("cn_game_v1").phase === "over";
         return false;
       }
       function back() {
@@ -71,7 +73,15 @@
         go.onclick = function () { clearInterval(iv); send("home"); };
         var halt = function (ev) { if (box.contains(ev.target)) return; clearInterval(iv); bar.style.display = "none"; txt.textContent = "🏆 بطولة المجلس: اضغطوا «📊 النتيجة الحين» لما تخلصون"; document.removeEventListener("pointerdown", halt, true); document.removeEventListener("keydown", halt, true); };
         document.addEventListener("pointerdown", halt, true); document.addEventListener("keydown", halt, true);
-        stay.onclick = function () { clearInterval(iv); box.remove(); };
+        stay.onclick = function () { clearInterval(iv); box.remove(); pill(); };
+      }
+      /* (1.05) «خلّونا هنا» ما يشيل طريق الرجوع: يبقى زر صغير «🏆 رجوع للبطولة» بالزاوية لين يرجعون */
+      function pill() {
+        var b = document.createElement("button"), ink = "var(--sd-ink, #111827)";
+        b.type = "button"; b.className = "mj-fampill"; b.setAttribute("data-mj-famback", ""); b.textContent = "🏆 رجوع للبطولة";
+        b.style.cssText = "position:fixed;z-index:2147483001;left:clamp(10px,2vw,26px);bottom:clamp(10px,2.5vh,28px);font:800 clamp(14px,min(1.3vw,2.4vh),22px)/1.2 Changa,sans-serif;color:#fff;background:var(--sd-green,#047857);border:3px solid " + ink + ";border-radius:999px;padding:.45em 1.1em;box-shadow:0 5px 0 rgba(0,0,0,.25),0 10px 24px rgba(0,0,0,.25);cursor:pointer;direction:rtl";
+        b.onclick = function () { send("home"); };
+        document.body.appendChild(b);
       }
       /* نقترح الفايز على المجلس من نتيجة اللعبة المحفوظة: أي قائمة فيها أسماء فرق الجولة ونقاطها */
       function winners() {

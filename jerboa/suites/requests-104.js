@@ -1,5 +1,5 @@
 // طلب نسخة 1.04: «حط التتويج له قيمه يصير الحاله في الصفحه واضاءه مسرح على الاول وكذا وتحت زر لاستعراض النتائج وجرب كل شيء واضف لو تشوف فيه طرق احسن»
-// ① التتويج مسرح: الشاشة كلها تطفى (بالفاتح والليلي)، ستارة تنفتح، كشافات تدور مع الطبل، كل مركز ينكشف تحت ضوءه، والأول تحت كشاف ذهبي ويخفت ضوء الباقين
+// ① التتويج مسرح: الشاشة كلها تطفى (بالفاتح والليلي)، ستارة تنفتح، كل مركز ينكشف تحت ضوءه، والأول تحت كشاف ذهبي ويخفت ضوء الباقين (الإضاءة نفسها تغيّرت بـ1.05 — تفاصيلها بـrequests-105)
 // ② تحت: «📜 استعراض النتائج» ← الترتيب النهائي والجوائز والدوري ونتيجة كل لعبة، ومنها «🎭 رجوع للمسرح» و«🎬 أعد التتويج»
 // ③ جرب كل شيء: المقاسات، الليلي، حركة أقل، فرق ولاعبين، ٥ لاعبين، تعادل ← فاصلة/تقاسم، تراجع، فتح البطولة من جديد، والأصوات تنقطع لما تتغير الشاشة
 // الطريق الحقيقي: الرئيسية ← شاشة البداية ← «🏆 بطولة المجلس» (بدون majlis_started)
@@ -65,25 +65,24 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     const t0 = Date.now(), at = ms => p.waitForTimeout(Math.max(0, ms - (Date.now() - t0)));
     ok(await p.evaluate(() => document.getElementById('famdlg').classList.contains('f-stage')), 'the whole screen switches to stage mode');
     ok(await dark(p, '#fambox'), 'stage background is dark (light mode too)');
-    ok(await p.locator('#fambox .f-theater.f-live').count() === 1 && await p.locator('#fambox .f-curtain').count() === 2 && await p.locator('#fambox .f-beam').count() === 2, 'stage: curtains + 2 sweeping searchlights');
+    ok(await p.locator('#fambox .f-theater.f-live').count() === 1 && await p.locator('#fambox .f-curtain').count() === 2 && await p.locator('#fambox .f-ray').count() === 5, 'stage: curtains + spotlights (1.05: bronze, silver, 3 gold)');
     ok(await p.locator('#fambox .f-side').count() === 0, 'stage takes the full width (no side panel)');
     ok(await focusF(p) === 'results', 'remote: focus on «📜 استعراض النتائج»');
     ok((await p.textContent('#fambox .f-foot [data-f=results]')).includes('استعراض النتائج'), 'bottom button: «📜 استعراض النتائج»');
     ok(Math.abs(await tx(p, '#fambox .f-cl')) < .3, 'curtains start closed');
     await at(1500);
-    ok(await op(p, '#fambox .f-b1') > .5, 'searchlights sweep during the drum roll');
+    ok(await op(p, '#fambox .p1 u.f-dk') > .95 && await op(p, '#fambox .p3 u.f-dk') > .95, 'names wait in darkness during the drum roll');
     ok(await op(p, '#fambox .f-st-champ') < .3, 'champion still hidden during the drum roll');
-    await at(2700);
+    await at(3300);
     ok(await tx(p, '#fambox .f-cl') < -.85 && await tx(p, '#fambox .f-cr') > .85, 'curtains opened to the sides');
-    ok(await op(p, '#fambox .f-podium > div.p3', '::before') > .5 && await op(p, '#fambox .f-podium > div.p1', '::before') < .1, '3rd place lit first, 1st still dark');
-    await at(4200);
-    ok(await op(p, '#fambox .f-podium > div.p2', '::before') > .5 && await op(p, '#fambox .f-podium > div.p1', '::before') < .1, 'then 2nd under its light');
-    await at(7400);
+    ok(await op(p, '#fambox .p3 u.f-dk') < .1 && await op(p, '#fambox .p1 u.f-dk') > .95, '3rd place lit first, 1st still dark');
+    await at(4950);
+    ok(await op(p, '#fambox .p2 u.f-dk') < .1 && await op(p, '#fambox .p1 u.f-dk') > .95, 'then 2nd under its light');
+    await at(9300);
     ok(await op(p, '#fambox .f-st-champ') > .9 && await op(p, '#fambox .f-crown') > .9, 'champion name + crown revealed');
     ok((await p.textContent('#fambox .f-st-champ')).includes('سعود'), 'champion is سعود (1+3 = 4)');
-    ok(await op(p, '#fambox .f-podium > div.p1', '::before') > .9, 'gold spotlight on 1st');
-    ok(await op(p, '#fambox .f-podium > div.p2', '::before') < .6 && await op(p, '#fambox .f-podium > div.p3', '::before') < .6, 'other spotlights dim to focus on the champion');
-    ok(await op(p, '#fambox .f-b1') < .1, 'searchlights off after the reveal');
+    ok(await op(p, '#fambox .f-ray.f-g') > .9 && await op(p, '#fambox .p1 u.f-dk') < .05, 'gold spotlights on 1st');
+    ok(await op(p, '#fambox .f-ray.f-sv') < .6 && await op(p, '#fambox .f-ray.f-bz') < .6, 'other spotlights dim to focus on the champion');
     ok(await snd(p) > s0 + 20, 'drum, claps and fanfare played (' + (await snd(p) - s0) + ' sounds)');
     ok(await p.locator('.f-confetti').count() >= 1, 'confetti for the champion');
     await p.screenshot({ path: S + '/r104_stage_1920.png' });
@@ -112,7 +111,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     ok(await p.locator('#fambox .f-theater.f-live').count() === 1 && await op(p, '#fambox .f-st-champ') < .3, '«🎬 أعد التتويج» replays the reveal');
     ok(await snd(p) > s1, 'replay plays the drum again');
     // الانتقال وسط الطبل يقطع الحركة (ما يكمل الكشف بشاشة ثانية)
-    await p.click('#fambox [data-f=results]'); await p.waitForTimeout(5500);
+    await p.click('#fambox [data-f=results]'); await p.waitForTimeout(7800);
     ok(await p.locator('.f-confetti').count() === 0, 'leaving mid-reveal cancels the remaining celebration');
     ok(await p.evaluate(() => JSON.parse(localStorage.getItem('majlis_honor') || '[]').length) === 1 && await p.evaluate(() => JSON.parse(localStorage.getItem('majlis_league') || '[]').length) === 1, 'replays never save twice');
     // 🏠 ثم فتح البطولة من جديد → المسرح ثابت
@@ -124,7 +123,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     ok((await F(p)).waiting && await p.locator('#fambox [data-f=famok]').count() === 1 && !(await p.evaluate(() => document.getElementById('famdlg').classList.contains('f-stage'))), 'undo from the stage → ranking of the last game (lights on)');
     await rank(p, [1, 0]); await p.click('[data-f=famok]'); await p.waitForTimeout(150); await nx(p);
     ok(await p.locator('#fambox .f-theater.f-live').count() === 1, 'new result → the ceremony plays again');
-    await p.waitForTimeout(6600);
+    await p.waitForTimeout(8600);
     ok((await p.textContent('#fambox .f-st-champ')).includes('فهد') || (await p.textContent('#fambox .f-st-champ')).includes('نورة'), 'new champion on the stage: ' + (await p.textContent('#fambox .f-st-champ')));
     await p.click('#fambox [data-f=done]'); await p.waitForTimeout(200);
     ok(await p.locator('#famdlg').isHidden() && !(await F(p)), '«تم» closes and ends the tournament');
@@ -136,7 +135,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     const [c, p] = await fresh(390, 844, { dark: true });
     await tour(p, ['سعود', 'فهد', 'نورة'], [[2, 0, 1], [0, 1, 2]]);
     ok(await dark(p, '#fambox'), 'dark mode: stage is dark too');
-    await p.waitForTimeout(7200);
+    await p.waitForTimeout(9300);
     await p.screenshot({ path: S + '/r104_stage_390_dark.png' });
     await checkLayout(p, 'stage 390 dark');
     ok(await p.$eval('#fambox .f-st-champ b', e => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }), 'champion name fits the phone width');
@@ -151,7 +150,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   for (const [w, h] of [[844, 390], [960, 540]]) {
     const [c, p] = await fresh(w, h);
     await tour(p, ['سعود', 'فهد', 'نورة'], [[2, 0, 1], [0, 1, 2]]);
-    await p.waitForTimeout(7200);
+    await p.waitForTimeout(9300);
     await p.screenshot({ path: S + '/r104_stage_' + w + '.png' });
     await checkLayout(p, 'stage ' + w + 'x' + h);
     await p.click('#fambox [data-f=results]'); await p.waitForTimeout(700);
@@ -163,9 +162,9 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   {
     const [c, p] = await fresh(1366, 768, { reduce: true });
     await tour(p, ['سعود', 'فهد', 'نورة', 'ريم', 'عبدالرحمن'], [[2, 0, 1, 3], [0, 1, 4, 2]]);
-    ok(await p.locator('#fambox .f-theater').count() === 1 && await p.locator('#fambox .f-beam').count() === 0, 'reduced motion: stage without sweeping lights');
+    ok(await p.locator('#fambox .f-theater').count() === 1 && await p.locator('#fambox .f-theater.f-live').count() === 0, 'reduced motion: still stage, no moving lights');
     ok(await op(p, '#fambox .f-st-champ') > .9 && Math.abs(await tx(p, '#fambox .f-cl')) > .85, 'reduced motion: champion shown at once, curtains already open');
-    ok(await op(p, '#fambox .f-podium > div.p2', '::before') < .6 && await op(p, '#fambox .f-podium > div.p1', '::before') > .9, 'reduced motion: spotlight focused on 1st');
+    ok(await op(p, '#fambox .f-ray.f-sv') < .6 && await op(p, '#fambox .f-ray.f-g') > .9, 'reduced motion: spotlight focused on 1st');
     const rest = await p.textContent('#fambox .f-rest'); ok(rest.includes('4.') && rest.includes('5.'), '5 players: 4th and 5th listed under the podium: ' + rest);
     await checkLayout(p, 'stage 1366 reduce 5 players');
     await p.click('#fambox [data-f=results]'); await p.waitForTimeout(200);

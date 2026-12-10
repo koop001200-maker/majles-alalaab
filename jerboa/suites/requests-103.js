@@ -121,7 +121,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     await next(p);
     ok((await T(p)).includes('بطل بطولة المجلس') && await p.locator('#fambox .f-podium.f-rv').count() === 1, 'ceremony: podium reveal');
     ok(+(await p.$eval('#fambox .f-champ', e => getComputedStyle(e).opacity)) < 0.5, 'ceremony: champion name waits for the drum roll');
-    await p.waitForTimeout(6800);
+    await p.waitForTimeout(8600); // 1.05: البطل ينكشف عند 7.2 ث (بعد الثالث والثاني وانطفاء الأضواء)
     ok(+(await p.$eval('#fambox .f-champ', e => getComputedStyle(e).opacity)) > 0.9, 'ceremony: champion revealed');
     ok((await T(p)).includes('صفّقوا للبطل'), 'ceremony: «👏 صفّقوا للبطل»');
     await p.screenshot({ path: S + '/r103_final_1920.png' });
