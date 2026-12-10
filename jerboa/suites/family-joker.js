@@ -26,7 +26,7 @@ ok(await p.locator('[data-fjk]').count()===0,'no joker toggles on the result scr
 await p.click('[data-fw="1"]');await p.waitForTimeout(80);ok((await p.textContent('[data-fw="1"]')).includes('🃏')&&(await p.textContent('[data-fw="1"]')).includes('+4'),'result preview shows doubled points (+4)');
 await p.click('[data-f=famok]');await p.waitForTimeout(150);for(let _i=0;_i<3;_i++){const _n=p.locator('#fambox [data-f=next]');if(!(await _n.count()))break;await _n.click();await p.waitForTimeout(60);}s=await F();
 ok(s.teams[1].pts===4&&s.teams[0].pts===0&&JSON.stringify(s.results[0].jk)==='[1]','joker doubles the winner points and is recorded');
-ok(await p.locator('[data-fjk="1"]').isDisabled()&&(await p.textContent('[data-fjk="1"]')).includes('لعبه'),'used joker cannot be played again');
+ok(await p.locator('[data-fjk="1"]').isDisabled()&&/لعب(ه|ته|وه|نه)/.test(await p.textContent('[data-fjk="1"]')),'used joker cannot be played again');
 ok((await T()).includes('🃏 النخيل'),'games list shows who played the joker');
 // 3) تراجع يرجع لشاشة النتيجة والجوكر محفوظ
 await p.click('[data-f=undo]');await p.waitForTimeout(150);s=await F();ok(s.teams[1].pts===0&&s.teams[1].jk===0&&s.waiting,'undo keeps the joker on that game');
@@ -40,10 +40,10 @@ await setF({kind:'teams',teams:[{name:'أ',pts:2},{name:'ب',pts:0}],n:2,nReg:2,
 ok(await p.locator('[data-fjk]').count()===0&&(await T()).includes('ما ينلعب في الأخيرة الدبل'),'no joker on the double final');
 // 6) الحسم يحسب الجوكر: أ 4 ب 0 قبل الأخيرة — ب معه جوكر = ما انحسم، بدونه = انحسم
 await setF({kind:'teams',teams:[{name:'أ',pts:4},{name:'ب',pts:0}],n:3,nReg:3,idx:2,joker:true,started:10,results:[{order:[[0],[1]],pts:[2,0],mult:1},{order:[[0],[1]],pts:[2,0],mult:1}]});await open();
-let t=await T();ok(!t.includes('ضمن اللقب')&&t.includes('ب'),'unused joker keeps the trailing team alive');
+let t=await T();ok(!/ضمن(وا|ت|ن)? اللقب/.test(t)&&t.includes('ب'),'unused joker keeps the trailing team alive');
 ok((await p.locator('.f-board small[title]').count())>=1,'board marks who still holds a joker');
 await setF({kind:'teams',teams:[{name:'أ',pts:4},{name:'ب',pts:0,jk:0}],n:3,nReg:3,idx:2,joker:true,started:11,results:[{order:[[0],[1]],pts:[2,0],mult:1,jk:[1]},{order:[[0],[1]],pts:[2,0],mult:1}]});await open();
-ok((await T()).includes('ضمن اللقب'),'joker already used → leader clinches');
+ok(/ضمن(وا|ت|ن)? اللقب/.test(await T()),'joker already used → leader clinches');
 // 7) ماتش بوينت يحسب جوكر الخصم
 await setF({kind:'teams',teams:[{name:'أ',pts:2},{name:'ب',pts:0}],n:3,nReg:3,idx:1,joker:true,started:12,results:[{order:[[0],[1]],pts:[2,0],mult:1}]});await open();
 ok(!(await T()).includes('ماتش بوينت'),'no match point while the rival still has a joker for later');

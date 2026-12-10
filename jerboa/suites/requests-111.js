@@ -133,7 +133,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     const g = p.frames().find(x => x !== p.mainFrame() && /khammen/.test(x.url()));
     ok(!!g, (o.players ? 'players' : 'teams') + ': khammen opened inside the tournament');
     if (g) {
-      await g.click('[data-ui=quick]'); await g.waitForTimeout(900);
+      await g.click('[data-ui=quick]'); await g.waitForFunction(() => /وجه|وجيه/.test((document.querySelector('.instr') || {}).textContent || ''), null, { timeout: 8000 }).catch(() => {});
       const ins = sp(await g.textContent('.instr').catch(() => ''));
       const who = Object.keys(o.want).find(n => ins.includes(n.replace(/^ال/, '')));
       ok(who && ins.includes(o.want[who]), 'khammen hand-off speaks to ' + who + ': «' + ins.slice(0, 60) + '»');

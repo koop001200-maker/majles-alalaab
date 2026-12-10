@@ -112,9 +112,9 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     // «ضمن اللقب» ما يكذب والبطاقة ما انسحبت: أ 6 ب 3 قبل الأخيرة (بدون بطاقات = محسومة)
     const lock = { kind: 'teams', teams: [{ name: 'أ', pts: 6 }, { name: 'ب', pts: 3 }], n: 3, nReg: 3, idx: 2, started: 78, results: [{ order: [[0], [1]], pts: [2, 0], mult: 1 }, { order: [[0], [1]], pts: [4, 3], mult: 1 }] };
     await setF(p, Object.assign({}, lock, { cards: false })); await reopen(p);
-    ok((await T(p)).includes('ضمن اللقب'), 'control: without cards the 3-point lead is a lock');
+    ok(/ضمن(وا|ت|ن)? اللقب/.test(await T(p)), 'control: without cards the 3-point lead is a lock');
     await setF(p, Object.assign({}, lock, { cards: true })); await reopen(p);
-    ok(!(await T(p)).includes('ضمن اللقب') && (await T(p)).includes('يقدرون يفوزون: أ و ب') && (await T(p)).includes('بطاقة المفاجأة'), 'with an undrawn card the lead is NOT announced as a lock');
+    ok(!/ضمن(وا|ت|ن)? اللقب/.test(await T(p)) && (await T(p)).includes('يقدرون يفوزون: أ و ب') && (await T(p)).includes('بطاقة المفاجأة'), 'with an undrawn card the lead is NOT announced as a lock');
     await c.close();
   }
 
