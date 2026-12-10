@@ -678,6 +678,31 @@ main { gap: clamp(8px, 1.8vh, 24px); }
 @media (max-height: 520px) { .grp-t small { display: none; } }
 /* «مين بيلعب؟» على اللابتوب/التلفزيون: النافذة أعرض عشان الأسماء الجاهزة تبان كلها بدون نزول */
 @media (min-width: 901px) { .sp-names .box { width: min(1000px, 94vw); } .sp-names .who-chips button { font-size: 14px; padding: .22em .8em; } }
+/* 👑 1.07 نافذة «شيخ المجلس»: الشيخ بس بنافذة ملكية (نفس شكلها بالفاتح والليلي)، وزر «📊 إحصائيات» صغير تحت فيه الباقي */
+#honordlg #honorbox.h-main { position: relative; isolation: isolate; overflow: hidden auto; width: min(600px, 94vw); max-height: calc(100dvh - 24px); gap: clamp(4px, 1.3vh, 14px); align-items: center; padding: clamp(18px, 4vh, 46px) clamp(18px, 3vw, 44px) clamp(12px, 2.2vh, 24px); background: radial-gradient(120% 75% at 50% 0%, #6e4318 0%, #3b2110 46%, #1d100a 100%) !important; color: #f3e6c8 !important; border: 3px solid #d4a22a !important; border-radius: 28px; box-shadow: 0 0 0 6px rgba(212, 162, 42, .2), 0 26px 70px rgba(0, 0, 0, .6) !important; }
+#honordlg .h-rays { position: absolute; z-index: -1; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; } /* الأشعة بطبقة مقصوصة عشان ما تطوّل النافذة */
+#honordlg .h-rays::before { content: ""; position: absolute; left: 50%; top: clamp(70px, 16vh, 170px); width: 640px; height: 640px; margin: -320px 0 0 -320px; border-radius: 50%; background: repeating-conic-gradient(rgba(255, 214, 102, .14) 0 7deg, rgba(255, 214, 102, 0) 7deg 18deg); -webkit-mask: radial-gradient(closest-side, #000 25%, transparent 100%); mask: radial-gradient(closest-side, #000 25%, transparent 100%); animation: hspin 60s linear infinite; pointer-events: none; }
+#honordlg #honorbox.h-main::after { content: ""; position: absolute; z-index: -1; inset: 8px; border: 1px solid rgba(246, 210, 122, .35); border-radius: 21px; pointer-events: none; }
+#honordlg #honorbox.h-main > * { margin: 0; }
+#honordlg #honorbox.h-main div { background-color: transparent !important; border-color: transparent !important; } /* الليلي يلوّن كل div بالنافذة */
+#honordlg .h-kick { display: flex; align-items: center; gap: .7em; font: 900 clamp(14px, 2vh, 21px)/1 var(--body); color: #f6d27a; }
+#honordlg .h-kick::before, #honordlg .h-kick::after { content: ""; width: clamp(28px, 5vw, 64px); height: 2px; background: linear-gradient(90deg, rgba(212, 162, 42, 0), #d4a22a); }
+#honordlg .h-kick::after { transform: scaleX(-1); }
+#honordlg .h-crown { font-size: clamp(46px, min(11vh, 22vw), 118px); line-height: 1; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .55)) drop-shadow(0 0 26px rgba(255, 206, 84, .45)); animation: hcrown .9s cubic-bezier(.3, 1.5, .5, 1) both, hfloat 3.4s 1s ease-in-out infinite alternate; }
+#honordlg #honorbox .h-name { font: 400 clamp(44px, min(13vw, 12vh), 116px)/1.12 var(--display); max-width: 100%; overflow-wrap: anywhere; padding: 0 .1em .08em; background: linear-gradient(180deg, #fff7d6 0%, #ffd766 48%, #d99a1e 100%); -webkit-background-clip: text; background-clip: text; color: transparent !important; filter: drop-shadow(0 3px 0 #6b3d0e) drop-shadow(0 10px 22px rgba(0, 0, 0, .55)); animation: hname .8s .25s ease-out both; }
+#honordlg .h-sub { font: 800 clamp(14px, 2vh, 20px)/1.4 var(--body); color: #e9d9b5; } #honordlg .h-sub b { color: #ffe08a; }
+#honordlg .h-also { font: 800 clamp(13px, 1.7vh, 17px)/1.3 var(--body); color: #f3e6c8; padding: .35em 1em; border-radius: 999px; border: 1px solid rgba(212, 162, 42, .55); background: rgba(0, 0, 0, .28); } #honordlg .h-also b { color: #ffe08a; }
+#honordlg .h-crown.h-none { filter: grayscale(1) brightness(.8); opacity: .4; animation: none; }
+#honordlg #honorbox .h-name.h-none { font-size: clamp(26px, min(4.5vw, 6vh), 50px); }
+#honordlg #honorbox.h-main .f-row { margin-top: clamp(4px, 1.2vh, 14px); }
+#honordlg #honorbox.h-main .f-go { min-width: 7em; }
+#honordlg .h-stats { font: 800 clamp(12px, 1.5vh, 15px)/1 var(--body); color: #e9d9b5 !important; background: rgba(0, 0, 0, .2) !important; border: 1.5px solid rgba(233, 217, 181, .45) !important; border-radius: 999px; padding: .5em 1.2em; box-shadow: none !important; cursor: pointer; margin-top: clamp(2px, .8vh, 8px) !important; }
+#honordlg .h-stats:hover, #honordlg .h-stats:focus-visible { color: #1d100a !important; background: #f6d27a !important; border-color: #f6d27a !important; outline: 3px solid #fff; outline-offset: 3px; }
+@keyframes hspin { to { transform: rotate(360deg); } }
+@keyframes hcrown { from { opacity: 0; transform: translateY(-1.2em) rotate(-18deg) scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes hfloat { from { transform: translateY(0); } to { transform: translateY(-.08em); } }
+@keyframes hname { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { #honordlg .h-rays::before, #honordlg .h-crown, #honordlg #honorbox .h-name { animation: none !important; } }
 /* الجوال: الصفحة تنزل (سكرول) والبطاقات بحجم كافي تبان فيها الصور والأسماء */
 @media (max-width: 640px), (max-height: 520px) {
   html, body { height: auto; min-height: 100%; }
@@ -729,6 +754,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   <form id="dvform" autocomplete="off"><input id="dvcode" type="password" inputmode="numeric" maxlength="12" placeholder="الرمز" aria-label="رمز المطورين"><button type="submit" class="done">فتح</button></form>
   <p class="dv-err" id="dverr" role="alert" hidden>الرمز غير صحيح</p>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
+    <li><b>نسخة 1.07:</b> 👑 <b>نافذة «شيخ المجلس» صارت للشيخ بس</b>: تنفتح على نافذة ملكية — تاج كبير واسم الشيخ بالذهبي وأشعة تدور وراه، وتحته كم فوز له بالجلسة (و«🏆 بطل البطولة» لو هو البطل)، وسطر صغير لشيخ الفرق/اللاعبين الثاني لو فيه. لو ما خلصت ولا لعبة: «لسا ما فيه شيخ». كل الباقي (الترتيب الكامل، التبويبات، اللوحات، «🆕 جلسة جديدة») انتقل لزر صغير تحت «📊 إحصائيات»، ومنه «👑 رجوع للشيخ». تكفي التلفزيون والجوال (طولي وعرضي) بدون تمرير، وتنمشي بالريموت. 🔇 <b>شلنا التصفيق بعد كل لعبة بالبطولة</b> (الصوت وزر «👏 صفّقوا للفايز») — نتيجة اللعبة صارت طبل وتنبيهات ونفير بس، والتصفيق محفوظ للتتويج عشان يبقى له حماسه.</li>
     <li><b>نسخة 1.06:</b> 👏 <b>تصفيق حقيقي مريح</b>: بدل التصفيق المركّب صار تسجيل جمهور حقيقي بمسرح (~٦٠ شخص، تسجيل حرّ برخصة CC0 ومضمّن بالموقع فيشتغل بدون نت) — صوته دافي بدون حدّة، ويشتغل <b>مرة وحدة بس</b>: للبطل بالتتويج وللفايز بنتيجة كل لعبة (قبل كان يتكرر للثالث والثاني والأول)، ويخف لين يسكت مثل الجمهور الحقيقي، والضغط على «👏 صفّقوا» يبدّل التصفيق بدل ما يتراكم. 💡 <b>تتحكمون بإضاءة المسرح</b>: تحت المسرح «💡 الأضواء 🥉 🥈 🥇» — كل زر يطفي ويشغّل ضوء مركزه (الكشاف يمشي له أول ثم يبين الاسم)، وتشغيل الأول يطلّع التاج واسم البطل مع الفانفار والتصفيق، وطفيه يخفيه ويوقف التصفيق. الأزرار تمشي مع العرض التلقائي، وأول ضغطة توقفه وتصير الإضاءة بيدكم، و«🎬 أعد التتويج» يرجّعه. تشتغل بالريموت.</li>
     <li><b>نسخة 1.05:</b> 🎬 <b>إضاءة المسرح صارت سينمائية</b>: الأسماء على المنصة موجودة بس بالظلام لين يجيها ضوءها — كشاف <b>برونزي</b> يدوّر على المسرح ويلقى الثالث، بعده كشاف <b>فضي</b> للثاني، ينطفون الاثنين (المسرح يظلم مع طبل ثاني)، وتطلع <b>ثلاث كشافات ذهبية</b> من فوق (وسط ويمين ويسار) وتمشي لين تتلاقى على الأول، وبعدها يرجع للثاني والثالث ضوء خفيف. لكل كشاف «طَق» وهو يشتغل. 👏 <b>صوت التصفيق انعاد من الصفر</b>: القديم كان نفس الصفقة تتكرر فيطلع مثل الطقطقة؛ الحين كل مصفّق له كفّه وإيقاعه ومكانه (يمين/يسار) وصدى غرفة، ويبدأون ويخلصون ورا بعض. 📊 <b>ترتيب البطولة</b>: شلنا «+٣» و«(−٢)» و«▲١» من جنب الأسماء — نقاط اللعبة تبان على منصة نتيجتها، والتغيير يبان بحركة الصفوف وعدّ النقاط. 🏆 <b>نهاية كل لعبة</b>: «الكلمات المشفّرة» و«صور وألغاز» ما كان يطلع لهم شريط الرجوع للبطولة — الحين يطلع، و«خلّونا هنا» يخلّي زر صغير <b>«🏆 رجوع للبطولة»</b> بالزاوية.</li>
     <li><b>نسخة 1.04:</b> 🎭 <b>التتويج صار مسرح</b>: لما تخلص البطولة الشاشة كلها تطفى وتصير مسرح (بالفاتح والليلي) — الستارة تنفتح، كشافين يدورون مع لفّة الطبل، الثالث ثم الثاني ينكشفون كل واحد تحت ضوءه، والأول ينزل عليه كشاف ذهبي والتاج 👑 واسمه يلمع وضوء الباقين يخفت. تحت زر <b>«📜 استعراض النتائج»</b>: الترتيب النهائي وجوائز البطولة والدوري و<b>نتيجة كل لعبة</b> (مين جاب أي مركز وكم نقطة)، ومنها «🎭 رجوع للمسرح» و«🎬 أعد التتويج». الطبل والتصفيق ينقطعون لما تنتقلون لشاشة ثانية، والتراجع عن آخر نتيجة ثم اعتمادها يعيد التتويج، وفتح البطولة بعدين يوريكم المسرح مضاء بدون ما يعيد. «حركة أقل» = مسرح مضاء ثابت.</li>
@@ -1414,14 +1440,14 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     for (var i = 0; i < n; i++) h += '<i style="--x:' + (Math.random() * 100).toFixed(1) + "%;--d:" + (Math.random() * .7).toFixed(2) + "s;--t:" + (2.4 + Math.random() * 1.8).toFixed(2) + "s;--r:" + Math.round(Math.random() * 900 - 450) + "deg;--w:" + Math.round(Math.random() * 40 - 20) + "vw;background:" + cols[i % cols.length] + '"></i>';
     host.innerHTML = h; famBox.appendChild(host); setTimeout(function () { if (host.parentNode) host.remove(); }, 5000);
   }
-  /* كشف المنصة: at = {3: وقت الثالث، 2: الثاني، 1: الأول} بالملي ثانية — كل مركز بنغمة، والأول بفانفار وتصفيق وقصاصات
-     (1.06: التصفيق مرة وحدة للفايز بس — قبل كان لكل مركز فيتكرر) */
+  /* كشف المنصة: at = {3: وقت الثالث، 2: الثاني، 1: الأول} بالملي ثانية — كل مركز بنغمة، والأول بفانفار وقصاصات
+     (1.07: بدون تصفيق بعد كل لعبة — التصفيق محفوظ للتتويج بس عشان يبقى له حماسه) */
   function famCheer(at, big) {
     var first = Math.min(at[3] || 1e9, at[2] || 1e9, at[1]);
     FAM_SND.drum(first / 1000 - .1);
     if (at[3]) FAM_SND.ding(392, at[3]);
     if (at[2]) FAM_SND.ding(494, at[2]);
-    FAM_SND.fanfare(at[1]); FAM_SND.clap(big ? 3.4 : 2.2, big ? 18 : 12, big ? .5 : .42, at[1]);
+    FAM_SND.fanfare(at[1]);
     famLater(function () { famConfetti(big ? 150 : 70); }, at[1]);
   }
   /* أوقات الكشف حسب المراكز الموجودة بأول ثلاث (التعادل ينكشف سوا) */
@@ -1451,7 +1477,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
         (hidAll ? '<p class="f-secret f-after" style="--at:' + (at[1] + 900) + 'ms">🙈 ترتيب البطولة مخفي لين التتويج</p>' : ""),
       side: '<section class="f-sec"><h3 class="f-h">🗺️ ألعاب البطولة</h3>' + famGamesHTML(f) + "</section>", // الترتيب الجديد ينكشف بالشاشة الجاية
       foot: '<div class="f-row"><button type="button" class="f-go" data-f="next">' + next + "</button></div>" +
-        '<div class="f-row f-links"><button type="button" class="f-link" data-f="clap">👏 صفّقوا للفايز</button><button type="button" class="f-link" data-f="undo">↩ تراجع عن آخر نتيجة</button></div>' });
+        '<div class="f-row f-links"><button type="button" class="f-link" data-f="undo">↩ تراجع عن آخر نتيجة</button></div>' });
     famCheer(at, false);
   }
   function famTable(f, k) {
@@ -2064,12 +2090,12 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   function famAfterGame() { var f = famGet(); if (f && f.waiting && f.idx < f.games.length) { famResult(); openDlg(famDlg); var ok = famBox.querySelector('[data-f="famok"]'); if (ok && !ok.disabled) setTimeout(function () { ok.focus(); }, 30); } }
 
   function honorPaint() {
-    try { honorPaintInner(); } catch (err) { honorBox.innerHTML = '<h2>👑 شيخ المجلس</h2><p>صار خلل في قراءة السجل. تقدرون تمسحونه وتبدأون من جديد.</p><div class="f-row"><button type="button" class="f-go" data-h="close">تم</button><button type="button" class="f-link" data-h="clear">مسح السجل</button></div>'; }
+    try { honorPaintInner(); } catch (err) { honorBox.classList.remove("h-main"); honorBox.innerHTML = '<h2>👑 شيخ المجلس</h2><p>صار خلل في قراءة السجل. تقدرون تمسحونه وتبدأون من جديد.</p><div class="f-row"><button type="button" class="f-go" data-h="close">تم</button><button type="button" class="f-link" data-h="clear">مسح السجل</button></div>'; }
   }
   /* 👑 شيخ المجلس: للجلسة بس (شلنا الأسبوع والشهر) ومقسوم 👥 فرق / 🙋 لاعبين.
      الجلسة = الألعاب المتتالية اللي ما بينها أكثر من ٤ ساعات — وإذا آخر لعبة قبل أكثر من ٤ ساعات تبدأ جلسة جديدة فاضية —
      أو من آخر ضغطة «جلسة جديدة» (majlis_honor_sess)، الأحدث منهم. السجل القديم يبقى محفوظ بس ما ينعرض */
-  var SESS_KEY = "majlis_honor_sess", SESS_GAP = 4 * 36e5, honorKind = null;
+  var SESS_KEY = "majlis_honor_sess", SESS_GAP = 4 * 36e5, honorKind = null, honorView = "main";
   function sessStart(times, now) {
     times = times.filter(function (t) { return isFinite(t) && t <= now + 864e5; }).sort(function (a, b) { return a - b; });
     var st = now, mk = 0;
@@ -2113,17 +2139,46 @@ main { gap: clamp(8px, 1.8vh, 24px); }
       return "<div><span>" + MEDAL[1] + " <b>" + fesc(win.map(function (x) { return x.n; }).join(" و ")) + "</b> · " + fesc(g.gname) + ' <small class="f-muted">' + (top3.length > win.length ? top3.filter(function (x) { return x.r > 1; }).map(function (x) { return (MEDAL[x.r] || x.r) + " " + fesc(x.n); }).join(" ") : "") + '</small></span><small class="f-muted">' + clock(T(g)) + "</small></div>";
     };
     var arm = honorBox.getAttribute("data-arm");
-    honorBox.innerHTML = '<h2>👑 شيخ المجلس</h2>' + sessLine + '<div class="f-row f-n f-tabs" role="group" aria-label="فرق ولا لاعبين">' + tabs + "</div>" + hero +
+    honorBox.classList.toggle("h-main", honorView === "main");
+    if (honorView === "main") { honorBox.innerHTML = honorMainHTML(sess, sFam, K, T, honorKind); return; }
+    honorBox.innerHTML = '<h2>📊 إحصائيات الجلسة</h2>' + sessLine + '<div class="f-row f-n f-tabs" role="group" aria-label="فرق ولا لاعبين">' + tabs + "</div>" + hero +
       (players.length ? '<p class="f-step">الترتيب بهالجلسة</p><div class="f-board">' + players.slice(0, 6).map(pRow).join("") + "</div>" : "") +
       (famAll.length ? '<p class="f-step">بطولات المجلس بهالجلسة</p><div class="f-board">' + famAll.slice(0, 4).map(famRow).join("") + "</div>" : "") +
       (games.length ? '<p class="f-step">آخر الفايزين</p><div class="f-board">' + games.slice(-4).reverse().map(gRow).join("") + "</div>" : "") +
-      '<div class="f-row"><button type="button" class="f-go" data-h="close">تم</button>' + (any.length ? '<button type="button" class="f-link" data-h="new">' + (arm === "new" ? "اضغط مرة ثانية: نبدأ جلسة جديدة" : "🆕 جلسة جديدة") + "</button>" : "") + "</div>";
+      '<div class="f-row"><button type="button" class="f-go" data-h="main">👑 رجوع للشيخ</button><button type="button" class="f-link" data-h="close">تم</button>' + (any.length ? '<button type="button" class="f-link" data-h="new">' + (arm === "new" ? "اضغط مرة ثانية: نبدأ جلسة جديدة" : "🆕 جلسة جديدة") + "</button>" : "") + "</div>";
+  }
+  /* 👑 (1.07) الواجهة: الشيخ بس — تاج واسمه بالذهبي وسطر واحد، و«تم»، وتحت زر صغير «📊 إحصائيات» فيه كل الباقي.
+     الشيخ = أكثر فوز بألعاب الجلسة (ولو ما فيه ألعاب: بطل بطولة المجلس بالجلسة). النوع (فرق/لاعبين) حسب آخر لعبة،
+     ولو النوع الثاني له شيخ بعد يطلع سطر صغير تحته */
+  function honorChamp(sess, sFam, K, T, kd) {
+    var P = Object.create(null), fc = Object.create(null);
+    sess.filter(function (r) { return K(r) === kd; }).sort(function (a, b) { return T(a) - T(b); }).forEach(function (g) { g.rows.forEach(function (x) { var q = P[x.n] || (P[x.n] = { n: x.n, g: 0, w: 0 }); q.g++; if (x.r === 1) q.w++; }); });
+    sFam.filter(function (r) { return K(r) === kd; }).forEach(function (r) { r.winner.split(" و ").forEach(function (w) { fc[w] = (fc[w] || 0) + 1; }); });
+    var pl = Object.keys(P).map(function (k) { return P[k]; }).sort(function (a, b) { return b.w - a.w || (b.w / b.g) - (a.w / a.g) || b.g - a.g; });
+    if (pl.length && pl[0].w) { var tie = pl.filter(function (q) { return q.w === pl[0].w; }); return { n: tie.map(function (q) { return q.n; }), w: pl[0].w, g: pl[0].g, cup: tie.length === 1 ? fc[pl[0].n] || 0 : 0 }; }
+    var fl = Object.keys(fc).sort(function (a, b) { return fc[b] - fc[a]; });
+    return fl.length ? { n: fl.filter(function (x) { return fc[x] === fc[fl[0]]; }), t: fc[fl[0]] } : null;
+  }
+  function honorMainHTML(sess, sFam, K, T, kd) {
+    var other = kd === "teams" ? "players" : "teams", c = honorChamp(sess, sFam, K, T, kd), c2 = honorChamp(sess, sFam, K, T, other), any = sess.length + sFam.length;
+    if (!c && c2) { c = c2; c2 = null; kd = other; other = kd === "teams" ? "players" : "teams"; }
+    var games = function (n) { return n === 1 ? "لعبة وحدة" : n === 2 ? "لعبتين" : n + (n <= 10 ? " ألعاب" : " لعبة"); };
+    var sub = !c ? "أول لعبة تخلص بهالجلسة يطلع شيخها هنا" : c.t ? "🏆 بطل بطولة المجلس" + (c.t > 1 ? " ×" + c.t : "")
+      : c.n.length > 1 ? "متعادلين على المشيخة · <b>" + c.w + "</b> فوز لكل واحد" : "<b>" + c.w + "</b> فوز من " + games(c.g) + (c.cup ? " · 🏆 بطل البطولة" : "");
+    return '<span class="h-rays" aria-hidden="true"></span><p class="h-kick">شيخ المجلس</p>' +
+      '<div class="h-crown' + (c ? "" : " h-none") + '" aria-hidden="true">👑</div>' +
+      '<div class="h-name' + (c ? " f-big" : " h-none") + '">' + (c ? fesc(c.n.join(" و ")) : "لسا ما فيه شيخ") + "</div>" +
+      '<p class="h-sub">' + sub + "</p>" +
+      (c2 ? '<p class="h-also">' + (other === "teams" ? "👥 شيخ الفرق" : "🙋 شيخ اللاعبين") + ": <b>" + fesc(c2.n.join(" و ")) + "</b></p>" : "") +
+      '<div class="f-row"><button type="button" class="f-go" data-h="close">تم</button></div>' +
+      (any ? '<button type="button" class="h-stats" data-h="stats">📊 إحصائيات</button>' : "");
   }
   honorBox.addEventListener("click", function (e) {
     var tb = e.target.closest && e.target.closest("[data-hk]"); if (tb) { honorKind = tb.getAttribute("data-hk"); honorPaint(); var nb = honorBox.querySelector('[data-hk="' + honorKind + '"]'); if (nb) nb.focus(); return; }
     var b = e.target.closest("[data-h]"); if (!b) return;
     var act = b.getAttribute("data-h");
     if (act === "close") { honorBox.removeAttribute("data-arm"); closeDlg(honorDlg); return; }
+    if (act === "stats" || act === "main") { honorView = act; honorBox.removeAttribute("data-arm"); honorPaint(); honorBox.scrollTop = 0; var vb = honorBox.querySelector(act === "stats" ? '[data-h="main"]' : '[data-h="stats"]'); if (vb) vb.focus(); return; }
     // «جلسة جديدة» و«مسح السجل» (لو السجل خربان) يبون ضغطتين — الأولى تسلّح ٤ ثواني
     if (honorBox.getAttribute("data-arm") === act) {
       if (act === "new") { try { localStorage.setItem(SESS_KEY, String(Date.now())); } catch (er) {} honorKind = null; }
@@ -2133,7 +2188,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     honorPaint();
     var fb = honorBox.querySelector('[data-h="' + act + '"]') || honorBox.querySelector('[data-h="close"]'); if (fb) fb.focus(); // الريموت: التركيز يبقى على نفس الزر بعد إعادة الرسم
   });
-  document.getElementById("honorbtn").addEventListener("click", function () { honorKind = null; honorBox.removeAttribute("data-arm"); honorPaint(); openDlg(honorDlg); });
+  document.getElementById("honorbtn").addEventListener("click", function () { honorKind = null; honorView = "main"; honorBox.removeAttribute("data-arm"); honorPaint(); openDlg(honorDlg); });
   document.addEventListener("keydown", function (e) { if (e.key !== "Escape") return; if (!famDlg.hidden) { e.preventDefault(); closeDlg(famDlg); } else if (!honorDlg.hidden) { e.preventDefault(); closeDlg(honorDlg); } });
   paintFamBar();
   /* One continuous full screen: games open inside this page, so full screen never drops between games. */

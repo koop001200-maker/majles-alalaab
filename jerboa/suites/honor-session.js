@@ -26,12 +26,22 @@ const mk = (g, gn, rows, hAgo, team) => { const r = { date: new Date(Date.now() 
   const open = async () => { await p.evaluate(() => { const d = document.getElementById('honordlg'); if (!d.hidden) document.querySelector('#honorbox [data-h=close]').click(); }); await p.click('#honorbtn'); await p.waitForTimeout(250); };
   const box = () => p.textContent('#honorbox');
   await open();
+  // 1.07: الواجهة = الشيخ بس، والباقي ورا «📊 إحصائيات»
+  const hero = () => p.evaluate(() => (document.querySelector('#honorbox .f-big') || {}).textContent || '');
   let t = await box();
+  ok(await hero() === 'فهد' && /2 فوز من 3 ألعاب · 🏆 بطل البطولة/.test(t), 'main view: the sheikh = فهد (latest kind: players), 2 wins of 3 + won the tournament — ' + t.replace(/\s+/g, ' '));
+  ok(/👥 شيخ الفرق: الصقور/.test(t), 'main view: one small line for the other kind\'s sheikh (teams: الصقور)');
+  ok(!(await p.$('#honorbox [data-hk]')) && !(await p.$('#honorbox .f-board')) && !(await p.$('#honorbox [data-h=new]')) && !/الترتيب|آخر الفايزين|هذي الجلسة/.test(t), 'main view: no tabs, rankings, lists or session info');
+  ok(await p.$('#honorbox.h-main [data-h=stats]') && (await p.textContent('#honorbox [data-h=stats]')).trim() === '📊 إحصائيات', 'small «📊 إحصائيات» button at the bottom');
+  ok(await p.evaluate(() => { const b = document.querySelector('#honorbox [data-h=stats]'), last = [...document.querySelectorAll('#honorbox button')].pop(), go = document.querySelector('#honorbox [data-h=close]'); return last === b && b.getBoundingClientRect().height < go.getBoundingClientRect().height && b.getBoundingClientRect().top > go.getBoundingClientRect().bottom; }), '…it is the last thing, smaller than «تم» and under it');
+  ok(await p.evaluate(() => document.activeElement && document.activeElement.getAttribute('data-h') === 'close'), 'remote: focus starts on «تم»');
+  await p.focus('#honorbox [data-h=stats]'); await p.keyboard.press('Enter'); await p.waitForTimeout(200);
+  ok(await p.evaluate(() => document.activeElement && document.activeElement.getAttribute('data-h') === 'main'), 'remote: OK on «📊 إحصائيات» opens the stats, focus on «👑 رجوع للشيخ»');
+  t = await box();
   ok(!/الأسبوع|الشهر|كل الوقت/.test(t) && !(await p.$('#honorbox [data-hp]')), 'no week / month / all-time tabs');
   ok(await p.$('#honorbox [data-hk=teams]') && await p.$('#honorbox [data-hk=players]'), 'teams / players tabs exist');
   ok(await p.getAttribute('#honorbox [data-hk=players]', 'aria-pressed') === 'true', 'opens on the kind of the latest result (players tournament)');
   ok(/هذي الجلسة من الساعة .* · 5 ألعاب · بطولة/.test(t), 'shows when the session started + 5 games · 1 tournament: ' + (t.match(/🕘.*?بطولة/) || [''])[0]);
-  const hero = () => p.evaluate(() => (document.querySelector('#honorbox .f-big') || {}).textContent || '');
   ok(await hero() === 'فهد', 'players champion = فهد (2 wins: برا السالفة + رتّبها) — got ' + await hero());
   ok(!/الصقور|النخيل/.test(await p.textContent('#honorbox .f-board')), 'team names are not in the players ranking');
   ok(/بطولات المجلس بهالجلسة/.test(t) && /فهد/.test(t), 'players tournament shows under players');
@@ -52,12 +62,16 @@ const mk = (g, gn, rows, hAgo, team) => { const r = { date: new Date(Date.now() 
   ok((await p.evaluate(() => JSON.parse(localStorage.getItem('majlis_honor')).length)) === recs.length, 'old results stay saved (only hidden)');
   // نتيجة جديدة بعد «جلسة جديدة» تنعرض لحالها
   await p.evaluate(() => { const h = JSON.parse(localStorage.getItem('majlis_honor')); h.push({ date: new Date(Date.now() + 1000).toISOString(), kind: 'game', game: 'hu', gname: 'حروف وألوف', uid: 'hu-new', sig: 'x', winner: 'النخيل', rows: [{ n: 'النخيل', s: 3, r: 1 }, { n: 'الصقور', s: 2, r: 2 }], awards: [] }); localStorage.setItem('majlis_honor', JSON.stringify(h)); });
-  await open(); t = await box();
-  ok(await hero() === 'النخيل' && /· لعبة وحدة/.test(t), 'after a new session only the new game counts (' + await hero() + ')');
+  await open();
+  ok(await hero() === 'النخيل' && !/شيخ اللاعبين/.test(await box()), 'after a new session the new game\'s winner is the sheikh (' + await hero() + ')');
+  await p.click('#honorbox [data-h=stats]'); await p.waitForTimeout(150); t = await box();
+  ok(/· لعبة وحدة/.test(t), 'stats: only the new game counts');
+  await p.click('#honorbox [data-h=main]'); await p.waitForTimeout(150);
+  ok(await hero() === 'النخيل' && await p.$('#honorbox.h-main'), '«👑 رجوع للشيخ» goes back to the sheikh');
   // فجوة أكثر من ٤ ساعات = جلسة جديدة تلقائياً
   await p.evaluate(seed, [mk('hu', 'حروف وألوف', [{ n: 'الصقور', s: 3, r: 1 }, { n: 'النخيل', s: 1, r: 2 }], 5)]);
   await open();
-  ok(/جلسة جديدة — تبدأ/.test(await box()) && !(await p.$('#honorbox .f-big')), 'last game more than 4h ago → new empty session');
+  ok(/لسا ما فيه شيخ/.test(await box()) && !(await p.$('#honorbox .f-big')) && !(await p.$('#honorbox [data-h=stats]')), 'last game more than 4h ago → new empty session: «لسا ما فيه شيخ», no stats button');
   await p.screenshot({ path: (process.env.S || '/tmp') + '/honor_session.png' });
   await p.close();
   // التسجيل من داخل لعبة: يحفظ فرق/لاعبين

@@ -78,17 +78,15 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     ok((await p.textContent('#fambox [data-f=next]')).includes('ترتيب البطولة'), 'next button: «📊 ترتيب البطولة ▶»');
     ok(await p.evaluate(() => document.activeElement && document.activeElement.getAttribute('data-f') === 'next'), 'remote: focus on the next button');
     ok(await p.locator('#fambox .f-podium em').count() === 3, 'each podium step gets its 👏');
-    await p.waitForTimeout(900); ok(await snd(p) > s0, 'drum/claps play during the reveal (' + (await snd(p) - s0) + ' sounds)');
+    await p.waitForTimeout(900); ok(await snd(p) > s0, 'drum + dings play during the reveal (' + (await snd(p) - s0) + ' sounds)');
     const cOp = await p.$eval('#fambox .f-champ', e => +getComputedStyle(e).opacity); ok(cOp < 0.5, 'winner line is hidden before its turn (opacity ' + cOp + ')');
     await p.waitForTimeout(2600);
     ok(await p.locator('.f-confetti').count() >= 1, 'confetti when the winner is revealed');
     ok(+(await p.$eval('#fambox .f-champ', e => getComputedStyle(e).opacity)) > 0.9, 'winner line is visible after the reveal');
     await p.screenshot({ path: S + '/r103_round_1920.png' });
     await checkLayout(p, 'round 1920');
-    // 👏 صفّقوا
-    const s1 = await snd(p), k1 = await p.locator('.f-confetti').count();
-    await p.click('#fambox [data-f=clap]'); await p.waitForTimeout(150);
-    ok(await snd(p) > s1 && await p.locator('.f-confetti').count() > k1, '«👏 صفّقوا للفايز» plays applause + confetti');
+    // 1.07: «شيل التصفيق بعد كل لعبه في البطوله» — لا زر تصفيق بنتيجة اللعبة (التصفيق للتتويج بس)
+    ok(await p.locator('#fambox [data-f=clap]').count() === 0, 'game result: no «👏 صفّقوا» button (applause is kept for the crowning)');
     // ترتيب البطولة
     await next(p);
     ok(await p.locator('#fambox .f-main .f-board').count() === 1 && (await T(p)).includes('ترتيب البطولة'), 'next → tournament standings in the main panel');
