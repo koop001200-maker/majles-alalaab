@@ -21,6 +21,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   const L = p => p.evaluate(() => JSON.parse(localStorage.getItem('majlis_league') || '[]'));
   const reopen = async p => { await p.evaluate(() => { document.getElementById('famdlg').hidden = true; document.getElementById('fambtn').click(); }); await p.waitForTimeout(200); };
   const setF = (p, o) => p.evaluate(o => { const g = [...document.querySelectorAll('a.game:not(.locked)')].map(a => a.getAttribute('href')); o.games = g.slice(0, o.n); delete o.n; localStorage.setItem('majlis_fam', JSON.stringify(o)); }, o);
+  const nx = async p => { for (let i = 0; i < 3; i++) { const n = p.locator('#fambox [data-f=next]'); if (!(await n.count())) break; await n.click(); await p.waitForTimeout(80); } }; // 1.03: نتيجة اللعبة ← ترتيب البطولة ← المرحلة
   const playBack = async p => { await p.click('[data-f=play]'); await p.waitForTimeout(800); await p.goBack(); await p.waitForTimeout(700); };
   const rank = async (p, order) => { for (const i of order) { await p.click('[data-fw="' + i + '"]'); await p.waitForTimeout(60); } };
 
@@ -37,7 +38,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     await p.click('[data-f=start]'); await p.waitForTimeout(250);
     ok(await p.locator('.f-draw').count() === 0 && await p.locator('[data-f=play]').count() === 1, tag + 'game 1 has no card (cards start from game 2)');
     ok((await T(p)).includes('الموسم 1 · البطولة 1 من 5'), tag + 'stage 1 shows the season line');
-    await playBack(p); await rank(p, [2, 0]); await p.click('[data-f=famok]'); await p.waitForTimeout(300);
+    await playBack(p); await rank(p, [2, 0]); await p.click('[data-f=famok]'); await p.waitForTimeout(300); await nx(p);
     ok(await p.locator('.f-draw').count() === 1 && await p.locator('[data-f=play]').count() === 0 && await p.locator('[data-fjk]').count() === 0, tag + 'game 2: draw the card first (no play, no joker yet)');
     ok(await p.evaluate(() => document.activeElement && document.activeElement.classList.contains('f-draw')), tag + 'remote: focus lands on «اسحب البطاقة»');
     await p.screenshot({ path: S + '/r101_draw_' + w + '.png' });
@@ -51,10 +52,10 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     ok(await p.locator('.f-draw').count() === 0 && JSON.stringify((await F(p)).ev) === JSON.stringify(s.ev), tag + 'reopening does not redraw the card');
     await playBack(p); await rank(p, [0, 1]);
     ok(await p.locator('#fambox .f-card').count() === 1, tag + 'result screen explains the card');
-    await p.click('[data-f=famok]'); await p.waitForTimeout(300);
+    await p.click('[data-f=famok]'); await p.waitForTimeout(300); await nx(p);
     s = await F(p); ok(Array.isArray(s.results[1].evx) && s.results[1].ev === s.ev['1'].c, tag + 'result stores what the card gave each one');
     if (await p.locator('.f-draw').count()) { await p.click('.f-draw'); await p.waitForTimeout(250); }
-    await playBack(p); await rank(p, [2, 1]); await p.click('[data-f=famok]'); await p.waitForTimeout(3600);
+    await playBack(p); await rank(p, [2, 1]); await p.click('[data-f=famok]'); await p.waitForTimeout(200); await nx(p); await nx(p); await p.waitForTimeout(3600);
     const fin = await T(p);
     ok(fin.includes('بطل بطولة المجلس') && fin.includes('🔁 الثأر'), tag + 'final: champion + «🔁 الثأر» button');
     ok(await p.locator('#fambox .f-league').count() === 1 && fin.includes('الموسم 1 (بعد 1 من 5)'), tag + 'final shows the league/season line');
@@ -68,7 +69,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     await p.click('[data-f=lgback]'); await p.waitForTimeout(250); ok((await T(p)).includes('🔁 الثأر'), tag + 'back from the league returns to the final');
     // ↩ تراجع يشيل البطولة من الدوري، والاعتماد يرجّعها مرة وحدة
     await p.click('[data-f=undo]'); await p.waitForTimeout(250); lg = await L(p); ok(lg.length === 0, tag + 'undo removes the tournament from the league');
-    await rank(p, [2, 1]); await p.click('[data-f=famok]'); await p.waitForTimeout(400); lg = await L(p); ok(lg.length === 1, tag + 're-confirm saves it once');
+    await rank(p, [2, 1]); await p.click('[data-f=famok]'); await p.waitForTimeout(400); await nx(p); lg = await L(p); ok(lg.length === 1, tag + 're-confirm saves it once');
     // 🔁 الثأر: نفس الأسماء، حامل اللقب، والأخير يختار أول لعبة
     const before = await F(p);
     const champ = before.teams.reduce((a, t) => (t.pts > a.pts ? t : a)).name;
@@ -96,13 +97,13 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     for (const [card, order, want, label] of cases) {
       await setF(p, Object.assign({}, base, { ev: { 1: { c: card } } })); await reopen(p);
       await rank(p, order.slice(0, 2));
-      await p.click('[data-f=famok]'); await p.waitForTimeout(150);
+      await p.click('[data-f=famok]'); await p.waitForTimeout(150); await nx(p);
       const s = await F(p); const got = s.results[1].pts;
       ok(JSON.stringify(got) === JSON.stringify(want), label + ' → ' + JSON.stringify(got));
     }
     // البطاقة + الجوكر ما يتراكبون (فزعة للأخير والجوكر = دبل وحدة)
     await setF(p, Object.assign({}, base, { joker: true, ev: { 1: { c: 'last' } }, teams: [{ name: 'أ', pts: 3 }, { name: 'ب', pts: 1 }, { name: 'ج', pts: 0, jk: 1 }] })); await reopen(p);
-    await rank(p, [2, 0]); await p.click('[data-f=famok]'); await p.waitForTimeout(150);
+    await rank(p, [2, 0]); await p.click('[data-f=famok]'); await p.waitForTimeout(150); await nx(p);
     ok(JSON.stringify((await F(p)).results[1].pts) === '[1,0,6]', 'joker + «فزعة للأخير» do not stack (×2 not ×4)');
     // «ضمن اللقب» ما يكذب والبطاقة ما انسحبت: أ 6 ب 3 قبل الأخيرة (بدون بطاقات = محسومة)
     const lock = { kind: 'teams', teams: [{ name: 'أ', pts: 6 }, { name: 'ب', pts: 3 }], n: 3, nReg: 3, idx: 2, started: 78, results: [{ order: [[0], [1]], pts: [2, 0], mult: 1 }, { order: [[0], [1]], pts: [4, 3], mult: 1 }] };
@@ -121,7 +122,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
       localStorage.setItem('majlis_league', JSON.stringify([e(1, ['سعود', 'فهد', 'نورة']), e(2, ['نورة', 'سعود', 'فهد']), e(3, ['فهد', 'نورة', 'سعود']), e(4, ['سعود', 'نورة', 'فهد'])]));
     });
     await setF(p, { kind: 'players', teams: [{ name: 'سعود', pts: 3 }, { name: 'فهد', pts: 1 }, { name: 'نورة', pts: 0 }], n: 2, nReg: 2, idx: 1, started: 555, waiting: true, results: [{ order: [[0], [1], [2]], pts: [3, 1, 0], mult: 1 }] });
-    await reopen(p); await rank(p, [0, 1]); await p.click('[data-f=famok]'); await p.waitForTimeout(3600);
+    await reopen(p); await rank(p, [0, 1]); await p.click('[data-f=famok]'); await p.waitForTimeout(200); await nx(p); await nx(p); await p.waitForTimeout(3600);
     const t = await T(p);
     ok(t.includes('خلص الموسم 1') && t.includes('شيخ الموسم: سعود'), 'fifth tournament closes the season and crowns «شيخ الموسم»');
     ok(t.includes('لقب جديد لـسعود: «🗡️ فارس المجلس»'), 'third title unlocks «🗡️ فارس المجلس»');

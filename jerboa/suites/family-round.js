@@ -32,12 +32,12 @@ for(let g=0;g<3;g++){
   if(g===0){await p.click('[data-fw="1"]');ok(await p.locator('[data-f=famok]').isDisabled(),'two still unranked → disabled');await p.click('[data-fw="2"]');} // العيال 1st(3) البنات 2nd(1) 0 last(0)
   if(g===1){await p.click('[data-fw="0"]');await p.click('[data-f=tie]');await p.click('[data-fw="1"]');ok((await p.textContent('#fambox')).includes('+2'),'tied first (of 3) each get 1+1=2')} // 0 & العيال tie 1st (2 each), البنات 0
   if(g===2){await p.click('[data-fw="2"]');await p.click('[data-fw="1"]');} // البنات 1st(3) العيال 2nd(1) 0 last
-  await p.click('[data-f=famok]');await p.waitForTimeout(200);
+  await p.click('[data-f=famok]');await p.waitForTimeout(200);for(let _i=0;_i<3;_i++){const _n=p.locator('#fambox [data-f=next]');if(!(await _n.count()))break;await _n.click();await p.waitForTimeout(60);}
   const pts=await p.evaluate(()=>JSON.parse(localStorage.getItem('majlis_fam')).teams.map(t=>t.pts));
   if(g===0)ok(pts.join()==='0,3,1','placement points 3/1/0 '+pts);
   if(g===1){ok(pts.join()==='2,5,1','tie shares 1st place points '+pts);ok((await p.textContent('#fambox')).includes('كل شي يتحدد بالأخيرة'),'suspense line before the last game');
     await p.click('[data-f=undo]');await p.waitForTimeout(150);const u=await p.evaluate(()=>JSON.parse(localStorage.getItem('majlis_fam')));ok(u.idx===1&&u.teams.map(t=>t.pts).join()==='0,3,1'&&u.waiting,'undo reverts last result');
-    await p.click('[data-fw="0"]');await p.click('[data-f=tie]');await p.click('[data-fw="1"]');await p.click('[data-f=famok]');await p.waitForTimeout(150);}
+    await p.click('[data-fw="0"]');await p.click('[data-f=tie]');await p.click('[data-fw="1"]');await p.click('[data-f=famok]');await p.waitForTimeout(150);for(let _i=0;_i<3;_i++){const _n=p.locator('#fambox [data-f=next]');if(!(await _n.count()))break;await _n.click();await p.waitForTimeout(60);}}
   if(g===2)ok(pts.join()==='2,6,4','final points '+pts);
 }
 const txt=await p.textContent('#fambox');ok(txt.includes('بطل بطولة المجلس')&&txt.includes('العيال'),'final: العيال champion (3+2+1=6)');

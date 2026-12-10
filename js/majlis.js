@@ -53,18 +53,23 @@
       }
       function back() {
         if (done) return; done = true;
-        var left = 15, box = document.createElement("div");
-        box.setAttribute("role", "status");
-        box.style.cssText = "position:fixed;z-index:2147483001;left:50%;bottom:18px;transform:translateX(-50%);background:#fbbf24;color:#111827;border:3px solid #111827;border-radius:999px;box-shadow:4px 4px 0 #111827;padding:.4em 1em;font:800 18px/1.3 Changa,sans-serif;display:flex;gap:10px;align-items:center;direction:rtl";
-        var txt = document.createElement("span"), go = document.createElement("button"), stay = document.createElement("button");
-        go.textContent = "ارجعوا الحين"; stay.textContent = "خلّونا هنا";
-        [go, stay].forEach(function (b) { b.type = "button"; b.style.cssText = "font:800 15px Changa,sans-serif;border:2px solid #111827;border-radius:999px;padding:.2em .8em;background:#fff;cursor:pointer"; });
-        box.appendChild(txt); box.appendChild(go); box.appendChild(stay); document.body.appendChild(box);
-        var tick = function () { txt.textContent = "🏆 بطولة المجلس: نرجع لجدول الترتيب بعد " + left + " ث"; };
+        var left = 10, box = document.createElement("div"), ink = "var(--sd-ink, #111827)";
+        box.setAttribute("role", "status"); box.className = "mj-famback";
+        box.style.cssText = "position:fixed;z-index:2147483001;left:50%;bottom:clamp(12px,3vh,34px);transform:translateX(-50%);width:min(94vw,760px);box-sizing:border-box;background:var(--sd-cream,#fffbeb);color:" + ink + ";border:3px solid " + ink + ";border-radius:22px;box-shadow:0 6px 0 rgba(0,0,0,.25),0 18px 44px rgba(0,0,0,.28);padding:.6em 1em .9em;font:800 clamp(15px,min(1.5vw,2.6vh),26px)/1.35 Changa,sans-serif;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:.15em .8em;direction:rtl;overflow:hidden";
+        var ic = document.createElement("span"), head = document.createElement("b"), txt = document.createElement("span"), row = document.createElement("span"), go = document.createElement("button"), stay = document.createElement("button"), bar = document.createElement("i");
+        ic.textContent = "🏁"; ic.setAttribute("aria-hidden", "true"); ic.style.cssText = "grid-row:span 3;font-size:2.4em;line-height:1";
+        head.textContent = "خلصت اللعبة! 🎉"; head.style.cssText = "font-size:1.15em";
+        row.style.cssText = "display:flex;gap:.5em;flex-wrap:wrap;margin-top:.2em";
+        go.textContent = "📊 النتيجة الحين"; go.setAttribute("data-mj-famback", ""); stay.textContent = "خلّونا هنا";
+        [go, stay].forEach(function (x, j) { x.type = "button"; x.style.cssText = "font:800 .85em Changa,sans-serif;color:" + (j ? ink : "#fff") + ";border:2px solid " + ink + ";border-radius:999px;padding:.25em 1em;background:" + (j ? "transparent" : "var(--sd-green,#047857)") + ";cursor:pointer"; });
+        bar.style.cssText = "position:absolute;inset-inline:0;bottom:0;height:6px;background:var(--sd-gold,#fbbf24);transform-origin:right;transition:transform 1s linear";
+        row.appendChild(go); row.appendChild(stay); [ic, head, txt, row, bar].forEach(function (x) { box.appendChild(x); }); document.body.appendChild(box);
+        try { box.animate([{ transform: "translate(-50%, 130%)", opacity: 0 }, { transform: "translateX(-50%)", opacity: 1 }], { duration: 420, easing: "cubic-bezier(.2,1.3,.4,1)" }); } catch (e) {}
+        var tick = function () { txt.textContent = "🏆 بطولة المجلس: نشوف نتيجة اللعبة وترتيب البطولة بعد " + left + " ث"; bar.style.transform = "scaleX(" + (left / 10) + ")"; };
         tick();
         var iv = setInterval(function () { left--; if (left <= 0) { clearInterval(iv); send("home"); } else tick(); }, 1000);
         go.onclick = function () { clearInterval(iv); send("home"); };
-        var halt = function (ev) { if (box.contains(ev.target)) return; clearInterval(iv); txt.textContent = "🏆 بطولة المجلس: اضغطوا «ارجعوا الحين» لما تخلصون"; document.removeEventListener("pointerdown", halt, true); document.removeEventListener("keydown", halt, true); };
+        var halt = function (ev) { if (box.contains(ev.target)) return; clearInterval(iv); bar.style.display = "none"; txt.textContent = "🏆 بطولة المجلس: اضغطوا «📊 النتيجة الحين» لما تخلصون"; document.removeEventListener("pointerdown", halt, true); document.removeEventListener("keydown", halt, true); };
         document.addEventListener("pointerdown", halt, true); document.addEventListener("keydown", halt, true);
         stay.onclick = function () { clearInterval(iv); box.remove(); };
       }

@@ -24,13 +24,13 @@ await p.click('[data-fjk="1"]');
 await p.evaluate(()=>{const f=JSON.parse(localStorage.getItem('majlis_fam'));f.waiting=true;localStorage.setItem('majlis_fam',JSON.stringify(f));});await open();
 ok(await p.locator('[data-fjk]').count()===0,'no joker toggles on the result screen (locked after start)');
 await p.click('[data-fw="1"]');await p.waitForTimeout(80);ok((await p.textContent('[data-fw="1"]')).includes('🃏')&&(await p.textContent('[data-fw="1"]')).includes('+4'),'result preview shows doubled points (+4)');
-await p.click('[data-f=famok]');await p.waitForTimeout(150);s=await F();
+await p.click('[data-f=famok]');await p.waitForTimeout(150);for(let _i=0;_i<3;_i++){const _n=p.locator('#fambox [data-f=next]');if(!(await _n.count()))break;await _n.click();await p.waitForTimeout(60);}s=await F();
 ok(s.teams[1].pts===4&&s.teams[0].pts===0&&JSON.stringify(s.results[0].jk)==='[1]','joker doubles the winner points and is recorded');
 ok(await p.locator('[data-fjk="1"]').isDisabled()&&(await p.textContent('[data-fjk="1"]')).includes('لعبه'),'used joker cannot be played again');
 ok((await T()).includes('🃏 النخيل'),'games list shows who played the joker');
 // 3) تراجع يرجع لشاشة النتيجة والجوكر محفوظ
 await p.click('[data-f=undo]');await p.waitForTimeout(150);s=await F();ok(s.teams[1].pts===0&&s.teams[1].jk===0&&s.waiting,'undo keeps the joker on that game');
-await p.click('[data-fw="1"]');await p.click('[data-f=famok]');await p.waitForTimeout(150);s=await F();ok(s.teams[1].pts===4,'re-confirm gives the same doubled points');
+await p.click('[data-fw="1"]');await p.click('[data-f=famok]');await p.waitForTimeout(150);for(let _i=0;_i<3;_i++){const _n=p.locator('#fambox [data-f=next]');if(!(await _n.count()))break;await _n.click();await p.waitForTimeout(60);}s=await F();ok(s.teams[1].pts===4,'re-confirm gives the same doubled points');
 // 4) تخطي لعبة يرجّع الجوكر
 await p.click('[data-fjk="0"]');s=await F();ok(s.teams[0].jk===1,'second team declares on game 2');
 await p.click('[data-f=skipgame]');await p.waitForTimeout(120);s=await F();ok(s.teams[0].jk===undefined&&s.idx===2,'skipping the game refunds the joker');

@@ -14,6 +14,7 @@ await fr.evaluate(()=>parent.postMessage({majlis:'home'},'*'));await p.waitForTi
 const t=await p.textContent('#fambox');ok(t.includes('رتّبناها لكم'),'ranking prefilled from game scores');
 ok(!(await p.locator('[data-f=famok]').isDisabled()),'confirm ready');
 await p.click('[data-f=famok]');await p.waitForTimeout(150);
+ok(await p.locator('#fambox .f-podium.f-rv').count()===1&&await p.locator('#fambox [data-f=next]').count()===1,'after approve: the game result podium comes first');
 const pts=await p.evaluate(()=>JSON.parse(localStorage.getItem('majlis_fam')).teams.map(t=>t.pts).join());ok(pts==='0,3,0','ب 1st=3, أ/ج tied 2nd → 0 '+pts);
 // playoff: game sees only tied teams
 await p.evaluate(()=>{const f=JSON.parse(localStorage.getItem('majlis_fam'));f.games.push(f.games[0]);f.idx=2;f.tb=[0,2];f.waiting=true;localStorage.setItem('majlis_fam',JSON.stringify(f));});
@@ -29,10 +30,11 @@ ok(await fr2.evaluate(()=>JSON.stringify(MAJLIS_FAM_TEAMS()))==='["أ","ج"]','p
  await q.evaluate(()=>{window.__m=[];window.addEventListener('message',ev=>window.__m.push(JSON.stringify(ev.data)))});
  await q.evaluate(()=>document.getElementById('fambtn').click());await q.waitForTimeout(150);await q.click('[data-f=play]');await q.waitForTimeout(2300);
  const g=q.frames().find(x=>x!==q.mainFrame());
- ok(await g.locator('button',{hasText:'ارجعوا الحين'}).count()===0&&!(await q.evaluate(()=>window.__m.join()))
+ ok(await g.locator('.mj-famback').count()===0&&!(await q.evaluate(()=>window.__m.join()))
   .includes('famscores'),'stale finished save: no return bar, no scores sent');
  await g.evaluate(()=>localStorage.setItem('br_game_v1',JSON.stringify({players:[{name:'أ',score:1},{name:'ب',score:5},{name:'ج',score:3}],phase:'over',round:3,total:3,history:[]})));
  await q.waitForTimeout(1600);const sent=await q.evaluate(()=>window.__m.find(x=>x.includes('famscores'))||'');
  ok(sent.includes('"s":5')&&!sent.includes('900'),'scores come from the game just played, not an old save '+sent);
+ ok(await g.locator('.mj-famback [data-mj-famback]').count()===1,'real end shows the return banner with «النتيجة الحين»');
  await q.close();}
 ok(e.length===0,'no errs '+e);await b.close();console.log(f?'FAILS '+f:'ALL OK');process.exit(f?1:0)})();

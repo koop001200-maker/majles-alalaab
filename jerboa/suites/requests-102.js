@@ -16,6 +16,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     return [c, p];
   };
   const T = p => p.textContent('#fambox');
+  const nx = async p => { for (let i = 0; i < 3; i++) { const n = p.locator('#fambox [data-f=next]'); if (!(await n.count())) break; await n.click(); await p.waitForTimeout(80); } }; // 1.03: نتيجة اللعبة ← ترتيب البطولة ← المرحلة
   const playBack = async p => { await p.click('[data-f=play]'); await p.waitForTimeout(800); await p.goBack(); await p.waitForTimeout(700); };
   // التخطيط: الصندوق يغطي الشاشة، ما فيه تمرير عرضي، الأزرار ما تتداخل، والأزرار تحت داخل الشاشة
   const layout = p => p.evaluate(() => {
@@ -87,9 +88,9 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     ok(await p.locator('#fambox .f-foot [data-f=famok]').count() === 1 && await p.locator('#fambox .f-side .f-board').count() === 1, 'ranking: approve in the bottom bar, standings on the side');
     await p.click('[data-fw="1"]'); await p.click('[data-fw="0"]'); await p.waitForTimeout(150);
     await checkLayout(p, 'TV ranking');
-    await p.click('[data-f=famok]'); await p.waitForTimeout(300);
+    await p.click('[data-f=famok]'); await p.waitForTimeout(300); await nx(p);
     ok(await p.evaluate(() => { const li = [...document.querySelectorAll('#fambox .f-prog li')]; return li[0].classList.contains('done') && li[1].classList.contains('now'); }), 'after approving: dot 1 done, dot 2 lit');
-    for (const ord of [[0, 2], [2, 1]]) { await playBack(p); for (const i of ord) await p.click('[data-fw="' + i + '"]'); await p.click('[data-f=famok]'); await p.waitForTimeout(400); }
+    for (const ord of [[0, 2], [2, 1]]) { await playBack(p); for (const i of ord) await p.click('[data-fw="' + i + '"]'); await p.click('[data-f=famok]'); await p.waitForTimeout(400); await nx(p); }
     ok((await T(p)).includes('بطل بطولة المجلس') && await p.locator('#fambox .f-foot [data-f=again]').count() === 1, 'final: champion screen with 🔁 الثأر in the bottom bar');
     await checkLayout(p, 'TV final');
     await p.screenshot({ path: S + '/r102_tv_final.png' });
@@ -127,7 +128,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     ok(card[0] !== card[1], 'dark splash: the two doors have different colours ' + card.join(' / '));
     await p.click('#spfam'); await p.waitForTimeout(400);
     await p.fill('[data-ft="0"]', 'أ'); await p.fill('[data-ft="1"]', 'ب'); await p.uncheck('[data-f-ev]'); await p.click('[data-f=start]'); await p.waitForTimeout(300);
-    await playBack(p); await p.click('[data-fw="0"]'); await p.click('[data-f=famok]'); await p.waitForTimeout(300);
+    await playBack(p); await p.click('[data-fw="0"]'); await p.click('[data-f=famok]'); await p.waitForTimeout(300); await nx(p);
     const d = await p.evaluate(() => {
       const lum = s => { const m = s.match(/\d+(\.\d+)?/g).map(Number); return (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255; };
       const bg = el => getComputedStyle(el).backgroundColor;
