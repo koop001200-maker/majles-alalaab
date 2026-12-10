@@ -14,7 +14,7 @@ module.exports = async function () {
   // 2. أقواس CSS متوازنة
   css.forEach(f => { const t = fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/"[^"]*"|'[^']*'/g, ''); const o = (t.match(/{/g) || []).length, c = (t.match(/}/g) || []).length; if (o !== c) err(M, rel(f), `أقواس CSS غير متوازنة { ${o} مقابل } ${c}`); });
   // 3. المراجع المحلية في html وcss
-  const exists = (from, ref) => { ref = ref.split('#')[0].split('?')[0]; if (!ref || /^(https?:|data:|mailto:|tel:|blob:|javascript:|\/\/)/.test(ref)) return true; return fs.existsSync(path.resolve(path.dirname(from), ref)); };
+  const exists = (from, ref) => { ref = ref.replace(/^%23/i, '#'); ref = ref.split('#')[0].split('?')[0]; /* %23 = # مشفّرة: مرجع داخل SVG مضمّن (url(#g)) مو ملف */ if (!ref || /^(https?:|data:|mailto:|tel:|blob:|javascript:|\/\/)/.test(ref)) return true; return fs.existsSync(path.resolve(path.dirname(from), ref)); };
   html.forEach(f => { const t = fs.readFileSync(f, 'utf8'); [...t.matchAll(/\b(?:href|src)=["']([^"']+)["']/g)].forEach(m => { if (!exists(f, m[1])) err(M, rel(f), 'مرجع مفقود: ' + m[1]); }); [...t.matchAll(/url\(["']?([^)"']+)["']?\)/g)].forEach(m => { if (!exists(f, m[1])) err(M, rel(f), 'url() مفقود: ' + m[1]); }); });
   css.forEach(f => { const t = fs.readFileSync(f, 'utf8'); [...t.matchAll(/url\(["']?([^)"']+)["']?\)/g)].forEach(m => { if (!exists(f, m[1])) err(M, rel(f), 'url() مفقود: ' + m[1]); }); });
   js.forEach(f => { const t = fs.readFileSync(f, 'utf8'); [...t.matchAll(/["'`]((?:img|css|js|data)\/[\w\-./]+\.(?:svg|png|jpg|jpeg|webp|css|js|json|txt))["'`]/g)].forEach(m => { if (!fs.existsSync(path.join(ROOT, m[1]))) warn(M, rel(f), 'مسار ملف مذكور في الشيفرة ولا يوجد: ' + m[1]); }); });
