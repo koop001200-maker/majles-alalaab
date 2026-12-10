@@ -59,7 +59,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     ok(await p.locator('#fambox .f-theater').count() === 1, tag + 'final opens on the crowning stage');
     await p.click('#fambox [data-f=results]'); await p.waitForTimeout(250); // 1.04: التفاصيل بـ«📜 استعراض النتائج»
     const fin = await T(p);
-    ok(fin.includes('بطل بطولة المجلس') && fin.includes('🔁 الثأر'), tag + 'final: champion + «🔁 الثأر» button');
+    ok(/بطلة? بطولة المجلس/.test(fin) && fin.includes('🔁 الثأر'), tag + 'final: champion (1.11: «بطلة» for نورة) + «🔁 الثأر» button');
     ok(await p.locator('#fambox .f-league').count() === 1 && fin.includes('الموسم 1 (بعد 1 من 5)'), tag + 'final shows the league/season line');
     ok(fin.includes('🏅 لقب جديد'), tag + 'final announces the first title');
     let lg = await L(p); ok(lg.length === 1 && lg[0].s === 1 && lg[0].q === 1 && lg[0].k === 'players' && lg[0].st.length === 3, tag + 'tournament saved to the league log');
@@ -80,7 +80,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     await p.click('[data-f=again]'); await p.waitForTimeout(250);
     const rv = await T(p); s = await F(p);
     ok(s.idx === 0 && s.cards === true && s.rev && s.rev.champ.length >= 1, tag + 'rematch keeps names and rules: ' + JSON.stringify(s.rev));
-    ok(rv.includes('👑 حامل اللقب') && rv.includes(champ) && rv.includes('جولة الثأر') && rv.includes('الموسم 1 · البطولة 2 من 5'), tag + 'rematch stage: holder, revenge line, next season slot');
+    ok(/👑 حاملة? اللقب/.test(rv) && rv.includes(champ) && rv.includes('جولة الثأر') && rv.includes('الموسم 1 · البطولة 2 من 5'), tag + 'rematch stage: holder, revenge line, next season slot');
     ok(s.rev.last.length ? await p.locator('[data-fpick]').count() >= 2 && rv.includes('أخير البطولة اللي فاتت') : true, tag + 'with the pick rule, last place picks the first game');
     await p.screenshot({ path: S + '/r101_rematch_' + w + '.png' });
     const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); ok(over <= 1, tag + 'no horizontal overflow ' + over);
