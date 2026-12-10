@@ -1,0 +1,276 @@
+/* «جولات» — جوال اللاعب: دخول بالاسم والصورة، ولكل لعبة أزرارها (شبكة، خيارات، رقم، نص، رسم، خريطة). */
+(function () {
+  "use strict";
+  var params = new URLSearchParams(location.search);
+  if (!params.has("room") && !params.has("join")) return; // this page is the TV
+  document.body.classList.add("phone");
+  var U = window.JW_UI, esc = U.esc, AV = U.AV;
+  var code = (params.get("room") || "").replace(/\D/g, "").slice(0, 6);
+  var $ = function (s) { return document.querySelector(s); };
+  var Store = {
+    get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  var AVATARS = ["@dabb", "@jerboa", "@dove", "@dukhal", "🦊", "🐪", "🦅", "🐱", "🐼", "🦁", "🐸", "🐙", "🦄", "🐧", "🐢", "🐝", "🦉", "🐬", "🐯", "🐨", "🐵", "🦒", "🐳", "🦜"];
+  var meKey = "jw_me_v1" + (params.get("p") ? "_" + params.get("p") : "");
+  var me = Store.get(meKey, null) || {}; if (!me.pids || typeof me.pids !== "object") me.pids = {};
+  if (params.get("p") && !Store.get(meKey, null)) me = { pids: {}, name: "" };
+  function saveMe() { Store.set(meKey, me); }
+  var pid = me.pids[code] || (me.pids[code] = "p" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4));
+  saveMe();
+
+  var V = null, status = "connecting", joined = !!me.joined && me.joinedCode === code, net = null, kicked = false;
+  var endsAt = 0, t0 = 0, lastKey = "", lastSig = "";
+  var draft = { v: "", d: "", stars: {} }, strokesL = [], drawDirty = false, mv = null, myPin = null;
+
+  function hello() { if (me.name && joined) net.send({ t: "hello", name: me.name, av: me.av || AVATARS[0] }); }
+  function onMsg(m) {
+    if (m.t === "kicked") { kicked = true; joined = false; me.joined = false; saveMe(); paint(true); return; }
+    if (m.t === "who") { hello(); return; }
+    if (m.t !== "state") return;
+    var newKey = m.key || m.phase;
+    if (newKey !== lastKey) {
+      var gameRound = String(m.gi) + "." + m.ri;
+      if (!lastKey || lastKey.split(".").slice(0, 2).join(".") !== gameRound) { draft = { v: "", d: "", stars: {} }; strokesL = []; myPin = null; mv = null; }
+      if (m.phase !== "play") { mv = null; }
+      lastKey = newKey; t0 = performance.now(); buzz();
+    }
+    V = m; endsAt = m.paused ? 0 : Date.now() + (m.left || 0); status = "online";
+    paint();
+  }
+  var tstat = "connecting", startedAt = Date.now();
+  function connect() {
+    if (!code) return;
+    net = window.WshNet.ns("jw").join(code, pid, { onMsg: onMsg, onOpen: hello, onStatus: function (s) { tstat = s; refreshStatus(); } });
+    hello();
+    setInterval(function () { if (joined) net.send(V ? { t: "ping" } : { t: "hello", name: me.name, av: me.av || AVATARS[0] }); refreshStatus(); }, 3000);
+  }
+  function computeStatus() {
+    if (tstat === "offline") return "offline";
+    var last = net ? net.lastHostMsg() : 0;
+    if (!last) return joined && Date.now() - startedAt > 9000 && tstat === "online" ? "noroom" : "connecting";
+    if (Date.now() - last > 12000) return "reconnecting";
+    return "online";
+  }
+  function refreshStatus() { var s = computeStatus(); if (s !== status) { status = s; paint(true); } }
+  function buzz() { try { navigator.vibrate && navigator.vibrate(50); } catch (e) {} }
+  function send(o) { if (net) net.send(o); }
+
+  /* ---------------- الرسم ---------------- */
+  function header() {
+    var m = V.me;
+    return '<header class="me" style="--c:' + m.tcolor + '"><span class="pav">' + AV(m.av) + "</span><b>" + esc(m.name) + "</b>" +
+      '<span class="team" style="--c:' + m.tcolor + '">' + m.ticon + " " + esc(m.tname) + (m.lead ? " · 👑" : "") + "</span>" +
+      '<span class="pts"><small>فريقك</small>' + m.tscore + "</span></header>";
+  }
+  function timer() {
+    if (!V || !V.total || ["play", "rate", "intro", "ready"].indexOf(V.phase) < 0) return "";
+    var left = V.paused ? V.left : Math.max(0, endsAt - Date.now());
+    return '<div class="ptimer' + (left < 6000 ? " hot" : "") + '" id="pt"><span style="width:' + Math.min(100, left / V.total * 100).toFixed(1) + '%"></span><b>' + Math.ceil(left / 1000) + "</b></div>";
+  }
+  function netLine() {
+    var t = { connecting: "🟡 جاري الاتصال بالتلفزيون…", reconnecting: "🟡 انقطع الاتصال — جاري إعادة الاتصال…", noroom: "🔴 ما وصل رد من التلفزيون — تأكد إن «جولات» مفتوحة عليه والرمز " + code + " نفسه", offline: "🔴 لا يوجد إنترنت" }[status];
+    return t ? '<p class="pnet">' + t + "</p>" : "";
+  }
+  function vJoin() {
+    var av = me.av || AVATARS[Math.floor(Math.random() * AVATARS.length)]; me.av = av;
+    return '<section class="pjoin"><h1 class="title sm"><em>جولات</em></h1><p class="room">غرفة <b dir="ltr">' + esc(code) + "</b></p>" +
+      '<form id="jf" autocomplete="off"><label>اسمك<input id="jn" maxlength="16" value="' + esc(me.name || "") + '" placeholder="مثلاً: أبو فهد" required></label>' +
+      '<span class="label">اختر صورتك</span><div class="avs">' + AVATARS.map(function (a) { return '<button type="button" class="avb" data-av="' + a + '" aria-pressed="' + (a === av) + '" aria-label="' + (U.AVS[a] || a) + '">' + AV(a) + "</button>"; }).join("") + "</div>" +
+      '<button class="btn go big" type="submit">ادخل ▶</button></form>' + netLine() + "</section>";
+  }
+  function mates() {
+    return '<div class="pwho">' + (V.mates || []).map(function (m) { return '<span class="pchip' + (m.on ? " done" : "") + '" style="--c:' + V.me.tcolor + '">' + AV(m.av) + " " + esc(m.n) + (m.l ? " 👑" : "") + "</span>"; }).join("") + "</div>";
+  }
+  function leadName() { var l = (V.mates || []).filter(function (m) { return m.l; })[0]; return l ? l.n : "القائد"; }
+  function pickDrawer() {
+    if (V.g !== "draw") return "";
+    if (!V.canPick) return '<p class="pnote">✏️ يرسم لفريقكم: <b>' + esc(V.drawerName || "—") + "</b>" + (V.drawer === pidSelf() ? " — هذا أنت! 🎨" : "") + "</p>";
+    return '<p class="label">✏️ مين يرسم لفريقكم؟</p><div class="popts two">' + (V.mates || []).map(function (m) { return '<button class="popt" data-p="drawer" data-id="' + esc(m.id) + '" aria-pressed="' + (V.drawer === m.id) + '">' + AV(m.av) + " " + esc(m.n) + "</button>"; }).join("") + "</div>";
+  }
+  function pidSelf() { return pid; }
+  function body() {
+    var ph = V.phase, p = V.p || {}, lead = V.me.lead;
+    if (V.paused) return '<div class="msg big">⏸<br>اللعبة واقفة شوي</div>';
+    if (ph === "lobby") return '<div class="msg big">أنت داخل! 🎉<br><small>فريقك: ' + V.me.ticon + " " + esc(V.me.tname) + (lead ? " — وأنت القائد 👑" : "") + "</small></div>" + mates() + '<p class="hint2">انتظروا المقدّم يبدأ الجولات</p>';
+    if (ph === "intro") return '<div class="msg"><span class="pbig">' + V.gicon + "</span><br>" + esc(V.gname) + '<br><small>اللعبة ' + (V.gi + 1) + " من " + V.gN + "</small></div>" +
+      '<ol class="phow">' + (V.how || []).map(function (h) { return "<li>" + esc(h) + "</li>"; }).join("") + "</ol>" +
+      (V.gmode === "lead" ? '<p class="pnote">' + (lead ? "👑 أنت القائد: تشاوروا وأنت ترسل جواب الفريق" : "👑 " + esc(leadName()) + " يرسل جواب فريقكم — وأنت ترسل له اقتراحات") + "</p>" : V.gmode === "all" ? '<p class="pnote">👥 كل واحد يجاوب من جواله</p>' : "") + pickDrawer();
+    if (ph === "ready") return '<div class="msg big">استعدوا… 🥁<br><small>' + V.gicon + " " + esc(V.gname) + " · الجولة " + (V.ri + 1) + "</small></div>" + pickDrawer();
+    if (ph === "play") return play(p, lead);
+    if (ph === "rate") {
+      if (p.mine) return '<div class="msg ok">✅ وصل تقييمك<br><small>شوفوا التلفزيون</small></div>';
+      return '<p class="pq sm">المطلوب كان: <b>' + esc(p.w) + "</b> " + esc(p.e) + '</p><p class="hint2">قيّموا رسمات الفرق الثانية ⭐</p><div class="prate">' + (p.items || []).map(function (it) {
+        var cur = draft.stars[it.i] || 0;
+        return '<div class="pri" style="--c:' + it.color + '"><b>' + it.icon + " " + esc(it.name) + "</b>" + U.strokesSvg(it.s, "jw-draw sm") + '<div class="pstars">' + [1, 2, 3, 4, 5].map(function (n) { return '<button class="pst" data-p="star" data-t="' + it.i + '" data-v="' + n + '" aria-pressed="' + (n <= cur) + '" aria-label="' + n + ' نجوم">★</button>'; }).join("") + "</div></div>";
+      }).join("") + '</div><button class="btn go big" data-p="rate"' + (Object.keys(draft.stars).length ? "" : " disabled") + ">أرسل التقييم ⭐</button>";
+    }
+    if (ph === "reveal") return '<div class="msg big' + (p.pts > 0 ? " ok" : "") + '">' + (p.pts > 0 ? "+" + p.pts + " لفريقك 🎉" : p.pts < 0 ? p.pts + " 😬" : "ما فيه نقاط هالمرة 😅") + "<br><small>" + esc(p.line || "") + "</small>" + (p.mine != null ? '<br><small>نقاطك أنت: ' + p.mine + "</small>" : "") + "</div>";
+    if (ph === "board" || ph === "final") {
+      var b = V.board || [], top = Math.max(1, b[0] ? b[0].score : 1);
+      var head = ph === "final" ? (V.tied ? '<div class="msg big">⚔️ تعادل!<br><small>المقدّم يحسمها</small></div>' : '<div class="msg big ok">' + (V.win === V.me.team ? "🏆 فاز فريقكم!" : "🏆 فاز " + esc((b.filter(function (x) { return x.i === V.win; })[0] || {}).name || "")) + "</div>") : '<p class="label">📊 الترتيب</p>';
+      return head + '<div class="pboard">' + b.map(function (r, i) { return '<div class="prow' + (r.i === V.me.team ? " me2" : "") + '" style="--c:' + r.color + ";--w:" + (Math.max(0, r.score) / top * 100).toFixed(1) + '%"><span class="rk">' + (i + 1) + '</span><span class="nm">' + r.icon + " " + esc(r.name) + '</span><span class="track"><span class="fill"></span></span><span class="sc">' + r.score + "</span><span></span></div>"; }).join("") + "</div>";
+    }
+    return '<div class="msg">…</div>';
+  }
+  function sugList(p) {
+    if (!p.sug || !p.sug.length) return '<p class="hint2">💡 اقتراحات فريقك تطلع هنا</p>';
+    return '<p class="label">💡 اقتراحات فريقك (اضغط وحدة تعبّيها)</p><div class="psug">' + p.sug.map(function (s, i) { return '<button class="pchip done" data-p="usesug" data-i="' + i + '">' + esc(s.n) + ": <b>" + esc(fmtVal(s.v)) + "</b></button>"; }).join("") + "</div>";
+  }
+  function fmtVal(v) { if (v && typeof v === "object") return "📍 " + v.lat.toFixed(1) + "، " + v.lon.toFixed(1); return typeof v === "number" ? U.fmtNum(v) : String(v == null ? "" : v); }
+  function play(p, lead) {
+    var g = V.g;
+    if (g === "quick") {
+      var fl = p.flash != null, mine = p.mine;
+      return '<p class="pq sm">' + esc(p.cond) + ' <small>(' + (p.stage + 1) + '/3)</small></p><div class="pgrid2" style="--cols:' + p.cols + '">' + p.cells.map(function (c, i) {
+        var cls = fl ? (i === p.flash ? " ok" : " dim") : mine ? (i === mine.i ? (mine.ok ? " ok" : " no") : " dim") : "";
+        return '<button class="pcell' + cls + '" data-p="cell" data-i="' + i + '"' + (mine || fl ? " disabled" : "") + ' aria-label="خانة ' + (i + 1) + '">' + U.cellSvg(c) + "</button>";
+      }).join("") + "</div>" + (mine ? '<p class="hint2">' + (mine.ok ? "✅ صح! انتظروا المرحلة الجاية" : "❌ غلط — المرحلة الجاية تعوّض") + "</p>" : "");
+    }
+    if (g === "quiz") {
+      if (p.mine != null) return '<p class="pq sm">' + esc(p.q) + '</p><div class="msg ok">✅ وصل جوابك: ' + esc(p.opts[p.mine]) + "</div>";
+      return '<p class="pq sm">' + esc(p.q) + '</p><div class="popts">' + p.opts.map(function (o, i) { return '<button class="popt jw-o' + i + '" data-p="opt" data-i="' + i + '"><span class="pn">' + (i + 1) + "</span>" + esc(o) + "</button>"; }).join("") + "</div>";
+    }
+    if (g === "desc") {
+      if (p.sent) return '<div class="msg ok">✅ وصل وصفك<br><small>شوفوا التلفزيون</small></div>';
+      return '<p class="pq sm">👁️ اكتب كل تفصيلة تشوفها بالصورة</p><p class="hint2">مثلاً: «٣ أشجار، شمس، كلب جنب البيت…» — اللي مو موجود ينقص</p>' + '<textarea id="pd" maxlength="400" rows="6" placeholder="وش تشوف؟">' + esc(draft.d) + '</textarea><button class="btn go big" data-p="desc">أرسل الوصف ✔</button>';
+    }
+    if (g === "draw") {
+      if (!p.drawer) return '<div class="msg">✏️ <b>' + esc(p.dn || "رسّام فريقك") + '</b> يرسم الحين<br><small>شوفوا التلفزيون 👀 وشجّعوه!</small></div>';
+      if (p.done) return '<div class="msg ok">✅ خلصت رسمتك!<br><small>المطلوب كان: ' + esc(p.w) + " " + esc(p.e) + "</small></div>";
+      return '<p class="pq sm">ارسم: <b>' + esc(p.w) + "</b>" + (p.tw ? '<br><small>🎯 ' + esc(p.tw.t) + "</small>" : "") + '</p><div class="pcanvas"><canvas id="pcv" width="1000" height="1000" aria-label="لوحة الرسم"></canvas></div>' +
+        '<div class="row"><button class="btn sm" data-p="undo">↩️ تراجع</button><button class="btn sm" data-p="clear">🗑 مسح</button><button class="btn go" data-p="done">✅ خلصت</button></div>';
+    }
+    /* ألعاب القائد: price · num · snap · pin */
+    var sent = p.sent != null && p.sent !== "", top = "";
+    if (g === "price") top = '<div class="pprod"><span>' + esc(p.ic) + "</span><b>" + esc(p.n) + "</b><small>" + esc(p.spec) + '</small></div><p class="hint2">كم سعره بالريال؟ 💰</p>';
+    else if (g === "num") top = '<p class="pq sm">' + esc(p.q) + "</p>" + (p.u ? '<p class="hint2">الجواب بـ: ' + esc(p.u) + "</p>" : "");
+    else if (g === "snap") top = '<div class="msg sm2">👀 شوفوا التلفزيون — وش هذا؟<br><small>اللقطة ' + (p.stage + 1) + " من ٣ · " + [100, 70, 40][p.stage] + " نقطة لو جاوبتوا الحين</small>" + (p.hint ? '<br><small>' + esc(p.hint) + "</small>" : "") + "</div>";
+    else if (g === "pin") top = '<p class="pq sm">📍 ' + esc(p.q) + "</p>";
+    if (sent) return top + '<div class="msg ok">✅ ' + (lead ? "أرسلت" : esc(p.sentBy || "القائد") + " أرسل") + ": <b>" + esc(fmtVal(p.sent)) + "</b>" + (g === "pin" ? "" : "") + "</div>";
+    var input = "";
+    if (g === "pin") input = '<div class="pmap" id="pmap"></div><div class="row pmapb"><button class="btn sm" data-p="zin" aria-label="تقريب">＋</button><button class="btn sm" data-p="zout" aria-label="تبعيد">－</button><button class="btn sm" data-p="zreset" aria-label="رجوع للخريطة كاملة">⟲</button></div>' +
+      '<p class="hint2">' + (myPin ? "📍 الدبوس جاهز — " : "اضغط على الخريطة تحط الدبوس · ") + "اسحب بإصبع وقرّب بإصبعين</p>";
+    else input = '<input id="pv" ' + (g === "snap" ? 'maxlength="40" placeholder="اكتب الجواب"' : 'inputmode="decimal" maxlength="14" dir="ltr" placeholder="' + (g === "price" ? "مثلاً 2500" : "اكتب رقم") + '"') + ' value="' + esc(draft.v) + '" aria-label="الجواب">' + (g !== "snap" ? '<p class="hint2" id="pvf">' + (draft.v && isFinite(U.parseNum(draft.v)) ? "= " + U.fmtNum(U.parseNum(draft.v)) + (g === "price" ? " ريال" : "") : "") + "</p>" : "");
+    var dis = g === "pin" ? !myPin : !draft.v;
+    if (lead) return top + input + '<button class="btn go big" data-p="send"' + (dis ? " disabled" : "") + ">👑 أرسل جواب الفريق</button>" + sugList(p);
+    return top + input + '<button class="btn big" data-p="sug"' + (dis ? " disabled" : "") + ">💡 اقترح على " + esc(leadName()) + "</button>" + (p.my != null ? '<p class="hint2">اقتراحك وصل: <b>' + esc(fmtVal(p.my)) + "</b></p>" : '<p class="hint2">👑 ' + esc(leadName()) + " هو اللي يرسل جواب الفريق</p>");
+  }
+  function sigOf() { return JSON.stringify([V && V.phase, V && V.paused, V && V.key, V && V.p, V && V.me, V && V.mates, V && V.board, V && V.drawer, V && V.canPick, V && V.win, V && V.tied, status, kicked, joined]); }
+  function paint(force) {
+    var app = $("#app"); if (!app) return;
+    if (!code) { app.innerHTML = '<div class="msg big">ما فيه رمز غرفة 🤔<br><small>امسح الرمز من التلفزيون</small></div>'; return; }
+    if (kicked) { app.innerHTML = '<div class="msg big">انشلت من الغرفة 👋<br><small>اسأل المقدّم يرجعك</small></div>'; return; }
+    if (!joined) { if (!force && app.querySelector("#jf")) return; app.innerHTML = vJoin(); return; }
+    if (!V) { app.innerHTML = '<div class="msg big">جاري الاتصال… 📡</div>' + netLine(); return; }
+    var sig = sigOf();
+    if (!force && sig === lastSig) { tickTimer(); return; }
+    lastSig = sig;
+    var focusId = document.activeElement && document.activeElement.id, selS = null;
+    try { if (focusId && document.activeElement.selectionStart != null) selS = [document.activeElement.selectionStart, document.activeElement.selectionEnd]; } catch (e) {}
+    app.innerHTML = header() + timer() + '<div class="pbody">' + body() + "</div>" + netLine();
+    if (focusId) { var f = document.getElementById(focusId); if (f) { f.focus(); try { if (selS) f.setSelectionRange(selS[0], selS[1]); } catch (e) {} } }
+    if ($("#pcv")) setupCanvas();
+    if ($("#pmap")) setupMap();
+  }
+  function tickTimer() {
+    var el = $("#pt"); if (!el || !V || !V.total) return;
+    var left = V.paused ? V.left : Math.max(0, endsAt - Date.now());
+    var sp = el.querySelector("span"), b = el.querySelector("b"); if (sp) sp.style.width = Math.min(100, left / V.total * 100).toFixed(1) + "%"; if (b) b.textContent = Math.ceil(left / 1000); el.classList.toggle("hot", left < 6000);
+  }
+  setInterval(tickTimer, 250);
+
+  /* ---------------- الرسم بالإصبع ---------------- */
+  function setupCanvas() {
+    var cv = $("#pcv"), cx = cv.getContext("2d"), cur = null, lim = V.p && V.p.tw && V.p.tw.strokes;
+    function redraw() { cx.fillStyle = "#fff"; cx.fillRect(0, 0, 1000, 1000); cx.strokeStyle = "#111827"; cx.lineWidth = 14; cx.lineCap = "round"; cx.lineJoin = "round"; strokesL.forEach(function (s) { cx.beginPath(); cx.moveTo(s[0], s[1]); if (s.length === 2) cx.lineTo(s[0] + 0.1, s[1]); for (var i = 2; i < s.length; i += 2) cx.lineTo(s[i], s[i + 1]); cx.stroke(); }); }
+    function pt(e) { var r = cv.getBoundingClientRect(); return [Math.max(0, Math.min(1000, Math.round((e.clientX - r.left) / r.width * 1000))), Math.max(0, Math.min(1000, Math.round((e.clientY - r.top) / r.height * 1000)))]; }
+    cv.onpointerdown = function (e) { e.preventDefault(); if (lim && strokesL.length >= lim) { flash("التحدي: " + lim + (lim === 1 ? " خط بس" : " خطوط بس") + " — امسح لو تبي تعيد"); return; } try { cv.setPointerCapture(e.pointerId); } catch (er) {} cur = pt(e); strokesL.push(cur); drawDirty = true; redraw(); };
+    cv.onpointermove = function (e) { if (!cur) return; e.preventDefault(); var q = pt(e), n = cur.length; if (Math.abs(q[0] - cur[n - 2]) + Math.abs(q[1] - cur[n - 1]) < 8 || cur.length > 1200) return; cur.push(q[0], q[1]); drawDirty = true; cx.beginPath(); cx.moveTo(cur[n - 2], cur[n - 1]); cx.lineTo(q[0], q[1]); cx.stroke(); };
+    cv.onpointerup = cv.onpointercancel = function () { cur = null; };
+    cv.style.touchAction = "none";
+    redraw();
+  }
+  setInterval(function () { if (drawDirty && V && V.phase === "play" && V.g === "draw") { drawDirty = false; send({ t: "strokes", s: strokesL }); } }, 450);
+
+  /* ---------------- خريطة الدبوس ---------------- */
+  function setupMap() {
+    var box = $("#pmap"), p = V.p || {}, vb0 = p.vb; if (!vb0) return;
+    if (!mv) mv = vb0.slice();
+    box.innerHTML = U.mapSvg(mv, pinsNow(), { grid: true });
+    var svg = box.querySelector("svg"), ptrs = {}, start = null, moved = 0;
+    function setVB() { svg.setAttribute("viewBox", mv.map(function (n) { return n.toFixed(3); }).join(" ")); }
+    function redrawPins() { var g = svg.querySelector(".jw-pins"); if (g) g.innerHTML = U.pinsMarkup(mv, pinsNow()); }
+    function toSvg(cx0, cy0) { var m = svg.getScreenCTM(); if (!m) return null; var q = svg.createSVGPoint(); q.x = cx0; q.y = cy0; return q.matrixTransform(m.inverse()); }
+    function zoomAt(k, cx0, cy0) {
+      var w = Math.max(vb0[2] / 12, Math.min(vb0[2] * 1.6, mv[2] * k)), h = w * mv[3] / mv[2], c = cx0 != null ? toSvg(cx0, cy0) : { x: mv[0] + mv[2] / 2, y: mv[1] + mv[3] / 2 };
+      if (!c) return; var fx = (c.x - mv[0]) / mv[2], fy = (c.y - mv[1]) / mv[3];
+      mv = [c.x - fx * w, c.y - fy * h, w, h]; setVB(); redrawPins();
+    }
+    box._zoom = zoomAt; box._reset = function () { mv = vb0.slice(); setVB(); redrawPins(); };
+    svg.style.touchAction = "none";
+    svg.addEventListener("pointerdown", function (e) { try { svg.setPointerCapture(e.pointerId); } catch (er) {} ptrs[e.pointerId] = { x: e.clientX, y: e.clientY }; if (Object.keys(ptrs).length === 1) { start = { x: e.clientX, y: e.clientY, t: Date.now() }; moved = 0; } });
+    svg.addEventListener("pointermove", function (e) {
+      if (!ptrs[e.pointerId]) return; var ids = Object.keys(ptrs), old = ptrs[e.pointerId], r = svg.getBoundingClientRect();
+      if (ids.length === 1) { var dx = e.clientX - old.x, dy = e.clientY - old.y; moved += Math.abs(dx) + Math.abs(dy); var sc = Math.max(mv[2] / r.width, mv[3] / r.height); mv[0] -= dx * sc; mv[1] -= dy * sc; setVB(); }
+      else if (ids.length === 2) { var o = ptrs[ids[0] === String(e.pointerId) ? ids[1] : ids[0]], d0 = Math.hypot(old.x - o.x, old.y - o.y), d1 = Math.hypot(e.clientX - o.x, e.clientY - o.y); moved += 99; if (d0 > 0 && d1 > 0) zoomAt(d0 / d1, (e.clientX + o.x) / 2, (e.clientY + o.y) / 2); }
+      ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+    });
+    var up = function (e) {
+      var was = Object.keys(ptrs).length; delete ptrs[e.pointerId];
+      if (was === 1 && start && moved < 10 && Date.now() - start.t < 600) { var q = toSvg(e.clientX, e.clientY); if (q) { myPin = U.unproj(q.x, q.y); buzz(); lastSig = ""; paint(); return; } }
+      if (!Object.keys(ptrs).length) redrawPins();
+    };
+    svg.addEventListener("pointerup", up); svg.addEventListener("pointercancel", function (e) { delete ptrs[e.pointerId]; });
+    svg.addEventListener("wheel", function (e) { e.preventDefault(); zoomAt(e.deltaY > 0 ? 1.2 : 1 / 1.2, e.clientX, e.clientY); }, { passive: false });
+  }
+  function pinsNow() {
+    var p = V.p || {}, out = [];
+    (p.sug || []).forEach(function (s) { if (s.v && typeof s.v === "object") out.push({ lat: s.v.lat, lon: s.v.lon, c: "#fbbf24", k: "sug", t: s.n }); });
+    if (myPin) out.push({ lat: myPin.lat, lon: myPin.lon, c: V.me.tcolor, k: "team" });
+    return out;
+  }
+
+  /* ---------------- الأزرار ---------------- */
+  var flashT;
+  function flash(msg) { var t = $("#toast"); if (!t) return; t.textContent = msg; t.hidden = false; clearTimeout(flashT); flashT = setTimeout(function () { t.hidden = true; }, 2600); }
+  document.addEventListener("click", function (e) {
+    var av = e.target.closest("[data-av]");
+    if (av) { me.av = av.getAttribute("data-av"); saveMe(); [].forEach.call(document.querySelectorAll("[data-av]"), function (b) { b.setAttribute("aria-pressed", b === av); }); return; }
+    var b = e.target.closest("[data-p]"); if (!b || b.disabled || !V) return;
+    var a = b.getAttribute("data-p"), ms = Math.round(performance.now() - t0);
+    if (a === "cell") { send({ t: "ans", v: +b.getAttribute("data-i"), ms: ms }); b.classList.add("sent"); [].forEach.call(document.querySelectorAll(".pcell"), function (x) { x.disabled = true; }); buzz(); }
+    else if (a === "opt") { send({ t: "ans", v: +b.getAttribute("data-i"), ms: ms }); [].forEach.call(document.querySelectorAll(".popt"), function (x) { x.disabled = true; x.setAttribute("aria-pressed", x === b); }); buzz(); }
+    else if (a === "send" || a === "sug") {
+      var val = V.g === "pin" ? myPin : draft.v; if (!val) return;
+      if (V.g !== "pin" && V.g !== "snap" && !isFinite(U.parseNum(val))) { flash("اكتب رقم صحيح"); return; }
+      send({ t: a === "send" ? "ans" : "sug", v: V.g === "pin" ? val : V.g === "snap" ? val : U.parseNum(val), ms: ms }); b.disabled = true; buzz();
+      if (a === "sug") flash("💡 وصل اقتراحك للقائد");
+    }
+    else if (a === "usesug") { var s = (V.p.sug || [])[+b.getAttribute("data-i")]; if (s) { if (V.g === "pin") { myPin = s.v; } else draft.v = String(s.v); lastSig = ""; paint(); } }
+    else if (a === "desc") { var tx = ($("#pd") || {}).value || draft.d; if (!String(tx).trim()) { flash("اكتب شي أول 🙂"); return; } send({ t: "ans", v: tx }); b.disabled = true; buzz(); }
+    else if (a === "star") { draft.stars[b.getAttribute("data-t")] = +b.getAttribute("data-v"); lastSig = ""; paint(); }
+    else if (a === "rate") { send({ t: "rate", v: draft.stars }); b.disabled = true; buzz(); }
+    else if (a === "undo") { strokesL.pop(); drawDirty = true; setupCanvas(); }
+    else if (a === "clear") { strokesL = []; drawDirty = true; setupCanvas(); }
+    else if (a === "done") { send({ t: "strokes", s: strokesL, done: true }); drawDirty = false; buzz(); }
+    else if (a === "drawer") send({ t: "drawer", id: b.getAttribute("data-id") });
+    else if (a === "zin" || a === "zout") { var m = $("#pmap"); if (m && m._zoom) m._zoom(a === "zin" ? 1 / 1.6 : 1.6); }
+    else if (a === "zreset") { var m2 = $("#pmap"); if (m2 && m2._reset) m2._reset(); }
+  });
+  var draftT = 0;
+  document.addEventListener("input", function (e) {
+    if (e.target.id === "pv") { draft.v = e.target.value; var f = $("#pvf"); if (f) f.textContent = draft.v && isFinite(U.parseNum(draft.v)) ? "= " + U.fmtNum(U.parseNum(draft.v)) + (V && V.g === "price" ? " ريال" : "") : ""; var bt = document.querySelector('[data-p="send"],[data-p="sug"]'); if (bt) bt.disabled = !draft.v.trim(); }
+    if (e.target.id === "pd") { draft.d = e.target.value; if (Date.now() - draftT > 2500) { draftT = Date.now(); send({ t: "draft", v: draft.d }); } }
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.id === "pv") { e.preventDefault(); var bt = document.querySelector('[data-p="send"],[data-p="sug"]'); if (bt && !bt.disabled) bt.click(); } });
+  document.addEventListener("submit", function (e) {
+    if (e.target.id !== "jf") return; e.preventDefault();
+    var n = ($("#jn").value || "").replace(/\s+/g, " ").trim(); if (!n) return;
+    me.name = n.slice(0, 16); me.joined = true; me.joinedCode = code; saveMe(); joined = true; kicked = false; hello(); paint(true);
+  });
+  setInterval(function () { if (V && V.phase === "play" && V.g === "desc" && draft.d && Date.now() - draftT > 4000) { draftT = Date.now(); send({ t: "draft", v: draft.d }); } }, 2000);
+
+  window.addEventListener("load", function () { connect(); paint(true); });
+  window.JW_PHONE = { state: function () { return V; }, pin: function (lat, lon) { myPin = { lat: lat, lon: lon }; lastSig = ""; paint(); } };
+})();

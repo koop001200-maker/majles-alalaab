@@ -12,7 +12,6 @@
 (function () {
   "use strict";
   var params = new URLSearchParams(location.search);
-  var PREFIX = "wshalsah-v1-", TOPIC = "majlis-wsh/v1/";
   var BROKERS = ["wss://broker.hivemq.com:8884/mqtt", "wss://broker.emqx.io:8084/mqtt"];
   if (params.get("mq")) BROKERS = params.get("mq") === "none" ? [] : params.get("mq").split(",").filter(Boolean);
   var localOnly = params.get("local") === "1";
@@ -58,6 +57,8 @@
     list.forEach(function (it) { if (it.up) { try { it.c.publish(topic, s, { qos: 0 }); } catch (e) {} } });
   }
 
+  /* (1.12) نفس الطبقة لأكثر من لعبة: كل لعبة لها قناتها (WshNet.ns("jw") لـ«جولات») — «وش الصح» على قناتها القديمة */
+  function make(PREFIX, TOPIC, BCP) {
   /* ---------------- host (TV) ---------------- */
   function host(code, h) {
     var closed = false, conns = {}, bc = null, peer = null, retryT = null, fresh = deduper();
@@ -74,7 +75,7 @@
     }
 
     if (useBC) try {
-      bc = new BroadcastChannel("wsh-" + code);
+      bc = new BroadcastChannel(BCP + code);
       bc.onmessage = function (e) { var d = e.data; if (d && d.from) deliver(d.from, d.mid, d.msg, "bc"); };
     } catch (e) {}
 
@@ -137,7 +138,7 @@
       var mq = mq_.filter(function (x) { return x.up; }).length;
       h.onStatus && h.onStatus(mq || (conn && conn.open) || localOnly || useBC && !useMQ && !usePeer ? "online" : (navigator.onLine === false ? "offline" : "connecting"));
     }
-    if (useBC) try { bc = new BroadcastChannel("wsh-" + code); bc.onmessage = function (e) { var d = e.data; if (d && d.to === pid) got(d.mid, d.msg); }; } catch (e) {}
+    if (useBC) try { bc = new BroadcastChannel(BCP + code); bc.onmessage = function (e) { var d = e.data; if (d && d.to === pid) got(d.mid, d.msg); }; } catch (e) {}
 
     var mq_ = mqClients(function (it) {
       it.c.subscribe(TOPIC + code + "/p/" + pid, { qos: 0 });
@@ -193,5 +194,8 @@
     };
   }
 
-  window.WshNet = { host: host, join: join };
+  return { host: host, join: join };
+  }
+  window.WshNet = make("wshalsah-v1-", "majlis-wsh/v1/", "wsh-");
+  window.WshNet.ns = function (n) { n = String(n).replace(/[^a-z0-9]/g, "") || "x"; return make("majlis-" + n + "-v1-", "majlis-" + n + "/v1/", n + "-"); };
 })();
