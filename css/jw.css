@@ -252,5 +252,8 @@ html[data-mode="dark"] :is(.jw-bt td.b, .jw-tchip.ok, .jw-hits u, .jw-c.ok, .pce
 html[data-mode="dark"] :is(.jw-steps span.on, .jw-stg, .jw-ans b, .jw-mk.truth i, .jw-mk.truth b, .jw-rpt.best, .pcell.sent, .jw-badge.b-draft, .jw-crown.on, .pst[aria-pressed="true"]) { background-color: #d6a944 !important; color: #2b231b !important; }
 html[data-mode="dark"] :is(.pcell.no, .jw-hits u.no, .jw-badge.b-old) { background-color: #b94a3e !important; color: #fbf3e2 !important; }
 html[data-mode="dark"] .pst:not([aria-pressed="true"]) { color: #8f7a5c !important; }
+/* نقاط الجولة: أخضر فاتح على البني، وبني غامق على الذهبي (كان أخضر على ذهبي) */
+html[data-mode="dark"] .jw-rpt em { color: #7fd1a3 !important; }
+html[data-mode="dark"] .jw-rpt.best em { color: #1f4d36 !important; }
 /* خلايا سرعة البديهة تبقى ورق فاتح: ألوان الأشكال لازم تبين مثل ما هي */
 html[data-mode="dark"] :is(.jw-c:not(.ok), .pcell:not(.ok):not(.no):not(.sent)) { background-color: #f3ead8 !important; }
