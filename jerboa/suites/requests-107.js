@@ -1,5 +1,6 @@
 // طلب نسخة 1.07: «شيخ المجلس اذا ضغطته ابي يطلع لي الشيخ وتنسيق ونافذة حلوه وشيل اي شي ثاني حطه في زر اسمه احصائيات داخل الزر صغير وتحت»
 // و1.08: «خل فيها خلفية جو مجلس نجدي ارضي» — جدار طين ونقشة مثلثات وفوانيس ومساند وزولية ودلة ومبخرة، بدون ما تغطي النص أو تطوّل النافذة
+// و1.09: «حط دريشتين ويظهر فيها نخيل بعيد وحط دله صدقيه وبياله شاهي بادريق فيها شاهي وبخار حراره يطلع»
 // + «وشيل التصفيق بعد كل لعبه في البطوله ماله داعي ويقلل الحماس تجاه التصفيق»
 // ① نتيجة كل لعبة بالبطولة: بدون تصفيق (لا صوت ولا زر) — التصفيق للتتويج بس، مرة وحدة
 // ② «👑 شيخ المجلس»: الشيخ بس بنافذة ملكية، و«📊 إحصائيات» زر صغير تحت فيه الباقي
@@ -44,8 +45,8 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     return { main: bx.classList.contains('h-main'), inView: r.top >= 0 && r.bottom <= innerHeight + 1 && r.left >= 0 && r.right <= innerWidth + 1, noScroll: bx.scrollHeight <= bx.clientHeight + 1, narrow: r.width < innerWidth - 20 || innerWidth < 500,
       small: !!s && s.height < g.height && s.width < g.width, under: !!s && s.top >= g.bottom, last: last === st, bg: getComputedStyle(bx).backgroundImage.includes('radial-gradient'), crown: !!bx.querySelector('.h-crown'), name: (bx.querySelector('.f-big') || {}).textContent || '', h2: bx.querySelectorAll('.f-board, [data-hk], [data-h=new]').length,
       // 1.08 جو المجلس النجدي: نقشة المثلثات + فانوسين + مساند ومطارح + زولية + دلة ومبخرة، وما تغطي أي نص أو زر
-      najdi: ['.h-frieze', '.h-lamp', '.h-lamp.h-l2', '.h-floor', '.h-dallah', '.h-bakh'].every(q => { const e = bx.querySelector(q); return e && getComputedStyle(e).backgroundImage.includes('svg') && e.getBoundingClientRect().width > 8; }) && /svg/.test(getComputedStyle(bx.querySelector('.h-ground'), '::before').backgroundImage),
-      hit: (() => { const R = e => e.getBoundingClientRect(), out = []; const txt = [...bx.querySelectorAll('.h-kick, .h-crown, .h-name, .h-sub, .h-also, button')]; [...bx.querySelectorAll('.h-lamp, .h-vent, .h-dallah, .h-bakh')].filter(d => getComputedStyle(d).display !== 'none').forEach(d => { const a = R(d); if (a.left < r.left - 1 || a.right > r.right + 1 || a.bottom > r.bottom + 1) out.push(d.className + ' outside'); txt.forEach(t => { const c = R(t); if (a.left < c.right && a.right > c.left && a.top < c.bottom && a.bottom > c.top) out.push(d.className + ' ~ ' + t.className); }); }); return out; })() };
+      najdi: ['.h-frieze', '.h-lamp', '.h-lamp.h-l2', '.h-win', '.h-win.h-w2', '.h-floor', '.h-dallah', '.h-tea'].every(q => { const e = bx.querySelector(q); return e && getComputedStyle(e).backgroundImage.includes('svg') && e.getBoundingClientRect().width > 8; }) && /svg/.test(getComputedStyle(bx.querySelector('.h-ground'), '::before').backgroundImage),
+      hit: (() => { const R = e => e.getBoundingClientRect(), out = []; const txt = [...bx.querySelectorAll('.h-kick, .h-crown, .h-name, .h-sub, .h-also, button')]; [...bx.querySelectorAll('.h-lamp, .h-win, .h-dallah, .h-tea, .h-bakh')].filter(d => getComputedStyle(d).display !== 'none').forEach(d => { const a = R(d); if (a.left < r.left - 1 || a.right > r.right + 1 || a.bottom > r.bottom + 1) out.push(d.className + ' outside'); txt.forEach(t => { const c = R(t); if (a.left < c.right && a.right > c.left && a.top < c.bottom && a.bottom > c.top) out.push(d.className + ' ~ ' + t.className); }); }); return out; })() };
   });
 
   // ===== 1) التلفزيون: بدون تصفيق بعد كل لعبة، وتصفيق واحد بالتتويج، ثم نافذة الشيخ =====
@@ -75,6 +76,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     ok(w.small && w.under && w.last, '«📊 إحصائيات» is small, under «تم», the last thing in the window');
     ok(w.inView && w.noScroll && w.narrow, 'a centred window that fits the TV without scrolling ' + JSON.stringify(w));
     ok(w.najdi && !w.hit.length, 'a Najdi floor-majlis scene (triangle frieze, lanterns, cushions, carpet, dallah, incense) that covers no text or button ' + JSON.stringify(w.hit));
+    ok(await p.evaluate(() => { const c = document.querySelector('#honorbox .h-crown').getBoundingClientRect(), w = [...document.querySelectorAll('#honorbox .h-win')].map(e => e.getBoundingClientRect()); return w.length === 2 && w.every(r => Math.abs((r.top + r.bottom) / 2 - (c.top + c.bottom) / 2) < c.height / 2) && w[0].left > c.right - 1 !== w[1].left > c.right - 1 && document.querySelectorAll('#honorbox .h-tea .h-st').length === 3 && !!document.querySelector('#honorbox .h-dallah .h-st'); }), 'two windows flank the crown; steam rises from the tea glass, teapot and dallah');
     ok(await p.evaluate(() => document.activeElement && document.activeElement.getAttribute('data-h') === 'close'), 'remote: focus on «تم»');
     await p.screenshot({ path: S + '/r107_sheikh_1920.png' });
     await p.keyboard.press('Tab'); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
@@ -104,7 +106,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     const dk = await p.evaluate(() => [...document.querySelectorAll('#honorbox.h-main div')].map(d => getComputedStyle(d).backgroundColor).filter(x => x !== 'rgba(0, 0, 0, 0)').length);
     ok(dk === 0, tag + ': no stray boxes behind the crown/name/buttons (' + dk + ')');
     ok(w.najdi && !w.hit.length, tag + ': Najdi majlis scene in place, covering no text or button ' + JSON.stringify(w.hit));
-    if (o.reduce) ok(await p.evaluate(() => ['.h-crown', '.h-lamp'].every(q => getComputedStyle(document.querySelector('#honorbox ' + q)).animationName === 'none') && getComputedStyle(document.querySelector('#honorbox .h-bakh b')).display === 'none'), tag + ': crown and lanterns still, no incense smoke (reduced motion)');
+    if (o.reduce) ok(await p.evaluate(() => ['.h-crown', '.h-lamp'].every(q => getComputedStyle(document.querySelector('#honorbox ' + q)).animationName === 'none') && [...document.querySelectorAll('#honorbox .h-bakh b, #honorbox .h-st')].every(e => getComputedStyle(e).display === 'none')), tag + ': crown and lanterns still, no smoke or steam (reduced motion)');
     await p.screenshot({ path: S + '/r107_sheikh_' + w0 + '.png' });
     await p.click('#honorbox [data-h=stats]'); await p.waitForTimeout(300);
     ok(await p.evaluate(() => { const r = document.getElementById('honorbox').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight + 1; }), tag + ': stats view inside the screen');
