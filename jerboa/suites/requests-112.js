@@ -224,6 +224,7 @@ const URL = 'file://' + R + '/jawlat.html';
     const back = await c.newPage(); await back.setViewportSize({ width: 390, height: 844 });
     await back.goto(URL + '?room=' + (await tv.evaluate(() => JW_HOST.state().code)) + '&local=1&p=' + L0.k); await back.waitForTimeout(1200);
     s = await st(tv);
+    for (let i = 0; i < 25 && !(s.players.find(p => p.id === L0.pid) || {}).online; i++) { await back.waitForTimeout(200); s = await st(tv); } // تحت الضغط الرجوع ياخذ ثواني
     ok(s.players.find(p => p.id === L0.pid).online && s.players.length === 3, 'reconnect: same player comes back online (no duplicate)');
     const phase = s.phase;
     ok(phase !== 'play' || await back.locator('[data-p=opt]').count() === 4 || /جاوبت|وصل/.test(await back.textContent('body')), 'reconnected phone resumes the current screen');
