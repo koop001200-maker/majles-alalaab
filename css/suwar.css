@@ -349,3 +349,6 @@ body.sw-host .btn { width: auto; } body.sw-host .sw-hctl .btn { width: 100%; }
 @media (max-width: 700px) { .sw-panes .sw-steams { flex-direction: column; align-items: stretch; } }
 /* (1.00) زر «إدارة الألغاز» داخل تبويب الألغاز بالإعدادات */
 .chips .chip.sw-bankbtn { border-style: dashed; margin-inline-start: auto; }
+
+/* (1.14) المجالات زادت بعد مضاعفة الألغاز (1.13): بالجوال تصير صف واحد يتمرّر بالعرض عشان التبويب يكفي الشاشة */
+@media (max-width: 640px), (max-height: 560px) { .sw-cats { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; padding-bottom: 4px; } .sw-cats > .chip { flex: none; } }

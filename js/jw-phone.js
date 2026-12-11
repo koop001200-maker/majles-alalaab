@@ -120,6 +120,7 @@
   function fmtVal(v) { if (v && typeof v === "object") return "📍 " + v.lat.toFixed(1) + "، " + v.lon.toFixed(1); return typeof v === "number" ? U.fmtNum(v) : String(v == null ? "" : v); }
   function play(p, lead) {
     var g = V.g;
+    if (p.tv || V.gmode === "tv") return '<div class="msg big">📺 شوفوا التلفزيون<br><small>' + esc(V.gname || "") + " تنلعب بالدور على الشاشة بالريموت</small></div>";
     if (g === "quick") {
       var fl = p.flash != null, mine = p.mine;
       return '<p class="pq sm">' + esc(p.cond) + ' <small>(' + (p.stage + 1) + '/3)</small></p><div class="pgrid2" style="--cols:' + p.cols + '">' + p.cells.map(function (c, i) {

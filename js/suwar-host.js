@@ -585,7 +585,7 @@
     return TB.bar("sw", tabs) + '<div class="sw-panes">' +
       (teamsHtml ? pane("teams", '<div class="field wide sw-steams">' + teamsHtml + "</div>" + play) : "") +
       pane("puzzles",
-        f('المجالات <small>(بدون اختيار = عشوائي من الكل)</small>', '<div class="chips">' + CATS.filter(function (c) { return catN(c.id) > 0 || st.cats.indexOf(c.id) >= 0; }).map(function (c) { return chip("cat", c.id, st.cats.indexOf(c.id) >= 0, c.icon + " " + c.name + " (" + catN(c.id) + ")"); }).join("") + '<button class="chip ghost" data-a="cats-none">كل المجالات 🎲</button><button type="button" class="chip sw-bankbtn" data-a="bank">🗂 إدارة الألغاز (' + bank().length + ")</button></div>", "wide") +
+        f('المجالات <small>(بدون اختيار = عشوائي من الكل)</small>', '<div class="chips sw-cats">' + CATS.filter(function (c) { return catN(c.id) > 0 || st.cats.indexOf(c.id) >= 0; }).map(function (c) { return chip("cat", c.id, st.cats.indexOf(c.id) >= 0, c.icon + " " + c.name + " (" + catN(c.id) + ")"); }).join("") + '<button class="chip ghost" data-a="cats-none">كل المجالات 🎲</button><button type="button" class="chip sw-bankbtn" data-a="bank">🗂 إدارة الألغاز (' + bank().length + ")</button></div>", "wide") +
         f("مستوى الصعوبة", '<div class="chips">' + chip("level", 0, !st.level, "مختلط (يصعب تدريجياً)") + LEVELS.map(function (l) { return chip("level", l.id, st.level === l.id, l.name); }).join("") + "</div>") +
         f("نمط اللعب", '<div class="chips">' + Object.keys(MODES).map(function (k) { return chip("mode", k, st.mode === k, MODES[k].icon + " " + MODES[k].name); }).join("") + "</div>", "fmode")) +
       pane("rounds",
