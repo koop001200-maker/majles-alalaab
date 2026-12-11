@@ -68,6 +68,14 @@
     if (Store.raw(K.bank)) Store.set(K.bank, bank);
     Store.set("kh_bank_ver", 4);
   }
+  /* bank v5 (1.13) doubled every category (new items appended after these counts): add them once for families with a saved bank — what they deleted stays deleted */
+  if (Store.get("kh_bank_ver", 1) < 5) {
+    var OLD5 = { home: 28, kitchen: 19, food: 62, animals: 57, clothes: 28, transport: 30, tech: 31, tools: 31, hosp: 24, folk: 26, heritage: 24, daily: 19, ramadan: 14, barr: 14, games: 13, school: 13, places: 16, surprise: 40 };
+    var have5 = {}; bank.forEach(function (it) { have5[it.id] = 1; have5["n:" + it.name] = 1; });
+    defaultBank().forEach(function (it) { var m = /^([a-z]+)-(\d+)$/.exec(it.id); if (m && OLD5[m[1]] && +m[2] > OLD5[m[1]] && !have5[it.id] && !have5["n:" + it.name]) bank.push(it); });
+    if (Store.raw(K.bank)) Store.set(K.bank, bank);
+    Store.set("kh_bank_ver", 5);
+  }
   function saveBank() { Store.set(K.bank, bank); }
   /* التلميح (درجتين، يدفع المخمّن من وقته — والسؤال بـ«إيه/لا» يبقى أساس اللعبة):
      ١) 🗣️ كلمة من العائلة: الباقين يقولون كلمة وحدة توصف الشيء (بدون اسمه ولا حروفه) — ياخذ ثلث الوقت الباقي
