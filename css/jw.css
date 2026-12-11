@@ -183,6 +183,11 @@ body.g-jw { --violet: #0f766e; --violet-2: #14b8a6; --deep: #134e4a; --soft: #e6
 .jw-gs { display: flex; align-items: center; gap: 6px; background: var(--soft); border: 2px solid var(--ink); border-radius: 12px; padding: 3px 6px; }
 .jw-gs small { flex: 1; min-width: 0; color: var(--muted); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: clamp(11px, min(.8vw, 1.5vh), 15px); }
 .jw-gs.off { opacity: .6; }
+/* (1.12) الشاشات الضيقة: عمودين كانوا يكسرون اسم اللعبة على أسطر ويطلع ▲▼ فوقه — عمود واحد، والاسم سطر واحد */
+.jw-gs .chip { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jw-gs .jw-ib { flex: none; }
+@media (max-width: 640px) { .jw-gset { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+@media (max-width: 640px) and (max-height: 700px), (max-height: 520px) { .jw-gs small { display: none; } .jw-gs .chip { flex: 1 1 auto; } }
 .modal.jw-cm { width: min(100%, 1300px); }
 .modal.jw-cm h2 small { font-family: var(--body); font-size: .45em; font-weight: 700; color: var(--muted); }
 .jw-cpane { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
