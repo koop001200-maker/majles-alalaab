@@ -41,6 +41,18 @@
     if (Store.get(K.bank, null)) Store.set(K.bank, bank);
     Store.set("mak_bank_ver", 2);
   }
+  /* bank v3 (1.13) doubled the cards (t1–t128); also give the ksa/science/nature/home
+     categories to saved banks that never had them — cards a family deleted stay deleted */
+  if (Store.get("mak_bank_ver", 1) < 3) {
+    var have3 = {}, haveCat = {};
+    bank.forEach(function (q) { have3[q.id] = 1; haveCat[q.cat] = 1; });
+    clone(window.DEFAULT_QUESTIONS).forEach(function (q) {
+      if (have3[q.id]) return;
+      if (/^t\d+$/.test(q.id) || (/^(ksa|sci|nat|home)\d+$/.test(q.id) && !haveCat[q.cat])) bank.push(q);
+    });
+    if (Store.get(K.bank, null)) Store.set(K.bank, bank);
+    Store.set("mak_bank_ver", 3);
+  }
   function saveBank() { Store.set(K.bank, bank); }
   function findQ(id) { for (var i = 0; i < bank.length; i++) if (bank[i].id === id) return bank[i]; return null; }
 
