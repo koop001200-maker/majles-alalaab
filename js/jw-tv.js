@@ -6,10 +6,13 @@
   var C = window.JW_CORE, U = window.JW_UI, esc = U.esc, AV = U.AV, GM = C.GM;
   var $ = function (s) { return document.querySelector(s); };
   var S = function () { return C.S(); };
-  var MODE = { all: "👥 الكل يجاوب من جواله", lead: "👑 الفريق يتشاور والقائد يرسل", rep: "🎨 رسّام من كل فريق" };
+  var MODE = { all: "👥 الكل يجاوب من جواله", lead: "👑 الفريق يتشاور والقائد يرسل", rep: "🎨 رسّام من كل فريق وفريقه يخمّن" };
+  var MODE1 = { all: "🙋 كل واحد يجاوب من جواله", lead: "🙋 كل واحد يرسل جوابه بنفسه", rep: "🎨 واحد يرسم بالدور والباقي يخمّنون" };
+  function modeOf(g) { return (C.solo() ? MODE1 : MODE)[g.mode]; }
+  function howOf(g) { return C.solo() && g.howSolo || g.how; }
   var TL = { quiz: "<i>❓</i> أسئلة", num: "<i>🎯</i> أرقام", price: "<i>🏷️</i> أسعار", snap: "<i>🔍</i> لقطات", pin: "<i>📍</i> أماكن", draw: "<i>🎨</i> رسم" };
   var modal = null, errMsg = "", cmEdit = null, cmQ = "", cmDup = null, cmErr = "";
-  var G = function (name, m, f, mp, fp) { try { return window.MAJLIS_G ? MAJLIS_G.t(name, true, m, f, mp, fp) : mp; } catch (e) { return mp; } };
+  var G = function (name, m, f, mp, fp) { try { return window.MAJLIS_G ? MAJLIS_G.t(name, !C.solo(), m, f, mp, fp) : mp; } catch (e) { return mp; } };
 
   /* ================= أجزاء مشتركة ================= */
   function ring(cls) { var s = S(), left = C.timeLeft(), t = s.timer ? s.timer.total : 1; return '<div class="ring' + (cls ? " " + cls : "") + '" id="ring" style="--p:' + (left / t).toFixed(4) + '"><b>' + Math.ceil(left / 1000) + "</b></div>"; }
@@ -41,14 +44,23 @@
     return '<div class="jw-ts">' + C.liveTeams().map(function (i) {
       var t = C.tInfo(i), st = "", lead = C.player(s.teams[i].lead);
       if (g.mode === "lead") { var a = s.ans && s.ans["t" + i], sg = (s.sug && s.sug["t" + i] || []).length; st = a ? "✅ أرسلوا" + (k === "snap" ? " (" + [100, 70, 40][a.stage || 0] + ")" : "") : "🤔 يتشاورون" + (sg ? " · 💡" + sg : ""); }
-      else if (k === "draw") { var d = s.draw && s.draw[i], dp = C.player(s.drawers && s.drawers[i]); st = "✏️ " + esc(dp ? dp.name : "—") + (d && d.done ? " ✅" : ""); }
-      else { var ms = C.members(i), done = ms.filter(function (p) { return k === "quick" ? s.qa[s.stage] && s.qa[s.stage][p.id] : s.ans && s.ans[p.id]; }).length; st = "✍️ " + done + "/" + ms.length; }
-      return '<span class="jw-tchip' + (/✅/.test(st) ? " ok" : "") + '" style="--c:' + t.color + '"><b>' + t.icon + " " + esc(t.name) + "</b><small>" + (g.mode === "lead" && lead ? "👑 " + esc(lead.name) + " · " : "") + st + "</small></span>";
+      else if (k === "draw") { var dp = C.player(s.drawers && s.drawers[i]); st = C.solo() ? (dp && dp.team === i ? "✏️ يرسم" : s.got && s.got[(C.members(i)[0] || {}).id] != null ? "✅ عرفها" : "🤔 يخمّن") : "✏️ " + esc(dp ? dp.name : "—") + (s.solved && s.solved[i] ? " ✅" : ""); }
+      else { var ms = C.members(i), done = ms.filter(function (p) { return k === "quick" || k === "desc" ? s.qa[s.stage] && s.qa[s.stage][p.id] : s.ans && s.ans[p.id]; }).length; st = C.solo() ? (done ? "✅ جاوب" : "🤔") : "✍️ " + done + "/" + ms.length; }
+      return '<span class="jw-tchip' + (/✅/.test(st) ? " ok" : "") + '" style="--c:' + t.color + '"><b>' + t.icon + " " + esc(t.name) + "</b><small>" + (g.mode === "lead" && lead && !C.solo() ? "👑 " + esc(lead.name) + " · " : "") + st + "</small></span>";
     }).join("") + "</div>";
   }
   function sceneHtml(sc, cls) {
     if (!sc || !sc.it) return "";
     return '<div class="jw-scene bg-' + esc(sc.bg) + (cls ? " " + cls : "") + '" role="img" aria-label="صورة المشهد">' + sc.it.map(function (x) { return '<span style="--x:' + x[1] + ";--y:" + x[2] + ";--s:" + x[3] + '">' + x[0] + "</span>"; }).join("") + "</div>";
+  }
+  /* (1.13) الرسمة على التلفزيون: تحتها آخر تخمينات غلط (🔥 قريب — بالفرق بس، عشان ما تفيد الباقين بوضع «كل واحد لحاله») */
+  function board(i, opt) {
+    var s = S(), t = C.tInfo(i), d = s.draw[i] || {}, p = C.player(s.drawers && s.drawers[i]), sv = s.solved && s.solved[i], so = C.solo(), w = s.item && s.item.boards && s.item.boards[i];
+    var cap = so ? "✏️ " + esc(p ? p.name : "—") + " يرسم" : t.icon + " " + esc(t.name) + " · ✏️ " + esc(p ? p.name : "—");
+    if (opt.rev && w) cap = (so ? "✏️ " + esc(p ? p.name : "—") + " · " : t.icon + " " + esc(t.name) + " · ") + "<b>" + esc(w.w) + "</b> " + esc(w.e || "");
+    var st = sv ? '<i class="jw-sv">✅ ' + esc((C.player(sv.by) || {}).name || "") + " · " + (Math.round(sv.ms / 100) / 10) + " ث</i>" : !so && s.open && s.open[i] && !opt.rev ? '<i class="jw-sv op">🔓 مفتوحة للفرق الثانية</i>' : "";
+    var gl = !opt.rev && !sv ? (s.gl && s.gl[i] || []).slice(-3).map(function (g) { return "<u" + (g.hot && !so ? ' class="hot"' : "") + ">" + esc(g.v) + (g.hot && !so ? " 🔥" : "") + "</u>"; }).join("") : "";
+    return '<figure class="jw-bd' + (sv ? " solved" : "") + (opt.big ? " big" : "") + '" style="--c:' + t.color + '"><figcaption>' + cap + "</figcaption>" + U.strokesSvg(d.s) + st + (gl ? '<p class="jw-gl">' + gl + "</p>" : "") + "</figure>";
   }
   function photoSrc(it) { if (it.k === "img") return it.e; var ph = window.KH_PHOTOS && KH_PHOTOS[it.e]; return ph ? ph.src : ""; }
   function snapHtml(it, stage, rev) {
@@ -110,20 +122,22 @@
       quiz: "الصح من ٤٠ لين ١٠٠ حسب السرعة" + (P ? " · الغلط −١٥" : "") + " · نقاط الفريق = متوسط لاعبيه",
       snap: "جواب واحد لكل فريق: بأول لقطة ١٠٠ ← ٧٠ ← ٤٠ · الغلط ما ياخذ شي",
       num: "قرب الرقم لين ٧٠ (بالنسبة، عشان الأرقام الكبيرة والصغيرة سوا) · الأقرب +٣٠" + (B ? " · الإصابة +٢٠" : ""),
-      draw: "الفرق الثانية تقيّم بالنجوم (النجمة = ٢٠)" + (B ? " · أعلى تقييم +١٠" : "") + " · التحكيم من اللاعبين والمقدّم (ما فيه حكم ذكاء اصطناعي)",
+      draw: C.solo() ? "اللي يعرفها من ٤٠ لين ١٠٠ حسب السرعة · الرسّام ياخذ متوسط اللي خمّنوا" + (B ? " (+١٠ لو عرفوها كلهم)" : "") + " · ممنوع الحروف والأرقام والكلام" : "الفريق اللي يعرف كلمته من ٤٠ لين ١٠٠ حسب السرعة" + (B ? " · الأسرع +١٠" : "") + " · ممنوع الحروف والأرقام والكلام — والمقدّم يعدّل لو صار غش",
       pin: "كل ما قرب الدبوس زادت النقاط (لين ٧٠) · الأقرب +٣٠" + (B ? " · بالصميم +٢٠" : ""),
-      desc: "كل تفصيلة صحيحة لها نقاط والطول ما يفرق" + (P ? " · الشي المختلق −١٠" : "") + " · نقاط الفريق = متوسط لاعبيه"
+      desc: "الصورة ثواني وتختفي · ٣ أسئلة: الصح الأسرع لين ٣٣ نقطة بالسؤال" + (P ? " · الغلط −١٠" : "") + (C.solo() ? "" : " · نقاط الفريق = متوسط لاعبيه")
     }[k] || "";
   }
   function drawersLine() {
-    var s = S(); return '<div class="jw-drs">' + C.liveTeams().map(function (i) { var t = C.tInfo(i), p = C.player(s.drawers && s.drawers[i]); return '<span class="jw-tchip" style="--c:' + t.color + '"><b>' + t.icon + " " + esc(t.name) + "</b><small>✏️ يرسم: " + esc(p ? p.name : "—") + "</small></span>"; }).join("") + '<p class="hint3">القائد يقدر يغيّر الرسّام من جواله</p></div>';
+    var s = S();
+    if (C.solo()) { var sp = C.player(s.drawers && s.drawers[Object.keys(s.drawers || {})[0]]); return '<div class="jw-drs"><span class="jw-tchip" style="--c:' + (sp ? sp.color : "#64748b") + '"><b>✏️ يرسم: ' + esc(sp ? sp.name : "—") + "</b><small>والباقي يخمّنون من جوالاتهم</small></span></div>"; }
+    return '<div class="jw-drs">' + C.liveTeams().map(function (i) { var t = C.tInfo(i), p = C.player(s.drawers && s.drawers[i]); return '<span class="jw-tchip" style="--c:' + t.color + '"><b>' + t.icon + " " + esc(t.name) + "</b><small>✏️ يرسم: " + esc(p ? p.name : "—") + "</small></span>"; }).join("") + '<p class="hint3">القائد يقدر يغيّر الرسّام من جواله</p></div>';
   }
   function vIntro() {
     var s = S(), k = C.cur(), g = GM[k];
     return '<section class="stage jw-intro" style="--g:' + g.color + '"><p class="rno">اللعبة ' + (s.gi + 1) + " من " + s.plan.length + "</p>" +
-      '<h2 class="catbig">' + g.icon + " " + esc(g.name) + '</h2><p class="jw-mode">' + MODE[g.mode] + "</p>" +
-      '<ol class="jw-how">' + g.how.map(function (h, i) { return '<li style="--i:' + i + '">' + esc(h) + "</li>"; }).join("") + "</ol>" +
-      '<p class="jw-scoring">🏅 ' + esc(scoringLine(k)) + (k === "desc" && s.settings.lvl >= 3 ? " · 🙈 الصورة تختفي بعد ٢٠ ثانية" : "") + "</p>" +
+      '<h2 class="catbig">' + g.icon + " " + esc(g.name) + '</h2><p class="jw-mode">' + modeOf(g) + "</p>" +
+      '<ol class="jw-how">' + howOf(g).map(function (h, i) { return '<li style="--i:' + i + '">' + esc(h) + "</li>"; }).join("") + "</ol>" +
+      '<p class="jw-scoring">🏅 ' + esc(scoringLine(k)) + "</p>" +
       (k === "draw" ? drawersLine() : "") +
       '<div class="row">' + ring("sm") + '<button class="btn go big" data-a="skip" data-nav-first>يلا نبدأ ▶</button></div></section>';
   }
@@ -153,21 +167,19 @@
     }
     if (k === "pin") { var vb = U.box((window.JW_VIEWS || {})[it.v] || [-170, -58, 180, 80]); return '<section class="stage jw-play jw-pinw"><div class="jw-ph"><h2 class="question sm">📍 ' + esc(it.q) + "</h2>" + ring() + '</div><div class="jw-mapbox">' + U.mapSvg(vb, [], { grid: true }) + "</div>" + strip() + "</section>"; }
     if (k === "draw") {
-      return '<section class="stage jw-play jw-draww"><div class="jw-ph"><p class="kicker">🤫 المطلوب سرّي — بس الرسّام يشوفه بجواله' + (it.tw ? " · التحدي: «" + esc(it.tw.t) + "»" : "") + "</p>" + ring() + "</div>" +
-        '<div class="jw-boards">' + C.liveTeams().map(function (i) { var t = C.tInfo(i), d = s.draw[i] || {}, p = C.player(s.drawers && s.drawers[i]); return '<figure class="jw-bd" style="--c:' + t.color + '"><figcaption>' + t.icon + " " + esc(t.name) + " · ✏️ " + esc(p ? p.name : "—") + (d.done ? " ✅" : "") + "</figcaption>" + U.strokesSvg(d.s) + "</figure>"; }).join("") + "</div></section>";
+      var bk = Object.keys(it.boards || {}).map(Number), so = C.solo();
+      return '<section class="stage jw-play jw-draww' + (so ? " solo" : "") + '"><div class="jw-ph"><p class="kicker">' + (so ? "🤫 الكلمة بجوال الرسّام بس — خمّنوا من جوالاتكم" : "🤫 كل فريق له كلمة سرية — الرسّام يرسم وفريقه يخمّن من جوالاته") + " · 🚫 لا حروف ولا أرقام ولا كلام" + (it.tw ? " · التحدي: «" + esc(it.tw.t) + "»" : "") + "</p>" + ring() + "</div>" +
+        '<div class="jw-boards">' + bk.map(function (i) { return board(i, { big: so }); }).join("") + "</div>" + (so ? strip() : "") + "</section>";
     }
     if (k === "desc") {
-      return '<section class="stage jw-play jw-descw"><div class="jw-ph"><p class="kicker">👁️ اكتبوا بجوالاتكم كل تفصيلة تشوفونها — العدد واللون يفرقون، واللي مو موجود ينقص</p>' + ring("sm") + "</div>" +
-        (s.memHid ? '<div class="jw-scene jw-hid"><b>🙈 الصورة اختفت — كمّلوا من الذاكرة</b></div>' : sceneHtml(it)) +
-        '<div class="who">' + s.players.map(function (p) { return avatar(p, s.ans[p.id] ? " done" : ""); }).join("") + "</div></section>";
+      if (s.look) return '<section class="stage jw-play jw-descw"><div class="jw-ph"><p class="kicker">👀 احفظوا كل تفصيلة — الصورة بتختفي وبعدها ٣ أسئلة!</p>' + ring("sm") + "</div>" + sceneHtml(it) + "</section>";
+      var eq = it.st[s.stage], fl2 = s.flash;
+      return '<section class="stage jw-play vote jw-eyeq"><p class="kicker">👁️ السؤال ' + (s.stage + 1) + " من " + it.st.length + ' · 🙈 الصورة اختفت</p><div class="qhead"><h2 class="question sm">' + esc(eq.q) + "</h2>" + (fl2 ? "" : ring()) + "</div>" +
+        '<div class="opts c2" style="--rows:2">' + eq.o.map(function (o, i) { return '<div class="opt in jw-o' + i + (fl2 ? (i === eq.ok ? " truth" : " jw-no") : "") + '" style="--i:' + i + '"><span class="num">' + (eq.e[i] ? '<i class="jw-oe">' + eq.e[i] + "</i>" : i + 1) + '</span><span class="tx">' + esc(o) + "</span></div>"; }).join("") + "</div>" +
+        (fl2 ? '<div class="jw-fast">' + (fl2.list.length ? fl2.list.map(function (x, i) { return '<span style="--c:' + x.color + '">' + (i === 0 ? "⚡ " : "") + esc(x.name) + " <small>" + (x.ms / 1000).toFixed(1) + "ث</small></span>"; }).join("") : "<span>محد جابها 😅</span>") + "</div>" :
+          '<div class="who">' + s.players.map(function (p) { return avatar(p, s.qa[s.stage] && s.qa[s.stage][p.id] ? " done" : ""); }).join("") + "</div>") + "</section>";
     }
     return '<section class="stage"><p class="kicker">…</p></section>';
-  }
-  function vRate() {
-    var s = S(), it = s.item || {};
-    return '<section class="stage jw-play jw-draww jw-ratew"><div class="jw-ph"><h2 class="question sm">المطلوب كان: <b>' + esc(it.w) + "</b> " + esc(it.e) + '</h2>' + ring("sm") + '</div><p class="kicker">⭐ قيّموا رسمات الفرق الثانية من جوالاتكم</p>' +
-      '<div class="jw-boards">' + C.liveTeams().map(function (i) { var t = C.tInfo(i), d = s.draw[i] || {}; return '<figure class="jw-bd" style="--c:' + t.color + '"><figcaption>' + t.icon + " " + esc(t.name) + "</figcaption>" + U.strokesSvg(d.s) + "</figure>"; }).join("") + "</div>" +
-      '<div class="who">' + s.players.map(function (p) { return avatar(p, s.rates[p.id] ? " done" : ""); }).join("") + "</div></section>";
   }
   function vReveal() {
     var s = S(), k = C.cur(), it = s.item || {}, R = s.res || { t: {}, p: {} }, T = C.liveTeams(), body = "";
@@ -195,11 +207,15 @@
       var pins = [{ lat: it.lat, lon: it.lon, k: "true", t: "📍" }].concat(T.filter(function (i) { return R.t[i] && R.t[i].v; }).map(function (i) { var t = C.tInfo(i); return { lat: R.t[i].v.lat, lon: R.t[i].v.lon, c: t.color, k: "team", t: t.icon + " " + U.fmtNum(Math.round(R.t[i].d)) + " كم" }; }));
       body = '<div class="jw-ph"><h2 class="question sm">📍 ' + esc(it.q) + '</h2></div><div class="jw-mapbox">' + U.mapSvg(vb, pins, { grid: true }) + "</div>";
     } else if (k === "draw") {
-      body = '<h2 class="question sm">المطلوب: <b>' + esc(it.w) + '</b> <span class="jw-ref">' + esc(it.e) + "</span></h2>" +
-        '<div class="jw-boards">' + T.map(function (i) { var t = C.tInfo(i), d = s.draw[i] || {}, r = R.t[i] || {}; return '<figure class="jw-bd" style="--c:' + t.color + '"><figcaption>' + t.icon + " " + esc(t.name) + " · " + (r.n ? r.stars + " ⭐ من " + r.n : r.empty ? "ما رسموا" : "ما وصل تقييم") + (r.top ? " 🏆" : "") + "</figcaption>" + U.strokesSvg(d.s) + "</figure>"; }).join("") + "</div>" +
-        '<p class="note">التحكيم من تقييم اللاعبين — المقدّم يقدر يعدّل من «✏️ النقاط»</p>';
+      var bks = Object.keys(it.boards || {}).map(Number);
+      if (C.solo()) {
+        var dr0 = R.dr || {}, gl0 = s.players.filter(function (p) { return s.got && s.got[p.id] != null; }).sort(function (a, b) { return s.got[a.id] - s.got[b.id]; });
+        body = '<div class="jw-dr">' + bks.map(function (i) { return board(i, { rev: 1, big: 1 }); }).join("") +
+          '<div class="jw-col" style="--c:#0f766e"><h3>' + (dr0.of ? "عرفها " + dr0.got + " من " + dr0.of : "محد خمّن") + "</h3><ol>" + gl0.slice(0, 8).map(function (p) { return "<li><span>" + AV(p.av) + " " + esc(p.name) + " <small>" + (Math.round(s.got[p.id] / 100) / 10) + "ث</small></span><b>" + (R.p[p.id] || 0) + "</b></li>"; }).join("") +
+          (bks.length ? '<li class="jw-drp"><span>✏️ ' + esc((C.player(s.drawers[bks[0]]) || {}).name || "") + " (الرسّام)</span><b>" + (dr0.pts || 0) + "</b></li>" : "") + "</ol></div></div>";
+      } else body = '<div class="jw-boards">' + bks.map(function (i) { return board(i, { rev: 1 }); }).join("") + "</div>" + (T.some(function (i) { return R.t[i] && R.t[i].help; }) ? '<p class="note">🤝 +١٥ للفريق اللي عرف رسمة فريق فيه لاعب واحد</p>' : "");
     } else if (k === "desc") {
-      body = '<div class="jw-dr">' + sceneHtml(it, "sm") + cols(function (p) { var d = R.d && R.d[p.id]; return d ? '<i class="jw-hits">' + d.hit.slice(0, 6).map(function (h) { return '<u>' + esc(h) + "</u>"; }).join("") + d.bad.map(function (h) { return '<u class="no">✗ ' + esc(h) + "</u>"; }).join("") + "</i>" : ""; }) + "</div>";
+      body = '<div class="jw-dr">' + sceneHtml(it, "sm") + '<ol class="jw-eyea">' + (it.st || []).map(function (q) { return "<li><span>" + esc(q.q) + "</span><b>" + (q.e[q.ok] ? q.e[q.ok] + " " : "") + esc(q.o[q.ok]) + "</b></li>"; }).join("") + "</ol></div>" + cols(function (p) { var n = R.ok && R.ok[p.id]; return n != null ? '<i class="jw-okn">' + n + "/" + (it.st || []).length + "</i>" : ""; });
     }
     return '<section class="stage jw-rev">' + body + roundPts() + "</section>";
   }
@@ -228,8 +244,9 @@
       (Object.keys(adj).length ? "<tr><td>✏️ تعديل المقدّم</td>" + r.map(function (t) { return "<td>" + (adj[t.i] || 0) + "</td>"; }).join("") + "</tr>" : "") + "</tbody></table>" : "";
     var aw = [];
     if (s.aw && s.aw.fast) aw.push(["⚡", "أسرع يد", s.aw.fast.n, (s.aw.fast.ms / 1000).toFixed(1) + " ث"]);
-    if (s.aw && s.aw.eye && s.aw.eye.v > 0) aw.push(["👁️", "عين الصقر", s.aw.eye.n, U.pts(s.aw.eye.v) + " وصف"]);
+    if (s.aw && s.aw.eye && s.aw.eye.v > 0) aw.push(["👁️", "عين الصقر", s.aw.eye.n, U.pts(s.aw.eye.v)]);
     var cl = s.aw && s.aw.close && Object.keys(s.aw.close).sort(function (a, b) { return s.aw.close[b] - s.aw.close[a]; })[0]; if (cl != null) aw.push(["🎯", "أدق تقدير", C.tInfo(+cl).name, "الأقرب " + U.times(s.aw.close[cl])]);
+    var ar = C.topTeam(s.aw && s.aw.art); if (ar) { var aa = C.artAward(ar); aw.push([aa.icon, aa.title, aa.who, aa.note]); }
     return '<section class="stage final jw-final"><h2 class="stitle">' + esc(title) + "</h2>" + (pending ? "" : tieHtml) + '<div class="podium">' + order.join("") + "</div>" + (pending ? tieHtml : "") +
       '<div class="jw-fin2"' + (pending ? " hidden" : "") + ">" + table + (aw.length ? '<div class="awards">' + aw.map(function (a) { return '<div class="award"><span>' + a[0] + "</span><div><small>" + a[1] + "</small><b>" + esc(a[2]) + "</b><em>" + esc(a[3]) + "</em></div></div>"; }).join("") + "</div>" : "") + "</div>" +
       '<div class="row"><button class="btn go big" data-a="again">🔁 جلسة جديدة بنفس الفرق</button><button class="btn" data-a="lobby">⚙️ الإعدادات واللاعبين</button></div></section>';
@@ -338,7 +355,7 @@
 
   /* ================= الرسم ================= */
   function render() {
-    var s = S(), v = { lobby: vLobby, intro: vIntro, ready: vReady, play: vPlay, rate: vRate, reveal: vReveal, board: vBoard, final: vFinal }[s.phase] || vLobby, html;
+    var s = S(), v = { lobby: vLobby, intro: vIntro, ready: vReady, play: vPlay, reveal: vReveal, board: vBoard, final: vFinal }[s.phase] || vLobby, html;
     try { html = topbar() + '<main class="screen">' + v() + "</main>" + hostbar() + vModal() + (s.paused ? '<div class="paused">⏸ متوقف مؤقتاً<button class="btn go big" data-a="pause">▶ استئناف</button></div>' : ""); }
     catch (e) { console.error(e); s.phase = "lobby"; html = topbar() + '<main class="screen">' + vLobby() + "</main>"; }
     var focusId = document.activeElement && document.activeElement.id;
