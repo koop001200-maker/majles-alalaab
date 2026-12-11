@@ -6,7 +6,7 @@ for(const [vn,w,h,touch] of [['tv',1366,768,false],['phone',390,844,true],['ipad
  const c=await b.newContext({viewport:{width:w,height:h},hasTouch:touch,isMobile:w<900});await c.addInitScript(()=>{try{sessionStorage.setItem('majlis_started','1')}catch(e){}});
  const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.goto('file://'+R+'/encyclopedia.html');await p.waitForTimeout(400);
- ok((await p.textContent('#count')).includes('772'),vn+' shows 772 questions');
+ ok((await p.textContent('#count')).includes('1533'),vn+' shows 1533 questions');
  ok(await p.locator('#letters .lt').count()===29,vn+' 28 letters + all');
  const tap=async(s)=>{const l=p.locator(s).first();if(touch)await l.tap();else await l.click()};
  await tap('.lt[data-L="ب"]');ok(await p.locator('.qc').count()>0&&(await p.locator('.qc .lc').allTextContents()).every(x=>x==='ب'),vn+' letter filter ب');

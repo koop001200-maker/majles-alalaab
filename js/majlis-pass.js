@@ -15,7 +15,7 @@
   var FREE_SETS = 3; // sets that open before subscribing; after subscribing every set in the bank is open
   var SIZE = { mak: 8, kh: 12, rt: 8, hf: 15, wsh: 8, br: 5, hu: 1, sj: 1 }; // حروف وألوف وسين جيم: «المجموعة» = مباراة كاملة
   var NAMES = { mak: "من أنا؟", kh: "خمّن وش هو؟", rt: "رتّب وفوز", hf: "لخبطة حروف", wsh: "وش الصح؟", br: "برا السالفة", hu: "حروف وألوف", sj: "سين جيم", sw: "تحدي الصور" };
-  var DEFAULT_TOTAL = { mak: 128, kh: 411, rt: 192, hf: 582, wsh: 152, br: 192, hu: 772, sj: 354 }; // shown on the hub before a game has ever been opened
+  var DEFAULT_TOTAL = { mak: 256, kh: 978, rt: 384, hf: 1298, wsh: 304, br: 384, hu: 1533, sj: 708 }; // shown on the hub before a game has ever been opened
   var PLANS = {
     day: { id: "day", name: "اشتراك يوم واحد", price: "9.99", unit: "لليوم", ms: 864e5 },
     month: { id: "month", name: "اشتراك شهر", price: "19.99", unit: "للشهر", ms: 30 * 864e5 }
