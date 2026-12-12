@@ -25,7 +25,8 @@
   var draft = { v: "", d: "", stars: {} }, strokesL = [], drawDirty = false, mv = null, myPin = null;
 
   /* (1.17) نفس الرقم بـjw-host.js — لو التلفزيون أحدث نحدّث الجوال مرة وحدة، ولو أقدم ننبّه يحدّثون التلفزيون */
-  var PROTO = 17, verBad = 0;
+  var PROTO = 18, verBad = 0;
+  var canFs = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen) && !(window.navigator.standalone); // آيفون سفاري ما يدعمها — الزر ما يطلع
   function hello() { if (me.name && joined) net.send({ t: "hello", name: me.name, av: me.av || AVATARS[0], ver: PROTO }); }
   function verCheck(v) {
     v = +v || 0; if (v === PROTO) { verBad = 0; return; }
@@ -73,6 +74,7 @@
     var m = V.me;
     return '<header class="me" style="--c:' + m.tcolor + '"><span class="pav">' + AV(m.av) + "</span><b>" + esc(m.name) + "</b>" +
       '<span class="team" style="--c:' + m.tcolor + '">' + (V.solo ? "🙋 لحالك" : m.ticon + " " + esc(m.tname) + (m.lead ? " · 👑" : "")) + "</span>" +
+      (canFs ? '<button class="pfs" data-p="fs" aria-label="شاشة كاملة">' + (document.fullscreenElement || document.webkitFullscreenElement ? "✕" : "⛶") + "</button>" : "") +
       '<span class="pts"><small>' + (V.solo ? "نقاطك" : "فريقك") + "</small>" + m.tscore + "</span></header>";
   }
   function timer() {
@@ -144,6 +146,17 @@
         var cls = fl ? (i === p.flash ? " ok" : " dim") : mine ? (i === mine.i ? (mine.ok ? " ok" : " no") : " dim") : "";
         return '<button class="pcell' + cls + '" data-p="cell" data-i="' + i + '"' + (mine || fl ? " disabled" : "") + ' aria-label="خانة ' + (i + 1) + '">' + U.cellSvg(c) + "</button>";
       }).join("") + "</div>" + (mine ? '<p class="hint2">' + (mine.ok ? "✅ صح! انتظروا المرحلة الجاية" : "❌ غلط — المرحلة الجاية تعوّض") + "</p>" : "");
+    }
+    if (g === "order") { /* (1.18) «رتّبها»: اضغط البطاقات بالترتيب — آخر بطاقة تنحط لحالها */
+      var cs = p.cards || [], n = cs.length;
+      if (p.mine) return '<p class="pq sm">🔢 ' + esc(p.t) + '</p><div class="msg ok sm2">✅ وصل ترتيبك — انتظروا الباقين</div><ol class="pord done">' + p.mine.map(function (i) { return "<li>" + esc(cs[i]) + "</li>"; }).join("") + "</ol>";
+      if (p.hide) return '<p class="pq sm">❓ ' + esc(p.t) + '</p><div class="msg sm2">🤔 جولة المجهول: طريقة الترتيب تنكشف بعد ثواني…</div><div class="pcards">' + cs.map(function (c) { return '<span class="pcard dim">' + esc(c) + "</span>"; }).join("") + "</div>";
+      var ord = (draft.ord || []).filter(function (i) { return i < n; }), left = [];
+      for (var oi = 0; oi < n; oi++) if (ord.indexOf(oi) < 0) left.push(oi);
+      var slots = ""; for (var si = 0; si < n; si++) { var ci = ord[si]; slots += ci != null ? '<button class="pslot on" data-p="unord" data-i="' + si + '" aria-label="شيل ' + esc(cs[ci]) + '"><span class="pn">' + (si + 1) + "</span>" + esc(cs[ci]) + "</button>" : '<span class="pslot"><span class="pn">' + (si + 1) + "</span>" + (si === 0 ? "⬆️ " + esc(p.top) : si === n - 1 ? "⬇️ " + esc(p.bot) : "") + "</span>"; }
+      return '<p class="pq sm">🔢 ' + esc(p.t) + '<br><small>' + esc(p.r) + "</small></p>" + '<div class="pslots">' + slots + "</div>" +
+        (left.length ? '<p class="hint2">اضغط البطاقة اللي بعدها 👇</p><div class="pcards">' + left.map(function (i) { return '<button class="pcard" data-p="ord" data-i="' + i + '">' + esc(cs[i]) + "</button>"; }).join("") + "</div>" : "") +
+        '<div class="row">' + (ord.length ? '<button class="btn sm" data-p="ordundo">↩️ تراجع</button>' : "") + '<button class="btn go big" data-p="ordsend"' + (ord.length === n ? "" : " disabled") + ">أرسل الترتيب ✔</button></div>";
     }
     if (g === "quiz") {
       if (p.mine != null) return '<p class="pq sm">' + esc(p.q) + '</p><div class="msg ok">✅ وصل جوابك: ' + esc(p.opts[p.mine]) + "</div>";
@@ -271,6 +284,15 @@
     var b = e.target.closest("[data-p]"); if (!b || b.disabled || !V) return;
     var a = b.getAttribute("data-p"), ms = Math.round(performance.now() - t0);
     if (a === "reload") { location.reload(); return; }
+    if (a === "fs") { try { if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else { var de = document.documentElement; (de.requestFullscreen || de.webkitRequestFullscreen).call(de); } } catch (er) {} setTimeout(function () { paint(true); }, 300); return; }
+    if (a === "ord" || a === "unord" || a === "ordundo") {
+      var cn = ((V.p || {}).cards || []).length, o = (draft.ord || []).slice(), ix = +b.getAttribute("data-i");
+      if (a === "ord" && o.indexOf(ix) < 0) { o.push(ix); if (o.length === cn - 1) for (var z = 0; z < cn; z++) if (o.indexOf(z) < 0) o.push(z); }
+      else if (a === "unord") o.splice(ix, 1);
+      else o.pop();
+      draft.ord = o; buzz(); paint(true); return;
+    }
+    if (a === "ordsend") { if ((draft.ord || []).length !== ((V.p || {}).cards || []).length) return; send({ t: "ans", v: draft.ord, ms: ms }); b.disabled = true; buzz(); return; }
     if (a === "cell") { send({ t: "ans", v: +b.getAttribute("data-i"), ms: ms }); b.classList.add("sent"); [].forEach.call(document.querySelectorAll(".pcell"), function (x) { x.disabled = true; }); buzz(); }
     else if (a === "opt") { send({ t: "ans", v: +b.getAttribute("data-i"), ms: ms }); [].forEach.call(document.querySelectorAll(".popt"), function (x) { x.disabled = true; x.setAttribute("aria-pressed", x === b); }); buzz(); }
     else if (a === "send" || a === "sug") {
