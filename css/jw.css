@@ -457,3 +457,13 @@ body.phone .pfs { border: 2px solid #0003; background: #fff; border-radius: 10px
 .fd-opt img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; display: block; }
 .fd-opt span { font-weight: 800; font-size: 14px; text-align: center; }
 .fd-opt.dim { opacity: .45; }
+
+/* (1.22) جدول النهاية يصغّر لو الألعاب أكثر من ١٠ (الثلاث ألعاب الجديدة) */
+.jw-final .jw-bt { font-size: clamp(9px, min(1vw, 1.8vh, calc(17vh / var(--n, 10))), 21px); }
+/* (1.22) بطاقة سفرة حول العالم مضغوطة بالردهة: صف أزرار بدون وصف (الوصف بالشرح) */
+.fd-lob { padding: 6px 10px; }
+.fd-lob h3 { display: inline-block; margin-inline-end: 10px; }
+.fd-lob > p:not(.fd-best) { display: inline; margin: 0; }
+.fd-modes { margin-top: 6px; }
+.fd-mc { flex-direction: row; justify-content: center; gap: 6px; padding: 4px 6px; border-radius: 12px; }
+.fd-mc small { display: none; }

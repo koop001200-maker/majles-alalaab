@@ -132,7 +132,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     await c.close();
     const o2 = await open(() => { try { if (!localStorage.getItem('t121')) { localStorage.setItem('t121', '1'); localStorage.setItem('jw_host_v1', JSON.stringify({ code: '12345', phase: 'lobby', players: [], teams: [], settings: { yrN: 5, rounds: 1 } })); } } catch (e) {} });
     const s1 = await st(o2.fr);
-    ok(s1.set.yrN === 3 && s1.set.sv === 21, 'saved old default (5) is upgraded to 3 once (' + s1.set.yrN + ')');
+    ok(s1.set.yrN === 3 && s1.set.sv >= 21, 'saved old default (5) is upgraded to 3 once (' + s1.set.yrN + ')');
     const F = await o2.fr.evaluate(() => { const S = JW_HOST.state(); S.plan = ['quiz', 'year']; S.settings.rounds = 1; S.yr = { n: 3 }; const a = JW_HOST.core.yrF(); S.settings.rounds = 3; const b2 = JW_HOST.core.yrF(); S.plan = ['year']; const c2 = JW_HOST.core.yrF(); S.plan = null; S.yr = null; S.settings.rounds = 1; return [a, b2, c2]; });
     ok(Math.abs(F[0] * 1000 * 3 - 100) < 0.5 && Math.abs(F[1] - 0.1) < 1e-9 && F[2] === 1, 'mixed session: 3 photos together = one round of another game (100), 3 rounds = 3×100; photos-only keeps full points (' + F.map(x => x.toFixed(4)) + ')');
     await o2.c.close();
