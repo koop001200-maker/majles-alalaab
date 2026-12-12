@@ -93,7 +93,7 @@
   }
   function vJoin() {
     var av = me.av || AVATARS[Math.floor(Math.random() * AVATARS.length)]; me.av = av;
-    return '<section class="pjoin"><h1 class="title sm"><em>جولات</em></h1><p class="room">غرفة <b dir="ltr">' + esc(code) + "</b></p>" +
+    return '<section class="pjoin"><h1 class="title sm"><em>لمّة</em></h1><p class="room">غرفة <b dir="ltr">' + esc(code) + "</b></p>" +
       '<form id="jf" autocomplete="off"><label>اسمك<input id="jn" maxlength="16" value="' + esc(me.name || "") + '" placeholder="مثلاً: أبو فهد" required></label>' +
       '<span class="label">اختر صورتك</span><div class="avs">' + AVATARS.map(function (a) { return '<button type="button" class="avb" data-av="' + a + '" aria-pressed="' + (a === av) + '" aria-label="' + (U.AVS[a] || a) + '">' + AV(a) + "</button>"; }).join("") + "</div>" +
       '<button class="btn go big" type="submit">ادخل ▶</button></form>' + netLine() + "</section>";

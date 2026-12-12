@@ -128,7 +128,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     await open(p);
     if (o.players) await p.click('[data-f-kind=players]');
     await p.fill('[data-ft="0"]', o.n[0]); await p.fill('[data-ft="1"]', o.n[1]);
-    await startT(p, { games: ['khammen.html', 'min-akoon.html', 'rattebha.html'] });
+    await startT(p, { games: ['khammen.html', 'min-akoon.html', 'jawlat.html'] });
     await p.click('[data-f=play]'); await p.waitForTimeout(1800);
     const g = p.frames().find(x => x !== p.mainFrame() && /khammen/.test(x.url()));
     ok(!!g, (o.players ? 'players' : 'teams') + ': khammen opened inside the tournament');

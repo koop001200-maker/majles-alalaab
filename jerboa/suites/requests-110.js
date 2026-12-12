@@ -110,7 +110,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
 
   // ===== 4) نتيجة اللعبة داخل البطولة تنحفظ حسب نوع البطولة =====
   {
-    let [c, p, g] = await openGame(1366, 768, null, { games: ['khammen.html', 'min-akoon.html', 'rattebha.html'] }, /khammen/);
+    let [c, p, g] = await openGame(1366, 768, null, { games: ['khammen.html', 'min-akoon.html', 'jawlat.html'] }, /khammen/);
     ok(!!g, 'khammen opened inside the tournament');
     await g.evaluate(() => MAJLIS_HONOR.record({ game: 'kh', uid: 'kh-t110', team: false, winner: 'البنات', standings: [{ name: 'البنات', score: 65 }, { name: 'الشباب', score: 45 }] }));
     let h = await p.evaluate(() => JSON.parse(localStorage.getItem('majlis_honor')).filter(x => x.uid === 'kh-t110')[0]);
@@ -119,7 +119,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     h = await p.evaluate(() => JSON.parse(localStorage.getItem('majlis_honor')).filter(x => x.uid === 'kh-t110b')[0]);
     ok(h && h.team === false, 'names that are not the tournament teams keep the game\'s own flag');
     await c.close();
-    const [c2, p2, g2] = await openGame(1366, 768, null, { players: true, n0: 'سعود', n1: 'نورة', games: ['min-akoon.html', 'khammen.html', 'rattebha.html'] }, /min-akoon/); g = g2;
+    const [c2, p2, g2] = await openGame(1366, 768, null, { players: true, n0: 'سعود', n1: 'نورة', games: ['min-akoon.html', 'khammen.html', 'jawlat.html'] }, /min-akoon/); g = g2;
     await g.evaluate(() => MAJLIS_HONOR.record({ game: 'mak', uid: 'mak-t110', team: true, standings: [{ name: 'سعود', score: 9 }, { name: 'نورة', score: 4 }] }));
     h = await p2.evaluate(() => JSON.parse(localStorage.getItem('majlis_honor')).filter(x => x.uid === 'mak-t110')[0]);
     ok(h && h.team === false, 'players tournament: من أنا؟ (sends team:true) is saved as a PLAYER result');
@@ -128,9 +128,14 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
 
   // ===== 5) «رتّب وفوز» ما تلعب نفسها + ⑤ شريط النهاية ما يغطي شي =====
   for (const [w, h] of [[1920, 1080], [1366, 768], [844, 390], [390, 844]]) {
-    const [c, p, g] = await openGame(w, h, null, { games: ['rattebha.html', 'khammen.html', 'min-akoon.html'] }, /rattebha/,
-      w === 1366 ? p => p.evaluate(() => localStorage.setItem('rt_settings_v1', JSON.stringify({ timer: 30 }))) : null); // دور أقصر للاختبار
-    ok(!!g, w + 'x' + h + ': rattebha opened from the tournament');
+    // (1.19) «رتّب وفوز» انشالت من قائمة الألعاب (صارت «رتّبها» داخل لمّة) — صفحتها باقية للبطولات المحفوظة، فنفحصها مباشرة
+    const c = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce' });
+    await c.addInitScript(() => { try { localStorage.setItem('majlis_fam_snd', '0'); } catch (e) {} });
+    if (w === 1366) await c.addInitScript(() => { try { localStorage.setItem('rt_settings_v1', JSON.stringify({ timer: 30 })); } catch (e) {} }); // دور أقصر للاختبار
+    const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message));
+    await p.goto('file://' + R + '/rattebha.html'); await p.waitForTimeout(700);
+    const g = p.mainFrame();
+    ok(!!g, w + 'x' + h + ': rattebha page still opens (for saved tournaments)');
     // نبدأ المباراة (الإعدادات ← ابدأ)
     for (let i = 0; i < 4 && !(await g.locator('.tile').count()); i++) {
       const st = g.locator('button:visible', { hasText: /ابدأ|يلا|العب/ }).first();
@@ -174,20 +179,27 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
       const r3 = await g.evaluate(() => (document.querySelector('.pickcd') || {}).textContent || '');
       ok(r3.includes('يُفتح رقم عشوائي بعد'), 'any touch → the countdown starts again ' + r3);
     }
+    await c.close();
+  }
+
+  // ===== 5ب) شريط النهاية ما يغطي شي — «من أنا؟» داخل البطولة =====
+  for (const [w, h] of [[1920, 1080], [1366, 768], [844, 390], [390, 844]]) {
+    const [c, p, g] = await openGame(w, h, null, { games: ['min-akoon.html', 'khammen.html', 'jawlat.html'] }, /min-akoon/);
+    for (let i = 0; i < 3 && !(await g.locator('[data-act=end-confirm]').count()); i++) { const st = g.locator('[data-act=homestart]:visible, [data-act=start]:visible').first(); if (await st.count()) await st.click(); await p.waitForTimeout(800); }
     // ⑤ ننهي المباراة من «✕ إنهاء» ← النتيجة النهائية ← شريط «خلصت اللعبة»
-    await g.click('[data-ui=end]'); await p.waitForTimeout(300);
-    await g.click('[data-ui=confirm-yes]');
-    await g.locator('.final').waitFor({ timeout: 4000 }).catch(() => {});
+    await g.click('[data-act=end-confirm]'); await p.waitForTimeout(300);
+    await g.click('[data-act=end]');
+    await g.locator('.winner').waitFor({ timeout: 4000 }).catch(() => {});
     await g.locator('.mj-famback').waitFor({ timeout: 8000 }).catch(() => {});
-    if (!(await g.locator('.mj-famback').count())) console.log('   (diag) final=' + await g.locator('.final').count() + ' modal=' + await g.locator('.modal').count() + ' phase=' + await g.evaluate(() => (JSON.parse(localStorage.getItem('rt_game_v1') || '{}')).phase) + ' fam=' + await g.evaluate(() => !!(window.MAJLIS_FAM_TEAMS && MAJLIS_FAM_TEAMS())));
+    if (!(await g.locator('.mj-famback').count())) console.log('   (diag) final=' + await g.locator('.final').count() + ' modal=' + await g.locator('.modal').count() + ' phase=' + await g.evaluate(() => (JSON.parse(localStorage.getItem('mak_game_v1') || '{}')).status) + ' fam=' + await g.evaluate(() => !!(window.MAJLIS_FAM_TEAMS && MAJLIS_FAM_TEAMS())));
     await p.waitForTimeout(500);
     const L = await g.evaluate(() => {
       const bar = document.querySelector('.mj-famback'); if (!bar) return null;
       const top = bar.getBoundingClientRect().top;
-      const vis = [...document.body.querySelectorAll('button, a, .final h1, .final h2')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 && getComputedStyle(e).visibility !== 'hidden' && r.bottom > 0; });
+      const vis = [...document.body.querySelectorAll('button, a, .winner h1, .winner h2, .winner-name')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 && getComputedStyle(e).visibility !== 'hidden' && r.bottom > 0; });
       const under = vis.filter(e => e.getBoundingClientRect().bottom > top + 1).map(e => e.textContent.trim().slice(0, 20));
       const out = vis.filter(e => { const r = e.getBoundingClientRect(); return r.left < -1 || r.right > innerWidth + 1 || r.top < -1; }).map(e => e.textContent.trim().slice(0, 20));
-      return { final: !!document.querySelector('.final'), n: vis.length, under, out, k: getComputedStyle(document.documentElement).getPropertyValue('--mj-k'), inHtml: bar.parentElement === document.documentElement, barIn: bar.getBoundingClientRect().bottom <= innerHeight + 1 };
+      return { final: !!document.querySelector('.winner'), n: vis.length, under, out, k: getComputedStyle(document.documentElement).getPropertyValue('--mj-k'), inHtml: bar.parentElement === document.documentElement, barIn: bar.getBoundingClientRect().bottom <= innerHeight + 1 };
     });
     ok(L && L.final && L.n > 2 && !L.under.length && !L.out.length && L.inHtml && L.barIn, w + 'x' + h + ': end bar covers nothing (page scaled ' + (L && L.k) + ') ' + JSON.stringify(L));
     if (w === 1366) {
@@ -202,7 +214,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
 
   // ===== 6) «من أنا؟»: ما فيه ✓ ✗ وقت اللعب — «اكشف الحل» ثم «مين جابها؟» =====
   for (const [w, h] of [[1920, 1080], [390, 844]]) {
-    const [c, p, g] = await openGame(w, h, { dark: w < 400 }, { games: ['min-akoon.html', 'khammen.html', 'rattebha.html'] }, /min-akoon/);
+    const [c, p, g] = await openGame(w, h, { dark: w < 400 }, { games: ['min-akoon.html', 'khammen.html', 'jawlat.html'] }, /min-akoon/);
     for (let i = 0; i < 3 && !(await g.locator('[data-act=reveal]').count()); i++) { const st = g.locator('[data-act=homestart]:visible, [data-act=start]:visible').first(); if (await st.count()) await st.click(); await p.waitForTimeout(800); }
     if (!(await g.locator('.clue.revealed').count())) { await g.click('[data-act=reveal]'); await p.waitForTimeout(500); }
     ok(await g.locator('.mark, [data-correct], [data-wrong]').count() === 0, w + 'x' + h + ': no ✓/✗ on the team cards while playing');

@@ -18,7 +18,7 @@
   function ring(cls) { var s = S(), left = C.timeLeft(), t = s.timer ? s.timer.total : 1; return '<div class="ring' + (cls ? " " + cls : "") + '" id="ring" style="--p:' + (left / t).toFixed(4) + '"><b>' + Math.ceil(left / 1000) + "</b></div>"; }
   function topbar() {
     var s = S(), k = C.cur(), g = GM[k], play = s.phase !== "lobby" && s.phase !== "final" && g;
-    return '<header class="bar"><div class="bar-r"><span class="logo-s">جولات</span>' +
+    return '<header class="bar"><div class="bar-r"><span class="logo-s">لمّة</span>' +
       (play ? '<span class="pill jw-gp" style="--g:' + g.color + '">' + g.icon + " " + g.name + " <small>" + (s.tbRound ? "⚔️ حسم" : (s.gi + 1) + "/" + s.plan.length) + "</small></span>" : "") +
       (play && s.phase !== "intro" && !s.tbRound ? '<span class="pill">الجولة <b>' + (s.ri + 1) + "</b> من " + C.roundsOf(k) + "</span>" : "") +
       '</div><div class="bar-l"><span class="pill code" title="رمز الغرفة">🔑 ' + s.code + "</span>" +
@@ -170,7 +170,7 @@
     var on = C.plan();
     var sum = U.cnt(on.length, "لعبة وحدة", "لعبتين", "ألعاب", "لعبة") + " · " + U.cnt(st.rounds, "جولة وحدة", "جولتين", "جولات", "جولة") + " لكل لعبة · صعوبة " + C.LV[st.lvl] + " · " + (st.pace < 1 ? "وقت سريع" : st.pace > 1 ? "وقت مريح" : "وقت عادي") + (st.pack ? " · حزمة «" + esc(st.pack) + "»" : "") + (on.indexOf("year") >= 0 ? " · 🗓️ " + st.yrN + " صور (" + yrTimerTxt() + ")" : "");
     return '<section class="lobby jw-lobby" data-mjhome="jw">' +
-      '<div class="join"><h1 class="title"><em>جولات</em></h1><p class="sub">عشر ألعاب بجلسة وحدة — ' + (so ? "كل واحد لحاله 🙋" : "فريق ضد فريق") + ' 📱📺</p>' +
+      '<div class="join"><h1 class="title"><em>لمّة</em></h1><p class="sub">عشر ألعاب بجلسة وحدة — ' + (so ? "كل واحد لحاله 🙋" : "فريق ضد فريق") + ' 📱📺</p>' +
         '<div class="qr">' + qrSvg(url) + '</div><p class="howjoin">امسح الرمز بكاميرا الجوال، أو افتح الرابط واكتب الرمز</p>' +
         '<div class="codebig">' + s.code.split("").map(function (c) { return "<i>" + c + "</i>"; }).join("") + '</div><p class="url" dir="ltr">' + esc(url) + '</p><p class="net" id="net">' + statusText() + "</p></div>" +
       '<div class="side"><div class="jw-gl" aria-label="الألعاب بالترتيب">' + on.map(function (k, j) { var g = GM[k]; return '<span class="jw-gc" style="--g:' + g.color + '" title="' + esc(g.name) + '"><i>' + (j + 1) + "</i>" + g.icon + "<b>" + esc(g.name) + "</b></span>"; }).join("") + "</div>" +
@@ -180,7 +180,7 @@
           (n && !so ? '<p class="tip">👑 القائد يرسل جواب فريقه بألعاب التشاور — اضغط 👑 لتغييره، و⇄ لنقل لاعب · ✏️ لاسم الفريق</p>' : n ? '<p class="tip">🙋 كل لاعب له نقاطه — اضغط ✕ لإزالة لاعب</p>' : '<p class="empty">امسحوا الرمز بالجوال وادخلوا بأسمائكم 📱</p>') + "</div>" +
         '<div class="lfoot"><span class="summary">' + sum + "</span>" +
           '<div class="row mj-lrow"><button class="btn mj-sec" data-a="settings">⚙️ الإعدادات</button><button class="btn mj-sec" data-a="content">🗂 المحتوى</button>' + fsBtn("btn mj-sec") + '' + MAJLIS_HOWTO.button("jw", "sm") +
-          '<button class="btn go big mj-cta" data-a="start"' + (!C.canStart() ? " disabled" : " data-nav-first") + ">ابدأ الجولات 🎮</button></div></div>" +
+          '<button class="btn go big mj-cta" data-a="start"' + (!C.canStart() ? " disabled" : " data-nav-first") + ">ابدأ اللمّة 🎮</button></div></div>" +
       "</div></section>";
   }
   function scoringLine(k) {
@@ -357,7 +357,7 @@
     var s = S(), st = s.settings, TB = MAJLIS_TABS, pk = C.packs();
     var games = '<div class="jw-gset">' + st.games.map(function (k, i) { var g = GM[k], on = !st.off[k]; return '<div class="jw-gs' + (on ? "" : " off") + '">' + chip("gon", k, on, g.icon + " " + esc(g.name)) + '<small>' + MODE[g.mode].replace(/^\S+ /, "") + "</small>" +
       '<button class="jw-ib" data-a="gup" data-v="' + k + '" aria-label="قدّم ' + esc(g.name) + '"' + (i ? "" : " disabled") + '>▲</button><button class="jw-ib" data-a="gdn" data-v="' + k + '" aria-label="أخّر ' + esc(g.name) + '"' + (i < st.games.length - 1 ? "" : " disabled") + ">▼</button></div>"; }).join("") + "</div>";
-    return '<h2>⚙️ إعدادات جولات</h2>' + TB.bar("jw", [["games", "<i>🎮</i> الألعاب<span class=\"mj-long\"> والترتيب</span>"], ["play", "<i>⏱</i> اللعب<span class=\"mj-long\"> والنقاط</span>"], ["room", "<i>🔗</i> الفرق<span class=\"mj-long\"> والغرفة</span>"]]) + '<div class="wsh-panes">' +
+    return '<h2>⚙️ إعدادات لمّة</h2>' + TB.bar("jw", [["games", "<i>🎮</i> الألعاب<span class=\"mj-long\"> والترتيب</span>"], ["play", "<i>⏱</i> اللعب<span class=\"mj-long\"> والنقاط</span>"], ["room", "<i>🔗</i> الفرق<span class=\"mj-long\"> والغرفة</span>"]]) + '<div class="wsh-panes">' +
       '<div ' + TB.pane("jw", "games", "sgrid") + ">" + field("اختاروا الألعاب ورتّبوها <small>(▲▼ للترتيب)</small>", games + '<div class="chips"><button class="chip ghost" data-a="gall">الكل</button></div>', "wide") + "</div>" +
       '<div ' + TB.pane("jw", "play", "sgrid") + ">" +
         field("الصعوبة", '<div class="chips">' + C.LV.map(function (l, i) { return chip("lvl", i, st.lvl === i, l); }).join("") + "</div>") +
@@ -579,7 +579,7 @@
           C.TYPES.forEach(function (t) { (d.add && Array.isArray(d.add[t]) ? d.add[t] : []).forEach(function (x) { if (!x || typeof x !== "object" || typeof x.id !== "string") return; c.add[t] = c.add[t].filter(function (y) { return y.id !== x.id; }); x.st = x.st === "pub" ? "pub" : "draft"; c.add[t].push(x); n++; }); });
           ["edit", "hide"].forEach(function (k) { if (d[k] && typeof d[k] === "object") Object.keys(d[k]).forEach(function (id) { c[k][id] = d[k][id]; n++; }); });
           C.saveCustom(c); toast("⬆ انضاف " + n + " — راجعوا المسودات وانشروها"); render();
-        } catch (er) { toast("الملف مو ملف محتوى «جولات»"); }
+        } catch (er) { toast("الملف مو ملف محتوى «لمّة»"); }
       }; fr.readAsText(e.target.files[0]);
     }
   });
@@ -655,7 +655,7 @@
 
   /* ================= «طريقة اللعب» المصوّرة ================= */
   MAJLIS_HOWTO.add("jw", {
-    name: "جولات", icon: "🎪", color: "#0f766e", btn: "كيف نلعب جولات؟", peek: ["📱", "👑", "🏆"], start: '[data-a="start"]',
+    name: "لمّة", icon: "🎪", color: "#0f766e", btn: "كيف نلعب لمّة؟", peek: ["📱", "👑", "🏆"], start: '[data-a="start"]',
     slides: function () {
       var h = MAJLIS_HOWTO.h;
       return [
