@@ -257,7 +257,7 @@
     if (grp) pl = ["year"];
     if (!grp && liveTeams().length < 2) { toast(solo() ? "يلزم لاعبين على الأقل — امسحوا الرمز بالجوال" : "يلزم فريقين فيهم لاعبين على الأقل — امسحوا الرمز بالجوال"); return; }
     if (!pl.length) { toast("ما فيه جوالات متصلة — شغّلوا «وش سنة الصورة؟» أو امسحوا الرمز بالجوال"); return; }
-    S.grp = grp ? { score: 0 } : null; S.yr = null;
+    S.grp = grp ? { score: 0 } : null; S.yr = null; S.whSess = [];
     S.plan = pl; S.gi = 0; S.ri = 0; S.hist = []; S.log = []; S.tie = null; S.result = null; S.gameUid = Date.now(); S.aw = {}; S.lastDrawer = {}; S.recorded = 0; S.planN = 0; S.tbN = 0; S.rwin = {}; S.tbRound = false; S.revRound = false; S.rev = null; S.drawCnt = {}; S.fdRes = {}; S.fdCnt = { c: {}, k: {} };
     S.teams.forEach(function (t) { t.score = 0; });
     intro();
@@ -440,11 +440,13 @@
   function whSetup() {
     var pool = whPool(), used = S.used.wh || (S.used.wh = []), kind = whKinds()[S.ri] || "world", st = S.settings;
     if (!pool.length) pool = whAll(); if (!pool.length) return { id: "x", kind: kind, empty: 1 };
-    var fresh = pool.filter(function (c) { return used.indexOf(c.id) < 0; }); if (!fresh.length) { S.used.wh = used = []; fresh = pool.slice(); }
+    var ss = S.whSess || (S.whSess = []); // مقاطع هالجلسة: ما تتكرر أبداً (حتى لو انتهت ذاكرة الجلسات السابقة)
+    var fresh = pool.filter(function (c) { return used.indexOf(c.id) < 0 && ss.indexOf(c.id) < 0; });
+    if (!fresh.length) { S.used.wh = used = []; fresh = pool.filter(function (c) { return ss.indexOf(c.id) < 0; }); if (!fresh.length) fresh = pool.slice(); }
     var cnt = S.whCnt || (S.whCnt = { c: {}, k: {} }), want = kind === "final" ? 4 : st.whLvl || (S.ri < 2 ? 2 : 3);
     var sc = function (a) { return (cnt.k[a.cont] || 0) * 2 + (cnt.c[a.country] || 0) * 4 + Math.abs(a.lvl - want) + Math.random() * 2.5; };
     var c = fresh.slice().sort(function (a, b) { return sc(a) - sc(b); })[0];
-    used.push(c.id); cnt.k[c.cont] = (cnt.k[c.cont] || 0) + 1; cnt.c[c.country] = (cnt.c[c.country] || 0) + 1;
+    used.push(c.id); ss.push(c.id); cnt.k[c.cont] = (cnt.k[c.cont] || 0) + 1; cnt.c[c.country] = (cnt.c[c.country] || 0) + 1;
     return { id: c.id, kind: kind, nomove: st.whMode === "nomove" ? 1 : 0, lim: st.whMode === "limit" ? st.whClip : 0, R: st.whRad, vid: "vid/wh/" + c.id + ".mp4", img: "img/wh/" + c.id + ".jpg", dur: c.dur, lat: c.lat, lon: c.lon, country: c.country, name: c.name, city: c.city, region: c.region, type: c.type, themes: c.themes || [], lvl: c.lvl, prec: c.prec || "exact", src: c.src, lic: c.lic, by: c.by, page: c.page, note: c.note };
   }
   /* موازنة بالجلسة المختلطة: سقف الجولة (٥٠٠٠/١٠٠٠) يتحول لحوالي ١٠٠ × (جولات الألعاب العادية ÷ جولات المقاطع) مثل «وش سنة الصورة؟» */
