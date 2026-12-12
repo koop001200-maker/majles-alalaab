@@ -466,7 +466,7 @@
   function whInRing(r, x, y) { var ins = false, i, j, n = r.length / 2; for (i = 0, j = n - 1; i < n; j = i++) { var xi = r[2 * i], yi = r[2 * i + 1], xj = r[2 * j], yj = r[2 * j + 1]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) ins = !ins; } return ins; }
   function whCD(lat, lon, code) {
     var B = (window.WH_BORDERS || {})[code], x = lon * 10, y = lat * 10, best = 1e12, bp = null;
-    if (!B) { var c = (window.FD_COUNTRIES || {})[code]; return c ? U.km({ lat: lat, lon: lon }, { lat: c[2], lon: c[3] }) : 20000; }
+    if (!B) { var c = (window.FD_COUNTRIES || {})[code]; return c ? U.km({ lat: lat, lon: lon }, { lat: c.lat, lon: c.lon }) : 20000; }
     var k = Math.max(0.15, Math.cos(lat * Math.PI / 180)), i, j, r, n;
     for (i = 0; i < B.length; i++) if (whInRing(B[i], x, y)) return 0;
     for (i = 0; i < B.length; i++) { r = B[i]; n = r.length / 2;
