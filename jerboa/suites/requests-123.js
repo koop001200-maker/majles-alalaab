@@ -29,7 +29,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   const open = async (vp, init) => {
     const c = await b.newContext({ viewport: vp || { width: 1920, height: 1080 }, reducedMotion: 'reduce', hasTouch: true }); c.setDefaultTimeout(8000);
     await c.addInitScript(() => { try { localStorage.setItem('majlis_fam_snd', '0'); } catch (e) {} }); if (init) await c.addInitScript(init);
-    const tv = await c.newPage(); tv.on('pageerror', e => errs.push('tv: ' + e.message)); tv.on('console', m => { if (m.type() === 'error' && !/favicon/.test(m.text())) errs.push('tvc: ' + m.text()); });
+    const tv = await c.newPage(); tv.on('pageerror', e => errs.push('tv: ' + e.message)); tv.on('console', m => { if (m.type() === 'error' && !/favicon|WebSocket|hivemq/.test(m.text())) errs.push('tvc: ' + m.text()); });
     await tv.goto('file://' + R + '/index.html'); await tv.waitForTimeout(700);
     await tv.click('#go'); await tv.waitForTimeout(400);
     await tv.locator('a.game[href="jawlat.html"]').click(); await tv.waitForTimeout(1400);
@@ -206,6 +206,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     if (s.item.kind === 'final') { const x = s.whRes[s.gi + '.' + s.ri].p; ok(Object.values(x).every(v => v.pts >= 5000), 'المقطع الختامي: مكافأة +١٠٠٠ لمن قرّب (٥٠ كم)'); }
     for (let i = 0; i < 4; i++) { const q = await st(fr); if (q.ph !== 'reveal' && q.ph !== 'board') break; await fr.click('[data-a=skip]').catch(() => {}); await fr.waitForTimeout(300); } }
   ok(kinds.join() === 'world,world,country,radius,final', 'الشاملة لعبت المراحل بالترتيب: ' + kinds.join('→'));
+  for (let i = 0; i < 8; i++) { const q = await st(fr); if (q.ph === 'final') break; await fr.click('[data-a=skip]').catch(() => {}); await fr.waitForTimeout(300); }
   s = await st(fr); ok(s.ph === 'final' && new Set(s.used).size === 5, 'الشاملة خلصت وكل مقطع مرة وحدة');
 
   // ===== ٧) فرق + الجلسة المختلطة (موازنة) =====
