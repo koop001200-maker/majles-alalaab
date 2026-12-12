@@ -40,6 +40,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   const toPlay = async (fr) => { for (let i = 0; i < 40; i++) { const s = await st(fr); if (s.ph === 'play' || s.ph === 'final') return s; if (['intro', 'reveal', 'board'].includes(s.ph)) await fr.click('[data-a=skip]').catch(() => {}); await fr.waitForTimeout(400); } return st(fr); };
   const toPhase = async (fr, ph) => { for (let i = 0; i < 40; i++) { const s = await st(fr); if (s.ph === ph || s.ph === 'final') return s; await fr.waitForTimeout(400); } return st(fr); };
   const onlyFd = (fr, order) => fr.evaluate(o => { const S = JW_HOST.state(); S.settings.games = o.concat(S.settings.games.filter(k => !o.includes(k))); S.settings.off = {}; S.settings.games.forEach(k => { if (!o.includes(k)) S.settings.off[k] = true; }); JW_HOST.core.save(); }, order);
+  const lst = async (p) => { if (await p.locator('[data-p=fdtab][data-v=list]').count()) await p.click('[data-p=fdtab][data-v=list]').catch(() => {}); };
   const imgsOk = async (page) => page.evaluate(() => [].filter.call(document.images, i => !i.complete || !i.naturalWidth).map(i => i.src.split('/').pop()));
 
   // ===== ١) الجلسة العادية: «أكلة هذا البلد» أول وحدة و«من وين هالطبق؟» آخر وحدة، و«تحدي الطبقين» انشالت =====
@@ -122,9 +123,10 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   s = await toPlay(fr); ok(s.g === 'fd1' && s.ri === 1, 'الجولة ٢ من نمط ١ بطبق جديد: ' + s.item.ar);
   const t2 = s.item.c, far = Object.keys(M).sort((a, b) => Math.abs(M[b].lon - M[t2].lon) - Math.abs(M[a].lon - M[t2].lon))[0];
   const ws = Object.keys(M).filter(k => k !== t2 && !s.item.also.includes(k));
+  await lst(ph[0]); await lst(ph[1]);
   for (let i = 0; i < 3; i++) await ph[0].click(`[data-p=fdc][data-c="${ws[i]}"]`).then(() => ph[0].waitForTimeout(350));
   ok((await st(fr)).ans[(await st(fr)).pl[0].id].done === true, '٣ محاولات غلط ← تنتهي محاولاتك');
-  await ph[1].click('[data-p=fdtab][data-v=list]'); await ph[1].click(`[data-p=fdc][data-c="${t2}"]`); s = await toPhase(fr, 'reveal');
+  await ph[1].click(`[data-p=fdc][data-c="${t2}"]`); s = await toPhase(fr, 'reveal');
   const w0 = s.res.p[s.pl[0].id], mind = Math.min(...JSON.parse(await fr.evaluate(() => JSON.stringify(Object.values(JW_HOST.state().ans).map(a => a.tries.length && a.tries.every(t => !t.ok) ? Math.min(...a.tries.map(t => t.km)) : 1e9))))); 
   const expB = [[0, 100], [500, 85], [1200, 70], [2500, 55], [5000, 35], [1e9, 10]].find(x => mind <= x[0])[1];
   ok(w0 === Math.round(expB * 0.6), 'تخمين بعيد بعد ٣ محاولات: أقرب مسافة ' + mind + ' كم ← ' + expB + ' × ٠٫٦ = ' + w0);
@@ -151,7 +153,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   ok(s.res.p[s.pl[0].id] === 100 && s.res.p[s.pl[1].id] === 95, 'ثالث صح ورا بعض = ١٠٠ (سقف الجولة)');
 
   // ===== ٦) النهاية =====
-  for (let i = 0; i < 30 && (await st(fr)).ph !== 'final'; i++) { const q = await st(fr); if (q.ph === 'play') { for (const p of ph) { const kk = q.g; if (kk === 'fd1') await p.click(`[data-p=fdc][data-c="${q.item.c}"]`).catch(() => {}); else await p.click('[data-p=opt][data-i="0"]').catch(() => {}); } } else await fr.click('[data-a=skip]').catch(() => {}); await fr.waitForTimeout(500); }
+  for (let i = 0; i < 30 && (await st(fr)).ph !== 'final'; i++) { const q = await st(fr); if (q.ph === 'play') { for (const p of ph) { const kk = q.g; if (kk === 'fd1') { await lst(p); await p.click(`[data-p=fdc][data-c="${q.item.c}"]`).catch(() => {}); } else await p.click('[data-p=opt][data-i="0"]').catch(() => {}); } } else await fr.click('[data-a=skip]').catch(() => {}); await fr.waitForTimeout(500); }
   s = await st(fr); await tv.waitForTimeout(600);
   ok(s.ph === 'final', 'وصلنا للنهاية');
   const used = s.used, g = s.plan; ok(new Set(used).size === used.length && used.length >= 8, 'ما تكرر طبق بالجلسة (' + used.length + ' أطباق مختلفة)');
