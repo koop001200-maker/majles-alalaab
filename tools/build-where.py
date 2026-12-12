@@ -12,12 +12,15 @@ def main():
     src = json.load(open(os.path.join(ROOT, "data/wh-clips.json"), encoding="utf-8"))
     out, errs, seen = [], [], set()
     for c in src["clips"]:
-        e = [k for k in REQ if c.get(k) in (None, "")]
+        cp = c.get("prec") == "country"  # مقطع بدولة موثّقة بدون إحداثية: التقييم بالقرب من حدود الدولة (js/wh-borders.js)
+        e = [k for k in REQ if c.get(k) in (None, "") and not (cp and k in ("lat", "lon"))]
         if e: errs.append((c.get("id"), "ناقص: " + ",".join(e))); continue
         if c["id"] in seen: errs.append((c["id"], "id مكرر")); continue
         seen.add(c["id"])
         if not re.match(r"^wh\d+$", c["id"]): errs.append((c["id"], "id لازم wh+رقم (بدون كشف)")); continue
-        if not (-90 <= c["lat"] <= 90 and -180 <= c["lon"] <= 180): errs.append((c["id"], "إحداثيات خارج النطاق")); continue
+        if cp:
+            if "lat" in c or "lon" in c: errs.append((c["id"], "prec=country بدون lat/lon")); continue
+        elif not (-90 <= c["lat"] <= 90 and -180 <= c["lon"] <= 180): errs.append((c["id"], "إحداثيات خارج النطاق")); continue
         if not LICS.match(c["lic"]): errs.append((c["id"], "ترخيص غير مسموح: " + c["lic"])); continue
         if c["cont"] not in CONT or c["type"] not in TYPES or c["lvl"] not in (1, 2, 3, 4): errs.append((c["id"], "قارة/نوع/مستوى غلط")); continue
         for f in ("vid/wh/%s.mp4", "img/wh/%s.jpg"):

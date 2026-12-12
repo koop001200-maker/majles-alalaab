@@ -441,8 +441,10 @@
     var pool = whPool(), used = S.used.wh || (S.used.wh = []), kind = whKinds()[S.ri] || "world", st = S.settings;
     if (!pool.length) pool = whAll(); if (!pool.length) return { id: "x", kind: kind, empty: 1 };
     var ss = S.whSess || (S.whSess = []); // مقاطع هالجلسة: ما تتكرر أبداً (حتى لو انتهت ذاكرة الجلسات السابقة)
-    var fresh = pool.filter(function (c) { return used.indexOf(c.id) < 0 && ss.indexOf(c.id) < 0; });
-    if (!fresh.length) { S.used.wh = used = []; fresh = pool.filter(function (c) { return ss.indexOf(c.id) < 0; }); if (!fresh.length) fresh = pool.slice(); }
+    var ex = kind === "radius" || kind === "final", okc = function (c) { return !ex || c.prec !== "country"; };
+    if (ex && !pool.some(function (c) { return okc(c) && ss.indexOf(c.id) < 0; })) { kind = "world"; ex = false; } // مقاطع الدولة ما تصلح لنصف القطر ولا للجولة الختامية — نلعبها عالمي
+    var fresh = pool.filter(function (c) { return okc(c) && used.indexOf(c.id) < 0 && ss.indexOf(c.id) < 0; });
+    if (!fresh.length) { S.used.wh = used = []; fresh = pool.filter(function (c) { return okc(c) && ss.indexOf(c.id) < 0; }); if (!fresh.length) fresh = pool.filter(okc); if (!fresh.length) fresh = pool.slice(); }
     var cnt = S.whCnt || (S.whCnt = { c: {}, k: {} }), want = kind === "final" ? 4 : st.whLvl || (S.ri < 2 ? 2 : 3);
     var sc = function (a) { return (cnt.k[a.cont] || 0) * 2 + (cnt.c[a.country] || 0) * 4 + Math.abs(a.lvl - want) + Math.random() * 2.5; };
     var c = fresh.slice().sort(function (a, b) { return sc(a) - sc(b); })[0];
@@ -460,14 +462,26 @@
     S.ans[p.id] = a; S.part[p.id] = 1; sfx.pop(); save(); render(); sendTo(p);
     if (allIn()) setTimeout(function () { if (S.phase === "play" && allIn()) advance(); }, 900);
   }
+  /* بعد التخمين عن الدولة (للمقاطع prec=country): داخل الحدود = ٠، وإلا أقرب نقطة بحدود مبسّطة (Natural Earth)؛ بدون حدود نرجع لمركز الدولة */
+  function whInRing(r, x, y) { var ins = false, i, j, n = r.length / 2; for (i = 0, j = n - 1; i < n; j = i++) { var xi = r[2 * i], yi = r[2 * i + 1], xj = r[2 * j], yj = r[2 * j + 1]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) ins = !ins; } return ins; }
+  function whCD(lat, lon, code) {
+    var B = (window.WH_BORDERS || {})[code], x = lon * 10, y = lat * 10, best = 1e12, bp = null;
+    if (!B) { var c = (window.FD_COUNTRIES || {})[code]; return c ? U.km({ lat: lat, lon: lon }, { lat: c[2], lon: c[3] }) : 20000; }
+    var k = Math.max(0.15, Math.cos(lat * Math.PI / 180)), i, j, r, n;
+    for (i = 0; i < B.length; i++) if (whInRing(B[i], x, y)) return 0;
+    for (i = 0; i < B.length; i++) { r = B[i]; n = r.length / 2;
+      for (j = 0; j < n; j++) { var ax = r[2 * j], ay = r[2 * j + 1], bx = r[2 * ((j + 1) % n)], by = r[2 * ((j + 1) % n) + 1], dx = (bx - ax) * k, dy = by - ay, px = (x - ax) * k, py = y - ay, L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, (px * dx + py * dy) / L)) : 0, qx = ax + (bx - ax) * t, qy = ay + dy * t, d2 = Math.pow((x - qx) * k, 2) + Math.pow(y - qy, 2);
+        if (d2 < best) { best = d2; bp = { lat: qy / 10, lon: qx / 10 }; } } }
+    return bp ? U.km({ lat: lat, lon: lon }, bp) : 20000;
+  }
   function whScore(it, res, T, setT) {
     var rec = {}, kind = it.kind, streak = kind === "country" || kind === "radius", F = whF(streak ? 1000 : kind === "final" ? 6000 : 5000);
     S.players.forEach(function (p) {
       var x = S.ans[p.id]; if (!x) return; var r;
       if (kind === "country") { var ok = x.c === it.country, run = ok ? whRunBefore(p.id) + 1 : 0; r = { ok: ok, run: run, raw: ok ? 1000 + 100 * Math.min(5, run - 1) : 0, c: x.c }; }
       else {
-        var d = U.km({ lat: x.lat, lon: x.lon }, it); r = { d: d, lat: x.lat, lon: x.lon, raw: whPts(d) };
-        if (kind === "radius") { var hit = d <= it.R, run2 = hit ? whRunBefore(p.id) + 1 : 0; r.ok = hit; r.run = run2; r.raw = hit ? 1000 + 100 * Math.min(5, run2 - 1) : 0; }
+        var cp = it.prec === "country", d = cp ? whCD(x.lat, x.lon, it.country) : U.km({ lat: x.lat, lon: x.lon }, it); r = { d: d, lat: x.lat, lon: x.lon, raw: cp ? Math.round(whPts(d) * 0.9) : whPts(d), cp: cp ? 1 : 0 };
+        if (cp) r.ok = d === 0; else if (kind === "radius") { var hit = d <= it.R, run2 = hit ? whRunBefore(p.id) + 1 : 0; r.ok = hit; r.run = run2; r.raw = hit ? 1000 + 100 * Math.min(5, run2 - 1) : 0; }
         else { r.ok = d <= 50; if (kind === "final" && d <= 50) r.raw += 1000; }
       }
       r.pts = Math.round(r.raw * F); res.p[p.id] = r.pts; rec[p.id] = r; if (r.ok && kind !== "world") bestFast(p, x.ms);
@@ -483,6 +497,7 @@
     var r = ((S.whRes || {})[S.gi + "." + S.ri] || { p: {} }).p[p.id], base = it.name + " — " + ((window.FD_COUNTRIES || {})[it.country] || {}).n;
     if (!r) return base + " · ما خمّنت";
     if (it.kind === "country") return base + " · " + (r.ok ? "عرفت الدولة ✅" + (r.run > 1 ? " 🔥 " + r.run + " ورا بعض" : "") : "غلط ❌");
+    if (r.cp) return base + " · " + (r.ok ? "داخل الدولة ✅" : "بعدك " + U.fmtNum(Math.round(r.d)) + " كم عن الدولة");
     return base + " · بعدك " + U.fmtNum(Math.round(r.d)) + " كم" + (it.kind === "radius" ? (r.ok ? " ✅ داخل الدائرة" : " ❌ برا الدائرة") : "");
   }
   /* إحصاءات شاشة النهاية: أقرب تخمين، أحسن متوسط، المواقع الصح، أطول سلسلة */
@@ -1080,7 +1095,7 @@
     player: player, members: members, onlineIn: onlineIn, isLead: isLead, liveTeams: liveTeams, tInfo: tInfo, tLabel: tLabel, ensureTeams: ensureTeams, smallestTeam: smallestTeam,
     cur: cur, plan: plan, dur: dur, timeLeft: timeLeft, setTimer: setTimer, ranked: ranked, leaders: leaders, duel: duel, gameWins: gameWins, revPick: revPick, revenge: revenge, standings: standings, finish: finish, record: record,
     snapHint: snapHint, inv: inv, ordBest: ordBest, UNK_SEC: UNK_SEC, broadcast: broadcast, solo: solo, eyeQs: eyeQs, canGuess: canGuess, boardFor: boardFor, drawerOf: drawerOf, drawDur: drawDur, lookDur: lookDur, artAward: artAward, topTeam: topTeam, emo: emo, sendTo: sendTo, startNet: startNet, newRoomCode: newRoomCode, netStatus: function () { return netStatus; },
-    whPts: whPts, whPool: whPool, whKinds: whKinds, whStats: whStats, whBest: whBest, WH_MODES: WH_MODES, WH_ANCH: WH_ANCH, fdBest: fdBest, fdStats: fdStats, fdLvlName: FD_LV, fdBuckets: FD_BUCKETS, fdHint: fdHint, fdSetup: fdSetup,
+    whPts: whPts, whCD: whCD, whPool: whPool, whKinds: whKinds, whStats: whStats, whBest: whBest, WH_MODES: WH_MODES, WH_ANCH: WH_ANCH, fdBest: fdBest, fdStats: fdStats, fdLvlName: FD_LV, fdBuckets: FD_BUCKETS, fdHint: fdHint, fdSetup: fdSetup,
     yrF: yrF, yrPts: yrPts, yrOk: yrOk, yrFail: yrFail, yrItem: yrItem, yrRec: yrRec, yrEnts: yrEnts, yrTurnKey: yrTurnKey, yrLib: yrLib, addTv: addTv, canStart: canStart, roundsOf: roundsOf, phoneOn: phoneOn, YR_CURVE: YR_CURVE,
     names: function () { return NAMES_IN; }, setSolo: setSolo, setTName: setTName, locked: function () { return !!(OUT && OUT.fam); }, newer: function () { return newer; }, PROTO: PROTO, outside: function () { return OUT; }, nT: nT, LV: LV, GM: GM, ORDER: ORDER, net: function () { return net; }
   };

@@ -508,3 +508,4 @@ body.phone .pfs { border: 2px solid #0003; background: #fff; border-radius: 10px
 .wh-ln { stroke-dasharray: 5 4; opacity: .9; }
 .wh-rad { fill: rgba(16, 185, 129, .14); stroke: #10b981; stroke-dasharray: none; }
 @media (max-width: 900px) { .wh-rev { grid-template-columns: 1fr; } }
+.wh-cty { fill: rgba(250, 204, 21, .28); stroke: #facc15; stroke-width: .6; pointer-events: none; }

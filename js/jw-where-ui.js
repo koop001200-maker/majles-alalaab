@@ -57,21 +57,23 @@
   }
   function tvReveal(k, s, h) {
     var it = s.item || {}, R = s.res || { t: {}, p: {} }, e = h.esc, U = h.U, rec = ((s.whRes || {})[s.gi + "." + s.ri] || { p: {} }).p;
-    var pins = [{ lat: it.lat, lon: it.lon, k: "true", t: "📍 " + (it.city || cn(it.country)) }], lines = "", rows = [];
+    var cp = it.prec === "country", B = cp ? (window.WH_BORDERS || {})[it.country] : null, pins = cp ? [] : [{ lat: it.lat, lon: it.lon, k: "true", t: "📍 " + (it.city || cn(it.country)) }], lines = "", rows = [], bpath = "", fp = [];
+    if (cp) { var cc = (window.FD_COUNTRIES || {})[it.country]; if (B) { B.forEach(function (r) { var d = "", xs = [], ys = []; for (var i = 0; i < r.length; i += 2) { d += (i ? "L" : "M") + U.px(r[i] / 10).toFixed(1) + " " + U.py(r[i + 1] / 10).toFixed(1); xs.push(r[i] / 10); ys.push(r[i + 1] / 10); } bpath += d + "Z"; }); var bx = B.reduce(function (a, r) { for (var i = 0; i < r.length; i += 2) { a[0] = Math.min(a[0], r[i]); a[1] = Math.max(a[1], r[i]); a[2] = Math.min(a[2], r[i + 1]); a[3] = Math.max(a[3], r[i + 1]); } return a; }, [1e9, -1e9, 1e9, -1e9]); fp = [{ lat: bx[2] / 10, lon: bx[0] / 10 }, { lat: bx[3] / 10, lon: bx[1] / 10 }]; } else if (cc) pins.push({ lat: cc[2], lon: cc[3], k: "true", t: "📍 " + cn(it.country) }); }
     s.players.forEach(function (p) {
       var r = rec[p.id]; if (!r) return; rows.push([p, r]);
       if (r.lat != null) pins.push({ lat: r.lat, lon: r.lon, c: h.C.tInfo(p.team).color, k: "team", t: p.name });
     });
-    var vb = fit(pins, U), w = vb[2], extra = "";
-    rows.forEach(function (x) { var r = x[1]; if (r.lat == null) return; var col = h.C.tInfo(x[0].team).color; extra += '<line class="wh-ln" x1="' + U.px(r.lon).toFixed(1) + '" y1="' + U.py(r.lat).toFixed(1) + '" x2="' + U.px(it.lon).toFixed(1) + '" y2="' + U.py(it.lat).toFixed(1) + '" stroke="' + col + '" stroke-width="' + (w / 260).toFixed(2) + '"/>'; });
-    if (it.kind === "radius") extra += '<path d="' + circlePath(it.lat, it.lon, it.R) + '" class="fd-ring wh-rad" style="stroke-width:' + (w / 220).toFixed(2) + '"/>';
+    var vb = fit(pins.filter(function (q) { return q.k !== 'true' || !cp; }).concat(fp, cp && !B && pins[0] ? [] : []), U), w = vb[2], extra = "";
+    if (bpath) extra += '<path d="' + bpath + '" class="wh-cty"/>';
+    rows.forEach(function (x) { var r = x[1]; if (r.lat == null || cp) return; var col = h.C.tInfo(x[0].team).color; extra += '<line class="wh-ln" x1="' + U.px(r.lon).toFixed(1) + '" y1="' + U.py(r.lat).toFixed(1) + '" x2="' + U.px(it.lon).toFixed(1) + '" y2="' + U.py(it.lat).toFixed(1) + '" stroke="' + col + '" stroke-width="' + (w / 260).toFixed(2) + '"/>'; });
+    if (it.kind === "radius" && !cp) extra += '<path d="' + circlePath(it.lat, it.lon, it.R) + '" class="fd-ring wh-rad" style="stroke-width:' + (w / 220).toFixed(2) + '"/>';
     var svg = U.mapSvg(vb, pins, { grid: true }).replace("</svg>", extra + "</svg>");
     var list = rows.length ? rows.map(function (x) {
-      var p = x[0], r = x[1], right = it.kind === "country" ? flag(r.c) + " " + e(cn(r.c)) + (r.ok ? " ✅" : " ❌") : U.fmtNum(Math.round(r.d)) + " كم" + (it.kind === "radius" ? (r.ok ? " ✅" : " ❌") : "");
+      var p = x[0], r = x[1], right = it.kind === "country" ? flag(r.c) + " " + e(cn(r.c)) + (r.ok ? " ✅" : " ❌") : r.cp ? (r.ok ? "داخل الدولة ✅" : U.fmtNum(Math.round(r.d)) + " كم عن الدولة") : U.fmtNum(Math.round(r.d)) + " كم" + (it.kind === "radius" ? (r.ok ? " ✅" : " ❌") : "");
       return '<li style="--c:' + h.C.tInfo(p.team).color + '"><span>' + h.AV(p.av) + " " + e(p.name) + '</span><span class="fd-tries">' + right + "</span><b>" + (R.p[p.id] != null ? R.p[p.id] : 0) + "</b></li>";
     }).join("") : "<li><span>ما أحد خمّن 😅</span></li>";
     return '<div class="fd-rev wh-rev"><div class="wh-rl">' + vbox(it, s, "rev") + '<div class="wh-info"><h2 class="fd-ans">' + flag(it.country) + " " + e(it.name) + '</h2><p class="fd-hist">📍 ' + e(cn(it.country)) + (it.city ? " · " + e(it.city) : "") + (it.region ? " · " + e(it.region) : "") + "</p>" +
-      '<p class="fd-fact">🧭 ' + (it.prec === "city" ? "الإحداثيات لوسط المدينة" : "إحداثيات المقطع") + (it.note ? " · " + e(it.note) : "") + "</p>" + credit(it, h) + '</div></div><div class="wh-rr"><div class="fd-map wh-map">' + svg + '</div><ol class="fd-res">' + list + "</ol></div></div>";
+      '<p class="fd-fact">🧭 ' + (it.prec === "country" ? "الدولة موثّقة من مصدر المقطع — النقاط بالقرب من حدودها" : it.prec === "city" ? "الإحداثيات لوسط المدينة" : "إحداثيات المقطع") + (it.note ? " · " + e(it.note) : "") + "</p>" + credit(it, h) + '</div></div><div class="wh-rr"><div class="fd-map wh-map">' + svg + '</div><ol class="fd-res">' + list + "</ol></div></div>";
   }
   function fit(pins, U) {
     var W = (window.JW_VIEWS || {}).w || [-170, -58, 180, 80]; if (!pins.length) return U.box(W);
