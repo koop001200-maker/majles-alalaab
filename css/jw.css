@@ -467,3 +467,12 @@ body.phone .pfs { border: 2px solid #0003; background: #fff; border-radius: 10px
 .fd-modes { margin-top: 6px; }
 .fd-mc { flex-direction: row; justify-content: center; gap: 6px; padding: 4px 6px; border-radius: 12px; }
 .fd-mc small { display: none; }
+/* (1.22) أضغط: صف واحد (عنوان + ٤ أزرار) تحت صف الألعاب */
+.fd-lob { display: flex; align-items: center; gap: 8px; padding: 4px 8px; }
+.fd-lob h3 { flex: none; margin: 0; font-size: clamp(14px, min(1.2vw, 2.4vh), 26px); }
+.fd-lob > p:not(.fd-best) { display: none; }
+.fd-modes { flex: 1; min-width: 0; margin: 0; gap: 4px; }
+.fd-mc { padding: 2px 4px; border-width: 2px; }
+.fd-mc i { font-size: clamp(14px, min(1.3vw, 2.4vh), 26px); } .fd-mc b { font-size: clamp(10px, min(.8vw, 1.6vh), 17px); }
+.fd-lob .fd-best { display: none; }
+@media (max-width: 900px) { .fd-lob { flex-wrap: wrap; } .fd-modes { flex-basis: 100%; } }
