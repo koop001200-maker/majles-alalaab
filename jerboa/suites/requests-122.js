@@ -97,7 +97,8 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   ok(hint && hint.includes(E.dir) && hint.replace(/[,٬،]/g, '').includes(String(E.km)) && hint.includes(E.near.replace(/^\S+ /, '')), 'التلميح بعد الغلط: اتجاه «' + E.dir + '» + مسافة ' + E.km + ' كم + درجة القرب — ' + hint);
   ok(await ph[0].locator('.fd-c').count() > 80 && !(await ph[0].locator(`.fd-c[data-c="${g1}"]`).count()), 'الدولة المجرّبة تنشال من القائمة (ما تتكرر)');
   await ph[0].click('[data-p=fdtab][data-v=map]'); await ph[0].waitForTimeout(250);
-  ok(await ph[0].locator('#fdmap .fd-ring').count() === 1 && await ph[0].locator('#fdmap .fd-dot.bad').count() === 1, 'الخريطة: دائرة المسافة + علامة ✕ على الدولة الغلط');
+  const rg = [await ph[0].locator('#fdmap .fd-ring').count(), await ph[0].locator('#fdmap .fd-dot.bad').count(), await ph[0].locator('#fdmap svg').count(), await ph[0].locator('.fd-try').count()];
+  ok(rg[0] === 1 && rg[1] === 1, 'الخريطة: دائرة المسافة + علامة ✕ على الدولة الغلط ' + rg.join('/'));
   await ph[0].click('[data-p=fdtab][data-v=list]'); await ph[0].waitForTimeout(250);
   ok(!(await ph[0].evaluate(() => document.body.innerText)).includes(s.item.ar), 'بعد غلطة وحدة الاسم لسا مخفي');
   const g2 = wrongs[7]; await ph[0].click(`[data-p=fdc][data-c="${g2}"]`); await ph[0].waitForTimeout(500);
