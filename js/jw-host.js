@@ -91,7 +91,7 @@
     delete st0.fdPick; st0.sv = 23;
   }
   if (!(st0.sv >= 24)) { // (1.22) بطاقات الردهة القديمة كانت تطفّي كل الألعاب غير السفرة — لو كلها مطفية نرجّعها
-    var others = ORDER.filter(function (k) { return k !== "fd1" && k !== "fd2"; });
+    var others = ORDER.filter(function (k) { return k !== "fd1" && k !== "fd2" && k !== "wh"; });
     if (st0.off && others.length && others.every(function (k) { return st0.off[k]; })) others.forEach(function (k) { delete st0.off[k]; });
     st0.sv = 24;
   }
