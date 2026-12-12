@@ -59,9 +59,10 @@
 
   /* ================= الحالة ================= */
   var KEY = "jw_host_v1";
-  var DEF = { games: ORDER.slice(), off: {}, lvl: 0, rounds: 2, pace: 1, penalty: true, bonus: true, teamsN: 2, solo: false, sound: true, joinBase: "", pack: "", yrN: 5, yrTimer: "img", yrSec: 60, yrMin: 8, yrGroup: false, yrFrom: 0, tnames: [], mine: false };
+  var DEF = { games: ORDER.slice(), off: {}, lvl: 0, rounds: 2, pace: 1, penalty: true, bonus: true, teamsN: 2, solo: false, sound: true, joinBase: "", pack: "", yrN: 3, yrTimer: "img", yrSec: 60, yrMin: 8, yrGroup: false, yrFrom: 0, tnames: [], mine: false, duel: false };
   /* (1.17) نسخة الكلام بين التلفزيون والجوال — ارفعها هنا وفي jw-phone.js مع أي تغيير بشكل الرسائل (جوال بنسخة قديمة ← يحدّث نفسه) */
-  var PROTO = 18;
+  var PROTO = 19;
+  var DRAW_MAX = 3; // (1.21) أقصى عدد رسّامين بنفس الجولة (طلب المستخدم) — الباقين يخمّنون
   var BASE = { order: 40, quick: 9, price: 40, quiz: 18, snap: 14, num: 35, draw: 70, pin: 40, desc: 10 }; // desc = وقت كل سؤال بـ«عين الصقر» (والصورة لها وقتها)
   var SOLO_MAX = 12;
   var S = Store.get(KEY, null);
@@ -75,11 +76,12 @@
   if (!S.used || typeof S.used !== "object" || Array.isArray(S.used)) S.used = {};
   S.settings = Object.assign({}, DEF, S.settings && typeof S.settings === "object" ? S.settings : {});
   var st0 = S.settings;
+  if (!(st0.sv >= 21)) { if (st0.yrN === 5) st0.yrN = 3; st0.sv = 21; } // (1.21) الافتراضي صار ٣ صور
   if (!Array.isArray(st0.games)) st0.games = ORDER.slice();
   st0.games = st0.games.filter(function (k) { return GM[k]; }); ORDER.forEach(function (k) { if (st0.games.indexOf(k) < 0) st0.games.push(k); });
   if (!st0.off || typeof st0.off !== "object") st0.off = {};
   st0.teamsN = Math.max(2, Math.min(6, +st0.teamsN || 2)); st0.rounds = Math.max(1, Math.min(4, +st0.rounds || 2)); st0.lvl = Math.max(0, Math.min(3, +st0.lvl || 0)); st0.pace = [0.75, 1, 1.5].indexOf(+st0.pace) >= 0 ? +st0.pace : 1;
-  st0.yrN = [5, 10, 15].indexOf(+st0.yrN) >= 0 ? +st0.yrN : 5; st0.yrTimer = ["none", "img", "match"].indexOf(st0.yrTimer) >= 0 ? st0.yrTimer : "img"; st0.yrSec = [30, 60, 90].indexOf(+st0.yrSec) >= 0 ? +st0.yrSec : 60; st0.yrMin = [5, 8, 12].indexOf(+st0.yrMin) >= 0 ? +st0.yrMin : 8; st0.yrGroup = !!st0.yrGroup; st0.yrFrom = [0, 1900, 1950].indexOf(+st0.yrFrom) >= 0 ? +st0.yrFrom : 0;
+  st0.yrN = [3, 5, 10, 15].indexOf(+st0.yrN) >= 0 ? +st0.yrN : 3; st0.yrTimer = ["none", "img", "match"].indexOf(st0.yrTimer) >= 0 ? st0.yrTimer : "img"; st0.yrSec = [30, 60, 90].indexOf(+st0.yrSec) >= 0 ? +st0.yrSec : 60; st0.yrMin = [5, 8, 12].indexOf(+st0.yrMin) >= 0 ? +st0.yrMin : 8; st0.yrGroup = !!st0.yrGroup; st0.yrFrom = [0, 1900, 1950].indexOf(+st0.yrFrom) >= 0 ? +st0.yrFrom : 0;
   if (qs0.get("newroom") === "1") S.code = newRoomCode();
   function save() { Store.set(KEY, S); }
 
@@ -125,8 +127,8 @@
     S.teams.forEach(function (t, i) { var lp = player(t.lead), ph = members(i).filter(function (p) { return !p.tv; }); if (!lp || lp.team !== i || (lp.tv && ph.length)) t.lead = (ph[0] || members(i)[0] || {}).id || ""; });
   }
   function tInfo(i) {
-    if (solo()) { var p = members(i)[0]; return { i: i, name: p ? p.name : "—", icon: emo(p && p.av), color: p ? p.color : "#64748b", score: S.teams[i] ? S.teams[i].score : 0, solo: 1 }; }
-    var b = U.TEAMS[i] || U.TEAMS[0], cu = !(OUT && OUT.fam) && S.settings.tnames[i], nm = cu || (NAMES_IN && NAMES_IN[i] ? NAMES_IN[i] : b.name); return { i: i, name: nm, icon: b.icon, color: b.color, score: S.teams[i] ? S.teams[i].score : 0 };
+    if (solo()) { var p = members(i)[0]; return { i: i, name: p ? p.name : "—", icon: emo(p && p.av), color: p ? p.color : "#64748b", score: S.teams[i] ? S.teams[i].score : 0, gw: gameWins()[i] || 0, solo: 1 }; }
+    var b = U.TEAMS[i] || U.TEAMS[0], cu = !(OUT && OUT.fam) && S.settings.tnames[i], nm = cu || (NAMES_IN && NAMES_IN[i] ? NAMES_IN[i] : b.name); return { i: i, name: nm, icon: b.icon, color: b.color, score: S.teams[i] ? S.teams[i].score : 0, gw: gameWins()[i] || 0 };
   }
   function tLabel(i) { var t = tInfo(i); return t.icon + " " + t.name; }
 
@@ -198,7 +200,14 @@
 
   /* ================= مجرى الجلسة ================= */
   function plan() { return S.settings.games.filter(function (k) { return !S.settings.off[k]; }); }
-  function roundsOf(k) { return k === "year" ? (S.yr && S.yr.n) || S.settings.yrN : S.settings.rounds; }
+  function roundsOf(k) {
+    if (k === "year") return (S.yr && S.yr.n) || S.settings.yrN;
+    if (S.revRound) return 1;
+    var r = S.settings.rounds;
+    // (1.21) الرسم: كل واحد/فريق يرسم مرة على الأقل (بحد أقصى ٣ رسّامين بالجولة) — بلاعبين اثنين بجولة وحدة كان واحد يرسم والثاني ما جرّب
+    if (k === "draw" && !S.tbRound) { var n = liveTeams().length, t = solo() ? Math.min(n, DRAW_MAX) : Math.ceil(n / DRAW_MAX); if (t > 1) r = Math.ceil(Math.max(r, t) / t) * t; }
+    return r;
+  }
   function cur() { return S.plan && S.plan[S.gi]; }
   function pace() { return S.settings.pace || 1; }
   function dur(k) { return Math.round(BASE[k] * pace()); }
@@ -228,7 +237,7 @@
     if (!grp && liveTeams().length < 2) { toast(solo() ? "يلزم لاعبين على الأقل — امسحوا الرمز بالجوال" : "يلزم فريقين فيهم لاعبين على الأقل — امسحوا الرمز بالجوال"); return; }
     if (!pl.length) { toast("ما فيه جوالات متصلة — شغّلوا «وش سنة الصورة؟» أو امسحوا الرمز بالجوال"); return; }
     S.grp = grp ? { score: 0 } : null; S.yr = null;
-    S.plan = pl; S.gi = 0; S.ri = 0; S.hist = []; S.log = []; S.tie = null; S.result = null; S.gameUid = Date.now(); S.aw = {}; S.lastDrawer = {}; S.recorded = 0; S.planN = 0; S.tbN = 0; S.rwin = {}; S.tbRound = false;
+    S.plan = pl; S.gi = 0; S.ri = 0; S.hist = []; S.log = []; S.tie = null; S.result = null; S.gameUid = Date.now(); S.aw = {}; S.lastDrawer = {}; S.recorded = 0; S.planN = 0; S.tbN = 0; S.rwin = {}; S.tbRound = false; S.revRound = false; S.rev = null; S.drawCnt = {};
     S.teams.forEach(function (t) { t.score = 0; });
     intro();
   }
@@ -262,6 +271,7 @@
   }
   function next() {
     if (S.tbRound) { S.tbRound = false; go("final"); return; }
+    if (S.revRound) { S.revRound = false; go("final"); return; } // (1.21) جولة الثأر وحدة وبعدها النتيجة
     var yrOver = cur() === "year" && S.yr && S.yr.over;
     if (!yrOver && S.ri + 1 < roundsOf(cur())) { S.ri++; go("ready"); }
     else if (S.gi + 1 < S.plan.length) { S.gi++; intro(); }
@@ -443,7 +453,10 @@
       if (q) { S.drawers[q.team] = q.id; S.lastDrawer.solo = q.id; }
       return;
     }
-    liveTeams().forEach(function (i) {
+    S.drawCnt = S.drawCnt || {};
+    var lt = liveTeams().slice().sort(function (a, b) { return (S.drawCnt[a] || 0) - (S.drawCnt[b] || 0) || a - b; }).slice(0, DRAW_MAX).sort(function (a, b) { return a - b; }); // (1.21) أقصى ٣ — اللي رسموا أقل أول
+    lt.forEach(function (i) {
+      S.drawCnt[i] = (S.drawCnt[i] || 0) + 1;
       var ms = members(i).filter(function (p) { return p.online; }); if (!ms.length) ms = members(i);
       var prev = S.lastDrawer[i], idx = ms.map(function (p) { return p.id; }).indexOf(prev);
       var p = ms[(idx + 1) % ms.length]; if (p) { S.drawers[i] = p.id; S.lastDrawer[i] = p.id; }
@@ -451,11 +464,11 @@
   }
   function chooseDrawer(p, id) {
     if (solo() || cur() !== "draw" || (S.phase !== "intro" && S.phase !== "ready") || !isLead(p)) return;
-    var d = player(id); if (!d || d.team !== p.team) return;
+    var d = player(id); if (!d || d.team !== p.team || !(p.team in (S.drawers || {}))) return;
     S.drawers[p.team] = d.id; S.lastDrawer[p.team] = d.id; save(); render(); broadcastTeam(p.team);
   }
   function drawerOf(p) { var d = S.drawers || {}, b = (S.item && S.item.boards) || {}; for (var i in b) if (d[i] === p.id) return +i; return -1; }
-  function canGuess(p, bi) { bi = +bi; if (!p || !S.drawers || p.id === S.drawers[bi]) return false; if (solo()) return true; return S.open && S.open[bi] ? p.team !== bi : p.team === bi; }
+  function canGuess(p, bi) { bi = +bi; if (!p || !S.drawers || p.id === S.drawers[bi]) return false; if (solo()) return true; if (!S.item.boards[p.team]) return true; return S.open && S.open[bi] ? p.team !== bi : p.team === bi; } // فريق يرتاح من الرسم: يخمّن رسمات الفرق الثانية (+15 لو سبقهم)
   function boardDone(p, bi) { return solo() ? S.got[p.id] != null : !!S.solved[bi]; }
   /* الرسمة اللي يشوفها اللاعب بجواله: لوحة فريقه أول، وإلا أول لوحة مفتوحة له */
   function boardFor(p) { var b = (S.item && S.item.boards) || {}, ks = Object.keys(b).filter(function (i) { return canGuess(p, i); }); ks.sort(function (x, y) { return (+y === p.team) - (+x === p.team); }); return ks.length ? +ks[0] : -1; }
@@ -535,7 +548,8 @@
     S.yr.val = yrMid();
   }
   /* جلسة فيها ألعاب ثانية: نقاط الصورة ÷١٠ (لين ١٠٠ مثل باقي الألعاب) عشان ما تطغى على الجلسة؛ لحالها = لين ١٠٠٠ */
-  function yrF() { return (S.plan || []).some(function (k) { return k !== "year"; }) ? 0.1 : 1; }
+  /* (1.21) بالجلسة المختلطة كل الصور مع بعض = وزن جولات لعبة وحدة (كانت كل صورة = جولة كاملة فتاخذ ربع النقاط) */
+  function yrF() { if (!(S.plan || []).some(function (k) { return k !== "year"; })) return 1; var n = (S.yr && S.yr.n) || S.settings.yrN || 1; return 0.1 * Math.min(1, (S.settings.rounds || 1) / n); }
   function yrLo(ys) { var m = ys.length ? Math.min.apply(null, ys) : 1900; return Math.floor(m / 10) * 10 - 10; }
   function yrHi(ys) { var m = ys.length ? Math.max.apply(null, ys) : 2025; return Math.max(m, new Date().getFullYear()); }
   function yrMid() { return Math.round((S.yr.lo + S.yr.hi) / 2); }
@@ -636,7 +650,7 @@
         if (k === "pin") { c = Math.exp(-dist[i] / (it.sc || 300)); exact = dist[i] <= (it.sc || 300) * 0.15; }
         else if (k === "price") { c = closeness(a.v, it.p, "ratio"); exact = Math.abs(a.v - it.p) <= it.p * 0.02; }
         else { c = closeness(a.v, it.a, it.t, it.r); exact = it.t === "abs" ? a.v === it.a : Math.abs(a.v - it.a) <= Math.abs(it.a) * 0.005; }
-        var pts = 70 * c + (closest ? 30 : 0) + (B && exact ? 20 : 0);
+        var pts = 60 * c + (closest ? 25 : 0) + (B && exact ? 15 : 0); // (1.21) أقصى ١٠٠ مثل باقي الألعاب (كان ١٢٠)
         setT(i, pts, { v: a.v, d: dist[i], best: closest, exact: exact });
         if (closest) S.aw.close = S.aw.close || {}, S.aw.close[i] = (S.aw.close[i] || 0) + 1;
       });
@@ -649,7 +663,7 @@
         Object.keys(bd).forEach(function (bi) {
           var dr = S.drawers[bi], gs = S.players.filter(function (p) { return p.id !== dr && (S.part[p.id] || S.got[p.id] != null); }), sum = 0, got = 0;
           gs.forEach(function (p) { var ms = S.got[p.id]; if (ms != null) { res.p[p.id] = sp(ms); sum += res.p[p.id]; got++; } });
-          var dp = gs.length ? Math.round(sum / gs.length) : 0; if (B && gs.length && got === gs.length) dp += 10;
+          var dp = gs.length ? Math.round(sum / gs.length) : 0; if (B && gs.length && got === gs.length) dp += 10; dp = Math.min(100, dp);
           res.p[dr] = dp; res.dr = { bi: +bi, got: got, of: gs.length, pts: dp };
           if (dp > 0) S.aw.art[bi] = (S.aw.art[bi] || 0) + dp;
         });
@@ -660,6 +674,7 @@
         var sol = T.filter(function (i) { return S.solved[i]; }), fast = sol.length ? Math.min.apply(null, sol.map(function (i) { return S.solved[i].ms; })) : null;
         if (B && fast != null && sol.filter(function (i) { return S.solved[i].ms === fast; }).length === 1) sol.forEach(function (i) { if (S.solved[i].ms === fast) { res.t[i].pts += 10; res.t[i].top = 1; } });
         sol.forEach(function (i) { S.aw.art[i] = (S.aw.art[i] || 0) + 1; });
+        T.forEach(function (i) { if (res.t[i] && res.t[i].pts > 100) res.t[i].pts = 100; }); // (1.21) أقصى ١٠٠ للجولة
       }
     }
     else if (k === "year") {
@@ -708,9 +723,31 @@
     if (S.phase === "final") { S.result = standings(); S.recorded = 0; record(); }
     save(); render(); broadcast();
   }
-  function ranked() { return liveTeams().map(tInfo).sort(function (a, b) { return b.score - a.score; }); }
-  function standings() { return ranked().map(function (t) { return { name: t.name, score: t.score }; }); }
-  function leaders() { var r = ranked(); return r.filter(function (t) { return r[0] && t.score === r[0].score; }); }
+  function duel() { return !!S.settings.duel && !S.grp; }
+  function ranked() { var d = duel(); return liveTeams().map(tInfo).sort(function (a, b) { return (d ? b.gw - a.gw : 0) || b.score - a.score; }); }
+  function standings() { var d = duel(); return ranked().map(function (t) { return d ? { name: t.name, score: t.gw, pts: t.score } : { name: t.name, score: t.score }; }); }
+  function leaders() { var r = ranked(), d = duel(); return r.filter(function (t) { return r[0] && (d ? t.gw === r[0].gw : t.score === r[0].score); }); }
+  /* (1.21) «⚔️ مواجهة»: كل لعبة خلصت = نقطة للأعلى فيها (المتعادلين كلهم) — والنقاط تبقى للعرض */
+  function gDone(gi) { return gi < S.gi || S.phase === "final" || (gi === S.gi && (S.phase === "board" || S.phase === "reveal") && S.ri + 1 >= roundsOf(cur())); }
+  function gameWins() {
+    var gw = {}, per = {}; (S.hist || []).forEach(function (h) { if (!gDone(h.gi)) return; var o = per[h.gi] = per[h.gi] || {}; Object.keys(h.pts).forEach(function (i) { if (i !== "g") o[i] = (o[i] || 0) + h.pts[i]; }); });
+    Object.keys(per).forEach(function (gi) { var o = per[gi], ks = Object.keys(o); if (!ks.length) return; var mx = Math.max.apply(null, ks.map(function (i) { return o[i]; })); if (mx > 0) ks.forEach(function (i) { if (o[i] === mx) gw[i] = (gw[i] || 0) + 1; }); });
+    return gw;
+  }
+  /* (1.21) «⚔️ جولة الثأر»: الأخير ياخذ جولة وحدة زيادة من اللعبة اللي خسر فيها أكثر (مرة وحدة بالجلسة، مو داخل البطولة) */
+  function revPick() {
+    if (S.phase !== "final" || S.rev || S.grp || (OUT && OUT.fam) || S.tie) return null;
+    var r = ranked(); if (r.length < 2 || leaders().length > 1) return null;
+    var last = r[r.length - 1], per = {};
+    (S.hist || []).forEach(function (h) { if (!GM[h.k] || GM[h.k].mode === "tv") return; var o = per[h.k] = per[h.k] || {}; Object.keys(h.pts).forEach(function (i) { o[i] = (o[i] || 0) + h.pts[i]; }); });
+    var best = null; Object.keys(per).forEach(function (k) { var o = per[k], mx = Math.max.apply(null, Object.keys(o).map(function (i) { return o[i]; })), gap = mx - (o[last.i] || 0); if (gap > 0 && (!best || gap > best.gap)) best = { k: k, gap: gap }; });
+    return best ? { k: best.k, i: last.i, name: last.name, gap: best.gap } : null;
+  }
+  function revenge() {
+    var rp = revPick(); if (!rp) return;
+    S.rev = { k: rp.k, i: rp.i, gi: S.plan.length }; S.plan = S.plan.concat([rp.k]); S.gi = S.plan.length - 1; S.revRound = true; S.recorded = 0; S.result = null;
+    intro(); toast("⚔️ جولة الثأر لـ" + rp.name + ": " + GM[rp.k].icon + " " + GM[rp.k].name);
+  }
   function finish() {
     if (S.grp) { S.result = [{ name: "المجلس كله", score: S.grp.score }]; sfx.win(); confetti(true); return; } // «الكل فريق واحد»: ما فيه فايز ولا سجل شيخ
     S.result = standings(); // البطولة تقرا {name, score} من هنا
@@ -745,6 +782,7 @@
     var it = S.item || {}, key = "t" + p.team, ta = S.ans && S.ans[key];
     if ((S.phase === "intro" || S.phase === "ready") && k === "draw") {
       if (so) { var sd = player(S.drawers && S.drawers[Object.keys(S.drawers || {})[0]]); v.drawer = sd ? sd.id : ""; v.drawerName = sd ? sd.name : ""; }
+      else if (S.drawers && !(p.team in S.drawers)) v.rest = 1; // (1.21) أكثر من ٣ فرق: فريقكم يرتاح هالجولة ويخمّن رسمات الباقين
       else { v.drawer = S.drawers && S.drawers[p.team]; var dp = player(v.drawer); v.drawerName = dp ? dp.name : ""; if (lead) v.canPick = 1; }
     }
     if (k === "year" && ["play", "reveal"].indexOf(S.phase) >= 0) { v.p = { tv: 1 }; if (S.phase === "reveal" && S.res) { var yr0 = S.res.t[S.grp ? "g" : p.team]; v.p.pts = yr0 ? yr0.pts : 0; v.p.line = "السنة: " + S.res.y + (yr0 && yr0.v != null ? " — اخترتوا " + yr0.v : ""); } return v; }
@@ -779,7 +817,7 @@
     }
     if (S.phase === "reveal" && S.res) { var r = S.res.t[p.team]; v.p = { pts: r ? r.pts : 0, mine: S.res.p && S.res.p[p.id] != null ? S.res.p[p.id] : null, line: revealLine(p) }; }
     if (S.phase === "board" || S.phase === "final") {
-      v.board = ranked().map(function (x) { return { i: x.i, name: x.name, icon: x.icon, color: x.color, score: x.score }; });
+      v.board = ranked().map(function (x) { return { i: x.i, name: x.name, icon: x.icon, color: x.color, score: x.score, gw: x.gw }; }); if (duel()) v.duel = 1;
       if (S.phase === "final") { var L = leaders(); v.win = L.length > 1 && !(S.tie && S.tie.winKey != null) ? null : (S.tie && S.tie.winKey != null ? S.tie.winKey : L[0] && L[0].i); v.tied = L.length > 1 && !(S.tie && S.tie.winKey != null); }
     }
     return v;
@@ -821,8 +859,8 @@
     S: function () { return S; }, save: save, go: go, advance: advance, next: next, startSession: startSession, redoRound: redoRound, adjust: adjust, applyRes: applyRes,
     bank: bank, playable: playable, custom: custom, saveCustom: saveCustom, stale: stale, packs: packs, TYPES: TYPES,
     player: player, members: members, onlineIn: onlineIn, isLead: isLead, liveTeams: liveTeams, tInfo: tInfo, tLabel: tLabel, ensureTeams: ensureTeams, smallestTeam: smallestTeam,
-    cur: cur, plan: plan, dur: dur, timeLeft: timeLeft, setTimer: setTimer, ranked: ranked, leaders: leaders, standings: standings, finish: finish, record: record,
-    snapHint: snapHint, inv: inv, ordBest: ordBest, UNK_SEC: UNK_SEC, broadcast: broadcast, solo: solo, eyeQs: eyeQs, canGuess: canGuess, drawerOf: drawerOf, drawDur: drawDur, lookDur: lookDur, artAward: artAward, topTeam: topTeam, emo: emo, sendTo: sendTo, startNet: startNet, newRoomCode: newRoomCode, netStatus: function () { return netStatus; },
+    cur: cur, plan: plan, dur: dur, timeLeft: timeLeft, setTimer: setTimer, ranked: ranked, leaders: leaders, duel: duel, gameWins: gameWins, revPick: revPick, revenge: revenge, standings: standings, finish: finish, record: record,
+    snapHint: snapHint, inv: inv, ordBest: ordBest, UNK_SEC: UNK_SEC, broadcast: broadcast, solo: solo, eyeQs: eyeQs, canGuess: canGuess, boardFor: boardFor, drawerOf: drawerOf, drawDur: drawDur, lookDur: lookDur, artAward: artAward, topTeam: topTeam, emo: emo, sendTo: sendTo, startNet: startNet, newRoomCode: newRoomCode, netStatus: function () { return netStatus; },
     yrF: yrF, yrPts: yrPts, yrOk: yrOk, yrFail: yrFail, yrItem: yrItem, yrRec: yrRec, yrEnts: yrEnts, yrTurnKey: yrTurnKey, yrLib: yrLib, addTv: addTv, canStart: canStart, roundsOf: roundsOf, phoneOn: phoneOn, YR_CURVE: YR_CURVE,
     names: function () { return NAMES_IN; }, setSolo: setSolo, setTName: setTName, locked: function () { return !!(OUT && OUT.fam); }, newer: function () { return newer; }, PROTO: PROTO, outside: function () { return OUT; }, nT: nT, LV: LV, GM: GM, ORDER: ORDER, net: function () { return net; }
   };

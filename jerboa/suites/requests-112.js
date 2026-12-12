@@ -142,7 +142,7 @@ const URL = 'file://' + R + '/jawlat.html';
     const tl = teamOf(s, L[0]);
     ok(+s.res.t[tl].v === +v, 'second send from the same leader ignored (kept ' + s.res.t[tl].v + ')');
     ok(s.res.t[0].pts === s.res.t[1].pts && s.res.t[0].best && s.res.t[1].best, 'equal answers → equal points and both «الأقرب» (' + s.res.t[0].pts + ')');
-    ok(s.res.t[0].exact && s.res.t[0].pts === 120, 'exact price → 70 + 30 closest + 20 exact bonus = 120');
+    ok(s.res.t[0].exact && s.res.t[0].pts === 100, 'exact price → 60 + 25 closest + 15 exact bonus = 100 (1.21)');
     ok(/المصدر/.test(await tv.textContent('body')) && /تاريخ التحقق/.test(await tv.textContent('body')), 'price reveal shows its source and check date');
     // الجولة الثانية: محد يجاوب
     await act(tv, 'skip'); await tv.waitForTimeout(300); await act(tv, 'skip'); await tv.waitForTimeout(300);

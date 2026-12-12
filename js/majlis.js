@@ -293,6 +293,8 @@
         // أغلب العناصر ما تفيض وما هي مصغّرة: نتخطاها قبل getComputedStyle (الغالي) — قراءة الأحجام هنا ما تعيد حساب شي
         if (!el.hasAttribute("data-majlis-paged") && !el.style.zoom && !overflowing(el)) continue;
         if (el.closest(".majlis-pager")) continue;
+        // (1.21) خريطة/لوحة لمس (data-mj-nozoom): CSS zoom يخرب إحداثيات اللمس بسفاري الآيفون (الدبوس ينحط يسار الإصبع) — لا نصغّرها ولا اللي فوقها
+        if (el.hasAttribute("data-mj-nozoom") || el.querySelector("[data-mj-nozoom]")) { if (el.style.zoom) el.style.zoom = ""; continue; }
         if (!scrollable(el)) {
           // صندوق مصغّر ما عاد يتمرّر (مثلاً لفّ الجهاز لمقاس جوال): يرجع لحجمه — الشاشات اللي تتحدّث بالأجزاء ما تنبني من جديد فما يروح لحاله
           if (el.style.zoom && el.getClientRects().length && getComputedStyle(el).visibility !== "hidden") { el.style.zoom = ""; delete zoomMemo[sig(el)]; }

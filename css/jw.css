@@ -365,3 +365,9 @@ body.phone .pnet .btn { margin-inline-start: .4em; }
 .pord { margin: 8px 0; padding-inline-start: 1.4em; font-weight: 700; line-height: 1.6; }
 .jw-fs { white-space: nowrap; }
 body.phone .pfs { border: 2px solid #0003; background: #fff; border-radius: 10px; font-size: 16px; padding: 0 .45em; line-height: 1.6; cursor: pointer; }
+/* (1.21) ⚔️ مواجهة + جولة الثأر */
+.jw-duel { margin: 0 auto .4em; text-align: center; font-weight: 800; font-size: clamp(14px, min(1.5vw, 2.6vh), 30px); }
+.jw-duel b { display: inline-block; min-width: 1.6em; padding: 0 .35em; border-radius: 999px; background: var(--ink, #111827); color: #fff; }
+.pod em small { display: block; font-size: .5em; opacity: .75; }
+.jw-bt tr.jw-gw td { background: #fef3c7; }
+.btn.jw-rev { background: #b91c1c; color: #fff; }
