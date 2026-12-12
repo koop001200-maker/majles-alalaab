@@ -344,7 +344,7 @@
     var yx = C.topTeam(s.aw && s.aw.yx); if (yx) aw.push(["🗓️", "عين الزمن", C.tInfo(yx.i).name, "السنة بالضبط " + U.times(yx.v)]);
     return '<section class="stage final jw-final"><h2 class="stitle">' + esc(title) + "</h2>" + (pending ? "" : tieHtml) + '<div class="podium">' + order.join("") + "</div>" + (pending ? tieHtml : "") +
       '<div class="jw-fin2"' + (pending ? " hidden" : "") + ">" + table + yrStats() + (aw.length ? '<div class="awards">' + aw.map(function (a) { return '<div class="award"><span>' + a[0] + "</span><div><small>" + a[1] + "</small><b>" + esc(a[2]) + "</b><em>" + esc(a[3]) + "</em></div></div>"; }).join("") + "</div>" : "") + "</div>" +
-      '<div class="row"><button class="btn go big" data-a="again">🔁 جلسة جديدة بنفس الفرق</button><button class="btn" data-a="lobby">⚙️ الإعدادات واللاعبين</button></div></section>';
+      '<div class="row"><button class="btn go big" data-a="again">🔁 جلسة جديدة بنفس ' + (C.solo() ? "اللاعبين" : "الفرق") + '</button><button class="btn" data-a="lobby">⚙️ الإعدادات واللاعبين</button></div></section>';
   }
 
   /* الحسم بصورة لو الجلسة فيها «وش سنة الصورة؟» أو ما فيه جوالات */

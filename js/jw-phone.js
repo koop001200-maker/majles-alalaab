@@ -15,6 +15,8 @@
   var meKey = "jw_me_v1" + (params.get("p") ? "_" + params.get("p") : "");
   var me = Store.get(meKey, null) || {}; if (!me.pids || typeof me.pids !== "object") me.pids = {};
   if (params.get("p") && !Store.get(meKey, null)) me = { pids: {}, name: "" };
+  // (1.20) مذكر/مؤنث للفايز (كان «فاز نورة») — الفرق جمع، و«لحاله» حسب الاسم
+  function gw(name, m, f, mp, fp) { try { return window.MAJLIS_G ? MAJLIS_G.t(name, !(V && V.solo), m, f, mp || m, fp || f) : m; } catch (e) { return m; } }
   function saveMe() { Store.set(meKey, me); }
   var pid = me.pids[code] || (me.pids[code] = "p" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4));
   saveMe();
@@ -127,7 +129,7 @@
     if (ph === "reveal") return '<div class="msg big' + (p.pts > 0 ? " ok" : "") + '">' + (p.pts > 0 ? "+" + p.pts + (V.solo ? " لك 🎉" : " لفريقك 🎉") : p.pts < 0 ? p.pts + " 😬" : "ما فيه نقاط هالمرة 😅") + "<br><small>" + esc(p.line || "") + "</small>" + (p.mine != null ? '<br><small>نقاطك أنت: ' + p.mine + "</small>" : "") + "</div>";
     if (ph === "board" || ph === "final") {
       var b = V.board || [], top = Math.max(1, b[0] ? b[0].score : 1);
-      var head = ph === "final" ? (V.tied ? '<div class="msg big">⚔️ تعادل!<br><small>المقدّم يحسمها</small></div>' : '<div class="msg big ok">' + (V.win === V.me.team ? "🏆 فاز فريقكم!" : "🏆 فاز " + esc((b.filter(function (x) { return x.i === V.win; })[0] || {}).name || "")) + "</div>") : '<p class="label">📊 الترتيب</p>';
+      var head = ph === "final" ? (V.tied ? '<div class="msg big">⚔️ تعادل!<br><small>المقدّم يحسمها</small></div>' : '<div class="msg big ok">' + (V.win === V.me.team ? (V.solo ? "🏆 " + gw(V.me.name, "فزت", "فزتي") + "!" : "🏆 فاز فريقكم!") : (function (wn) { return "🏆 " + esc(wn) + " " + gw(wn, "فاز", "فازت", "فازوا", "فازن") + "!"; })((b.filter(function (x) { return x.i === V.win; })[0] || {}).name || "")) + "</div>") : '<p class="label">📊 الترتيب</p>';
       return head + '<div class="pboard">' + b.map(function (r, i) { return '<div class="prow' + (r.i === V.me.team ? " me2" : "") + '" style="--c:' + r.color + ";--w:" + (Math.max(0, r.score) / top * 100).toFixed(1) + '%"><span class="rk">' + (i + 1) + '</span><span class="nm">' + r.icon + " " + esc(r.name) + '</span><span class="track"><span class="fill"></span></span><span class="sc">' + r.score + "</span><span></span></div>"; }).join("") + "</div>";
     }
     return '<div class="msg">…</div>';

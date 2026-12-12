@@ -67,7 +67,7 @@ const pts = d => { d = Math.abs(d); for (let i = 1; i < CURVE.length; i++) { con
     const t = await fr.evaluate(() => document.body.innerText);
     ok(/في أي سنة التُقطت هذه الصورة؟/.test(t) && /الدور على/.test(t) && /تأكيد الإجابة/.test(t), 'question + whose turn + «تأكيد الإجابة»');
     await noLeak(fr, 'play');
-    ok(y.lo === 1862 && y.hi === 2021, 'year range comes from the library (' + y.lo + '–' + y.hi + ')');
+    ok(y.lo === 1850 && y.hi === Math.max(2021, new Date().getFullYear()), 'year range is padded past the library (oldest photo 1862, newest 2021) so an edge photo is not given away (' + y.lo + '–' + y.hi + ')');
     const v0 = await fr.evaluate(() => +document.querySelector('#jw-yrng').value);
     ok(v0 === Math.round((y.lo + y.hi) / 2), 'neutral default = middle of the range (' + v0 + ')');
     ok(await fr.evaluate(() => document.activeElement && document.activeElement.id === 'jw-yrng'), 'the slider has focus (remote-ready)');

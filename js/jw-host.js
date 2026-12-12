@@ -530,11 +530,14 @@
     }
     var ys = L.map(function (x) { return x.y; }), n = Math.min(S.settings.yrN, out.length);
     S.yr = { n: n, order: out.slice(0, n).map(function (x) { return x.id; }), spare: out.slice(n).map(function (x) { return x.id; }), bad: [],
-      lo: ys.length ? Math.min.apply(null, ys) : 1900, hi: ys.length ? Math.max.apply(null, ys) : 2025, mLeft: S.settings.yrMin * 60000, over: false, turns: [], turn: 0, val: 0 };
+      lo: yrLo(ys), hi: yrHi(ys), // (1.20) الحدود مو أقدم/أحدث صورة بالضبط — كانت تحرق الجواب لو الصورة على الطرف
+      mLeft: S.settings.yrMin * 60000, over: false, turns: [], turn: 0, val: 0 };
     S.yr.val = yrMid();
   }
   /* جلسة فيها ألعاب ثانية: نقاط الصورة ÷١٠ (لين ١٠٠ مثل باقي الألعاب) عشان ما تطغى على الجلسة؛ لحالها = لين ١٠٠٠ */
   function yrF() { return (S.plan || []).some(function (k) { return k !== "year"; }) ? 0.1 : 1; }
+  function yrLo(ys) { var m = ys.length ? Math.min.apply(null, ys) : 1900; return Math.floor(m / 10) * 10 - 10; }
+  function yrHi(ys) { var m = ys.length ? Math.max.apply(null, ys) : 2025; return Math.max(m, new Date().getFullYear()); }
   function yrMid() { return Math.round((S.yr.lo + S.yr.hi) / 2); }
   function yrEnts() { if (S.grp) return ["g"]; if (S.tbRound) return leaders().map(function (t) { return t.i; }); return liveTeams(); }
   function yrSetup() {
