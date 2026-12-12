@@ -129,7 +129,7 @@
       '<div class="row"><button class="btn go big" data-a="again">🔁 مباراة جديدة بصور ثانية</button><button class="btn" data-a="lobby">⚙️ الإعدادات واللاعبين</button></div></section>';
   }
   function yrStats() {
-    var s = S(), log = ((s.yr && s.yr.log) || []).filter(function (l) { return !l.tb; }); if (!log.length || s.grp) return "";
+    var s = S(), log = ((s.yr && s.yr.log) || []).filter(function (l) { return !l.tb; }); if (!log.length || s.grp || C.yrF() < 1) return ""; // بالجلسة المختلطة جدول الألعاب يكفي (وإلا الأزرار تطلع برا الشاشة)
     return '<table class="jw-bt jw-ybt"><thead><tr><th>🗓️ الصورة</th><th>السنة</th><th>الأقرب</th></tr></thead><tbody>' + log.map(function (l) { var r = C.yrRec(l.id) || {}, b = l.a.filter(function (a) { return a.best && a.v != null; }); return "<tr><td>" + esc(r.t || "") + "</td><td>" + l.y + "</td><td>" + (b.length ? b.map(function (a) { var t = ent(a.e); return t.icon + " " + esc(t.name) + " (" + a.v + ")"; }).join("، ") : "—") + "</td></tr>"; }).join("") + "</tbody></table>";
   }
   function yrSync(v, from) {

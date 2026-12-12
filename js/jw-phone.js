@@ -21,6 +21,7 @@
 
   var V = null, status = "connecting", joined = !!me.joined && me.joinedCode === code, net = null, kicked = false;
   var endsAt = 0, t0 = 0, lastKey = "", lastSig = "";
+  var penDown = false, paintLater = false;
   var draft = { v: "", d: "", stars: {} }, strokesL = [], drawDirty = false, mv = null, myPin = null;
 
   function hello() { if (me.name && joined) net.send({ t: "hello", name: me.name, av: me.av || AVATARS[0] }); }
@@ -132,15 +133,27 @@
       if (p.mine != null) return '<p class="pq sm">' + esc(p.q) + '</p><div class="msg ok">✅ وصل جوابك: ' + esc(p.opts[p.mine]) + "</div>";
       return '<p class="pq sm">' + esc(p.q) + '</p><div class="popts">' + p.opts.map(function (o, i) { return '<button class="popt jw-o' + i + '" data-p="opt" data-i="' + i + '"><span class="pn">' + (i + 1) + "</span>" + esc(o) + "</button>"; }).join("") + "</div>";
     }
-    if (g === "desc") {
-      if (p.sent) return '<div class="msg ok">✅ وصل وصفك<br><small>شوفوا التلفزيون</small></div>';
-      return '<p class="pq sm">👁️ اكتب كل تفصيلة تشوفها بالصورة</p><p class="hint2">مثلاً: «٣ أشجار، شمس، كلب جنب البيت…» — اللي مو موجود ينقص</p>' + '<textarea id="pd" maxlength="400" rows="6" placeholder="وش تشوف؟">' + esc(draft.d) + '</textarea><button class="btn go big" data-p="desc">أرسل الوصف ✔</button>';
+    if (g === "desc") { /* (1.14) «عين الصقر»: الصورة على التلفزيون بس، والأسئلة الثلاثة هنا */
+      if (p.look) return '<div class="msg big">👀 احفظوا كل تفصيلة!<br><small>الصورة على التلفزيون — بتختفي وبعدها ٣ أسئلة</small></div>';
+      var em = p.mine, fl2 = p.flash != null;
+      return '<p class="pq sm">👁️ ' + esc(p.q) + ' <small>(' + (p.stage + 1) + "/" + (p.n || 3) + ')</small></p><div class="popts">' + (p.o || []).map(function (o, i) {
+        var cls = fl2 ? (i === p.flash ? " ok" : " dim") : em ? (i === em.i ? " sent" : " dim") : "";
+        return '<button class="popt jw-o' + i + cls + '" data-p="opt" data-i="' + i + '"' + (em || fl2 ? " disabled" : "") + ' aria-pressed="' + !!(em && em.i === i) + '"><span class="pn">' + (p.e && p.e[i] ? p.e[i] : i + 1) + "</span>" + esc(o) + "</button>";
+      }).join("") + "</div>" + (fl2 ? '<p class="hint2">' + (em ? (em.i === p.flash ? "✅ صح!" : "❌ غلط") : "⏱ ما جاوبت") + "</p>" : em ? '<p class="hint2">✅ وصل جوابك — انتظروا الباقين</p>' : "");
     }
-    if (g === "draw") {
-      if (!p.drawer) return '<div class="msg">✏️ <b>' + esc(p.dn || "رسّام فريقك") + '</b> يرسم الحين<br><small>شوفوا التلفزيون 👀 وشجّعوه!</small></div>';
-      if (p.done) return '<div class="msg ok">✅ خلصت رسمتك!<br><small>المطلوب كان: ' + esc(p.w) + " " + esc(p.e) + "</small></div>";
-      return '<p class="pq sm jw-dw">🤫 ارسم: <b>' + esc(p.w) + "</b>" + (p.tw ? '<br><small>🎯 ' + esc(p.tw.t) + "</small>" : "") + '</p><div class="pcanvas"><canvas id="pcv" width="1000" height="1000" aria-label="لوحة الرسم"></canvas></div>' +
-        '<div class="row"><button class="btn sm" data-p="undo">↩️ تراجع</button><button class="btn sm" data-p="clear">🗑 مسح</button><button class="btn go" data-p="done">✅ خلصت</button></div>';
+    if (g === "draw") { /* (1.14) الرسّام يرسم والباقي يخمّنون من جوالاتهم */
+      var gl = (p.gl || []).slice(-4).map(function (x) { return "<u>" + esc(x.n) + ": " + esc(x.v) + (x.hot && !V.solo ? " 🔥" : "") + "</u>"; }).join("");
+      if (p.drawer) {
+        var st = p.solved ? '<div class="msg ok sm2">✅ ' + esc(p.solved.by) + " عرفها بـ " + (Math.round(p.solved.ms / 100) / 10) + " ث!</div>" : V.solo ? '<p class="hint2">عرفها ' + (p.got || 0) + " من " + (p.of || 0) + "</p>" : p.open ? '<p class="hint2">🔓 رسمتك مفتوحة للفرق الثانية (فريقك ما فيه غيرك)</p>' : "";
+        return '<p class="pq sm jw-dw">🤫 ارسم: <b>' + esc(p.w) + "</b> " + esc(p.e || "") + (p.tw ? '<br><small>🎯 ' + esc(p.tw.t) + "</small>" : "") + '</p><p class="hint2">🚫 لا حروف ولا أرقام</p>' + st +
+          '<div class="pcanvas"><canvas id="pcv" width="1000" height="1000" aria-label="لوحة الرسم"></canvas></div><div class="row"><button class="btn sm" data-p="undo">↩️ تراجع</button><button class="btn sm" data-p="clear">🗑 مسح</button></div>' + (gl ? '<p class="pgl">' + gl + "</p>" : "");
+      }
+      if (p.bi < 0) return '<div class="msg">🎨 الرسمات على التلفزيون<br><small>' + (V.solo ? "انتظر دورك" : "رسمة فريقكم خلصت — شجّعوا!") + "</small></div>";
+      var who = V.solo ? "✏️ " + esc(p.dn) + " يرسم" : p.own ? "✏️ " + esc(p.dn) + " يرسم لفريقكم" : "🔓 رسمة " + esc(p.dteam) + " (" + esc(p.dn) + ") مفتوحة لكم";
+      if (p.done) return '<p class="pq sm">' + who + '</p><div class="msg ok">✅ ' + (p.mine != null ? "عرفتها بـ " + (Math.round(p.mine / 100) / 10) + " ث!" : esc(p.by || "فريقكم") + " عرفها!") + "</div>" + U.strokesSvg(p.s, "jw-draw sm");
+      var last = p.last ? '<p class="hint2">' + (p.last.ok ? "✅" : p.last.hot && !V.solo ? "🔥 قريب! «" + esc(p.last.v) + "»" : "❌ «" + esc(p.last.v) + "» مو هي") + "</p>" : "";
+      return '<p class="pq sm">' + who + " — وش يرسم؟</p>" + U.strokesSvg(p.s, "jw-draw sm") + last +
+        '<div class="row"><input id="pg" maxlength="30" autocomplete="off" placeholder="اكتب تخمينك" value="' + esc(draft.g || "") + '"><button class="btn go" data-p="guess">خمّن ✔</button></div>' + (gl ? '<p class="pgl">' + gl + "</p>" : "");
     }
     /* ألعاب القائد: price · num · snap · pin */
     var sent = p.sent != null && p.sent !== "", top = "";
@@ -166,6 +179,7 @@
     if (!V) { app.innerHTML = '<div class="msg big">جاري الاتصال… 📡</div>' + netLine(); return; }
     var sig = sigOf();
     if (!force && sig === lastSig) { tickTimer(); return; }
+    if (penDown && $("#pcv") && V.phase === "play" && V.g === "draw") { paintLater = true; return; } // ما نعيد الرسم والإصبع على اللوحة
     lastSig = sig;
     var focusId = document.activeElement && document.activeElement.id, selS = null;
     try { if (focusId && document.activeElement.selectionStart != null) selS = [document.activeElement.selectionStart, document.activeElement.selectionEnd]; } catch (e) {}
@@ -186,9 +200,9 @@
     var cv = $("#pcv"), cx = cv.getContext("2d"), cur = null, lim = V.p && V.p.tw && V.p.tw.strokes;
     function redraw() { cx.fillStyle = "#fff"; cx.fillRect(0, 0, 1000, 1000); cx.strokeStyle = "#111827"; cx.lineWidth = 14; cx.lineCap = "round"; cx.lineJoin = "round"; strokesL.forEach(function (s) { cx.beginPath(); cx.moveTo(s[0], s[1]); if (s.length === 2) cx.lineTo(s[0] + 0.1, s[1]); for (var i = 2; i < s.length; i += 2) cx.lineTo(s[i], s[i + 1]); cx.stroke(); }); }
     function pt(e) { var r = cv.getBoundingClientRect(); return [Math.max(0, Math.min(1000, Math.round((e.clientX - r.left) / r.width * 1000))), Math.max(0, Math.min(1000, Math.round((e.clientY - r.top) / r.height * 1000)))]; }
-    cv.onpointerdown = function (e) { e.preventDefault(); if (lim && strokesL.length >= lim) { flash("التحدي: " + lim + (lim === 1 ? " خط بس" : " خطوط بس") + " — امسح لو تبي تعيد"); return; } try { cv.setPointerCapture(e.pointerId); } catch (er) {} cur = pt(e); strokesL.push(cur); drawDirty = true; redraw(); };
+    cv.onpointerdown = function (e) { e.preventDefault(); if (lim && strokesL.length >= lim) { flash("التحدي: " + lim + (lim === 1 ? " خط بس" : " خطوط بس") + " — امسح لو تبي تعيد"); return; } try { cv.setPointerCapture(e.pointerId); } catch (er) {} penDown = true; cur = pt(e); strokesL.push(cur); drawDirty = true; redraw(); };
     cv.onpointermove = function (e) { if (!cur) return; e.preventDefault(); var q = pt(e), n = cur.length; if (Math.abs(q[0] - cur[n - 2]) + Math.abs(q[1] - cur[n - 1]) < 8 || cur.length > 1200) return; cur.push(q[0], q[1]); drawDirty = true; cx.beginPath(); cx.moveTo(cur[n - 2], cur[n - 1]); cx.lineTo(q[0], q[1]); cx.stroke(); };
-    cv.onpointerup = cv.onpointercancel = function () { cur = null; };
+    cv.onpointerup = cv.onpointercancel = function () { cur = null; penDown = false; if (drawDirty) { drawDirty = false; send({ t: "strokes", s: strokesL }); } if (paintLater) { paintLater = false; lastSig = ""; setTimeout(paint, 0); } };
     cv.style.touchAction = "none";
     redraw();
   }
@@ -249,6 +263,7 @@
       if (a === "sug") flash("💡 وصل اقتراحك للقائد");
     }
     else if (a === "usesug") { var s = (V.p.sug || [])[+b.getAttribute("data-i")]; if (s) { if (V.g === "pin") { myPin = s.v; } else draft.v = String(s.v); lastSig = ""; paint(); } }
+    else if (a === "guess") { var gi = $("#pg"), gv = (gi ? gi.value : draft.g || "").trim(); if (!gv) { flash("اكتب تخمينك أول 🙂"); return; } send({ t: "guess", v: gv }); draft.g = ""; if (gi) { gi.value = ""; gi.focus(); } buzz(); }
     else if (a === "desc") { var tx = ($("#pd") || {}).value || draft.d; if (!String(tx).trim()) { flash("اكتب شي أول 🙂"); return; } send({ t: "ans", v: tx }); b.disabled = true; buzz(); }
     else if (a === "star") { draft.stars[b.getAttribute("data-t")] = +b.getAttribute("data-v"); lastSig = ""; paint(); }
     else if (a === "rate") { send({ t: "rate", v: draft.stars }); b.disabled = true; buzz(); }
@@ -262,9 +277,10 @@
   var draftT = 0;
   document.addEventListener("input", function (e) {
     if (e.target.id === "pv") { draft.v = e.target.value; var f = $("#pvf"); if (f) f.textContent = draft.v && isFinite(U.parseNum(draft.v)) ? "= " + U.fmtNum(U.parseNum(draft.v)) + (V && V.g === "price" ? " ريال" : "") : ""; var bt = document.querySelector('[data-p="send"],[data-p="sug"]'); if (bt) bt.disabled = !draft.v.trim(); }
+    if (e.target.id === "pg") draft.g = e.target.value;
     if (e.target.id === "pd") { draft.d = e.target.value; if (Date.now() - draftT > 2500) { draftT = Date.now(); send({ t: "draft", v: draft.d }); } }
   });
-  document.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.id === "pv") { e.preventDefault(); var bt = document.querySelector('[data-p="send"],[data-p="sug"]'); if (bt && !bt.disabled) bt.click(); } });
+  document.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.id === "pg") { e.preventDefault(); var gb = document.querySelector('[data-p="guess"]'); if (gb) gb.click(); return; } if (e.key === "Enter" && e.target.id === "pv") { e.preventDefault(); var bt = document.querySelector('[data-p="send"],[data-p="sug"]'); if (bt && !bt.disabled) bt.click(); } });
   document.addEventListener("submit", function (e) {
     if (e.target.id !== "jf") return; e.preventDefault();
     var n = ($("#jn").value || "").replace(/\s+/g, " ").trim(); if (!n) return;

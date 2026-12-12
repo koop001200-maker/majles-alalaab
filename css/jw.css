@@ -308,3 +308,15 @@ html[data-mode="dark"] .jw-rpt.best em { color: #1f4d36 !important; }
 html[data-mode="dark"] .jw-gc i { color: #2b231b !important; }
 /* خلايا سرعة البديهة تبقى ورق فاتح: ألوان الأشكال لازم تبين مثل ما هي */
 html[data-mode="dark"] :is(.jw-c:not(.ok), .pcell:not(.ok):not(.no):not(.sent)) { background-color: #f3ead8 !important; }
+
+/* (1.14) الجوال: «عين الصقر» أسئلة، والرسم بالتخمين */
+.popt.ok { background: var(--mint); box-shadow: 0 0 0 4px var(--green); }
+.popt.sent { background: var(--yellow); }
+.popt.dim { opacity: .4; }
+.pbody .jw-draw.sm { display: block; width: min(100%, 42vh); height: auto; aspect-ratio: 1; margin: 6px auto; border: 2px solid var(--ink); border-radius: 12px; background: #fff; }
+.pbody #pg { flex: 1; min-width: 0; font: inherit; font-size: 20px; border: var(--line); border-radius: 12px; padding: .3em .6em; background: #fff; }
+.pgl { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; margin: 4px 0 0; font-size: 14px; }
+.pgl u { text-decoration: none; background: var(--soft); border: 1px solid #d6c9ad; border-radius: 999px; padding: 0 .6em; }
+html[data-mode="dark"] :is(.pbody #pg, .pgl u) { background-color: var(--dk-card) !important; color: #e2d4b8 !important; border-color: var(--dk-line) !important; }
+html[data-mode="dark"] .popt.ok { background-color: #3f7a5c !important; color: #fbf3e2 !important; }
+html[data-mode="dark"] .popt.sent { background-color: #d6a944 !important; color: #2b231b !important; }
