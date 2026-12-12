@@ -207,7 +207,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     for (let i = 0; i < 4; i++) { const q = await st(fr); if (q.ph !== 'reveal' && q.ph !== 'board') break; await fr.click('[data-a=skip]').catch(() => {}); await fr.waitForTimeout(300); } }
   ok(kinds.join() === 'world,world,country,radius,final', 'الشاملة لعبت المراحل بالترتيب: ' + kinds.join('→'));
   for (let i = 0; i < 8; i++) { const q = await st(fr); if (q.ph === 'final') break; await fr.click('[data-a=skip]').catch(() => {}); await fr.waitForTimeout(300); }
-  s = await st(fr); ok(s.ph === 'final' && new Set(Object.values(s.whRes).map(x => x.id)).size === 5, 'الشاملة خلصت وكل مقطع مرة وحدة');
+  s = await st(fr); console.log('DBG', s.ph, JSON.stringify(Object.entries(s.whRes||{}).map(e => e[0] + ':' + e[1].id))); ok(s.ph === 'final' && new Set(Object.values(s.whRes).map(x => x.id)).size === 5, 'الشاملة خلصت وكل مقطع مرة وحدة');
 
   // ===== ٧) فرق + الجلسة المختلطة (موازنة) =====
   await fr.click('[data-a=lobby]').catch(() => {}); await fr.waitForTimeout(500);
