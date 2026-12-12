@@ -1,0 +1,173 @@
+kabsa|Kabsa
+jareesh|Jareesh
+saleeg|Saleeg
+mandi|Mandi (food)
+machboos|Machboos
+luqaimat|Luqaimat
+shuwa|Shuwa
+saltah|Saltah
+balaleet|Balaleet
+omanihalwa|Omani halwa
+kibbeh|Kibbeh
+tabbouleh|Tabbouleh
+fattoush|Fattoush
+mansaf|Mansaf
+maqluba|Maqluba
+musakhan|Musakhan
+shakshouka|Shakshouka
+koshari|Koshary
+fulmedames|Ful medames
+molokhia|Molokhia
+couscous|Couscous
+tagine|Tajine
+harira|Harira
+pastilla|Pastilla
+brik|Brik
+masgouf|Masgouf
+adana|Adana kebabı
+iskender|İskender kebap
+menemen|Menemen (food)
+lahmacun|Lahmacun
+simit|Simit
+chelokabab|Chelow kabab
+ghormeh|Ghormeh sabzi
+fesenjan|Fesenjan
+khachapuri|Khachapuri
+khinkali|Khinkali
+beshbarmak|Beshbarmak
+kabuli|Kabuli pulao
+butterchicken|Butter chicken
+biryani|Biryani
+dosa|Dosa
+gulabjamun|Gulab jamun
+tandoori|Tandoori chicken
+nihari|Nihari
+kottu|Kottu
+dalbhat|Dal bhat
+sushi|Sushi
+ramen|Ramen
+takoyaki|Takoyaki
+okonomiyaki|Okonomiyaki
+tempura|Tempura
+tonkatsu|Tonkatsu
+pekingduck|Peking duck
+mapotofu|Mapo doufu
+dimsum|Dim sum
+kungpao|Kung Pao chicken
+xiaolongbao|Xiaolongbao
+bibimbap|Bibimbap
+kimchi|Kimchi
+bulgogi|Bulgogi
+tteokbokki|Tteokbokki
+guabao|Gua bao
+padthai|Pad thai
+tomyum|Tom yum
+greencurry|Thai green curry
+mangosticky|Mango sticky rice
+somtam|Som tam
+pho|Phở
+banhmi|Bánh mì
+buncha|Bún chả
+nasigoreng|Nasi goreng
+rendang|Rendang
+satay|Satay
+gadogado|Gado-gado
+nasilemak|Nasi lemak
+laksa|Laksa
+charkway|Char kway teow
+chickenrice|Hainanese chicken rice
+chillicrab|Chilli crab
+adobo|Philippine adobo
+sinigang|Sinigang
+halohalo|Halo-halo
+mohinga|Mohinga
+amok|Fish amok
+larb|Larb
+pizza|Pizza Margherita
+lasagne|Lasagne
+carbonara|Carbonara
+tiramisu|Tiramisu
+ossobuco|Ossobuco
+arancini|Arancini
+risotto|Risotto
+ratatouille|Ratatouille
+coqauvin|Coq au vin
+bouillabaisse|Bouillabaisse
+crepe|Crêpe
+quiche|Quiche Lorraine
+paella|Paella
+gazpacho|Gazpacho
+tortilla|Spanish omelette
+pastelnata|Pastel de nata
+bacalhau|Bacalhau à Brás
+francesinha|Francesinha
+souvlaki|Souvlaki
+greeksalad|Greek salad
+spanakopita|Spanakopita
+bratwurst|Bratwurst
+schnitzel|Wiener schnitzel
+sachertorte|Sachertorte
+pretzel|Pretzel
+currywurst|Currywurst
+fondue|Cheese fondue
+raclette|Raclette
+waffle|Belgian waffle
+moules|Moules-frites
+fishchips|Fish and chips
+fullbreakfast|Full breakfast
+shepherdspie|Shepherd's pie
+irishstew|Irish stew
+stroopwafel|Stroopwafel
+pierogi|Pierogi
+bigos|Bigos
+goulash|Goulash
+langos|Lángos
+borscht|Borscht
+pelmeni|Pelmeni
+blini|Blini
+stroganoff|Beef Stroganoff
+chickenkiev|Chicken Kiev
+meatballs|Swedish meatballs
+smorrebrod|Smørrebrød
+karelian|Karelian pasty
+hakarl|Hákarl
+cevapi|Ćevapi
+injera|Injera
+dorowat|Doro wat
+jollof|Jollof rice
+thieb|Thieboudienne
+bobotie|Bobotie
+ugali|Ugali
+nyamachoma|Nyama choma
+romazava|Romazava
+hamburger|Hamburger
+hotdog|Hot dog
+applepie|Apple pie
+macncheese|Macaroni and cheese
+buffalowings|Buffalo wings
+gumbo|Gumbo
+cheesesteak|Philly cheesesteak
+poutine|Poutine
+taco|Taco
+tamale|Tamale
+mole|Mole poblano
+guacamole|Guacamole
+pozole|Pozole
+chilesnogada|Chiles en nogada
+roparavieja|Ropa vieja
+jerk|Jamaican jerk
+ceviche|Ceviche
+lomosaltado|Lomo saltado
+feijoada|Feijoada
+paodequeijo|Pão de queijo
+moqueca|Moqueca
+brigadeiro|Brigadeiro
+coxinha|Coxinha
+asado|Asado
+arepa|Arepa
+bandejapaisa|Bandeja paisa
+pabellon|Pabellón criollo
+salteña|Salteña
+lamington|Lamington
+hangi|Hāngī
+pavlova|Pavlova (cake)
