@@ -140,29 +140,40 @@
   }
 
   /* ================= الشاشات ================= */
+  /* (1.17) «👥 فرق» أو «🙋 كل واحد لحاله» + أسماء الفرق — مقفلة لو الأسماء من بطولة المجلس */
+  function modeRow() {
+    if (C.locked()) return "";
+    var so = C.solo();
+    return '<div class="chips jw-mode" role="group" aria-label="طريقة اللعب">' + chip("solo", 0, !so, "👥 فرق") + chip("solo", 1, so, "🙋 كل واحد لحاله") + (so ? "" : '<button class="chip ghost" data-a="tnames">✏️ أسماء الفرق</button>') + "</div>";
+  }
+  function vTNames() {
+    var s = S(), N = s.settings.teamsN, h = "";
+    for (var i = 0; i < N; i++) { var b = U.TEAMS[i] || U.TEAMS[0], t = C.tInfo(i); h += '<label class="jw-tnl" style="--c:' + t.color + '"><span>' + t.icon + '</span><input id="jw-tn' + i + '" data-tn="' + i + '" maxlength="16" autocomplete="off" placeholder="' + esc(b.name) + '" value="' + esc(s.settings.tnames[i] || "") + '"></label>'; }
+    return '<h2>✏️ أسماء الفرق</h2><p class="tip">اكتبوا الاسم اللي تبونه — الفاضي يرجع للاسم الأصلي</p><div class="jw-tns">' + h + '</div><div class="row"><button class="btn go" data-a="close">تم ✓</button></div>';
+  }
   function vLobby() {
-    var s = S(), st = s.settings, n = s.players.length, url = joinUrl(), N = C.nT();
+    var s = S(), st = s.settings, n = s.players.length, url = joinUrl(), N = C.nT(), so = C.solo(), canName = !so && !C.locked();
     var teams = ""; for (var i = 0; i < N; i++) {
       var t = C.tInfo(i), ms = C.members(i);
-      teams += '<div class="jw-team" style="--c:' + t.color + '"><h3><span>' + t.icon + " " + esc(t.name) + "</span><small>" + ms.length + "</small></h3>" +
+      teams += '<div class="jw-team" style="--c:' + t.color + '"><h3><span>' + t.icon + " " + esc(t.name) + "</span>" + (canName ? '<button class="jw-ib" data-a="tnames" aria-label="غيّر اسم ' + esc(t.name) + '">✏️</button>' : "") + "<small>" + ms.length + "</small></h3>" +
         '<div class="jw-ml">' + (ms.length ? ms.map(function (p) {
           var L = C.isLead(p);
           return '<div class="jw-m' + (p.online ? "" : " off") + '"><span class="pav">' + AV(p.av) + "</span><b>" + esc(p.name) + "</b>" +
-            '<button class="jw-ib jw-crown' + (L ? " on" : "") + '" data-a="lead" data-id="' + esc(p.id) + '" aria-pressed="' + L + '" aria-label="' + (L ? esc(p.name) + " هو القائد" : "خلّ " + esc(p.name) + " القائد") + '">👑</button>' +
-            '<button class="jw-ib" data-a="team" data-id="' + esc(p.id) + '" aria-label="انقل ' + esc(p.name) + ' لفريق ثاني">⇄</button><button class="jw-ib kick" data-a="kick" data-id="' + esc(p.id) + '" aria-label="إزالة ' + esc(p.name) + '">✕</button></div>';
+            (so ? "" : '<button class="jw-ib jw-crown' + (L ? " on" : "") + '" data-a="lead" data-id="' + esc(p.id) + '" aria-pressed="' + L + '" aria-label="' + (L ? esc(p.name) + " هو القائد" : "خلّ " + esc(p.name) + " القائد") + '">👑</button>' +
+            '<button class="jw-ib" data-a="team" data-id="' + esc(p.id) + '" aria-label="انقل ' + esc(p.name) + ' لفريق ثاني">⇄</button>') + '<button class="jw-ib kick" data-a="kick" data-id="' + esc(p.id) + '" aria-label="إزالة ' + esc(p.name) + '">✕</button></div>';
         }).join("") : '<p class="jw-empty">ينتظر لاعبين…</p>') + "</div></div>";
     }
     var on = C.plan();
     var sum = U.cnt(on.length, "لعبة وحدة", "لعبتين", "ألعاب", "لعبة") + " · " + U.cnt(st.rounds, "جولة وحدة", "جولتين", "جولات", "جولة") + " لكل لعبة · صعوبة " + C.LV[st.lvl] + " · " + (st.pace < 1 ? "وقت سريع" : st.pace > 1 ? "وقت مريح" : "وقت عادي") + (st.pack ? " · حزمة «" + esc(st.pack) + "»" : "") + (on.indexOf("year") >= 0 ? " · 🗓️ " + st.yrN + " صور (" + yrTimerTxt() + ")" : "");
     return '<section class="lobby jw-lobby" data-mjhome="jw">' +
-      '<div class="join"><h1 class="title"><em>جولات</em></h1><p class="sub">تسع ألعاب بجلسة وحدة — فريق ضد فريق 📱📺</p>' +
+      '<div class="join"><h1 class="title"><em>جولات</em></h1><p class="sub">تسع ألعاب بجلسة وحدة — ' + (so ? "كل واحد لحاله 🙋" : "فريق ضد فريق") + ' 📱📺</p>' +
         '<div class="qr">' + qrSvg(url) + '</div><p class="howjoin">امسح الرمز بكاميرا الجوال، أو افتح الرابط واكتب الرمز</p>' +
         '<div class="codebig">' + s.code.split("").map(function (c) { return "<i>" + c + "</i>"; }).join("") + '</div><p class="url" dir="ltr">' + esc(url) + '</p><p class="net" id="net">' + statusText() + "</p></div>" +
       '<div class="side"><div class="jw-gl" aria-label="الألعاب بالترتيب">' + on.map(function (k, j) { var g = GM[k]; return '<span class="jw-gc" style="--g:' + g.color + '" title="' + esc(g.name) + '"><i>' + (j + 1) + "</i>" + g.icon + "<b>" + esc(g.name) + "</b></span>"; }).join("") + "</div>" +
-        '<div class="plist jw-tl"><h2>الفرق <span>' + n + "</span>" + (n > 1 ? '<button class="btn sm" data-a="shuffle">🔀 خلط</button>' : "") + "</h2>" +
+        '<div class="plist jw-tl"><h2>' + (so ? "اللاعبين" : "الفرق") + ' <span>' + n + "</span>" + (n > 1 && !so ? '<button class="btn sm" data-a="shuffle">🔀 خلط</button>' : "") + "</h2>" + modeRow() +
           (C.names() ? '<p class="jw-fam">🏆 أسماء الفرق من المجلس</p>' : "") + '<div class="jw-teams c' + Math.min(N, 3) + '">' + teams + "</div>" +
           (C.plan().indexOf("year") >= 0 ? '<div class="jw-tvadd"><label for="jw-tvname">📺 بدون جوال؟ أضيفوا اسم يلعب «وش سنة الصورة؟» على التلفزيون</label><div class="row"><input id="jw-tvname" maxlength="16" autocomplete="off" placeholder="الاسم"><button class="btn sm" data-a="tvadd">➕ أضف</button></div></div>' : "") +
-          (n ? '<p class="tip">👑 القائد يرسل جواب فريقه بألعاب التشاور — اضغط 👑 لتغييره، و⇄ لنقل لاعب</p>' : '<p class="empty">امسحوا الرمز بالجوال وادخلوا بأسمائكم 📱</p>') + "</div>" +
+          (n && !so ? '<p class="tip">👑 القائد يرسل جواب فريقه بألعاب التشاور — اضغط 👑 لتغييره، و⇄ لنقل لاعب · ✏️ لاسم الفريق</p>' : n ? '<p class="tip">🙋 كل لاعب له نقاطه — اضغط ✕ لإزالة لاعب</p>' : '<p class="empty">امسحوا الرمز بالجوال وادخلوا بأسمائكم 📱</p>') + "</div>" +
         '<div class="lfoot"><span class="summary">' + sum + "</span>" +
           '<div class="row mj-lrow"><button class="btn mj-sec" data-a="settings">⚙️ الإعدادات</button><button class="btn mj-sec" data-a="content">🗂 المحتوى</button>' + MAJLIS_HOWTO.button("jw", "sm") +
           '<button class="btn go big mj-cta" data-a="start"' + (!C.canStart() ? " disabled" : " data-nav-first") + ">ابدأ الجولات 🎮</button></div></div>" +
@@ -232,7 +243,7 @@
       if (s.look) return '<section class="stage jw-play jw-descw"><div class="jw-ph"><p class="kicker">👀 احفظوا كل تفصيلة — الصورة بتختفي وبعدها ٣ أسئلة!</p>' + ring("sm") + "</div>" + sceneHtml(it) + "</section>";
       var eq = it.st[s.stage], fl2 = s.flash;
       return '<section class="stage jw-play vote jw-eyeq"><p class="kicker">👁️ السؤال ' + (s.stage + 1) + " من " + it.st.length + ' · 🙈 الصورة اختفت</p><div class="qhead"><h2 class="question sm">' + esc(eq.q) + "</h2>" + (fl2 ? "" : ring()) + "</div>" +
-        '<div class="opts c2" style="--rows:2">' + eq.o.map(function (o, i) { return '<div class="opt in jw-o' + i + (fl2 ? (i === eq.ok ? " truth" : " jw-no") : "") + '" style="--i:' + i + '"><span class="num">' + (eq.e[i] ? '<i class="jw-oe">' + eq.e[i] + "</i>" : i + 1) + '</span><span class="tx">' + esc(o) + "</span></div>"; }).join("") + "</div>" +
+        '<div class="opts c2" style="--rows:2">' + eq.o.map(function (o, i) { return '<div class="opt in jw-o' + i + (fl2 ? (i === eq.ok ? " truth" : " jw-no") : "") + '" style="--i:' + i + '"><span class="num">' + (eq.e[i] ? '<i class="jw-oe">' + eq.e[i] + "</i>" : eq.ty === "count" ? "أبجد".charAt(i) : i + 1) + '</span><span class="tx">' + esc(o) + "</span></div>"; }).join("") + "</div>" +
         (fl2 ? '<div class="jw-fast">' + (fl2.list.length ? fl2.list.map(function (x, i) { return '<span style="--c:' + x.color + '">' + (i === 0 ? "⚡ " : "") + esc(x.name) + " <small>" + (x.ms / 1000).toFixed(1) + "ث</small></span>"; }).join("") : "<span>محد جابها 😅</span>") + "</div>" :
           '<div class="who">' + s.players.map(function (p) { return avatar(p, s.qa[s.stage] && s.qa[s.stage][p.id] ? " done" : ""); }).join("") + "</div>") + "</section>";
     }
@@ -336,7 +347,8 @@
           '<div class="chips">' + [[0, "كل السنين"], [1900, "من ١٩٠٠"], [1950, "من ١٩٥٠"]].map(function (x) { return chip("yrFrom", x[0], st.yrFrom === x[0], x[1]); }).join("") + chip("yrGroup", 1, st.yrGroup, "👪 الكل فريق واحد") + "</div>", "wide") +
         (pk.length ? field("حزمة الأسئلة", '<div class="chips">' + chip("pack", "", !st.pack, "الكل") + pk.map(function (p) { return chip("pack", p, st.pack === p, esc(p)); }).join("") + "</div>", "wide") : "") + "</div>" +
       '<div ' + TB.pane("jw", "room", "sgrid") + ">" +
-        field("عدد الفرق" + (C.names() ? " <small>(من المجلس)</small>" : ""), '<div class="chips">' + [2, 3, 4, 5, 6].map(function (n) { return chip("teamsN", n, st.teamsN === n, n + " فرق"); }).join("") + "</div>") +
+        (C.locked() ? "" : field("طريقة اللعب", modeRow())) +
+        (C.solo() ? "" : field("عدد الفرق" + (C.names() ? " <small>(من المجلس)</small>" : ""), '<div class="chips">' + [2, 3, 4, 5, 6].map(function (n) { return chip("teamsN", n, st.teamsN === n, n + " فرق"); }).join("") + "</div>")) +
         field("غرفة جديدة", '<div class="chips"><button class="chip ghost" data-a="newcode">🔑 رمز جديد</button></div>') +
         field('رابط الدخول للجوالات <small>(اتركه فارغاً للتلقائي)</small>', '<input id="join-base" dir="ltr" placeholder="' + esc(location.origin + location.pathname) + '" value="' + esc(st.joinBase) + '">', "wide") + "</div>" +
       "</div>" + (errMsg ? '<p class="error">' + esc(errMsg) + "</p>" : "") + '<div class="row"><button class="btn go" data-a="close">تم ✓</button></div>';
@@ -414,7 +426,7 @@
   }
   function vModal() {
     if (!modal) return "";
-    var inner = modal === "settings" ? vSettings() : modal === "content" ? vContent() : modal === "scores" ? vScores() :
+    var inner = modal === "settings" ? vSettings() : modal === "tnames" ? vTNames() : modal === "content" ? vContent() : modal === "scores" ? vScores() :
       modal === "end" ? '<h2>إنهاء الجلسة؟</h2><p>تنعرض النتيجة النهائية الحين.</p><div class="row"><button class="btn go" data-a="end-yes">إنهاء وعرض النتائج</button><button class="btn" data-a="close">إلغاء</button></div>' :
       modal === "redo" ? '<h2>إعادة الجولة؟</h2><p>تنشال نقاط هذي الجولة ويطلع محتوى جديد.</p><div class="row"><button class="btn go" data-a="redo-yes">إعادة</button><button class="btn" data-a="close">إلغاء</button></div>' : "";
     var tabbed = modal === "settings" || (modal === "content" && unlocked() && !cmEdit);
@@ -424,7 +436,7 @@
   /* ================= الرسم ================= */
   function render() {
     var s = S(), v = { lobby: vLobby, intro: vIntro, ready: vReady, play: vPlay, reveal: vReveal, board: vBoard, final: vFinal }[s.phase] || vLobby, html;
-    try { html = topbar() + '<main class="screen">' + v() + "</main>" + hostbar() + vModal() + (s.paused ? '<div class="paused">⏸ متوقف مؤقتاً<button class="btn go big" data-a="pause">▶ استئناف</button></div>' : ""); }
+    try { html = (C.newer() ? '<div class="jw-upd" role="alert">🔄 الجوالات على نسخة أحدث من التلفزيون — حدّثوا هالصفحة (اللعب محفوظ) <button class="btn sm go" data-a="reload">🔄 حدّث</button></div>' : "") + topbar() + '<main class="screen">' + v() + "</main>" + hostbar() + vModal() + (s.paused ? '<div class="paused">⏸ متوقف مؤقتاً<button class="btn go big" data-a="pause">▶ استئناف</button></div>' : ""); }
     catch (e) { console.error(e); s.phase = "lobby"; html = topbar() + '<main class="screen">' + vLobby() + "</main>"; }
     var focusId = document.activeElement && document.activeElement.id;
     document.body.setAttribute("data-jw", s.phase + (C.cur() && s.phase !== "lobby" ? " " + C.cur() : ""));
@@ -450,6 +462,9 @@
     switch (a) {
       case "start": C.startSession(); break;
       case "settings": modal = "settings"; errMsg = ""; render(); break;
+      case "solo": if (!C.setSolo(v === "1")) toast(C.locked() ? "🏆 الطريقة من بطولة المجلس" : "تتغير قبل البداية بس"); render(); C.broadcast(); break;
+      case "tnames": if (C.locked()) { toast("🏆 أسماء الفرق من بطولة المجلس"); break; } modal = "tnames"; render(); var f0 = document.getElementById("jw-tn0"); if (f0) f0.focus(); break;
+      case "reload": location.reload(); break;
       case "content": modal = "content"; cmEdit = null; cmErr = ""; cmDup = null; render(); setTimeout(function () { var p = $("#jw-pin"); if (p) p.focus(); }, 30); break;
       case "close": case "close-back":
         if (modal === "settings" && !C.plan().length) { errMsg = "اختاروا لعبة وحدة على الأقل"; render(); return; }
@@ -526,6 +541,7 @@
     var a = b.getAttribute("data-a"); if (a === "close-back" && e.target !== b) return;
     act(a, b.getAttribute("data-v"), b.getAttribute("data-id"), b);
   });
+  document.addEventListener("input", function (e) { if (e.target.getAttribute && e.target.hasAttribute("data-tn")) { C.setTName(+e.target.getAttribute("data-tn"), e.target.value); C.broadcast(); return; } });
   document.addEventListener("input", function (e) { if (e.target.id === "jw-yrng") yrSync(e.target.value, "rng"); else if (e.target.id === "jw-ynum") yrSync(e.target.value, "num"); });
   document.addEventListener("error", function (e) { var t = e.target; if (t && t.classList && t.classList.contains("jw-yimg") && !t.classList.contains("rev")) act("yr-fail", t.getAttribute("data-id")); }, true);
   document.addEventListener("input", function (e) { if (e.target.classList && e.target.classList.contains("jwc-q")) { cmQ = e.target.value; render(); } });

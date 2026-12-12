@@ -320,3 +320,17 @@ html[data-mode="dark"] :is(.jw-c:not(.ok), .pcell:not(.ok):not(.no):not(.sent)) 
 html[data-mode="dark"] :is(.pbody #pg, .pgl u) { background-color: var(--dk-card) !important; color: #e2d4b8 !important; border-color: var(--dk-line) !important; }
 html[data-mode="dark"] .popt.ok { background-color: #3f7a5c !important; color: #fbf3e2 !important; }
 html[data-mode="dark"] .popt.sent { background-color: #d6a944 !important; color: #2b231b !important; }
+
+/* (1.17) طريقة اللعب + أسماء الفرق + تنبيه نسخة قديمة */
+.jw-mode { margin: .2em 0 .5em; gap: .4em; flex-wrap: wrap; }
+.jw-team h3 .jw-ib { font-size: .7em; margin-inline: .3em auto; }
+.jw-tns { display: grid; gap: .55em; margin: .6em 0 1em; }
+.jw-tnl { display: flex; align-items: center; gap: .5em; border-inline-start: 6px solid var(--c); padding-inline-start: .5em; }
+.jw-tnl span { font-size: 1.5em; }
+.jw-tnl input { flex: 1; min-width: 0; font: inherit; font-size: 1.1em; padding: .45em .7em; border-radius: 12px; border: 2px solid #0002; }
+.jw-upd { position: fixed; inset-inline: 0; top: 0; z-index: 60; background: #b45309; color: #fff; font-weight: 700; text-align: center; padding: .5em 1em; display: flex; gap: .8em; justify-content: center; align-items: center; flex-wrap: wrap; }
+body.phone .pnet .btn { margin-inline-start: .4em; }
+.jw-tl .jw-mode, .modal .jw-mode { background: none; padding: 0; border: 0; box-shadow: none; display: flex; }
+.jw-tl .jw-mode .chip, .modal .jw-mode .chip { background: #fff; color: #1f2937; border: 2px solid #0003; box-shadow: 0 2px 0 #0002; font-weight: 800; }
+.jw-tl .jw-mode .chip[aria-pressed="true"], .modal .jw-mode .chip[aria-pressed="true"] { background: #0f766e; color: #fff; border-color: #0f766e; }
+.jw-tl .jw-mode .chip.ghost, .modal .jw-mode .chip.ghost { background: #fef3c7; }

@@ -51,7 +51,9 @@
 
   /* ================= الحالة ================= */
   var KEY = "jw_host_v1";
-  var DEF = { games: ORDER.slice(), off: {}, lvl: 0, rounds: 2, pace: 1, penalty: true, bonus: true, teamsN: 2, solo: false, sound: true, joinBase: "", pack: "", yrN: 5, yrTimer: "img", yrSec: 60, yrMin: 8, yrGroup: false, yrFrom: 0 };
+  var DEF = { games: ORDER.slice(), off: {}, lvl: 0, rounds: 2, pace: 1, penalty: true, bonus: true, teamsN: 2, solo: false, sound: true, joinBase: "", pack: "", yrN: 5, yrTimer: "img", yrSec: 60, yrMin: 8, yrGroup: false, yrFrom: 0, tnames: [], mine: false };
+  /* (1.17) نسخة الكلام بين التلفزيون والجوال — ارفعها هنا وفي jw-phone.js مع أي تغيير بشكل الرسائل (جوال بنسخة قديمة ← يحدّث نفسه) */
+  var PROTO = 17;
   var BASE = { quick: 9, price: 40, quiz: 18, snap: 14, num: 35, draw: 70, pin: 40, desc: 10 }; // desc = وقت كل سؤال بـ«عين الصقر» (والصورة لها وقتها)
   var SOLO_MAX = 12;
   var S = Store.get(KEY, null);
@@ -79,9 +81,20 @@
     return null;
   }
   var OUT = outside(), NAMES_IN = OUT ? OUT.names : null;
-  if (OUT && S.phase === "lobby") { st0.solo = OUT.solo; if (!OUT.solo) st0.teamsN = Math.max(2, Math.min(6, NAMES_IN.length)); }
+  if (!Array.isArray(st0.tnames)) st0.tnames = [];
+  st0.tnames = st0.tnames.slice(0, 6).map(function (x) { return String(x || "").replace(/\s+/g, " ").trim().slice(0, 16); });
+  if (OUT && S.phase === "lobby" && (OUT.fam || !st0.mine)) { st0.solo = OUT.solo; if (!OUT.solo) st0.teamsN = Math.max(2, Math.min(6, NAMES_IN.length)); }
   st0.solo = !!st0.solo;
   function solo() { return !!S.settings.solo; }
+  var newer = 0;
+  /* (1.17) تبديل «فرق» ↔ «كل واحد لحاله» من الردهة — مقفل لو الأسماء من بطولة المجلس */
+  function setSolo(on) {
+    if (S.phase !== "lobby" || (OUT && OUT.fam)) return false;
+    S.settings.solo = !!on; S.settings.mine = true; S.teams = [];
+    if (!on) S.players.forEach(function (p, i) { p.team = i % S.settings.teamsN; });
+    ensureTeams(); save(); return true;
+  }
+  function setTName(i, v) { if (OUT && OUT.fam) return false; S.settings.tnames[i] = String(v || "").replace(/\s+/g, " ").trim().slice(0, 16); save(); return true; }
   function nameIdx(p) { var i = NAMES_IN ? NAMES_IN.indexOf(p.name) : -1; return i < 0 ? 99 : i; }
   var AVE = { "@dabb": "🦎", "@jerboa": "🐭", "@dove": "🕊️", "@dukhal": "🐦" };
   function emo(av) { av = String(av || ""); return av.charAt(0) === "@" ? AVE[av] || "🙂" : av || "🙂"; }
@@ -105,7 +118,7 @@
   }
   function tInfo(i) {
     if (solo()) { var p = members(i)[0]; return { i: i, name: p ? p.name : "—", icon: emo(p && p.av), color: p ? p.color : "#64748b", score: S.teams[i] ? S.teams[i].score : 0, solo: 1 }; }
-    var b = U.TEAMS[i] || U.TEAMS[0], nm = NAMES_IN && NAMES_IN[i] ? NAMES_IN[i] : b.name; return { i: i, name: nm, icon: b.icon, color: b.color, score: S.teams[i] ? S.teams[i].score : 0 };
+    var b = U.TEAMS[i] || U.TEAMS[0], cu = !(OUT && OUT.fam) && S.settings.tnames[i], nm = cu || (NAMES_IN && NAMES_IN[i] ? NAMES_IN[i] : b.name); return { i: i, name: nm, icon: b.icon, color: b.color, score: S.teams[i] ? S.teams[i].score : 0 };
   }
   function tLabel(i) { var t = tInfo(i); return t.icon + " " + t.name; }
 
@@ -134,6 +147,7 @@
     if (!m || typeof m !== "object") return;
     lastSeen[pid] = Date.now();
     var p = player(pid);
+    if (m.t === "hello" && +m.ver > PROTO && !newer) { newer = +m.ver; render(); } // جوال أحدث من التلفزيون ← نطلب تحديث التلفزيون
     if (m.t === "hello") {
       var name = String(m.name || "").replace(/\s+/g, " ").trim().slice(0, 16), av = String(m.av || "🙂").slice(0, 12);
       if (!name) return;
@@ -687,7 +701,7 @@
   function viewFor(p) {
     var k = cur(), g = GM[k], t = tInfo(p.team), lead = isLead(p);
     var so = solo();
-    var v = { t: "state", phase: S.phase, code: S.code, paused: !!S.paused, left: timeLeft(), total: S.timer ? S.timer.total : 0, solo: so ? 1 : 0,
+    var v = { t: "state", ver: PROTO, phase: S.phase, code: S.code, paused: !!S.paused, left: timeLeft(), total: S.timer ? S.timer.total : 0, solo: so ? 1 : 0,
       me: { name: p.name, av: p.av, color: p.color, team: p.team, tname: t.name, ticon: t.icon, tcolor: t.color, tscore: t.score, lead: lead },
       mates: (so ? S.players : members(p.team)).map(function (m) { return { id: m.id, n: m.name, av: m.av, l: !so && isLead(m), on: !!m.online }; }) };
     if (S.phase === "lobby") return v;
@@ -773,7 +787,7 @@
     cur: cur, plan: plan, dur: dur, timeLeft: timeLeft, setTimer: setTimer, ranked: ranked, leaders: leaders, standings: standings, finish: finish, record: record,
     snapHint: snapHint, broadcast: broadcast, solo: solo, eyeQs: eyeQs, canGuess: canGuess, drawerOf: drawerOf, drawDur: drawDur, lookDur: lookDur, artAward: artAward, topTeam: topTeam, emo: emo, sendTo: sendTo, startNet: startNet, newRoomCode: newRoomCode, netStatus: function () { return netStatus; },
     yrF: yrF, yrPts: yrPts, yrOk: yrOk, yrFail: yrFail, yrItem: yrItem, yrRec: yrRec, yrEnts: yrEnts, yrTurnKey: yrTurnKey, yrLib: yrLib, addTv: addTv, canStart: canStart, roundsOf: roundsOf, phoneOn: phoneOn, YR_CURVE: YR_CURVE,
-    names: function () { return NAMES_IN; }, outside: function () { return OUT; }, nT: nT, LV: LV, GM: GM, ORDER: ORDER, net: function () { return net; }
+    names: function () { return NAMES_IN; }, setSolo: setSolo, setTName: setTName, locked: function () { return !!(OUT && OUT.fam); }, newer: function () { return newer; }, PROTO: PROTO, outside: function () { return OUT; }, nT: nT, LV: LV, GM: GM, ORDER: ORDER, net: function () { return net; }
   };
   var render = function () { if (window.JW_VIEW) window.JW_VIEW.render(); };
   var renderStatus = function () { if (window.JW_VIEW) window.JW_VIEW.status(); };

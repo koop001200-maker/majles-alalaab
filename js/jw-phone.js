@@ -24,11 +24,22 @@
   var penDown = false, paintLater = false;
   var draft = { v: "", d: "", stars: {} }, strokesL = [], drawDirty = false, mv = null, myPin = null;
 
-  function hello() { if (me.name && joined) net.send({ t: "hello", name: me.name, av: me.av || AVATARS[0] }); }
+  /* (1.17) نفس الرقم بـjw-host.js — لو التلفزيون أحدث نحدّث الجوال مرة وحدة، ولو أقدم ننبّه يحدّثون التلفزيون */
+  var PROTO = 17, verBad = 0;
+  function hello() { if (me.name && joined) net.send({ t: "hello", name: me.name, av: me.av || AVATARS[0], ver: PROTO }); }
+  function verCheck(v) {
+    v = +v || 0; if (v === PROTO) { verBad = 0; return; }
+    if (v > PROTO) {
+      var k = "jw_reload_" + v, n = 0; try { n = +sessionStorage.getItem(k) || 0; sessionStorage.setItem(k, n + 1); } catch (e) { n = 9; }
+      if (n < 1) { var u = new URL(location.href); u.searchParams.set("r", String(v) + "-" + Date.now().toString(36)); location.replace(u.toString()); return; }
+    }
+    verBad = v > PROTO ? 1 : -1;
+  }
   function onMsg(m) {
     if (m.t === "kicked") { kicked = true; joined = false; me.joined = false; saveMe(); paint(true); return; }
     if (m.t === "who") { hello(); return; }
     if (m.t !== "state") return;
+    verCheck(m.ver);
     var newKey = m.key || m.phase;
     if (newKey !== lastKey) {
       var gameRound = String(m.gi) + "." + m.ri;
@@ -61,13 +72,18 @@
   function header() {
     var m = V.me;
     return '<header class="me" style="--c:' + m.tcolor + '"><span class="pav">' + AV(m.av) + "</span><b>" + esc(m.name) + "</b>" +
-      '<span class="team" style="--c:' + m.tcolor + '">' + m.ticon + " " + esc(m.tname) + (m.lead ? " · 👑" : "") + "</span>" +
-      '<span class="pts"><small>فريقك</small>' + m.tscore + "</span></header>";
+      '<span class="team" style="--c:' + m.tcolor + '">' + (V.solo ? "🙋 لحالك" : m.ticon + " " + esc(m.tname) + (m.lead ? " · 👑" : "")) + "</span>" +
+      '<span class="pts"><small>' + (V.solo ? "نقاطك" : "فريقك") + "</small>" + m.tscore + "</span></header>";
   }
   function timer() {
     if (!V || !V.total || ["play", "rate", "intro", "ready"].indexOf(V.phase) < 0) return "";
     var left = V.paused ? V.left : Math.max(0, endsAt - Date.now());
     return '<div class="ptimer' + (left < 6000 ? " hot" : "") + '" id="pt"><span style="width:' + Math.min(100, left / V.total * 100).toFixed(1) + '%"></span><b>' + Math.ceil(left / 1000) + "</b></div>";
+  }
+  function verLine() {
+    if (!verBad) return "";
+    return verBad > 0 ? '<p class="pnet">🔄 فيه تحديث جديد — حدّث هالصفحة (اسحبها لتحت) عشان كل شي يطلع صح <button class="btn sm" data-p="reload">🔄 حدّث</button></p>'
+      : '<p class="pnet">📺 صفحة التلفزيون على نسخة قديمة — حدّثوها (🔄) عشان تطلع الأسئلة صح بالجوالات</p>';
   }
   function netLine() {
     var t = { connecting: "🟡 جاري الاتصال بالتلفزيون…", reconnecting: "🟡 انقطع الاتصال — جاري إعادة الاتصال…", noroom: "🔴 ما وصل رد من التلفزيون — تأكد إن «جولات» مفتوحة عليه والرمز " + code + " نفسه", offline: "🔴 لا يوجد إنترنت" }[status];
@@ -93,7 +109,7 @@
   function body() {
     var ph = V.phase, p = V.p || {}, lead = V.me.lead;
     if (V.paused) return '<div class="msg big">⏸<br>اللعبة واقفة شوي</div>';
-    if (ph === "lobby") return '<div class="msg big">أنت داخل! 🎉<br><small>فريقك: ' + V.me.ticon + " " + esc(V.me.tname) + (lead ? " — وأنت القائد 👑" : "") + "</small></div>" + mates() + '<p class="hint2">انتظروا المقدّم يبدأ الجولات</p>';
+    if (ph === "lobby") return '<div class="msg big">أنت داخل! 🎉<br><small>' + (V.solo ? "🙋 كل واحد يلعب لحاله" : "فريقك: " + V.me.ticon + " " + esc(V.me.tname) + (lead ? " — وأنت القائد 👑" : "")) + "</small></div>" + (V.solo ? "" : mates()) + '<p class="hint2">انتظروا المقدّم يبدأ الجولات</p>';
     if (ph === "intro") return '<div class="msg"><span class="pbig">' + V.gicon + "</span><br>" + esc(V.gname) + '<br><small>اللعبة ' + (V.gi + 1) + " من " + V.gN + "</small></div>" +
       '<ol class="phow">' + (V.how || []).map(function (h) { return "<li>" + esc(h) + "</li>"; }).join("") + "</ol>" +
       (V.gmode === "lead" ? '<p class="pnote">' + (lead ? "👑 أنت القائد: تشاوروا وأنت ترسل جواب الفريق" : "👑 " + esc(leadName()) + " يرسل جواب فريقكم — وأنت ترسل له اقتراحات") + "</p>" : V.gmode === "all" ? '<p class="pnote">👥 كل واحد يجاوب من جواله</p>' : "") + pickDrawer();
@@ -106,7 +122,7 @@
         return '<div class="pri" style="--c:' + it.color + '"><b>' + it.icon + " " + esc(it.name) + "</b>" + U.strokesSvg(it.s, "jw-draw sm") + '<div class="pstars">' + [1, 2, 3, 4, 5].map(function (n) { return '<button class="pst" data-p="star" data-t="' + it.i + '" data-v="' + n + '" aria-pressed="' + (n <= cur) + '" aria-label="' + n + ' نجوم">★</button>'; }).join("") + "</div></div>";
       }).join("") + '</div><button class="btn go big" data-p="rate"' + (Object.keys(draft.stars).length ? "" : " disabled") + ">أرسل التقييم ⭐</button>";
     }
-    if (ph === "reveal") return '<div class="msg big' + (p.pts > 0 ? " ok" : "") + '">' + (p.pts > 0 ? "+" + p.pts + " لفريقك 🎉" : p.pts < 0 ? p.pts + " 😬" : "ما فيه نقاط هالمرة 😅") + "<br><small>" + esc(p.line || "") + "</small>" + (p.mine != null ? '<br><small>نقاطك أنت: ' + p.mine + "</small>" : "") + "</div>";
+    if (ph === "reveal") return '<div class="msg big' + (p.pts > 0 ? " ok" : "") + '">' + (p.pts > 0 ? "+" + p.pts + (V.solo ? " لك 🎉" : " لفريقك 🎉") : p.pts < 0 ? p.pts + " 😬" : "ما فيه نقاط هالمرة 😅") + "<br><small>" + esc(p.line || "") + "</small>" + (p.mine != null ? '<br><small>نقاطك أنت: ' + p.mine + "</small>" : "") + "</div>";
     if (ph === "board" || ph === "final") {
       var b = V.board || [], top = Math.max(1, b[0] ? b[0].score : 1);
       var head = ph === "final" ? (V.tied ? '<div class="msg big">⚔️ تعادل!<br><small>المقدّم يحسمها</small></div>' : '<div class="msg big ok">' + (V.win === V.me.team ? "🏆 فاز فريقكم!" : "🏆 فاز " + esc((b.filter(function (x) { return x.i === V.win; })[0] || {}).name || "")) + "</div>") : '<p class="label">📊 الترتيب</p>';
@@ -138,7 +154,7 @@
       var em = p.mine, fl2 = p.flash != null;
       return '<p class="pq sm">👁️ ' + esc(p.q) + ' <small>(' + (p.stage + 1) + "/" + (p.n || 3) + ')</small></p><div class="popts">' + (p.o || []).map(function (o, i) {
         var cls = fl2 ? (i === p.flash ? " ok" : " dim") : em ? (i === em.i ? " sent" : " dim") : "";
-        return '<button class="popt jw-o' + i + cls + '" data-p="opt" data-i="' + i + '"' + (em || fl2 ? " disabled" : "") + ' aria-pressed="' + !!(em && em.i === i) + '"><span class="pn">' + (p.e && p.e[i] ? p.e[i] : i + 1) + "</span>" + esc(o) + "</button>";
+        return '<button class="popt jw-o' + i + cls + '" data-p="opt" data-i="' + i + '"' + (em || fl2 ? " disabled" : "") + ' aria-pressed="' + !!(em && em.i === i) + '"><span class="pn">' + (p.e && p.e[i] ? p.e[i] : p.ty === "count" ? "أبجد".charAt(i) : i + 1) + "</span>" + esc(o) + "</button>";
       }).join("") + "</div>" + (fl2 ? '<p class="hint2">' + (em ? (em.i === p.flash ? "✅ صح!" : "❌ غلط") : "⏱ ما جاوبت") + "</p>" : em ? '<p class="hint2">✅ وصل جوابك — انتظروا الباقين</p>' : "");
     }
     if (g === "draw") { /* (1.14) الرسّام يرسم والباقي يخمّنون من جوالاتهم */
@@ -170,7 +186,7 @@
     if (lead) return top + input + '<button class="btn go big" data-p="send"' + (dis ? " disabled" : "") + ">👑 أرسل جواب الفريق</button>" + sugList(p);
     return top + input + '<button class="btn big" data-p="sug"' + (dis ? " disabled" : "") + ">💡 اقترح على " + esc(leadName()) + "</button>" + (p.my != null ? '<p class="hint2">اقتراحك وصل: <b>' + esc(fmtVal(p.my)) + "</b></p>" : '<p class="hint2">👑 ' + esc(leadName()) + " هو اللي يرسل جواب الفريق</p>");
   }
-  function sigOf() { return JSON.stringify([V && V.phase, V && V.paused, V && V.key, V && V.p, V && V.me, V && V.mates, V && V.board, V && V.drawer, V && V.canPick, V && V.win, V && V.tied, status, kicked, joined]); }
+  function sigOf() { return JSON.stringify([V && V.phase, V && V.paused, V && V.key, V && V.p, V && V.me, V && V.mates, V && V.board, V && V.drawer, V && V.canPick, V && V.win, V && V.tied, status, kicked, joined, verBad]); }
   function paint(force) {
     var app = $("#app"); if (!app) return;
     if (!code) { app.innerHTML = '<div class="msg big">ما فيه رمز غرفة 🤔<br><small>امسح الرمز من التلفزيون</small></div>'; return; }
@@ -183,7 +199,7 @@
     lastSig = sig;
     var focusId = document.activeElement && document.activeElement.id, selS = null;
     try { if (focusId && document.activeElement.selectionStart != null) selS = [document.activeElement.selectionStart, document.activeElement.selectionEnd]; } catch (e) {}
-    app.innerHTML = header() + timer() + '<div class="pbody">' + body() + "</div>" + netLine();
+    app.innerHTML = verLine() + header() + timer() + '<div class="pbody">' + body() + "</div>" + netLine();
     if (focusId) { var f = document.getElementById(focusId); if (f) { f.focus(); try { if (selS) f.setSelectionRange(selS[0], selS[1]); } catch (e) {} } }
     if ($("#pcv")) setupCanvas();
     if ($("#pmap")) setupMap();
@@ -254,6 +270,7 @@
     if (av) { me.av = av.getAttribute("data-av"); saveMe(); [].forEach.call(document.querySelectorAll("[data-av]"), function (b) { b.setAttribute("aria-pressed", b === av); }); return; }
     var b = e.target.closest("[data-p]"); if (!b || b.disabled || !V) return;
     var a = b.getAttribute("data-p"), ms = Math.round(performance.now() - t0);
+    if (a === "reload") { location.reload(); return; }
     if (a === "cell") { send({ t: "ans", v: +b.getAttribute("data-i"), ms: ms }); b.classList.add("sent"); [].forEach.call(document.querySelectorAll(".pcell"), function (x) { x.disabled = true; }); buzz(); }
     else if (a === "opt") { send({ t: "ans", v: +b.getAttribute("data-i"), ms: ms }); [].forEach.call(document.querySelectorAll(".popt"), function (x) { x.disabled = true; x.setAttribute("aria-pressed", x === b); }); buzz(); }
     else if (a === "send" || a === "sug") {
@@ -289,5 +306,5 @@
   setInterval(function () { if (V && V.phase === "play" && V.g === "desc" && draft.d && Date.now() - draftT > 4000) { draftT = Date.now(); send({ t: "draft", v: draft.d }); } }, 2000);
 
   window.addEventListener("load", function () { connect(); paint(true); });
-  window.JW_PHONE = { state: function () { return V; }, pin: function (lat, lon) { myPin = { lat: lat, lon: lon }; lastSig = ""; paint(); } };
+  window.JW_PHONE = { _msg: function (m) { onMsg(m); }, _send: function (m) { send(m); }, state: function () { return V; }, pin: function (lat, lon) { myPin = { lat: lat, lon: lon }; lastSig = ""; paint(); } };
 })();
