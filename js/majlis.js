@@ -65,7 +65,11 @@
           (document.head || document.documentElement).appendChild(fitCss);
           window.addEventListener("resize", function () { if (fitEl) fit(fitEl); });
         }
-        var de = document.documentElement, top = el && el.isConnected ? el.getBoundingClientRect().top : innerHeight;
+        // (1.19) الشريط يتغيّر طوله (الخط يتحمّل، النص يلتف) ← نعيد الحساب، وإلا يغطي أزرار النتيجة بالشاشات القصيرة
+        if (el && !el.__mjRO && window.ResizeObserver) { el.__mjRO = new ResizeObserver(function () { if (fitEl === el && el.isConnected) fit(el); }); el.__mjRO.observe(el); }
+        // (1.19) من مقاس التخطيط مو من getBoundingClientRect — الشريط وقت دخلته (translateY) كان يطلع تحت الشاشة فالصفحة ما تصغر كفاية
+        var de = document.documentElement, top = innerHeight;
+        if (el && el.isConnected) top = innerHeight - (parseFloat(getComputedStyle(el).bottom) || 0) - el.offsetHeight;
         var k = Math.max(.55, Math.min(1, (top - 8) / Math.max(1, innerHeight)));
         de.style.setProperty("--mj-k", k.toFixed(4)); de.classList.add("mj-famend");
       }
@@ -82,10 +86,9 @@
         [go, stay].forEach(function (x, j) { x.type = "button"; x.style.cssText = "font:800 .95em Changa,sans-serif;color:" + (j ? ink : "#fff") + ";border:2px solid " + ink + ";border-radius:999px;padding:.2em 1em;background:" + (j ? "transparent" : "var(--sd-green,#047857)") + ";cursor:pointer"; });
         bar.style.cssText = "position:absolute;inset-inline:0;top:0;height:5px;background:var(--sd-gold,#fbbf24);transform-origin:right;transition:transform 1s linear";
         row.appendChild(go); row.appendChild(stay); [ic, head, txt, row, bar].forEach(function (x) { box.appendChild(x); }); document.documentElement.appendChild(box);
-        fit(box);
         try { box.animate([{ transform: "translateY(100%)" }, { transform: "none" }], { duration: 380, easing: "cubic-bezier(.2,1.2,.4,1)" }); } catch (e) {}
         var tick = function () { txt.textContent = "🏆 بطولة المجلس: نشوف نتيجة اللعبة وترتيب البطولة بعد " + left + " ث"; bar.style.transform = "scaleX(" + (left / 10) + ")"; };
-        tick();
+        tick(); fit(box); // (1.19) بعد ما ينكتب النص — قبل كان يقيس شريط فاضي
         var iv = setInterval(function () { left--; if (left <= 0) { clearInterval(iv); send("home"); } else tick(); }, 1000);
         go.onclick = function () { clearInterval(iv); send("home"); };
         var halt = function (ev) { if (box.contains(ev.target)) return; clearInterval(iv); bar.style.display = "none"; txt.textContent = "🏆 بطولة المجلس: اضغطوا «📊 النتيجة الحين» لما تخلصون"; fit(box); document.removeEventListener("pointerdown", halt, true); document.removeEventListener("keydown", halt, true); };
