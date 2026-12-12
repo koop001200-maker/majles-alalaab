@@ -118,6 +118,13 @@
     var bar = document.getElementById("fdsel"); if (bar) bar.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-fdsel]"); if (b) { mst.sel = b.getAttribute("data-fdsel"); build(); } });
     var vs = document.getElementById("fdviews"); if (vs) vs.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-fdview]"); if (!b) return; mst.view = b.getAttribute("data-fdview"); [].forEach.call(vs.children, function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); W = (window.JW_VIEWS || {})[mst.view] || (window.JW_VIEWS || {}).w; vb = U.box(W); build(); });
   }
+  /* اختيار دولة (خريطة نقاط / قائمة بحث) — يشترك فيه «من وين هالطبق؟» و«وين حنا؟» (تحدي الدول) */
+  function picker(p, ctx, e, head, tr) {
+    var mode = ctx.m === "list" ? "list" : "map", tabs = '<div class="fd-tabs" role="group" aria-label="طريقة الاختيار"><button class="chip" data-p="fdtab" data-v="map" aria-pressed="' + (mode === "map") + '">🗺️ خريطة</button><button class="chip" data-p="fdtab" data-v="list" aria-pressed="' + (mode === "list") + '">🔍 قائمة</button></div>';
+    if (mode === "map") return head + tr + tabs + '<div class="fd-views" id="fdviews" role="group" aria-label="المنطقة">' + VIEWS.map(function (v) { return '<button class="chip" data-fdview="' + v[0] + '" aria-pressed="' + (mst.view === v[0]) + '">' + v[1] + "</button>"; }).join("") + '</div><div class="pmap fd-pmap" id="fdmap" data-mj-nozoom></div><div class="fd-selbar" id="fdsel">' + selHtml(e) + "</div>";
+    var q = ctx.q || "", tried = (p.tries || []).map(function (t) { return t.c; }), list = (window.FD_GEO ? FD_GEO.search(q) : []).filter(function (c) { return tried.indexOf(c) < 0; });
+    return head + tr + tabs + '<input id="fdq" class="fd-q-in" type="search" autocomplete="off" placeholder="🔍 ابحث عن الدولة (عربي أو English)" value="' + e(q) + '"><div class="fd-list" id="fdl">' + listHtml(list, e) + "</div>";
+  }
   /* ---------- الجوال ---------- */
   function phone(V, p, ctx) {
     var e = ctx.esc, g = V.g;
@@ -127,15 +134,12 @@
       }).join("");
       var head = '<p class="pq sm">🍽️ من أي دولة هالطبق؟ <small>(' + Math.min(3, (p.tries || []).length + (p.done ? 0 : 1)) + "/3)</small></p>" + (p.name ? '<p class="fd-pname">💡 اسم الطبق: <b>«' + e(p.name) + "»</b></p>" : "");
       if (p.done) { var okc = p.okc; return head + tr + '<div class="msg ' + (okc ? "ok" : "") + '">' + (okc ? "🎯 عرفتها! " + flag(okc) + " " + e(cn(okc)) : "خلصت محاولاتك — شوفوا التلفزيون") + "</div>"; }
-      var mode = ctx.m === "list" ? "list" : "map", tabs = '<div class="fd-tabs" role="group" aria-label="طريقة الاختيار"><button class="chip" data-p="fdtab" data-v="map" aria-pressed="' + (mode === "map") + '">🗺️ خريطة</button><button class="chip" data-p="fdtab" data-v="list" aria-pressed="' + (mode === "list") + '">🔍 قائمة</button></div>';
-      if (mode === "map") return head + tr + tabs + '<div class="fd-views" id="fdviews" role="group" aria-label="المنطقة">' + VIEWS.map(function (v) { return '<button class="chip" data-fdview="' + v[0] + '" aria-pressed="' + (mst.view === v[0]) + '">' + v[1] + "</button>"; }).join("") + '</div><div class="pmap fd-pmap" id="fdmap" data-mj-nozoom></div><div class="fd-selbar" id="fdsel">' + selHtml(e) + "</div>";
-      var q = ctx.q || "", tried = (p.tries || []).map(function (t) { return t.c; }), list = (window.FD_GEO ? FD_GEO.search(q) : []).filter(function (c) { return tried.indexOf(c) < 0; });
-      return head + tr + tabs + '<input id="fdq" class="fd-q-in" type="search" autocomplete="off" placeholder="🔍 ابحث عن الدولة (عربي أو English)" value="' + e(q) + '"><div class="fd-list" id="fdl">' + listHtml(list, e) + "</div>";
+      return picker(p, ctx, e, head, tr);
     }
     var mine = p.mine;
     var btn = function (o, i) { return '<button class="popt fd-opt jw-o' + i + (mine === i ? " sent" : mine != null ? " dim" : "") + '" data-p="opt" data-i="' + i + '"' + (mine != null ? " disabled" : "") + ' aria-pressed="' + (mine === i) + '"><img src="' + e(o.img) + '" alt=""><span><i class="pn">' + (i + 1) + "</i>" + e(o.t) + "</span></button>"; };
     return '<p class="pq sm">' + flag(p.c) + " " + e(p.cn) + "<br><small>أي طبق من مطبخها؟</small></p>" + '<div class="popts fd-opts c' + p.opts.length + '">' + p.opts.map(btn).join("") + "</div>" + (mine != null ? '<p class="hint2">✅ وصل جوابك — انتظروا الباقين</p>' : "");
   }
   function listHtml(list, e) { return list.length ? list.map(function (c) { return '<button class="fd-c" data-p="fdc" data-c="' + c + '">' + flag(c) + " " + e(cn(c)) + "</button>"; }).join("") : '<p class="hint2">ما لقينا دولة بهالاسم</p>'; }
-  window.FD_UI = { K: K, tvPlay: tvPlay, tvReveal: tvReveal, settings: settings, finalAw: finalAw, phone: phone, mapSetup: mapSetup, listHtml: listHtml, flag: flag, cn: cn };
+  window.FD_UI = { K: K, tvPlay: tvPlay, tvReveal: tvReveal, settings: settings, finalAw: finalAw, phone: phone, picker: picker, mapSetup: mapSetup, listHtml: listHtml, flag: flag, cn: cn };
 })();

@@ -27,7 +27,7 @@
   var draft = { v: "", d: "", stars: {} }, strokesL = [], drawDirty = false, mv = null, myPin = null;
 
   /* (1.17) نفس الرقم بـjw-host.js — لو التلفزيون أحدث نحدّث الجوال مرة وحدة، ولو أقدم ننبّه يحدّثون التلفزيون */
-  var PROTO = 21, verBad = 0;
+  var PROTO = 22, verBad = 0;
   var canFs = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen) && !(window.navigator.standalone); // آيفون سفاري ما يدعمها — الزر ما يطلع
   function hello() { if (me.name && joined) net.send({ t: "hello", name: me.name, av: me.av || AVATARS[0], ver: PROTO }); }
   function verCheck(v) {
@@ -143,6 +143,7 @@
   function play(p, lead) {
     var g = V.g;
     if (p.tv || V.gmode === "tv") return '<div class="msg big">📺 شوفوا التلفزيون<br><small>' + esc(V.gname || "") + " تنلعب بالدور على الشاشة بالريموت</small></div>";
+    if (window.WH_UI && WH_UI.K[g]) return WH_UI.phone(V, p, { esc: esc, pin: !!myPin, q: draft.fdq || "", m: draft.fdm || "map" });
     if (window.FD_UI && FD_UI.K[g]) return FD_UI.phone(V, p, { esc: esc, fmt: U.fmtNum, q: draft.fdq || "", m: draft.fdm || "map" });
     if (g === "quick") {
       var fl = p.flash != null, mine = p.mine;
@@ -299,6 +300,7 @@
       draft.ord = o; buzz(); paint(true); return;
     }
     if (a === "ordsend") { if ((draft.ord || []).length !== ((V.p || {}).cards || []).length) return; send({ t: "ans", v: draft.ord, ms: ms }); b.disabled = true; buzz(); return; }
+    if (a === "whsend") { if (!myPin) return; send({ t: "ans", v: myPin, ms: ms }); b.disabled = true; buzz(); return; }
     if (a === "fdc") { send({ t: "ans", v: b.getAttribute("data-c"), ms: ms }); [].forEach.call(document.querySelectorAll(".fd-c"), function (x) { x.disabled = true; }); buzz(); return; }
     if (a === "cell") { send({ t: "ans", v: +b.getAttribute("data-i"), ms: ms }); b.classList.add("sent"); [].forEach.call(document.querySelectorAll(".pcell"), function (x) { x.disabled = true; }); buzz(); }
     else if (a === "opt") { send({ t: "ans", v: +b.getAttribute("data-i"), ms: ms }); [].forEach.call(document.querySelectorAll(".popt"), function (x) { x.disabled = true; x.setAttribute("aria-pressed", x === b); }); buzz(); }

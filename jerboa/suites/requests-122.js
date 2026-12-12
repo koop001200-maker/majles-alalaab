@@ -46,8 +46,8 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   // ===== ١) الجلسة العادية: «أكلة هذا البلد» أول وحدة و«من وين هالطبق؟» آخر وحدة، و«تحدي الطبقين» انشالت =====
   const { c, tv, fr } = await open();
   ok(await fr.locator('.fd-lob').count() === 0, 'ما فيه بطاقة سفرة منفصلة بالردهة (الألعاب داخل الجلسة)');
-  const dp = await fr.evaluate(() => JW_HOST.core.plan()); ok(dp.length === 12 && dp[0] === 'fd2' && dp[dp.length - 1] === 'fd1' && !dp.includes('fd3'), 'الخطة الافتراضية ١٢ لعبة: fd2 أول · fd1 آخر · بدون fd3 (' + dp.join() + ')');
-  ok(await fr.locator('.jw-gc').count() === 12 && /أكلة هذا البلد/.test(await fr.locator('.jw-gc').first().textContent()) && /من وين هالطبق/.test(await fr.locator('.jw-gc').last().textContent()), 'الردهة: ١٢ لعبة، سفرة أول وآخر');
+  const dp = await fr.evaluate(() => JW_HOST.core.plan()); ok(dp.length === 13 && dp[0] === 'fd2' && dp[dp.length - 1] === 'fd1' && !dp.includes('fd3'), 'الخطة الافتراضية ١٣ لعبة: fd2 أول · fd1 آخر · بدون fd3 (' + dp.join() + ')');
+  ok(await fr.locator('.jw-gc').count() === 13 && /أكلة هذا البلد/.test(await fr.locator('.jw-gc').first().textContent()) && /من وين هالطبق/.test(await fr.locator('.jw-gc').last().textContent()), 'الردهة: ١٢ لعبة، سفرة أول وآخر');
   // ترقية حالة محفوظة قديمة (sv 22: الثلاث مطفية + ١٥ ث)
   {
     const o = await open(null, () => { try { if (!localStorage.getItem('t122')) { localStorage.setItem('t122', '1'); localStorage.setItem('jw_host_v1', JSON.stringify({ code: '12345', phase: 'lobby', players: [], teams: [], settings: { sv: 22, rounds: 2, fdSec: 15, off: { fd1: true, fd2: true, fd3: true, quiz: true }, games: ['fd1', 'fd2', 'fd3', 'quick', 'quiz', 'price'] } })); } } catch (e) {} });
@@ -58,7 +58,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   // حالة محفوظة من البطاقة القديمة (كل ألعاب لمّة مطفية ما عدا السفرة) ← ترجع كلها
   {
     const o = await open(null, () => { try { if (!localStorage.getItem('t122b')) { localStorage.setItem('t122b', '1'); const off = {}; ['quick', 'price', 'quiz', 'snap', 'num', 'draw', 'pin', 'desc', 'order', 'year'].forEach(k => off[k] = true); localStorage.setItem('jw_host_v1', JSON.stringify({ code: '12346', phase: 'lobby', players: [], teams: [], settings: { sv: 23, rounds: 2, off, fdPick: 'all' } })); } } catch (e) {} });
-    const pl3 = await o.fr.evaluate(() => JW_HOST.core.plan()); ok(pl3.length === 12 && await o.fr.locator('.jw-gc').count() === 12, 'الألعاب اللي طفّتها البطاقة القديمة ترجع كلها بالقائمة (' + pl3.length + ')');
+    const pl3 = await o.fr.evaluate(() => JW_HOST.core.plan()); ok(pl3.length === 13 && await o.fr.locator('.jw-gc').count() === 13, 'الألعاب اللي طفّتها البطاقة القديمة ترجع كلها بالقائمة (' + pl3.length + ')');
     await o.c.close();
   }
   // الإعدادات: مستوى/وقت/طول
