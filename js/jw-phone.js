@@ -27,7 +27,7 @@
   var draft = { v: "", d: "", stars: {} }, strokesL = [], drawDirty = false, mv = null, myPin = null;
 
   /* (1.17) نفس الرقم بـjw-host.js — لو التلفزيون أحدث نحدّث الجوال مرة وحدة، ولو أقدم ننبّه يحدّثون التلفزيون */
-  var PROTO = 20, verBad = 0;
+  var PROTO = 21, verBad = 0;
   var canFs = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen) && !(window.navigator.standalone); // آيفون سفاري ما يدعمها — الزر ما يطلع
   function hello() { if (me.name && joined) net.send({ t: "hello", name: me.name, av: me.av || AVATARS[0], ver: PROTO }); }
   function verCheck(v) {
@@ -143,7 +143,7 @@
   function play(p, lead) {
     var g = V.g;
     if (p.tv || V.gmode === "tv") return '<div class="msg big">📺 شوفوا التلفزيون<br><small>' + esc(V.gname || "") + " تنلعب بالدور على الشاشة بالريموت</small></div>";
-    if (window.FD_UI && FD_UI.K[g]) return FD_UI.phone(V, p, { esc: esc, fmt: U.fmtNum, q: draft.fdq || "" });
+    if (window.FD_UI && FD_UI.K[g]) return FD_UI.phone(V, p, { esc: esc, fmt: U.fmtNum, q: draft.fdq || "", m: draft.fdm || "map" });
     if (g === "quick") {
       var fl = p.flash != null, mine = p.mine;
       return '<p class="pq sm">' + esc(p.cond) + ' <small>(' + (p.stage + 1) + '/3)</small></p><div class="pgrid2" style="--cols:' + p.cols + '">' + p.cells.map(function (c, i) {
@@ -220,6 +220,7 @@
     if (focusId) { var f = document.getElementById(focusId); if (f) { f.focus(); try { if (selS) f.setSelectionRange(selS[0], selS[1]); } catch (e) {} } }
     if ($("#pcv")) setupCanvas();
     if ($("#pmap")) setupMap();
+    if ($("#fdmap") && window.FD_UI) FD_UI.mapSetup(V.p, esc, U);
   }
   function tickTimer() {
     var el = $("#pt"); if (!el || !V || !V.total) return;
@@ -317,6 +318,7 @@
     else if (a === "done") { send({ t: "strokes", s: strokesL, done: true }); drawDirty = false; buzz(); }
     else if (a === "drawer") send({ t: "drawer", id: b.getAttribute("data-id") });
     else if (a === "zin" || a === "zout") { var m = $("#pmap"); if (m && m._zoom) m._zoom(a === "zin" ? 1 / 1.6 : 1.6); }
+    else if (a === "fdtab") { draft.fdm = b.getAttribute("data-v"); lastSig = ""; paint(); }
     else if (a === "zreset") { var m2 = $("#pmap"); if (m2 && m2._reset) m2._reset(); }
   });
   var draftT = 0;

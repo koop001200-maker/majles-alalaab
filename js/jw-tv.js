@@ -171,10 +171,10 @@
     var on = C.plan();
     var sum = U.cnt(on.length, "لعبة وحدة", "لعبتين", "ألعاب", "لعبة") + " · " + U.cnt(st.rounds, "جولة وحدة", "جولتين", "جولات", "جولة") + " لكل لعبة · صعوبة " + C.LV[st.lvl] + " · " + (st.pace < 1 ? "وقت سريع" : st.pace > 1 ? "وقت مريح" : "وقت عادي") + (st.pack ? " · حزمة «" + esc(st.pack) + "»" : "") + (on.indexOf("year") >= 0 ? " · 🗓️ " + st.yrN + " صور (" + yrTimerTxt() + ")" : "");
     return '<section class="lobby jw-lobby" data-mjhome="jw">' +
-      '<div class="join"><h1 class="title"><em>لمّة</em></h1><p class="sub">١٣ لعبة بجلسة وحدة — ' + (so ? "كل واحد لحاله 🙋" : "فريق ضد فريق") + ' 📱📺</p>' +
+      '<div class="join"><h1 class="title"><em>لمّة</em></h1><p class="sub">١٢ لعبة بجلسة وحدة — ' + (so ? "كل واحد لحاله 🙋" : "فريق ضد فريق") + ' 📱📺</p>' +
         '<div class="qr">' + qrSvg(url) + '</div><p class="howjoin">امسح الرمز بكاميرا الجوال، أو افتح الرابط واكتب الرمز</p>' +
         '<div class="codebig">' + s.code.split("").map(function (c) { return "<i>" + c + "</i>"; }).join("") + '</div><p class="url" dir="ltr">' + esc(url) + '</p><p class="net" id="net">' + statusText() + "</p></div>" +
-      '<div class="side"><div class="jw-gl" aria-label="الألعاب بالترتيب">' + on.map(function (k, j) { var g = GM[k]; return '<span class="jw-gc" style="--g:' + g.color + '" title="' + esc(g.name) + '"><i>' + (j + 1) + "</i>" + g.icon + "<b>" + esc(g.name) + "</b></span>"; }).join("") + "</div>" + (window.FD_UI ? FD_UI.lobby(s, FH()) : "") +
+      '<div class="side"><div class="jw-gl" aria-label="الألعاب بالترتيب">' + on.map(function (k, j) { var g = GM[k]; return '<span class="jw-gc" style="--g:' + g.color + '" title="' + esc(g.name) + '"><i>' + (j + 1) + "</i>" + g.icon + "<b>" + esc(g.name) + "</b></span>"; }).join("") + "</div>" +
         '<div class="plist jw-tl"><h2>' + (so ? "اللاعبين" : "الفرق") + ' <span>' + n + "</span>" + (n > 1 && !so ? '<button class="btn sm" data-a="shuffle">🔀 خلط</button>' : "") + "</h2>" + modeRow() +
           (C.names() ? '<p class="jw-fam">🏆 أسماء الفرق من المجلس</p>' : "") + '<div class="jw-teams c' + Math.min(N, 3) + '">' + teams + "</div>" +
           (C.plan().indexOf("year") >= 0 ? '<div class="jw-tvadd"><label for="jw-tvname">📺 بدون جوال؟ أضيفوا اسم يلعب «وش سنة الصورة؟» على التلفزيون</label><div class="row"><input id="jw-tvname" maxlength="16" autocomplete="off" placeholder="الاسم"><button class="btn sm" data-a="tvadd">➕ أضف</button></div></div>' : "") +
@@ -191,7 +191,6 @@
       price: "قرب التقدير لين ٧٠ · الأقرب +٣٠" + (B ? " · بفرق ٢٪ أو أقل +٢٠" : ""),
       fd1: "الدولة الصح ١٠٠ · الغلط حسب القرب: ٥٠٠ كم ٨٥ · ١٢٠٠ كم ٧٠ · ٢٥٠٠ كم ٥٥ · ٥٠٠٠ كم ٣٥ · أبعد ١٠ — وكل محاولة زيادة تنقص (٨٠٪ ثم ٦٠٪)",
       fd2: "الصح ٩٠ والسلسلة ترفعه لين ١٠٠ (٣ صح ورا بعض) · الغلط صفر · نقاط الفريق = متوسط لاعبيه",
-      fd3: "الصح ١٠٠ والغلط صفر — التقييم المرجعي تقدير تحريري من اللعبة مو تصويت جمهور",
       quiz: "الصح من ٤٠ لين ١٠٠ حسب السرعة" + (P ? " · الغلط −١٥" : "") + " · نقاط الفريق = متوسط لاعبيه",
       snap: "جواب واحد لكل فريق: بأول لقطة ١٠٠ ← ٧٠ ← ٤٠ · الغلط ما ياخذ شي",
       num: "قرب الرقم لين ٧٠ (بالنسبة، عشان الأرقام الكبيرة والصغيرة سوا) · الأقرب +٣٠" + (B ? " · الإصابة +٢٠" : ""),
@@ -510,7 +509,6 @@
       case "yrN": case "yrSec": case "yrMin": case "yrFrom": st[a] = +v; C.save(); render(); break;
       case "yrTimer": st.yrTimer = v; C.save(); render(); break;
       case "fdLvl": case "fdSec": case "fdLen": st[a] = +v; C.save(); render(); break;
-      case "fdplan": C.fdSetupPlan(v); break;
       case "yrGroup": st.yrGroup = !st.yrGroup; C.save(); render(); break;
       case "tvadd": var tn = $("#jw-tvname"), np = tn && C.addTv(tn.value); if (np) { C.save(); render(); C.broadcast(); toast("📺 " + np.name + " " + (window.MAJLIS_G ? MAJLIS_G.t(np.name, false, "انضاف ويلعب", "انضافت وتلعب", "انضافوا ويلعبون", "انضافن ويلعبن") : "انضاف ويلعب") + " على التلفزيون"); var t2 = $("#jw-tvname"); if (t2) t2.focus(); } else if (tn && tn.value.trim()) toast("الاسم موجود أو الخانات مليانة"); break;
       case "yr-step": if (s.yr) { var nv = Math.max(s.yr.lo, Math.min(s.yr.hi, (s.yr.val || 0) + (+v || 0))); yrSync(nv); } break;
@@ -675,7 +673,7 @@
           art: h.r(h.tv(h.e("🔳", "", 0) + "<b>48213</b>") + h.ph(h.e("🙋‍♀️", "sm") + "<b>نورة</b>", "", 0.8) + h.ph(h.e("🧔", "sm") + "<b>فهد</b>", "", 1.2), "nw") },
         { t: "فريقين وقائد 👑", p: "اللعبة توزّعكم على فريقين (أو أكثر) وتختار <b>قائد</b> لكل فريق، والمقدّم يقدر يغيّره أو ينقل أي لاعب.",
           art: h.r(h.c("🦅 الصقور<small>👑 فهد · سارة · عبدالله</small>", "rd pop", 0) + h.c("🌴 النخيل<small>👑 نورة · ريم</small>", "g pop", 0.5), "nw") },
-        { t: "١٣ لعبة 🎪", p: "تختارون كلها أو بعضها وترتّبونها من الإعدادات، وقبل كل لعبة شرح قصير على الشاشة.",
+        { t: "١٢ لعبة 🎪", p: "تختارون كلها أو بعضها وترتّبونها من الإعدادات، وقبل كل لعبة شرح قصير على الشاشة.",
           art: h.g(4, window.JW_GAMES.map(function (g, i) { return [g.icon + "<small>" + g.name + "</small>", "", i * 0.15]; })) },
         { t: "مين يجاوب؟ 🤔", p: "بعض الألعاب <b>الكل يجاوب</b> من جواله (ونقاط الفريق = متوسط لاعبيه عشان الفريق الصغير ما يظلم)، وبعضها <b>الفريق يتشاور والقائد يرسل</b> — والباقين يرسلون له اقتراحات.",
           art: h.r(h.c("👥 الكل يجاوب<small>⚡ ❓ 👁️</small>", "bl", 0) + h.c("👑 القائد يرسل<small>🏷️ 🔍 🎯 📍</small>", "y", 0.4) + h.c("🎨 رسّام<small>من كل فريق</small>", "a", 0.8)) },

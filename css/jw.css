@@ -476,3 +476,16 @@ body.phone .pfs { border: 2px solid #0003; background: #fff; border-radius: 10px
 .fd-mc i { font-size: clamp(14px, min(1.3vw, 2.4vh), 26px); } .fd-mc b { font-size: clamp(10px, min(.8vw, 1.6vh), 17px); }
 .fd-lob .fd-best { display: none; }
 @media (max-width: 900px) { .fd-lob { flex-wrap: wrap; } .fd-modes { flex-basis: 100%; } }
+/* (1.22) أكلة هذا البلد: ٥ خيارات + خريطة التخمين بالجوال */
+.fd-cards.c5 { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(8px, 1.1vw, 20px); }
+.fd-cards.c5 .fd-card b { font-size: clamp(13px, min(1.35vw, 2.6vh), 30px); }
+.fd-opts.c5 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fd-opts.c5 .fd-opt:last-child { grid-column: 1 / -1; }
+.fd-opts.c5 .fd-opt:last-child img { aspect-ratio: 16 / 7; }
+.fd-tabs, .fd-views { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; } .fd-views { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; } .fd-views .chip { flex: none; }
+.fd-pmap { height: min(40vh, 330px); touch-action: manipulation; }
+.fd-pmap .fd-dot { fill: #fff; stroke: #111827; stroke-width: 1; vector-effect: non-scaling-stroke; cursor: pointer; }
+.fd-pmap .fd-dot.on { fill: #facc15; stroke-width: 2; }
+.fd-pmap .fd-dot.bad circle { fill: #fecaca; stroke: #b91c1c; stroke-width: 1; vector-effect: non-scaling-stroke; } .fd-pmap .fd-dot.bad text { fill: #b91c1c; font-weight: 900; }
+.fd-pmap .fd-ring { fill: none; stroke: #dc2626; stroke-width: 2; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; opacity: .9; }
+.fd-pmap .fd-sl { fill: #111827; paint-order: stroke; stroke: #fff; font-weight: 900; }
+.fd-selbar { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; } .fd-alts { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; } .fd-alts small { font-weight: 800; color: var(--deep); }

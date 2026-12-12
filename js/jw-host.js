@@ -61,11 +61,11 @@
   var KEY = "jw_host_v1";
   var DEF = { games: ORDER.slice(), off: {}, lvl: 0, rounds: 2, pace: 1, penalty: true, bonus: true, teamsN: 2, solo: false, sound: true, joinBase: "", pack: "", yrN: 3, yrTimer: "img", yrSec: 60, yrMin: 8, yrGroup: false, yrFrom: 0, tnames: [], mine: false, duel: false, fdLvl: 2, fdSec: 30, fdLen: 1 };
   /* (1.17) نسخة الكلام بين التلفزيون والجوال — ارفعها هنا وفي jw-phone.js مع أي تغيير بشكل الرسائل (جوال بنسخة قديمة ← يحدّث نفسه) */
-  var PROTO = 20;
+  var PROTO = 21;
   var DRAW_MAX = 3; // (1.21) أقصى عدد رسّامين بنفس الجولة (طلب المستخدم) — الباقين يخمّنون
   var BASE = { order: 40, quick: 9, price: 40, quiz: 18, snap: 14, num: 35, draw: 70, pin: 40, desc: 10 }; // desc = وقت كل سؤال بـ«عين الصقر» (والصورة لها وقتها)
   var SOLO_MAX = 12;
-  var FDK = ["fd1", "fd2", "fd3"];
+  var FDK = ["fd1", "fd2"];
   var S = Store.get(KEY, null);
   if (!S || typeof S !== "object" || !Array.isArray(S.players)) S = null;
   function newRoomCode() { return String(10000 + rnd(90000)); }
@@ -78,8 +78,12 @@
   S.settings = Object.assign({}, DEF, S.settings && typeof S.settings === "object" ? S.settings : {});
   var st0 = S.settings;
   if (!(st0.sv >= 21)) { if (st0.yrN === 5) st0.yrN = 3; st0.sv = 21; } // (1.21) الافتراضي صار ٣ صور
-  if (!(st0.sv >= 22)) { st0.off = st0.off && typeof st0.off === "object" ? st0.off : {}; FDK.forEach(function (k) { if (st0.off[k] == null) st0.off[k] = true; }); st0.sv = 22; } // (1.22) «سفرة حول العالم» مطفية افتراضياً — تتفعّل من بطاقتها بالردهة
-  st0.fdLvl = [1, 2, 3, 4].indexOf(+st0.fdLvl) >= 0 ? +st0.fdLvl : 2; st0.fdSec = [0, 15, 20, 30].indexOf(+st0.fdSec) >= 0 ? +st0.fdSec : 30; st0.fdLen = [0, 1, 2].indexOf(+st0.fdLen) >= 0 ? +st0.fdLen : 1;
+  if (!(st0.sv >= 23)) { // (1.22) «سفرة حول العالم» داخل الجلسة العادية: «أكلة هذا البلد» أول وحدة و«من وين هالطبق؟» آخر وحدة، و«تحدي الطبقين» انشالت
+    if (Array.isArray(st0.games)) st0.games = ["fd2"].concat(st0.games.filter(function (k) { return k !== "fd1" && k !== "fd2" && k !== "fd3"; }), ["fd1"]);
+    if (st0.off && typeof st0.off === "object") { delete st0.off.fd1; delete st0.off.fd2; delete st0.off.fd3; }
+    if (+st0.fdSec === 15) st0.fdSec = 20; delete st0.fdPick; st0.sv = 23;
+  }
+  st0.fdLvl = [1, 2, 3, 4].indexOf(+st0.fdLvl) >= 0 ? +st0.fdLvl : 2; st0.fdSec = [0, 20, 30, 45].indexOf(+st0.fdSec) >= 0 ? +st0.fdSec : 30; st0.fdLen = [0, 1, 2].indexOf(+st0.fdLen) >= 0 ? +st0.fdLen : 1;
   if (!Array.isArray(st0.games)) st0.games = ORDER.slice();
   st0.games = st0.games.filter(function (k) { return GM[k]; }); ORDER.forEach(function (k) { if (st0.games.indexOf(k) < 0) st0.games.push(k); });
   if (!st0.off || typeof st0.off !== "object") st0.off = {};
@@ -399,7 +403,7 @@
 
 
   /* ---------- 🌍 سفرة حول العالم (1.22): ثلاثة أنماط بصور أكل حقيقية — الأطباق من js/fd-dishes.js والدول من js/fd-countries.js ---------- */
-  var FD_LEN = { fd1: [3, 5, 8], fd2: [5, 8, 12], fd3: [3, 5, 8] };
+  var FD_LEN = { fd1: [3, 5, 8], fd2: [5, 8, 12] };
   var FD_LV = ["", "سهل", "متوسط", "صعب", "خبير"];
   var FD_BUCKETS = [[0, 100], [500, 85], [1200, 70], [2500, 55], [5000, 35], [1e9, 10]]; // (كم، نقاط من ١٠٠) — نفس حدود الطلب ÷ ١٠
   var FD_TRY = [1, 0.8, 0.6], FD_MAXTRY = 3;
@@ -423,12 +427,10 @@
       var t = fdPick(), M = window.FD_COUNTRIES || {}, bad = function (x) { return x.c === t.c || x.also.indexOf(t.c) >= 0 || t.also.indexOf(x.c) >= 0 || x.id === t.id; };
       var cand = fdAll().filter(function (x) { return !bad(x); }), opts = [t], cs = {}; cs[t.c] = 1; shuffle(cand);
       cand.sort(function (a, b) { return Math.abs(a.d - t.d) - Math.abs(b.d - t.d) + (Math.random() - 0.5) * 2.2; });
-      cand.forEach(function (x) { if (opts.length < 4 && !cs[x.c]) { cs[x.c] = 1; opts.push(x); } });
+      cand.forEach(function (x) { if (opts.length < 5 && !cs[x.c]) { cs[x.c] = 1; opts.push(x); } });
       shuffle(opts); return { id: t.id, c: t.c, cn: M[t.c] ? M[t.c].n : "", d: t.d, opts: opts.map(fdCard), ok: opts.indexOf(t), t: { ar: t.ar, orig: t.orig, hist: t.hist, fact: t.fact, desc: t.desc, ing: t.ing, src: t.src, lic: t.lic, by: t.by, page: t.page } };
     }
-    var a = fdPick(), b = fdPick(function (x) { return x.id !== a.id && Math.abs(x.r - a.r) >= 6; }, [a.id]) || fdPick(function (x) { return x.id !== a.id; }, [a.id]);
-    var pair = [a, b]; shuffle(pair);
-    return { id: a.id + "+" + b.id, opts: pair.map(fdCard), ok: pair[0].r > pair[1].r ? 0 : 1, info: pair.map(function (x) { return { ar: x.ar, orig: x.orig, hist: x.hist, fact: x.fact, c: x.c, src: x.src, lic: x.lic, by: x.by, page: x.page }; }) };
+    return { id: "x", ar: "؟", c: "SA", also: [], ing: [], desc: "", hist: "", fact: "", img: "", opts: [], ok: 0 };
   }
   function fdBucket(km) { for (var i = 0; i < FD_BUCKETS.length; i++) if (km <= FD_BUCKETS[i][0]) return FD_BUCKETS[i][1]; return 10; }
   function fdCloseTxt(km) { return km < 500 ? "🔥 قريب جداً" : km < 1500 ? "♨️ قريب" : km < 3500 ? "🌤 متوسط" : km < 7000 ? "❄️ بعيد" : "🧊 بعيد جداً"; }
@@ -436,7 +438,7 @@
   function fdHint(code, target) {
     var M = window.FD_COUNTRIES, G = window.FD_GEO, a = M[code], b = M[target]; if (!a || !b) return null;
     var km = G.dist(a, b), dr = G.dir(G.bearing(a, b));
-    return { c: code, n: a.n, km: km, dir: dr[0], ar: dr[1], near: fdCloseTxt(km), reg: a.reg === b.reg ? "🧭 نفس المنطقة" : a.cont === b.cont ? "🌍 نفس القارة" : "🌐 قارة ثانية" };
+    return { c: code, n: a.n, km: km, b: Math.round(G.bearing(a, b)), dir: dr[0], ar: dr[1], near: fdCloseTxt(km), reg: a.reg === b.reg ? "🧭 نفس المنطقة" : a.cont === b.cont ? "🌍 نفس القارة" : "🌐 قارة ثانية" };
   }
   function fdOk(it, code) { return code === it.c || (it.also || []).indexOf(code) >= 0; }
   function fdGuess(p, m) {
@@ -454,8 +456,7 @@
       return { img: it.img, ing: it.ing, desc: it.desc, tries: a.tries, done: a.done ? 1 : 0, left: FD_MAXTRY - a.tries.length, name: a.tries.length >= 2 || a.done ? it.ar : "", okc: a.done && a.tries.length && a.tries[a.tries.length - 1].ok ? it.c : "" };
     }
     var mine = S.ans[p.id] ? S.ans[p.id].i : null;
-    if (k === "fd2") return { c: it.c, cn: it.cn, opts: it.opts.map(function (o) { return { t: o.ar, img: o.img }; }), mine: mine };
-    return { opts: it.opts.map(function (o) { return { t: o.ar, img: o.img }; }), mine: mine };
+    return { c: it.c, cn: it.cn, opts: it.opts.map(function (o) { return { t: o.ar, img: o.img }; }), mine: mine };
   }
   function fdRunBefore(pid) { var n = 0; for (var r = S.ri - 1; r >= 0; r--) { var x = (S.fdRes || {})[S.gi + "." + r]; if (x && x.p[pid] && x.p[pid].ok) n++; else break; } return n; }
   function fdScore(k, it, res, T, setT) {
@@ -466,10 +467,10 @@
         if (!x.tries.length) return;
         var best = Math.min.apply(null, x.tries.map(function (t) { return t.km; })), last = x.tries[x.tries.length - 1], base = fdBucket(best), f = FD_TRY[Math.min(x.tries.length, FD_MAXTRY) - 1];
         res.p[p.id] = Math.round(base * f); rec[p.id] = { ok: !!last.ok, pts: res.p[p.id], tries: x.tries.length, km: best }; if (last.ok) bestFast(p, x.ms);
-      } else if (k === "fd2") {
+      } else {
         var ok = ok2(p), run = ok ? fdRunBefore(p.id) + 1 : 0;
         res.p[p.id] = ok ? 90 + 5 * Math.min(2, run - 1) : 0; rec[p.id] = { ok: ok, pts: res.p[p.id], run: run }; if (ok) bestFast(p, x.ms);
-      } else { var ok3 = ok2(p); res.p[p.id] = ok3 ? 100 : 0; rec[p.id] = { ok: ok3, pts: res.p[p.id] }; }
+      }
     });
     (S.fdRes = S.fdRes || {})[S.gi + "." + S.ri] = { k: k, p: rec };
     T.forEach(function (i) { setT(i, teamAvg(i, function (p) { return res.p[p.id] != null ? res.p[p.id] : null; })); });
@@ -477,19 +478,18 @@
   function fdLine(k, it, p) {
     var rr = ((S.fdRes || {})[S.gi + "." + S.ri] || { p: {} }).p[p.id], x = S.ans[p.id];
     if (k === "fd1") { var base = it.ar + " — " + ((window.FD_COUNTRIES[it.c] || {}).n || ""); if (!x || !x.tries.length) return base + " · ما خمّنت"; return base + " · " + (rr && rr.ok ? "عرفتها بـ " + rr.tries + (rr.tries === 1 ? " محاولة 🎯" : " محاولات") : "أقرب تخمينة " + U.fmtNum(rr ? rr.km : 0) + " كم"); }
-    if (k === "fd2") return "الصح: " + (it.opts[it.ok] || {}).ar + (rr && rr.run > 1 ? " · 🔥 " + rr.run + " صح ورا بعض" : "");
-    return "الأعلى تقييماً: " + (it.opts[it.ok] || {}).ar;
+    return "الصح: " + (it.opts[it.ok] || {}).ar + (rr && rr.run > 1 ? " · 🔥 " + rr.run + " صح ورا بعض" : "");
   }
   /* إحصاءات الجلسة لشاشة النهاية: أفضل جغرافي / مطابخ / مقارنات + أطول سلسلة صح */
   function fdStats() {
     var st = {}, byName = function (pid) { var p = player(pid); return p ? p.name : null; };
     Object.keys(S.fdRes || {}).forEach(function (key) {
-      var r = S.fdRes[key]; Object.keys(r.p).forEach(function (pid) { var n = byName(pid); if (!n) return; var s0 = st[n] || (st[n] = { geo: 0, geoN: 0, cu: 0, pl: 0, ok: 0, bad: 0, run: 0 }), x = r.p[pid];
-        if (r.k === "fd1") { s0.geo += x.pts; s0.geoN++; } else if (r.k === "fd2") { if (x.ok) s0.cu++; if (x.run > s0.run) s0.run = x.run; } else if (x.ok) s0.pl++;
+      var r = S.fdRes[key]; Object.keys(r.p).forEach(function (pid) { var n = byName(pid); if (!n) return; var s0 = st[n] || (st[n] = { geo: 0, geoN: 0, cu: 0, ok: 0, bad: 0, run: 0 }), x = r.p[pid];
+        if (r.k === "fd1") { s0.geo += x.pts; s0.geoN++; } else { if (x.ok) s0.cu++; if (x.run > s0.run) s0.run = x.run; }
         if (x.ok) s0.ok++; else s0.bad++; });
     });
     var top = function (f) { var b = null; Object.keys(st).forEach(function (n) { var v = f(st[n]); if (v > 0 && (!b || v > b.v)) b = { n: n, v: v }; }); return b; };
-    return { all: st, geo: top(function (s0) { return s0.geoN ? s0.geo / s0.geoN : 0; }), cu: top(function (s0) { return s0.cu; }), pl: top(function (s0) { return s0.pl; }), run: top(function (s0) { return s0.run >= 2 ? s0.run : 0; }), n: Object.keys(S.fdRes || {}).length };
+    return { all: st, geo: top(function (s0) { return s0.geoN ? s0.geo / s0.geoN : 0; }), cu: top(function (s0) { return s0.cu; }), run: top(function (s0) { return s0.run >= 2 ? s0.run : 0; }), n: Object.keys(S.fdRes || {}).length };
   }
   var FD_BEST_KEY = "jw_fd_best_v1";
   function fdBest(add) {
@@ -497,14 +497,6 @@
     if (add) { L.push(add); L.sort(function (a, b) { return b.pts - a.pts; }); L = L.slice(0, 5); Store.set(FD_BEST_KEY, L); }
     return L;
   }
-  /* بطاقات الردهة: نمط واحد أو التحدي الشامل (يفعّل ألعاب السفرة بس ويطفّي الباقي — وترجع «الكل» من الإعدادات) */
-  function fdSetupPlan(which) {
-    var st = S.settings, on = which === "all" ? FDK : [which];
-    st.games = FDK.filter(function (k) { return on.indexOf(k) >= 0; }).concat(st.games.filter(function (k) { return FDK.indexOf(k) < 0; }));
-    st.off = {}; ORDER.forEach(function (k) { if (on.indexOf(k) < 0) st.off[k] = true; });
-    st.fdPick = which; save(); render();
-  }
-
   /* ---------- إجابات الجوالات ---------- */
   function msFor(m) { var host = Date.now() - (S.t0 || Date.now()), ph = +m.ms; if (!(ph >= 0)) ph = host; return Math.round(Math.min(host, Math.max(ph, host - 2500))); }
   function answer(p, m) {
@@ -527,7 +519,7 @@
       var seen0 = {}, o0 = []; for (var q0 = 0; q0 < vv.length; q0++) { var d0 = +vv[q0]; if (!(d0 >= 0 && d0 < sh0.length) || seen0[d0]) return; seen0[d0] = 1; o0.push(sh0[d0]); }
       S.ans[p.id] = { o: o0, d: vv.map(Number), ms: msFor(m) }; S.part[p.id] = 1; sfx.pop(); save(); render(); sendTo(p);
     } else if (k === "fd1") { fdGuess(p, m);
-    } else if (k === "fd2" || k === "fd3") {
+    } else if (k === "fd2") {
       if (S.ans[p.id]) return; var fj = +m.v; if (!(fj >= 0 && fj < S.item.opts.length)) return;
       S.ans[p.id] = { i: fj, ms: msFor(m) }; S.part[p.id] = 1; sfx.pop(); save(); render(); sendTo(p);
     } else if (k === "quiz") {
@@ -984,7 +976,7 @@
     player: player, members: members, onlineIn: onlineIn, isLead: isLead, liveTeams: liveTeams, tInfo: tInfo, tLabel: tLabel, ensureTeams: ensureTeams, smallestTeam: smallestTeam,
     cur: cur, plan: plan, dur: dur, timeLeft: timeLeft, setTimer: setTimer, ranked: ranked, leaders: leaders, duel: duel, gameWins: gameWins, revPick: revPick, revenge: revenge, standings: standings, finish: finish, record: record,
     snapHint: snapHint, inv: inv, ordBest: ordBest, UNK_SEC: UNK_SEC, broadcast: broadcast, solo: solo, eyeQs: eyeQs, canGuess: canGuess, boardFor: boardFor, drawerOf: drawerOf, drawDur: drawDur, lookDur: lookDur, artAward: artAward, topTeam: topTeam, emo: emo, sendTo: sendTo, startNet: startNet, newRoomCode: newRoomCode, netStatus: function () { return netStatus; },
-    fdBest: fdBest, fdStats: fdStats, fdSetupPlan: fdSetupPlan, fdLvlName: FD_LV, fdBuckets: FD_BUCKETS, fdHint: fdHint, fdSetup: fdSetup,
+    fdBest: fdBest, fdStats: fdStats, fdLvlName: FD_LV, fdBuckets: FD_BUCKETS, fdHint: fdHint, fdSetup: fdSetup,
     yrF: yrF, yrPts: yrPts, yrOk: yrOk, yrFail: yrFail, yrItem: yrItem, yrRec: yrRec, yrEnts: yrEnts, yrTurnKey: yrTurnKey, yrLib: yrLib, addTv: addTv, canStart: canStart, roundsOf: roundsOf, phoneOn: phoneOn, YR_CURVE: YR_CURVE,
     names: function () { return NAMES_IN; }, setSolo: setSolo, setTName: setTName, locked: function () { return !!(OUT && OUT.fam); }, newer: function () { return newer; }, PROTO: PROTO, outside: function () { return OUT; }, nT: nT, LV: LV, GM: GM, ORDER: ORDER, net: function () { return net; }
   };
