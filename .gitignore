@@ -4,3 +4,4 @@ undefined/
 # لقطات تكتبها بعض اختبارات الجربوع بمجلد المشروع
 /empty.png
 /home_*.png
+data/wh-candidates*.json
