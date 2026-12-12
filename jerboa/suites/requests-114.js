@@ -273,7 +273,7 @@ const pts = d => { d = Math.abs(d); for (let i = 1; i < CURVE.length; i++) { con
     await c.addInitScript(() => { try { localStorage.setItem('majlis_fam_snd', '0'); } catch (e) {} });
     const tv = await c.newPage(); await tv.setViewportSize({ width: 1366, height: 768 }); tv.on('pageerror', e => errs.push('mix tv: ' + e.message));
     await tv.goto(URL + '?local=1'); await tv.waitForTimeout(500);
-    await tv.evaluate(() => { const s = JW_HOST.state(); Object.assign(s.settings, { games: ['quiz', 'year'], off: {}, sound: false, rounds: 1, yrN: 5, solo: false }); JW_HOST.core.save(); });
+    await tv.evaluate(() => { const s = JW_HOST.state(); Object.assign(s.settings, { games: ['quiz', 'year'], off: {}, sound: false, rounds: 5, yrN: 5, solo: false }); JW_HOST.core.save(); });
     const code = await tv.evaluate(() => JW_HOST.state().code), phs = [];
     for (const [i, n] of [['1', 'فهد'], ['2', 'نورة']]) { const ph = await c.newPage(); await ph.setViewportSize({ width: 390, height: 844 }); ph.on('pageerror', e => errs.push('mix ph: ' + e.message)); await ph.goto(URL + '?room=' + code + '&local=1&p=' + i); await ph.waitForTimeout(250); await ph.fill('#jn', n); await ph.click('#jf button[type=submit]'); await ph.waitForTimeout(350); phs.push(ph); }
     await tv.click('[data-a=start]'); await tv.waitForTimeout(200);
@@ -286,7 +286,7 @@ const pts = d => { d = Math.abs(d); for (let i = 1; i < CURVE.length; i++) { con
     ok(/شوفوا التلفزيون/.test(await phs[0].textContent('body')), 'phone shows «📺 شوفوا التلفزيون» during the TV game');
     const y = await yr(tv); await answer(tv, near(y, 1)); await answer(tv, near(y, 5));
     const r = (await yr(tv)).res;
-    ok(r.t[y.turns[0]].pts === 96 && r.t[y.turns[1]].pts === 82, 'mixed session: photo points ÷10 so they do not drown the other games (963→96, 818→82)');
+    ok(r.t[y.turns[0]].pts === 96 && r.t[y.turns[1]].pts === 82, 'mixed session: photo points ÷10 (rounds 5 = photos 5 → one game's worth, 1.21) (963→96, 818→82)');
     await c.close();
   }
 
