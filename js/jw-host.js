@@ -88,6 +88,11 @@
     if (st0.off && typeof st0.off === "object") { delete st0.off.fd1; delete st0.off.fd2; delete st0.off.fd3; }
     delete st0.fdPick; st0.sv = 23;
   }
+  if (!(st0.sv >= 24)) { // (1.22) بطاقات الردهة القديمة كانت تطفّي كل الألعاب غير السفرة — لو كلها مطفية نرجّعها
+    var others = ORDER.filter(function (k) { return k !== "fd1" && k !== "fd2"; });
+    if (st0.off && others.length && others.every(function (k) { return st0.off[k]; })) others.forEach(function (k) { delete st0.off[k]; });
+    st0.sv = 24;
+  }
   if (!st0.off || typeof st0.off !== "object") st0.off = {};
   st0.teamsN = Math.max(2, Math.min(6, +st0.teamsN || 2)); st0.rounds = Math.max(1, Math.min(4, +st0.rounds || 2)); st0.lvl = Math.max(0, Math.min(3, +st0.lvl || 0)); st0.pace = [0.75, 1, 1.5].indexOf(+st0.pace) >= 0 ? +st0.pace : 1;
   st0.yrN = [3, 5, 10, 15].indexOf(+st0.yrN) >= 0 ? +st0.yrN : 3; st0.yrTimer = ["none", "img", "match"].indexOf(st0.yrTimer) >= 0 ? st0.yrTimer : "img"; st0.yrSec = [30, 60, 90].indexOf(+st0.yrSec) >= 0 ? +st0.yrSec : 60; st0.yrMin = [5, 8, 12].indexOf(+st0.yrMin) >= 0 ? +st0.yrMin : 8; st0.yrGroup = !!st0.yrGroup; st0.yrFrom = [0, 1900, 1950].indexOf(+st0.yrFrom) >= 0 ? +st0.yrFrom : 0;
@@ -407,7 +412,7 @@
   /* ---------- 🌍 سفرة حول العالم (1.22): ثلاثة أنماط بصور أكل حقيقية — الأطباق من js/fd-dishes.js والدول من js/fd-countries.js ---------- */
   var FD_LEN = { fd1: [3, 5, 8], fd2: [5, 8, 12] };
   var FD_LV = ["", "سهل", "متوسط", "صعب", "خبير"];
-  var FD_BUCKETS = [[0, 100], [500, 85], [1200, 70], [2500, 55], [5000, 35], [1e9, 10]]; // (كم، نقاط من ١٠٠) — نفس حدود الطلب ÷ ١٠
+  var FD_BUCKETS = [[0, 1000], [500, 850], [1200, 700], [2500, 550], [5000, 350], [1e9, 100]]; // (كم، نقاط من ١٠٠٠) حسب الطلب — وبالجلسة المختلطة تتوازن مع باقي الألعاب (fdF)
   var FD_TRY = [1, 0.8, 0.6], FD_MAXTRY = 3;
   function fdAll() { return window.FD_DISHES || []; }
   /* اختيار طبق: جديد بالجلسة، قريب من مستوى الصعوبة، وموزّع بين القارات والدول */
@@ -434,7 +439,9 @@
     }
     return { id: "x", ar: "؟", c: "SA", also: [], ing: [], desc: "", hist: "", fact: "", img: "", opts: [], ok: 0 };
   }
-  function fdBucket(km) { for (var i = 0; i < FD_BUCKETS.length; i++) if (km <= FD_BUCKETS[i][0]) return FD_BUCKETS[i][1]; return 10; }
+  function fdBucket(km) { for (var i = 0; i < FD_BUCKETS.length; i++) if (km <= FD_BUCKETS[i][0]) return FD_BUCKETS[i][1]; return 100; }
+  /* موازنة: لو الجلسة فيها ألعاب غير السفرة تنضرب بـ٠٫١ × (جولات الألعاب العادية ÷ جولات السفرة) عشان مجموع اللعبة يوازي غيرها (مثل «وش سنة الصورة؟»)؛ لو سفرة بس تبقى من ١٠٠٠ */
+  function fdF(k) { if (!(S.plan || []).some(function (g) { return !FD_LEN[g]; })) return 1; return 0.1 * Math.min(1, (S.settings.rounds || 1) / (roundsOf(k) || 1)); }
   function fdCloseTxt(km) { return km < 500 ? "🔥 قريب جداً" : km < 1500 ? "♨️ قريب" : km < 3500 ? "🌤 متوسط" : km < 7000 ? "❄️ بعيد" : "🧊 بعيد جداً"; }
   /* تلميح لتخمينة غلط: اتجاه البوصلة + المسافة + درجة القرب + هل نفس المنطقة/القارة (بدون كشف الدولة) */
   function fdHint(code, target) {
@@ -462,16 +469,16 @@
   }
   function fdRunBefore(pid) { var n = 0; for (var r = S.ri - 1; r >= 0; r--) { var x = (S.fdRes || {})[S.gi + "." + r]; if (x && x.p[pid] && x.p[pid].ok) n++; else break; } return n; }
   function fdScore(k, it, res, T, setT) {
-    var rec = {}, ok2 = function (p) { return S.ans[p.id] && S.ans[p.id].i === it.ok; };
+    var rec = {}, F = fdF(k), ok2 = function (p) { return S.ans[p.id] && S.ans[p.id].i === it.ok; };
     S.players.forEach(function (p) {
       var x = S.ans[p.id]; if (!x) return;
       if (k === "fd1") {
         if (!x.tries.length) return;
         var best = Math.min.apply(null, x.tries.map(function (t) { return t.km; })), last = x.tries[x.tries.length - 1], base = fdBucket(best), f = FD_TRY[Math.min(x.tries.length, FD_MAXTRY) - 1];
-        res.p[p.id] = Math.round(base * f); rec[p.id] = { ok: !!last.ok, pts: res.p[p.id], tries: x.tries.length, km: best }; if (last.ok) bestFast(p, x.ms);
+        res.p[p.id] = Math.round(base * f * F); rec[p.id] = { ok: !!last.ok, pts: res.p[p.id], raw: Math.round(base * f), tries: x.tries.length, km: best }; if (last.ok) bestFast(p, x.ms);
       } else {
         var ok = ok2(p), run = ok ? fdRunBefore(p.id) + 1 : 0;
-        res.p[p.id] = ok ? 90 + 5 * Math.min(2, run - 1) : 0; rec[p.id] = { ok: ok, pts: res.p[p.id], run: run }; if (ok) bestFast(p, x.ms);
+        var rawp = ok ? 900 + 50 * Math.min(2, run - 1) : 0; res.p[p.id] = Math.round(rawp * F); rec[p.id] = { ok: ok, pts: res.p[p.id], raw: rawp, run: run }; if (ok) bestFast(p, x.ms);
       }
     });
     (S.fdRes = S.fdRes || {})[S.gi + "." + S.ri] = { k: k, p: rec };

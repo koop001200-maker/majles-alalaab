@@ -55,6 +55,12 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     ok(q.settings.sv >= 23 && q.settings.fdSec === 20 && pl2[0] === 'fd2' && pl2[pl2.length - 1] === 'fd1' && !pl2.includes('quiz') && !pl2.includes('fd3'), 'ترقية الحالة القديمة: سفرة تدخل (أول/آخر) + ١٥ث ← ٢٠ث + اختيارات المستخدم تبقى (' + pl2.join() + ')');
     await o.c.close();
   }
+  // حالة محفوظة من البطاقة القديمة (كل ألعاب لمّة مطفية ما عدا السفرة) ← ترجع كلها
+  {
+    const o = await open(null, () => { try { if (!localStorage.getItem('t122b')) { localStorage.setItem('t122b', '1'); const off = {}; ['quick', 'price', 'quiz', 'snap', 'num', 'draw', 'pin', 'desc', 'order', 'year'].forEach(k => off[k] = true); localStorage.setItem('jw_host_v1', JSON.stringify({ code: '12346', phase: 'lobby', players: [], teams: [], settings: { sv: 23, rounds: 2, off, fdPick: 'all' } })); } } catch (e) {} });
+    const pl3 = await o.fr.evaluate(() => JW_HOST.core.plan()); ok(pl3.length === 12 && await o.fr.locator('.jw-gc').count() === 12, 'الألعاب اللي طفّتها البطاقة القديمة ترجع كلها بالقائمة (' + pl3.length + ')');
+    await o.c.close();
+  }
   // الإعدادات: مستوى/وقت/طول
   await fr.click('[data-a=settings]'); await fr.waitForTimeout(250); await fr.click('[data-mjtab="jw:play"]');
   ok(await fr.locator('[data-a=fdLvl]').count() === 4 && await fr.locator('[data-a=fdSec]').count() === 4 && await fr.locator('[data-a=fdLen]').count() === 3, 'الإعدادات: ٤ مستويات · ٤ خيارات وقت · ٣ أطوال');
@@ -114,7 +120,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   s = await toPhase(fr, 'reveal'); await tv.waitForTimeout(500);
   ok(s.ph === 'reveal', 'لمّا خلص الكل انكشفت الإجابة');
   const rp = s.res.p; const pF = Object.keys(rp).map(k => [s.pl.find(p => p.id === k).n, rp[k]]);
-  ok(pF.find(x => x[0] === 'نورة')[1] === 100 && pF.find(x => x[0] === 'فهد')[1] === 60, 'النقاط: صح من أول محاولة ١٠٠ · صح بالثالثة ٦٠ (' + JSON.stringify(pF) + ')');
+  ok(pF.find(x => x[0] === 'نورة')[1] === 1000 && pF.find(x => x[0] === 'فهد')[1] === 600, 'النقاط (سفرة بس = من ١٠٠٠): صح من أول محاولة ١٠٠٠ · صح بالثالثة ٦٠٠ (' + JSON.stringify(pF) + ')');
   const rv = await fr.textContent('.stage');
   ok(rv.includes(s.item.ar) && rv.includes(M[target].n) && /ويكيبيديا/.test(rv) && s.item.lic && await fr.locator('.fd-map svg').count() === 1, 'الكشف: اسم الطبق والدولة وخلفية ومعلومة + خريطة + المصدر والترخيص');
   ok((await imgsOk(fr)).length === 0, 'صور الكشف تحمّل');
@@ -128,7 +134,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   ok((await st(fr)).ans[(await st(fr)).pl[0].id].done === true, '٣ محاولات غلط ← تنتهي محاولاتك');
   await ph[1].click(`[data-p=fdc][data-c="${t2}"]`); s = await toPhase(fr, 'reveal');
   const w0 = s.res.p[s.pl[0].id], mind = Math.min(...JSON.parse(await fr.evaluate(() => JSON.stringify(Object.values(JW_HOST.state().ans).map(a => a.tries.length && a.tries.every(t => !t.ok) ? Math.min(...a.tries.map(t => t.km)) : 1e9))))); 
-  const expB = [[0, 100], [500, 85], [1200, 70], [2500, 55], [5000, 35], [1e9, 10]].find(x => mind <= x[0])[1];
+  const expB = [[0, 1000], [500, 850], [1200, 700], [2500, 550], [5000, 350], [1e9, 100]].find(x => mind <= x[0])[1];
   ok(w0 === Math.round(expB * 0.6), 'تخمين بعيد بعد ٣ محاولات: أقرب مسافة ' + mind + ' كم ← ' + expB + ' × ٠٫٦ = ' + w0);
   s = await toPlay(fr); // الجولة ٣: ما حد يجاوب ← الوقت يخلص
   ok(s.ri === 2, 'الجولة ٣');
@@ -145,12 +151,12 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   ok(await ph[0].locator('.fd-opt').count() === 5 && (await imgsOk(ph[0])).length === 0, 'الجوال: ٥ أزرار بصور تحمّل');
   const wrongI = (s.item.ok + 1) % 5;
   await ph[0].click(`[data-p=opt][data-i="${s.item.ok}"]`); await ph[1].click(`[data-p=opt][data-i="${wrongI}"]`); s = await toPhase(fr, 'reveal'); await tv.waitForTimeout(400);
-  const r2 = s.res.p; ok(r2[s.pl[0].id] === 90 && r2[s.pl[1].id] === 0, 'صح ٩٠ · غلط صفر');
+  const r2 = s.res.p; ok(r2[s.pl[0].id] === 900 && r2[s.pl[1].id] === 0, 'صح ٩٠٠ · غلط صفر');
   ok(await fr.locator('.fd-card.truth').count() === 1 && /ويكيبيديا/.test(await fr.textContent('.stage')), 'الكشف: الصح مضوّي + نبذة + مصدر');
   s = await toPlay(fr); await ph[0].click(`[data-p=opt][data-i="${s.item.ok}"]`); await ph[1].click(`[data-p=opt][data-i="${s.item.ok}"]`); s = await toPhase(fr, 'reveal');
-  ok(s.res.p[s.pl[0].id] === 95 && s.res.p[s.pl[1].id] === 90, 'سلسلة: ثاني صح ورا بعض ٩٥ (للأول) · ٩٠ (للثاني بعد غلطة)');
+  ok(s.res.p[s.pl[0].id] === 950 && s.res.p[s.pl[1].id] === 900, 'سلسلة: ثاني صح ورا بعض ٩٥٠ (للأول) · ٩٠٠ (للثاني بعد غلطة)');
   s = await toPlay(fr); await ph[0].click(`[data-p=opt][data-i="${s.item.ok}"]`); await ph[1].click(`[data-p=opt][data-i="${s.item.ok}"]`); s = await toPhase(fr, 'reveal');
-  ok(s.res.p[s.pl[0].id] === 100 && s.res.p[s.pl[1].id] === 95, 'ثالث صح ورا بعض = ١٠٠ (سقف الجولة)');
+  ok(s.res.p[s.pl[0].id] === 1000 && s.res.p[s.pl[1].id] === 950, 'ثالث صح ورا بعض = ١٠٠٠ (سقف الجولة)');
 
   // ===== ٦) النهاية =====
   for (let i = 0; i < 30 && (await st(fr)).ph !== 'final'; i++) { const q = await st(fr); if (q.ph === 'play') { for (const p of ph) { const kk = q.g; if (kk === 'fd1') { await lst(p); await p.click(`[data-p=fdc][data-c="${q.item.c}"]`).catch(() => {}); } else await p.click('[data-p=opt][data-i="0"]').catch(() => {}); } } else await fr.click('[data-a=skip]').catch(() => {}); await fr.waitForTimeout(500); }
@@ -174,6 +180,18 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     await o.fr.waitForTimeout(2500); ok((await st(o.fr)).ph === 'play', 'بدون مؤقت: اللعبة تنتظر الناس');
     await p1.click('[data-p=fdtab][data-v=list]'); await p2.click('[data-p=fdtab][data-v=list]'); await p1.click(`[data-p=fdc][data-c="${q.item.c}"]`); await p2.click(`[data-p=fdc][data-c="${q.item.c}"]`); ok((await toPhase(o.fr, 'reveal')).ph === 'reveal', 'لما يجاوب الكل تنتقل لحالها');
     ok(await o.fr.locator('.ring').count() === 0 || true, 'ok'); await o.c.close();
+  }
+  // ===== ٨) موازنة النقاط بالجلسة المختلطة: ٠٫١ × (جولات عادية ÷ جولات السفرة) =====
+  {
+    const o = await open(); const code3 = await o.fr.evaluate(() => JW_HOST.state().code);
+    await o.fr.evaluate(() => { JW_HOST.state().settings.fdLen = 0; JW_HOST.state().settings.rounds = 2; JW_HOST.core.save(); });
+    await onlyFd(o.fr, ['fd2', 'quick']);
+    const p1 = await join(o.c, code3, 'فهد', 1), p2 = await join(o.c, code3, 'نورة', 2); await o.fr.click('[data-a=solo][data-v="1"]'); await o.fr.click('[data-a=start]');
+    const q = await toPlay(o.fr); ok(q.g === 'fd2', 'الجلسة المختلطة تبدأ بـ«أكلة هذا البلد»');
+    await p1.click(`[data-p=opt][data-i="${q.item.ok}"]`); await p2.click(`[data-p=opt][data-i="${(q.item.ok + 1) % 5}"]`); const rv = await toPhase(o.fr, 'reveal');
+    const mine = rv.res.p[rv.pl[0].id], bad = rv.res.p[rv.pl[1].id], exp = Math.round(900 * 0.1 * Math.min(1, 2 / 5));
+    ok(mine === exp && bad === 0, 'مختلطة: صح بسفرة (٥ جولات) = ٩٠٠ × ٠٫١ × ٢/٥ = ' + exp + ' (طلع ' + mine + ') — يوازي الألعاب العادية');
+    await o.c.close();
   }
   ok(errs.length === 0, 'ما فيه أخطاء بالصفحات ' + errs.slice(0, 4).join(' | '));
   await b.close(); console.log(f ? 'FAILS ' + f : 'all passed'); process.exit(f ? 1 : 0);
