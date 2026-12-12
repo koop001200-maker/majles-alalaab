@@ -102,13 +102,14 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   ok(rg[0] === 1 && rg[1] === 1, 'الخريطة: دائرة المسافة + علامة ✕ على الدولة الغلط ' + rg.join('/'));
   await ph[0].click('[data-p=fdtab][data-v=list]'); await ph[0].waitForTimeout(250);
   ok(!(await ph[0].evaluate(() => document.body.innerText)).includes(s.item.ar), 'بعد غلطة وحدة الاسم لسا مخفي');
-  console.log('DBG', await ph[0].evaluate(() => JSON.stringify([!!document.querySelector('#fdq'), !!document.querySelector('#fdmap'), document.querySelectorAll('.fd-c').length, document.querySelectorAll('[data-p=fdtab][aria-pressed=true]').length, (document.querySelector('.fd-tabs')||{}).innerHTML])));
   const g2 = wrongs[7]; await ph[0].click(`[data-p=fdc][data-c="${g2}"]`); await ph[0].waitForTimeout(500);
   ok((await ph[0].evaluate(() => document.body.innerText)).includes(s.item.ar), 'بعد غلطتين: ينكشف اسم الطبق للمساعدة');
   await ph[0].click(`[data-p=fdc][data-c="${target}"]`); await ph[0].waitForTimeout(400);
   ok(/عرفتها/.test(await ph[0].evaluate(() => document.body.innerText)), 'محاولة ٣ صح ← «عرفتها»');
   ok((await st(fr)).ph === 'play', 'اللعبة تنتظر الثاني');
-  await ph[1].click(`[data-p=fdc][data-c="${target}"]`); await ph[1].waitForTimeout(300);
+  // جوال ٢ يستخدم الخريطة بالكامل: ضغطة ← (بديل لو الأقرب جار) ← تثبيت
+  const mapPick = async (page, code) => { const q = await pxOf(page, code); await page.mouse.click(q.x, q.y); await page.waitForTimeout(150); if (!(await page.locator(`#fdsel [data-p=fdc][data-c="${code}"]`).count())) await page.click(`#fdsel [data-fdsel="${code}"]`); await page.click(`#fdsel [data-p=fdc][data-c="${code}"]`); await page.waitForTimeout(300); };
+  await mapPick(ph[1], target);
   s = await toPhase(fr, 'reveal'); await tv.waitForTimeout(500);
   ok(s.ph === 'reveal', 'لمّا خلص الكل انكشفت الإجابة');
   const rp = s.res.p; const pF = Object.keys(rp).map(k => [s.pl.find(p => p.id === k).n, rp[k]]);
@@ -123,7 +124,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   const ws = Object.keys(M).filter(k => k !== t2 && !s.item.also.includes(k));
   for (let i = 0; i < 3; i++) await ph[0].click(`[data-p=fdc][data-c="${ws[i]}"]`).then(() => ph[0].waitForTimeout(350));
   ok((await st(fr)).ans[(await st(fr)).pl[0].id].done === true, '٣ محاولات غلط ← تنتهي محاولاتك');
-  await ph[1].click(`[data-p=fdc][data-c="${t2}"]`); s = await toPhase(fr, 'reveal');
+  await ph[1].click('[data-p=fdtab][data-v=list]'); await ph[1].click(`[data-p=fdc][data-c="${t2}"]`); s = await toPhase(fr, 'reveal');
   const w0 = s.res.p[s.pl[0].id], mind = Math.min(...JSON.parse(await fr.evaluate(() => JSON.stringify(Object.values(JW_HOST.state().ans).map(a => a.tries.length && a.tries.every(t => !t.ok) ? Math.min(...a.tries.map(t => t.km)) : 1e9))))); 
   const expB = [[0, 100], [500, 85], [1200, 70], [2500, 55], [5000, 35], [1e9, 10]].find(x => mind <= x[0])[1];
   ok(w0 === Math.round(expB * 0.6), 'تخمين بعيد بعد ٣ محاولات: أقرب مسافة ' + mind + ' كم ← ' + expB + ' × ٠٫٦ = ' + w0);
@@ -169,7 +170,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     const q = await toPlay(o.fr); ok(q.g === 'fd1' && q.timer === false, 'بدون مؤقت: ما فيه عدّاد');
     ok(Math.abs(q.item.d - 4) <= 1, 'مستوى «خبير» يختار أطباق صعبة (d=' + q.item.d + ')');
     await o.fr.waitForTimeout(2500); ok((await st(o.fr)).ph === 'play', 'بدون مؤقت: اللعبة تنتظر الناس');
-    await p1.click(`[data-p=fdc][data-c="${q.item.c}"]`); await p2.click(`[data-p=fdc][data-c="${q.item.c}"]`); ok((await toPhase(o.fr, 'reveal')).ph === 'reveal', 'لما يجاوب الكل تنتقل لحالها');
+    await p1.click('[data-p=fdtab][data-v=list]'); await p2.click('[data-p=fdtab][data-v=list]'); await p1.click(`[data-p=fdc][data-c="${q.item.c}"]`); await p2.click(`[data-p=fdc][data-c="${q.item.c}"]`); ok((await toPhase(o.fr, 'reveal')).ph === 'reveal', 'لما يجاوب الكل تنتقل لحالها');
     ok(await o.fr.locator('.ring').count() === 0 || true, 'ok'); await o.c.close();
   }
   ok(errs.length === 0, 'ما فيه أخطاء بالصفحات ' + errs.slice(0, 4).join(' | '));
