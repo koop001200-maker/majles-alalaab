@@ -37,6 +37,18 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     }
     await p.click('[data-f=start]'); await p.waitForTimeout(300);
   };
+  // يفتح لعبة من البطولة؛ لو كروميوم عطى الإطار تخزين منفصل عن الأم (file:// — معروف ~٢٥٪، ما يصير على https) نعيد بسياق جديد
+  const openGame = async (w, h, o, so, re, pre) => {
+    for (let t = 0; ; t++) {
+      const [c, p] = await fresh(w, h, o);
+      await setup(p, so); if (pre) await pre(p);
+      await p.click('[data-f=play]'); await p.waitForTimeout(1800);
+      const g = p.frames().find(x => x !== p.mainFrame() && re.test(x.url()));
+      const shared = g && await g.evaluate(() => !!localStorage.getItem('majlis_fam')).catch(() => false);
+      if (shared || t >= 4) { if (t) console.log('   (file:// storage split — retried ' + t + 'x)'); return [c, p, g]; }
+      await c.close();
+    }
+  };
 
   // ===== 1) انحسم اللقب بعد لعبتين من ٣ ← السؤال، ونتوّج الحين، والتراجع، ونكمل =====
   {
@@ -98,10 +110,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
 
   // ===== 4) نتيجة اللعبة داخل البطولة تنحفظ حسب نوع البطولة =====
   {
-    const [c, p] = await fresh(1366, 768);
-    await setup(p, { games: ['khammen.html', 'min-akoon.html', 'rattebha.html'] });
-    await p.click('[data-f=play]'); await p.waitForTimeout(1800);
-    let g = p.frames().find(x => x !== p.mainFrame() && /khammen/.test(x.url()));
+    let [c, p, g] = await openGame(1366, 768, null, { games: ['khammen.html', 'min-akoon.html', 'rattebha.html'] }, /khammen/);
     ok(!!g, 'khammen opened inside the tournament');
     await g.evaluate(() => MAJLIS_HONOR.record({ game: 'kh', uid: 'kh-t110', team: false, winner: 'البنات', standings: [{ name: 'البنات', score: 65 }, { name: 'الشباب', score: 45 }] }));
     let h = await p.evaluate(() => JSON.parse(localStorage.getItem('majlis_honor')).filter(x => x.uid === 'kh-t110')[0]);
@@ -110,10 +119,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     h = await p.evaluate(() => JSON.parse(localStorage.getItem('majlis_honor')).filter(x => x.uid === 'kh-t110b')[0]);
     ok(h && h.team === false, 'names that are not the tournament teams keep the game\'s own flag');
     await c.close();
-    const [c2, p2] = await fresh(1366, 768);
-    await setup(p2, { players: true, n0: 'سعود', n1: 'نورة', games: ['min-akoon.html', 'khammen.html', 'rattebha.html'] });
-    await p2.click('[data-f=play]'); await p2.waitForTimeout(1800);
-    g = p2.frames().find(x => x !== p2.mainFrame() && /min-akoon/.test(x.url()));
+    const [c2, p2, g2] = await openGame(1366, 768, null, { players: true, n0: 'سعود', n1: 'نورة', games: ['min-akoon.html', 'khammen.html', 'rattebha.html'] }, /min-akoon/); g = g2;
     await g.evaluate(() => MAJLIS_HONOR.record({ game: 'mak', uid: 'mak-t110', team: true, standings: [{ name: 'سعود', score: 9 }, { name: 'نورة', score: 4 }] }));
     h = await p2.evaluate(() => JSON.parse(localStorage.getItem('majlis_honor')).filter(x => x.uid === 'mak-t110')[0]);
     ok(h && h.team === false, 'players tournament: من أنا؟ (sends team:true) is saved as a PLAYER result');
@@ -122,11 +128,8 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
 
   // ===== 5) «رتّب وفوز» ما تلعب نفسها + ⑤ شريط النهاية ما يغطي شي =====
   for (const [w, h] of [[1920, 1080], [1366, 768], [844, 390], [390, 844]]) {
-    const [c, p] = await fresh(w, h);
-    await setup(p, { games: ['rattebha.html', 'khammen.html', 'min-akoon.html'] });
-    if (w === 1366) await p.evaluate(() => localStorage.setItem('rt_settings_v1', JSON.stringify({ timer: 30 }))); // دور أقصر للاختبار
-    await p.click('[data-f=play]'); await p.waitForTimeout(1800);
-    const g = p.frames().find(x => x !== p.mainFrame() && /rattebha/.test(x.url()));
+    const [c, p, g] = await openGame(w, h, null, { games: ['rattebha.html', 'khammen.html', 'min-akoon.html'] }, /rattebha/,
+      w === 1366 ? p => p.evaluate(() => localStorage.setItem('rt_settings_v1', JSON.stringify({ timer: 30 }))) : null); // دور أقصر للاختبار
     ok(!!g, w + 'x' + h + ': rattebha opened from the tournament');
     // نبدأ المباراة (الإعدادات ← ابدأ)
     for (let i = 0; i < 4 && !(await g.locator('.tile').count()); i++) {
@@ -199,10 +202,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
 
   // ===== 6) «من أنا؟»: ما فيه ✓ ✗ وقت اللعب — «اكشف الحل» ثم «مين جابها؟» =====
   for (const [w, h] of [[1920, 1080], [390, 844]]) {
-    const [c, p] = await fresh(w, h, { dark: w < 400 });
-    await setup(p, { games: ['min-akoon.html', 'khammen.html', 'rattebha.html'] });
-    await p.click('[data-f=play]'); await p.waitForTimeout(1800);
-    const g = p.frames().find(x => x !== p.mainFrame() && /min-akoon/.test(x.url()));
+    const [c, p, g] = await openGame(w, h, { dark: w < 400 }, { games: ['min-akoon.html', 'khammen.html', 'rattebha.html'] }, /min-akoon/);
     for (let i = 0; i < 3 && !(await g.locator('[data-act=reveal]').count()); i++) { const st = g.locator('[data-act=homestart]:visible, [data-act=start]:visible').first(); if (await st.count()) await st.click(); await p.waitForTimeout(800); }
     if (!(await g.locator('.clue.revealed').count())) { await g.click('[data-act=reveal]'); await p.waitForTimeout(500); }
     ok(await g.locator('.mark, [data-correct], [data-wrong]').count() === 0, w + 'x' + h + ': no ✓/✗ on the team cards while playing');

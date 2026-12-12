@@ -92,7 +92,7 @@ const sub = () => { try { sessionStorage.setItem('majlis_started', '1'); window.
     await p.goto('file://' + R + '/huruf.html#control'); await p.reload(); await p.waitForTimeout(400);
     await p.fill('#in-player', 'ريم'); await p.press('#in-player', 'Enter'); await p.waitForTimeout(150);
     const wv = await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('tahaddi-alhuruf-v1')); return { n: s.words.length, mine: s.words.some(w => w.id === 'c1'), bank: s.bank }; });
-    ok(wv.n > 600 && wv.mine && wv.bank === 8, 'old save with words deleted → ready words come back, added words kept (' + wv.n + ')');
+    ok(wv.n > 600 && wv.mine && wv.bank === 9, 'old save with words deleted → ready words come back, added words kept (' + wv.n + ')');
     await c.close();
   }
   ok(!errs.length, 'no page errors ' + errs.slice(0, 3).join(' | '));
