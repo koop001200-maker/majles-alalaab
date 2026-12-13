@@ -8,7 +8,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   const fs = require('fs'); let CL = [];
   {
     global.window = {}; require(R + '/js/fd-countries.js'); require(R + '/js/wh-clips.js');
-    CL = window.WH_CLIPS || []; const M = window.FD_COUNTRIES, src = JSON.parse(fs.readFileSync(R + '/data/wh-clips.json', 'utf8'));
+    const ALLC = window.WH_CLIPS || []; CL = ALLC.filter(c => !c.photo); const M = window.FD_COUNTRIES, src = JSON.parse(fs.readFileSync(R + '/data/wh-clips.json', 'utf8')); src.clips = src.clips.filter(c => !c.photo);
     ok(CL.length >= 5 && CL.length === src.clips.length, 'المكتبة ' + CL.length + ' مقطع (عيّنة مرخّصة) = سجل data/wh-clips.json');
     ok(new Set(CL.map(c => c.id)).size === CL.length && CL.every(c => /^wh\d+$/.test(c.id)), 'كل مقطع id محايد (wh+رقم) بدون تكرار');
     ok(CL.every(c => fs.existsSync(R + '/vid/wh/' + c.id + '.mp4') && fs.statSync(R + '/vid/wh/' + c.id + '.mp4').size > 200000 && fs.existsSync(R + '/img/wh/' + c.id + '.jpg')), 'لكل مقطع فيديو وصورة مصغّرة موجودين');
@@ -33,7 +33,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     await tv.goto('file://' + R + '/index.html'); await tv.waitForTimeout(700);
     await tv.click('#go'); await tv.waitForTimeout(400);
     await tv.locator('a.game[href="jawlat.html"]').click(); await tv.waitForTimeout(1400);
-    return { c, tv, fr: tv.frame({ name: 'majlis-play' }) };
+    const fr0 = tv.frame({ name: 'majlis-play' }); await fr0.evaluate(() => { window.WH_CLIPS = (window.WH_CLIPS || []).filter(c => !c.photo); }); return { c, tv, fr: fr0 };
   };
   const join = async (c, code, name, k) => {
     const p = await c.newPage(); await p.setViewportSize({ width: 390, height: 844 }); p.on('pageerror', e => errs.push('ph' + k + ': ' + e.message));
@@ -52,6 +52,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   const C0 = await fr.evaluate(() => { const c = JW_HOST.core; return { d1: c.whPts(0), d2: c.whPts(0.5), d3: c.whPts(1), d4: c.whPts(30), d5: c.whPts(75), d6: c.whPts(300), d7: c.whPts(700), d8: c.whPts(1500), d9: c.whPts(3000), d10: c.whPts(9000), mono: (() => { let p = 6000; for (let k = 0; k < 12000; k += 7) { const v = c.whPts(k); if (v > p) return false; p = v; } return true; })(), anc: c.WH_ANCH }; });
   ok(C0.d1 === 5000 && C0.d2 >= 4800 && C0.d3 === 4700 && C0.d10 === 100 && C0.mono && C0.d2 <= 5000, 'منحنى النقاط: ٠ كم=٥٠٠٠ · ١ كم=٤٧٠٠ · ٥٠٠٠+=١٠٠ · متدرّج بدون قفزات صاعدة');
   ok(C0.d4 > 3600 && C0.d4 < 4000 && C0.d5 > 3200 && C0.d5 < 3600 && C0.d6 > 2100 && C0.d6 < 2700 && C0.d7 > 1400 && C0.d7 < 2100, 'النقاط بين الشرائح: ٣٠ كم ' + C0.d4 + ' · ٧٥ كم ' + C0.d5 + ' · ٣٠٠ كم ' + C0.d6 + ' · ٧٠٠ كم ' + C0.d7);
+  await fr.evaluate(() => { window.WH_CLIPS = window.WH_CLIPS.filter(c => !c.photo); });
   const km = await fr.evaluate(() => { const U = JW_UI; return [U.km({ lat: 24.71, lon: 46.68 }, { lat: 21.54, lon: 39.17 }), U.km({ lat: 0, lon: 0 }, { lat: 0, lon: 180 }), U.km({ lat: 51.5, lon: -0.12 }, { lat: 48.86, lon: 2.35 }), U.km({ lat: 10, lon: 10 }, { lat: 10, lon: 10 })]; });
   ok(km[0] > 830 && km[0] < 860 && Math.abs(km[1] - 20015) < 40 && km[2] > 330 && km[2] < 350 && km[3] === 0, 'المسافة الكروية: الرياض–جدة ' + Math.round(km[0]) + ' كم · نصف الكرة ' + Math.round(km[1]) + ' · لندن–باريس ' + Math.round(km[2]));
 

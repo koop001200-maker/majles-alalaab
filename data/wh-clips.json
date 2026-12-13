@@ -127,6 +127,405 @@
    "by": "Sillerkiil",
    "page": "https://commons.wikimedia.org/wiki/File:Driving_on_lake_ice_in_J%C3%A4rva-Jaani,_Estonia.webm",
    "note": "إحداثيات صفحة الملف"
+  },
+  {
+   "id": "wh10",
+   "name": "شارع ضيق مبلّل بعد المطر",
+   "country": "JP",
+   "prec": "country",
+   "photo": true,
+   "type": "street",
+   "cont": "as",
+   "lvl": 2,
+   "dur": 0,
+   "themes": [
+    "street"
+   ],
+   "src": "Openverse (فليكر)",
+   "lic": "CC0",
+   "by": "romainguy",
+   "page": "https://www.flickr.com/photos/24046097@N00/16974639801",
+   "note": "صورة ثابتة — الدولة من وسوم صاحب الصورة وراجعتها بالعين، بدون إحداثية دقيقة"
+  },
+  {
+   "id": "wh11",
+   "name": "موكب بشارع قديم مرصوف",
+   "country": "BR",
+   "prec": "country",
+   "photo": true,
+   "type": "street",
+   "cont": "sa",
+   "lvl": 3,
+   "dur": 0,
+   "themes": [
+    "street"
+   ],
+   "src": "Openverse (فليكر)",
+   "lic": "CC BY 2.0",
+   "by": "bdebaca",
+   "page": "https://www.flickr.com/photos/67475910@N00/493372889",
+   "note": "صورة ثابتة — الدولة من وسوم صاحب الصورة وراجعتها بالعين، بدون إحداثية دقيقة"
+  },
+  {
+   "id": "wh12",
+   "name": "أهرامات وصخور بالأفق",
+   "country": "EG",
+   "prec": "country",
+   "photo": true,
+   "type": "landmark",
+   "cont": "me",
+   "lvl": 1,
+   "dur": 0,
+   "themes": [
+    "landmark"
+   ],
+   "src": "Openverse (فليكر)",
+   "lic": "CC BY 2.0",
+   "by": "mono_ram",
+   "page": "https://www.flickr.com/photos/165372774@N07/52323115501",
+   "note": "صورة ثابتة — الدولة من وسوم صاحب الصورة وراجعتها بالعين، بدون إحداثية دقيقة"
+  },
+  {
+   "id": "wh13",
+   "name": "محل هدايا وفوانيس بسوق",
+   "country": "TR",
+   "prec": "country",
+   "photo": true,
+   "type": "market",
+   "cont": "as",
+   "lvl": 3,
+   "dur": 0,
+   "themes": [
+    "market"
+   ],
+   "src": "Openverse (فليكر)",
+   "lic": "CC BY 2.0",
+   "by": "akk_rus",
+   "page": "https://www.flickr.com/photos/8414198@N04/16718187906",
+   "note": "صورة ثابتة — الدولة من وسوم صاحب الصورة وراجعتها بالعين، بدون إحداثية دقيقة"
+  },
+  {
+   "id": "wh14",
+   "name": "بسطة توابل وفواكه مجففة بسوق ليلي",
+   "country": "MA",
+   "prec": "country",
+   "photo": true,
+   "type": "market",
+   "cont": "me",
+   "lvl": 2,
+   "dur": 0,
+   "themes": [
+    "market"
+   ],
+   "src": "Openverse (فليكر)",
+   "lic": "CC BY-SA 2.0",
+   "by": "miguel.discart",
+   "page": "https://www.flickr.com/photos/69506664@N06/50655452196",
+   "note": "صورة ثابتة — الدولة من وسوم صاحب الصورة وراجعتها بالعين، بدون إحداثية دقيقة"
+  },
+  {
+   "id": "wh15",
+   "name": "غروب على شاطئ وأطباق بحرية",
+   "country": "TH",
+   "prec": "country",
+   "photo": true,
+   "type": "coast",
+   "cont": "as",
+   "lvl": 2,
+   "dur": 0,
+   "themes": [
+    "coast"
+   ],
+   "src": "Openverse (فليكر)",
+   "lic": "CC BY 2.0",
+   "by": "radkuch.13",
+   "page": "https://www.flickr.com/photos/137294100@N08/51743515743",
+   "note": "صورة ثابتة — الدولة من وسوم صاحب الصورة وراجعتها بالعين، بدون إحداثية دقيقة"
+  },
+  {
+   "id": "wh16",
+   "name": "مضيق بين جبال صخرية",
+   "country": "NO",
+   "prec": "country",
+   "photo": true,
+   "type": "nature",
+   "cont": "eu",
+   "lvl": 2,
+   "dur": 0,
+   "themes": [
+    "nature"
+   ],
+   "src": "Openverse (فليكر)",
+   "lic": "CC BY-SA 2.0",
+   "by": "heroix",
+   "page": "https://www.flickr.com/photos/27962552@N05/53517188744",
+   "note": "صورة ثابتة — الدولة من وسوم صاحب الصورة وراجعتها بالعين، بدون إحداثية دقيقة"
+  },
+  {
+   "id": "wh17",
+   "name": "شارع ليلي بإضاءة دافئة",
+   "country": "IS",
+   "prec": "country",
+   "photo": true,
+   "type": "street",
+   "cont": "eu",
+   "lvl": 4,
+   "dur": 0,
+   "themes": [
+    "street"
+   ],
+   "src": "Openverse (فليكر)",
+   "lic": "CC BY 2.0",
+   "by": "Anthony Quintano",
+   "page": "https://www.flickr.com/photos/22882274@N04/53090272308",
+   "note": "صورة ثابتة — الدولة من وسوم صاحب الصورة وراجعتها بالعين، بدون إحداثية دقيقة"
+  },
+  {
+   "id": "wh18",
+   "name": "ناس بمظلات وترام بيوم ممطر",
+   "country": "CH",
+   "prec": "country",
+   "photo": true,
+   "type": "street",
+   "cont": "eu",
+   "lvl": 3,
+   "dur": 0,
+   "themes": [
+    "street"
+   ],
+   "src": "Openverse (فليكر)",
+   "lic": "CC BY 2.0",
+   "by": "Thomas8047",
+   "page": "https://www.flickr.com/photos/93482748@N02/15226205367",
+   "note": "صورة ثابتة — الدولة من وسوم صاحب الصورة وراجعتها بالعين، بدون إحداثية دقيقة"
+  },
+  {
+   "id": "wh19",
+   "name": "جسر قديم ببيوت ملونة على النهر",
+   "country": "IT",
+   "prec": "country",
+   "photo": true,
+   "type": "landmark",
+   "cont": "eu",
+   "lvl": 1,
+   "dur": 0,
+   "themes": [
+    "landmark"
+   ],
+   "src": "Openverse (فليكر)",
+   "lic": "CC BY-SA 2.0",
+   "by": "Giovanni Contarelli",
+   "page": "https://www.flickr.com/photos/82006824@N07/51314227200",
+   "note": "صورة ثابتة — الدولة من وسوم صاحب الصورة وراجعتها بالعين، بدون إحداثية دقيقة"
+  },
+  {
+   "id": "wh20",
+   "name": "موكب بملابس سوداء وأغصان",
+   "country": "ES",
+   "prec": "country",
+   "photo": true,
+   "type": "historic",
+   "cont": "eu",
+   "lvl": 2,
+   "dur": 0,
+   "themes": [
+    "historic"
+   ],
+   "src": "Openverse (فليكر)",
+   "lic": "CC BY-SA 2.0",
+   "by": "gaudiramone",
+   "page": "https://www.flickr.com/photos/31112252@N00/16765760907",
+   "note": "صورة ثابتة — الدولة من وسوم صاحب الصورة وراجعتها بالعين، بدون إحداثية دقيقة"
+  },
+  {
+   "id": "wh21",
+   "name": "سوق سلال على التراب",
+   "country": "KE",
+   "prec": "country",
+   "photo": true,
+   "type": "market",
+   "cont": "af",
+   "lvl": 3,
+   "dur": 0,
+   "themes": [
+    "market"
+   ],
+   "src": "Openverse (فليكر)",
+   "lic": "CC BY 2.0",
+   "by": "cjlloyd_uk",
+   "page": "https://www.flickr.com/photos/96168186@N02/54394603773",
+   "note": "صورة ثابتة — الدولة من وسوم صاحب الصورة وراجعتها بالعين، بدون إحداثية دقيقة"
+  },
+  {
+   "id": "wh22",
+   "name": "تماثيل حجرية عند درج معبد",
+   "country": "NP",
+   "prec": "country",
+   "photo": true,
+   "type": "historic",
+   "cont": "as",
+   "lvl": 3,
+   "dur": 0,
+   "themes": [
+    "historic"
+   ],
+   "src": "Openverse (فليكر)",
+   "lic": "CC BY 2.0",
+   "by": "Jaundiced Eye",
+   "page": "https://www.flickr.com/photos/10269807@N00/53683257580",
+   "note": "صورة ثابتة — الدولة من وسوم صاحب الصورة وراجعتها بالعين، بدون إحداثية دقيقة"
+  },
+  {
+   "id": "wh23",
+   "name": "سوق مغطى بأرضية مزخرفة",
+   "country": "OM",
+   "prec": "country",
+   "photo": true,
+   "type": "market",
+   "cont": "me",
+   "lvl": 3,
+   "dur": 0,
+   "themes": [
+    "market"
+   ],
+   "src": "Openverse (فليكر)",
+   "lic": "CC BY-SA 2.0",
+   "by": "Janne Räkköläinen",
+   "page": "https://www.flickr.com/photos/76534421@N03/52040096023",
+   "note": "صورة ثابتة — الدولة من وسوم صاحب الصورة وراجعتها بالعين، بدون إحداثية دقيقة"
+  },
+  {
+   "id": "wh24",
+   "name": "شروق بين جبال كارستية ونهر",
+   "country": "CN",
+   "prec": "country",
+   "photo": true,
+   "type": "nature",
+   "cont": "as",
+   "lvl": 2,
+   "dur": 0,
+   "themes": [
+    "nature"
+   ],
+   "src": "Openverse (فليكر)",
+   "lic": "CC BY-SA 2.0",
+   "by": "Rod Waddington",
+   "page": "https://www.flickr.com/photos/64607715@N05/43871411004",
+   "note": "صورة ثابتة — الدولة من وسوم صاحب الصورة وراجعتها بالعين، بدون إحداثية دقيقة"
+  },
+  {
+   "id": "wh25",
+   "name": "بيت خشبي قديم متهالك بالثلج",
+   "country": "RU",
+   "prec": "country",
+   "photo": true,
+   "type": "village",
+   "cont": "eu",
+   "lvl": 3,
+   "dur": 0,
+   "themes": [
+    "village"
+   ],
+   "src": "Openverse (فليكر)",
+   "lic": "CC BY-SA 2.0",
+   "by": "Tatiana El-Bakri",
+   "page": "https://www.flickr.com/photos/189281045@N03/51985838631",
+   "note": "صورة ثابتة — الدولة من وسوم صاحب الصورة وراجعتها بالعين، بدون إحداثية دقيقة"
+  },
+  {
+   "id": "wh26",
+   "name": "سوق شارع مزدحم بخيام",
+   "country": "CL",
+   "prec": "country",
+   "photo": true,
+   "type": "market",
+   "cont": "sa",
+   "lvl": 3,
+   "dur": 0,
+   "themes": [
+    "market"
+   ],
+   "src": "Openverse (فليكر)",
+   "lic": "CC BY-SA 2.0",
+   "by": "Janne Räkköläinen",
+   "page": "https://www.flickr.com/photos/76534421@N03/52349676679",
+   "note": "صورة ثابتة — الدولة من وسوم صاحب الصورة وراجعتها بالعين، بدون إحداثية دقيقة"
+  },
+  {
+   "id": "wh27",
+   "name": "بيت أخضر بشرفات وغسيل منشور",
+   "country": "PT",
+   "prec": "country",
+   "photo": true,
+   "type": "street",
+   "cont": "eu",
+   "lvl": 3,
+   "dur": 0,
+   "themes": [
+    "street"
+   ],
+   "src": "Openverse (فليكر)",
+   "lic": "CC BY 2.0",
+   "by": ". Ray in Manila",
+   "page": "https://www.flickr.com/photos/21186555@N07/51514533179",
+   "note": "صورة ثابتة — الدولة من وسوم صاحب الصورة وراجعتها بالعين، بدون إحداثية دقيقة"
+  },
+  {
+   "id": "wh28",
+   "name": "زقاق حجري قديم",
+   "country": "HR",
+   "prec": "country",
+   "photo": true,
+   "type": "historic",
+   "cont": "eu",
+   "lvl": 3,
+   "dur": 0,
+   "themes": [
+    "historic"
+   ],
+   "src": "Openverse (فليكر)",
+   "lic": "Public domain",
+   "by": "marcostetter",
+   "page": "https://www.flickr.com/photos/149556095@N03/50679750888",
+   "note": "صورة ثابتة — الدولة من وسوم صاحب الصورة وراجعتها بالعين، بدون إحداثية دقيقة"
+  },
+  {
+   "id": "wh29",
+   "name": "شارع قديم ببوابة كنيسة",
+   "country": "GB",
+   "prec": "country",
+   "photo": true,
+   "type": "historic",
+   "cont": "eu",
+   "lvl": 2,
+   "dur": 0,
+   "themes": [
+    "historic"
+   ],
+   "src": "Openverse (فليكر)",
+   "lic": "CC BY 2.0",
+   "by": ". Ray in Manila",
+   "page": "https://www.flickr.com/photos/21186555@N07/51692087436",
+   "note": "صورة ثابتة — الدولة من وسوم صاحب الصورة وراجعتها بالعين، بدون إحداثية دقيقة"
+  },
+  {
+   "id": "wh30",
+   "name": "ترام قديم ليلاً بشارع",
+   "country": "US",
+   "prec": "country",
+   "photo": true,
+   "type": "street",
+   "cont": "na",
+   "lvl": 2,
+   "dur": 0,
+   "themes": [
+    "street"
+   ],
+   "src": "Openverse (فليكر)",
+   "lic": "CC BY-SA 2.0",
+   "by": "pom'.",
+   "page": "https://www.flickr.com/photos/146832554@N06/51820652869",
+   "note": "صورة ثابتة — الدولة من وسوم صاحب الصورة وراجعتها بالعين، بدون إحداثية دقيقة"
   }
  ]
 }

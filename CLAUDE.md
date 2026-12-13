@@ -62,6 +62,8 @@
 - «طريقة اللعب» = شرح مصوّر مشترك `MAJLIS_HOWTO` (js/majlis.js): كل لعبة تسجّل `MAJLIS_HOWTO.add(key, {name, icon, color, btn, peek, start, slides})` وترسم زرها بـ `MAJLIS_HOWTO.button(key[, "sm"])`؛ أي عنصر `[data-mjhow=key]` يفتح النافذة (`.mjh`). الرسومات من `MAJLIS_HOWTO.h` بكلاسات `mh-*` وتعديلات `data-m` (لا تستخدم كلاسات عامة تتصادم مع CSS الألعاب). المفاتيح: mak kh hf rt hu sj sw cn wsh br. «تجربة سريعة» انشالت من كل الألعاب (0.92) — لا ترجعها. اختبار `requests-092` يتأكد إن كل لقطة تكفي بـ٤ مقاسات.
 - نافذة ⚙️ الإعدادات بالرئيسية مقفلة برمز 1234 (`sessionStorage.majlis_set_ok`، تنفتح لين يتسكّر المتصفح)؛ رمز المطورين 1122 داخلها. أي اختبار يفتح ⚙ لازم يكتب 1234 أول أو يحط `majlis_set_ok`. أي اختبار يضغط زر بتبويب مخفي لازم يفتح التبويب أول (`[data-mjtab="key:id"]`). اختبار `settings-tabs` يتأكد إن كل تبويب يكفي بشاشة.
 
+- «وين حنا؟» صور (1.26): `photo:true` + `prec:"country"` بـdata/wh-clips.json (`dur:0`، الملف `img/wh/<id>.jpg` بس، `whSetup` يرجّع `photo:1` و`vid:""`، و`WH_UI.vbox` يرسم `img.wh-img`). ٢١ صورة من Openverse (فليكر) اخترتها بالعين من لوحات مصغّرة — الوسوم غلط كثير. فليكر يخدم ١٠٢٤px بس (`_h`/`_k` = 410). Openverse بدون مفتاح ينحظر ساعات، وويكيميديا 429 من هالـIP — لا تتحايل. قائمة الدول ١٨١ (`fd-countries.js`). requests-125.
+
 ## الاختبار (الجربوع)
 - كل الاختبارات: `node jerboa/jerboa.js`
 - اختبارات محددة: `node jerboa/jerboa.js --only suites --suite <name>`
