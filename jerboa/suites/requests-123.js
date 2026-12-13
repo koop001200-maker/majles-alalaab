@@ -45,7 +45,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   const toPhase = async (fr, ph) => { for (let i = 0; i < 40; i++) { const s = await st(fr); if (s.ph === ph || s.ph === 'final') return s; await fr.waitForTimeout(350); } return st(fr); };
   const onlyWh = (fr, set) => fr.evaluate(o => { const S = JW_HOST.state(); S.settings.games = ['wh'].concat(S.settings.games.filter(k => k !== 'wh')); S.settings.off = {}; S.settings.games.forEach(k => { if (k !== 'wh') S.settings.off[k] = true; }); Object.assign(S.settings, o); JW_HOST.core.save(); }, set || {});
   const pin = async (p, la, lo) => { await p.evaluate(([a, o]) => JW_PHONE.pin(a, o), [la, lo]); await p.click('[data-p=whsend]'); await p.waitForTimeout(250); };
-  const pickC = async (fr, p, code) => { await p.waitForSelector('[data-p=fdtab][data-v=list]'); await p.click('[data-p=fdtab][data-v=list]'); await p.fill('#fdq', await fr.evaluate(c1 => FD_COUNTRIES[c1].n, code)); await p.waitForTimeout(150); await p.click('#fdl [data-p=fdc]'); await p.waitForTimeout(250); };
+  const pickC = async (fr, p, code) => { await p.waitForSelector('[data-p=fdtab][data-v=list]'); await p.click('[data-p=fdtab][data-v=list]'); await p.fill('#fdq', await fr.evaluate(c1 => FD_COUNTRIES[c1].n, code)); await p.waitForTimeout(150); await p.click('#fdl [data-fdsel]'); await p.click('#fdsel [data-p=fdc]'); await p.waitForTimeout(250); };
   const fits = async (fr) => fr.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 3 && document.documentElement.scrollWidth <= innerWidth + 3);
 
   const { c, tv, fr } = await open();
@@ -140,6 +140,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   await fr.click('[data-a=start]'); await fr.waitForTimeout(300);
   s = await toPlay(fr);
   ok(s.item.kind === 'country' && s.rN === 3, 'تحدي الدول: ٣ جولات');
+  await ph[0].click('[data-p=fdtab][data-v=map]'); await ph[0].waitForSelector('#fdmap .fd-dot');
   ok(await ph[0].locator('#fdmap .fd-dot').count() > 60 && await ph[0].locator('[data-p=whsend]').count() === 0, 'الجوال: منتقي دول (خريطة نقاط) مو دبوس حر');
   const wrongC = c0 => ['JP', 'BR', 'AU', 'CA', 'NO'].find(x => x !== c0);
   for (let r = 0; r < 3; r++) {
@@ -156,7 +157,8 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   }
   ok(await fr.locator('.fd-res li').count() === 3 && /✅|❌/.test(await fr.textContent('.fd-res')) && !(await fr.locator('.wh-ln').count()), 'كشف الدول: علم الدولة المختارة ✅/❌ بدون خطوط مسافة');
   for (let i = 0; i < 8; i++) { const q = await st(fr); if (q.ph === 'final') break; await fr.click('[data-a=skip]').catch(() => {}); await fr.waitForTimeout(300); }
-  const fin2 = await fr.textContent('.jw-final'); ok(/أطول سلسلة/.test(fin2) && /3 صح|٣ صح/.test(fin2.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))), 'النهاية: جائزة أطول سلسلة (٣ صح ورا بعض)');
+  if (await fr.locator('[data-a=tie-share]').count()) { await fr.click('[data-a=tie-share]'); await fr.waitForTimeout(400); }
+  let fin2 = await fr.textContent('.jw-final'); if (await fr.locator('[data-a=findet]').count()) { await fr.click('[data-a=findet]'); await fr.waitForTimeout(300); fin2 += await fr.textContent('.jw-final'); } ok(/أطول سلسلة/.test(fin2) && /3 صح|٣ صح/.test(fin2.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))), 'النهاية: جائزة أطول سلسلة (٣ صح ورا بعض)');
 
   // ===== ٤) تحدي الدقة =====
   await fr.click('[data-a=lobby]').catch(() => {}); await fr.waitForTimeout(500);

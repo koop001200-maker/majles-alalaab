@@ -68,29 +68,19 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     await c.close();
   }
 
-  // ===== ٢) الرسم: لاعبين اثنين لحالهم بجولة وحدة ← كل واحد يرسم مرة =====
+  // ===== ٢) لحاله (1.27): ما فيه رسم بالخطة =====
   {
     const { c, fr } = await open();
-    await fr.click('[data-a=solo][data-v="1"]'); await only(fr, ['draw'], 1);
-    const code = await fr.evaluate(() => JW_HOST.state().code);
-    const ph = [await join(c, code, 'فهد', 1), await join(c, code, 'نورة', 2)];
-    await fr.click('[data-a=start]');
-    let s = await skipTo(fr, 'play');
-    ok(s.rN === 2, 'solo 2 players, rounds=1 → «تحدّي الرسم» has 2 turns (' + s.rN + ')');
-    const d1 = Object.values(s.drawers);
-    ok(await ph[0].locator('.pcanvas[data-mj-nozoom]').count() + await ph[1].locator('.pcanvas[data-mj-nozoom]').count() === 1, 'the drawer\'s canvas is protected from zoom too');
-    await fr.click('[data-a=skip]'); s = await skipTo(fr, 'play');
-    const d2 = Object.values(s.drawers);
-    ok(s.ri === 1 && d1.length === 1 && d2.length === 1 && d1[0] !== d2[0], 'turn 2: the other player draws (' + d1 + ' → ' + d2 + ')');
-    s = await skipTo(fr, 'final');
-    ok(s.ph === 'final', 'then the session ends (no third turn)');
+    await fr.click('[data-a=solo][data-v="1"]');
+    const pl = await fr.evaluate(() => JW_HOST.core.plan ? JW_HOST.core.plan() : JW_HOST.state().plan);
+    ok(!(pl || []).includes('draw'), 'solo: the draw game is not in the plan (' + pl + ')');
     await c.close();
   }
 
   // ===== ٣) الرسم بالفرق: ٥ فرق ← ٣ رسّامين بس بالجولة، والباقين يرتاحون ويخمّنون =====
   {
     const { c, fr } = await open();
-    await only(fr, ['draw'], 1);
+    await only(fr, ['draw'], 3);
     await fr.evaluate(() => JW_HOST.act('teamsN', '5'));
     const code = await fr.evaluate(() => JW_HOST.state().code);
     const names = ['فهد', 'نورة', 'سارة', 'سعود', 'ريم', 'خالد', 'منى', 'عمر', 'هند', 'ماجد'], ph = [];
@@ -100,7 +90,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     ok(Object.keys(teamsOf).length === 5, '10 players in 5 teams (' + JSON.stringify(teamsOf) + ')');
     await fr.click('[data-a=start]');
     s = await skipTo(fr, 'intro');
-    ok(s.rN === 2, '5 teams, rounds=1 → 2 draw rounds so every team draws (' + s.rN + ')');
+    ok(s.rN === 3, '5 teams, rounds=3 → 3 draw rounds (' + s.rN + ')');
     const dr1 = Object.keys(s.drawers).map(Number);
     ok(dr1.length === 3, 'round 1: only 3 drawers (' + dr1 + ')');
     const rest = s.pl.find(p => !dr1.includes(p.t)), rp = ph[s.pl.indexOf(rest)];
@@ -120,7 +110,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     ok(Object.values(s.res.t).every(x => x.pts <= 100), 'no team gets more than 100 in a draw round');
     await fr.click('[data-a=skip]'); s = await skipTo(fr, 'play');
     const dr2 = Object.keys(s.drawers).map(Number);
-    ok(s.ri === 1 && dr2.length <= 3 && [0, 1, 2, 3, 4].every(t => dr1.includes(t) || dr2.includes(t)), 'round 2: the 2 teams that rested draw now (' + dr1 + ' / ' + dr2 + ')');
+    ok(s.ri === 1 && dr2.length <= 3 && [0, 1, 2, 3, 4].every(t => dr1.includes(t) || dr2.includes(t)), 'round 2: the resting teams draw now (automatic) (' + dr1 + ' / ' + dr2 + ')');
     await c.close();
   }
 

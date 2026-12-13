@@ -108,14 +108,21 @@
         '<p class="hint3">⬅️➡️ سنة · PgUp/PgDn عشر سنين · ⬇️ للتأكيد · Enter يأكد</p>' +
         (grp ? "" : '<div class="jw-ts">' + chips + "</div>") + "</div></section>";
   }
+  /* (1.27) الجواب الصح + إجابات الفرق بوضوح: لوحة خضرا كبيرة للصح، وتحتها كل فريق (إجابته كبيرة، وكم بعد عن الصح، والنقاط) مرتّبين بالأقرب */
+  function ansBlock(label, actualTxt, unit, rows, kind) {
+    var ok = rows.filter(function (r) { return r.v != null; }).sort(function (a, b) { return Math.abs(a.diff) - Math.abs(b.diff); }), no = rows.filter(function (r) { return r.v == null; });
+    var li = ok.concat(no).map(function (r) {
+      var gap = r.v == null ? '<span class="gd none">ما أرسلوا</span>' : r.diff === 0 ? '<span class="gd exact">🎯 بالضبط!</span>' : '<span class="gd ' + (r.diff < 0 ? "lo" : "hi") + '">' + (r.diff < 0 ? (kind === "year" ? "⬅️ أقدم بـ " : "▼ أقل بـ ") : (kind === "year" ? "أحدث بـ " : "▲ أعلى بـ ")) + esc(r.gap) + (kind === "year" ? "" : "") + (r.diff > 0 && kind === "year" ? " ➡️" : "") + "</span>";
+      return '<li class="' + (r.best ? "best" : "") + (r.v == null ? " none" : "") + '" style="--c:' + r.c + '"><span class="who">' + r.ic + " " + esc(r.n) + '</span><span class="gv" dir="ltr">' + (r.v != null ? esc(r.vt) : "—") + (r.v != null && unit ? "<small>" + esc(unit) + "</small>" : "") + "</span>" + gap + '<b class="gp">+' + (r.pts || 0) + "</b></li>";
+    }).join("");
+    return '<div class="jw-key"><small>✅ ' + esc(label) + '</small><b dir="ltr">' + esc(actualTxt) + "</b>" + (unit ? "<em>" + esc(unit) + "</em>" : "") + '</div><p class="jw-trh">إجابات ' + (C.solo() ? "اللاعبين" : "الفرق") + '</p><ol class="jw-tr">' + li + "</ol>";
+  }
   function vYrReveal() {
     var s = S(), R = s.res || { t: {} }, r = C.yrRec(s.item && s.item.id) || {}, E = s.yr ? s.yr.turns : [];
     var guesses = E.filter(function (e) { return R.t[e] && R.t[e].v != null; }).map(function (e) { var t = ent(e); return { v: R.t[e].v, c: t.color, ic: t.icon }; });
-    var rows = E.map(function (e) { var t = ent(e), x = R.t[e] || {}; return '<li class="' + (x.best ? "best" : "") + '" style="--c:' + t.color + '"><span>' + t.icon + " " + esc(t.name) + "</span>" + (x.v != null ? "<i>" + x.v + "</i><small>" + (x.d === 0 ? "🎯 بالضبط!" : "فرق " + x.d + " " + (x.d === 1 ? "سنة" : x.d === 2 ? "سنتين" : x.d <= 10 ? "سنين" : "سنة")) + "</small>" : "<i>—</i><small>ما أكّد</small>") + "<b>+" + (x.pts || 0) + "</b></li>"; }).join("");
+    var rows = ansBlock("السنة الصحيحة", String(r.y), "", E.map(function (e) { var t = ent(e), x = R.t[e] || {}; return { v: x.v, vt: String(x.v), diff: x.v != null ? x.v - r.y : 0, gap: Math.abs(x.d || 0) + " " + (Math.abs(x.d) === 1 ? "سنة" : Math.abs(x.d) === 2 ? "سنتين" : Math.abs(x.d) <= 10 ? "سنين" : "سنة"), best: x.best, pts: x.pts, c: t.color, ic: t.icon, n: t.name }; }), "year");
     return '<section class="stage jw-rev jw-yrv"><figure class="jw-yph">' + yrImg(r, "rev") + "</figure>" +
-      '<div class="jw-ypn"><p class="jw-ans jw-yy">السنة: <b class="jw-cnt" data-from="' + (s.yr ? s.yr.lo : r.y) + '" data-to="' + r.y + '">' + r.y + "</b></p>" +
-        (guesses.length ? numLine(r.y, guesses, String) : "") +
-        '<ol class="jw-yrows">' + rows + "</ol>" +
+      '<div class="jw-ypn">' + rows +
         '<div class="jw-yinfo"><b>' + esc(r.t || "") + "</b><span>📍 " + esc(r.place || "") + "</span>" + (r.fact ? "<span>💡 " + esc(r.fact) + "</span>" : "") + (r.clue ? "<span>🔎 " + esc(r.clue) + "</span>" : "") +
         '<small class="jw-credit">📷 ' + esc(r.src || "") + " · " + esc(r.lic || "") + "</small></div></div></section>";
   }
@@ -295,8 +302,7 @@
       var guesses = T.filter(function (i) { return R.t[i] && R.t[i].v != null; }).map(function (i) { var t = C.tInfo(i); return { v: R.t[i].v, c: t.color, ic: t.icon }; });
       var actual = k === "price" ? it.p : it.a, unit = k === "price" ? " ريال" : it.u ? " " + it.u : "";
       body = (k === "price" ? '<div class="jw-prod sm"><span class="jw-pic" aria-hidden="true">' + esc(it.ic) + "</span><div><h2>" + esc(it.n) + "</h2><p>" + esc(it.spec) + "</p></div></div>" : '<h2 class="question sm">' + esc(it.q) + "</h2>") +
-        '<p class="jw-ans">' + (k === "price" ? "السعر" : "الجواب") + ": <b>" + U.fmtNum(actual) + unit + "</b></p>" + (guesses.length ? numLine(actual, guesses, U.fmtNum) : "") +
-        '<div class="jw-tl2">' + T.map(function (i) { var t = C.tInfo(i), r = R.t[i] || {}; return '<span class="jw-tchip' + (r.best ? " ok" : "") + '" style="--c:' + t.color + '"><b>' + t.icon + " " + esc(t.name) + "</b><small>" + (r.v != null ? U.fmtNum(r.v) + unit + (r.best ? " 🎯 الأقرب" : "") + (r.exact ? " · إصابة!" : "") : "ما أرسلوا") + "</small></span>"; }).join("") + "</div>" +
+        ansBlock(k === "price" ? "السعر الصحيح" : "الجواب الصحيح", U.fmtNum(actual), unit.trim(), T.map(function (i) { var t = C.tInfo(i), r = R.t[i] || {}; return { v: r.v, vt: r.v != null ? U.fmtNum(r.v) : "", diff: r.v != null ? r.v - actual : 0, gap: r.v != null ? U.fmtNum(Math.abs(r.v - actual)) + (unit ? unit : "") : "", best: r.best, pts: r.pts, c: t.color, ic: t.icon, n: t.name }; }), k) + (guesses.length ? numLine(actual, guesses, U.fmtNum) : "") +
         (k === "price" ? '<p class="jw-credit">المصدر: ' + esc(it.src) + " · تاريخ التحقق " + esc(it.ck) + "</p>" : "");
     } else if (k === "snap") {
       body = '<div class="jw-sl">' + snapHtml(it, 3, true) + '<div class="jw-sr"><p class="jw-ans">الجواب: <b>' + esc(it.a) + "</b></p>" +
@@ -329,6 +335,7 @@
       return '<div class="srow jw-srow" style="--c:' + t.color + ";--w:" + (Math.max(0, t.score) / top * 100).toFixed(1) + "%;--w0:" + w0.toFixed(1) + "%;--d:" + i * 0.12 + 's"><span class="rk">' + (i + 1) + '</span><span class="nm">' + t.icon + " " + esc(t.name) + '</span><span class="track"><span class="fill"></span></span><span class="sc jw-cnt" data-from="' + (sn && sn[t.i] != null ? sn[t.i] : t.score) + '" data-to="' + t.score + '">' + t.score + "</span></div>";
     }).join("") + '</div>' + (s.yr && s.yr.over && C.cur() === "year" ? '<p class="note">⏱ خلص وقت المباراة</p>' : "") + '<p class="note">' + esc(nextTxt) + "</p></section>";
   }
+  var finDet = false;
   function vFinal() {
     if (S().grp) return vYrGroupEnd();
     var s = S(), r = C.ranked(), L = C.leaders(), du = C.duel(), tie = s.tie, tied = L.length > 1 && (du ? L[0].gw : L[0].score) > 0, win = tie && tie.winKey != null ? tie.winKey : null, pending = tied && !tie;
@@ -341,9 +348,9 @@
     var tieHtml = !tied ? "" : !tie ? MAJLIS_TIE.panel({ names: L.map(function (t) { return t.icon + " " + t.name; }), attr: "data-a", round: (s.tbN || 0) < 2, roundLabel: tieYear() ? "صورة حسم (الأقرب للسنة)" : "سؤال حسم (قرّب من الرقم)", stat: "أكثر جولات فوز", cls: { go: "btn go big", ghost: "btn" } }) : MAJLIS_TIE.note(tie.note);
     var plan = s.plan || [], per = plan.map(function (k, gi) { var o = {}; s.hist.forEach(function (h) { if (h.gi === gi) Object.keys(h.pts).forEach(function (i) { o[i] = (o[i] || 0) + h.pts[i]; }); }); return { k: k, o: o, gi: gi }; }).filter(function (x) { return Object.keys(x.o).length; });
     var adj = {}; (s.log || []).forEach(function (l) { if (l.t >= 0) adj[l.t] = (adj[l.t] || 0) + l.d; });
-    var table = per.length || Object.keys(adj).length ? '<table class="jw-bt" style="--n:' + Math.max(10, per.length) + '"><thead><tr><th>اللعبة</th>' + r.map(function (t) { return '<th style="--c:' + t.color + '">' + t.icon + "</th>"; }).join("") + "</tr></thead><tbody>" +
+    var table = per.length || Object.keys(adj).length ? '<table class="jw-bt" style="--n:' + Math.max(10, per.length) + '"><thead><tr><th>اللعبة</th>' + r.map(function (t) { return '<th style="--c:' + t.color + '"><span class="jw-th">' + t.icon + "<b>" + esc(t.name) + "</b></span></th>"; }).join("") + "</tr></thead><tbody>" +
       per.map(function (x) { var best = Math.max.apply(null, r.map(function (t) { return x.o[t.i] || 0; })); return "<tr><td>" + GM[x.k].icon + " " + esc(s.rev && x.gi === s.rev.gi ? "⚔️ ثأر: " + GM[x.k].name : s.planN && x.gi >= s.planN ? "⚔️ حسم" : GM[x.k].name) + "</td>" + r.map(function (t) { var v = x.o[t.i] || 0; return "<td" + (v === best && v > 0 ? ' class="b"' : "") + ">" + v + "</td>"; }).join("") + "</tr>"; }).join("") +
-      (du ? '<tr class="jw-gw"><td>🏆 ألعاب فازها</td>' + r.map(function (t) { return "<td>" + t.gw + "</td>"; }).join("") + "</tr>" : "") + (Object.keys(adj).length ? "<tr><td>✏️ تعديل المقدّم</td>" + r.map(function (t) { return "<td>" + (adj[t.i] || 0) + "</td>"; }).join("") + "</tr>" : "") + "</tbody></table>" : "";
+      (du ? '<tr class="jw-gw"><td>🏆 ألعاب فازها</td>'+ r.map(function (t) { return "<td>" + t.gw + "</td>"; }).join("") + "</tr>" : "") + (Object.keys(adj).length ? "<tr><td>✏️ تعديل المقدّم</td>" + r.map(function (t) { return "<td>" + (adj[t.i] || 0) + "</td>"; }).join("") + "</tr>" : "") + '<tr class="jw-tot"><td>المجموع</td>' + r.map(function (t) { return "<td>" + t.score + "</td>"; }).join("") + "</tr>" + "</tbody></table>" : "";
     var aw = [];
     if (s.aw && s.aw.fast) aw.push(["⚡", "أسرع يد", s.aw.fast.n, (s.aw.fast.ms / 1000).toFixed(1) + " ث"]);
     var ob = C.ordBest(); if (ob) aw.push(["🧠", "العقل المرتّب", ob.n, ob.v + (ob.v === 1 ? " ترتيب كامل" : " ترتيبات كاملة")]);
@@ -353,9 +360,11 @@
     var fdA = window.FD_UI ? FD_UI.finalAw(FH()) : { aw: [], tbl: "" }; fdA.aw.forEach(function (x) { aw.push(x); });
     var whA = window.WH_UI ? WH_UI.finalAw(FH()) : { aw: [], tbl: "" }; whA.aw.forEach(function (x) { aw.push(x); });
     var yx = C.topTeam(s.aw && s.aw.yx); if (yx) aw.push(["🗓️", "عين الزمن", C.tInfo(yx.i).name, "السنة بالضبط " + U.times(yx.v)]);
+    var awH = function (list) { return list.length ? '<div class="awards">' + list.map(function (a) { return '<div class="award"><span>' + a[0] + "</span><div><small>" + a[1] + "</small><b>" + esc(a[2]) + "</b><em>" + esc(a[3]) + "</em></div></div>"; }).join("") + "</div>" : ""; };
+    var xtra = yrStats() + fdA.tbl + whA.tbl + awH(aw.slice(4)), hasX = !!xtra, det = finDet && hasX; // (1.27) الملخص: الجدول + أهم ٤ جوايز، والباقي بزر «تفاصيل»
     return '<section class="stage final jw-final"><h2 class="stitle">' + esc(title) + "</h2>" + (pending ? "" : tieHtml) + '<div class="podium">' + order.join("") + "</div>" + (pending ? tieHtml : "") +
-      '<div class="jw-fin2"' + (pending ? " hidden" : "") + ">" + table + yrStats() + fdA.tbl + whA.tbl + (aw.length ? '<div class="awards">' + aw.map(function (a) { return '<div class="award"><span>' + a[0] + "</span><div><small>" + a[1] + "</small><b>" + esc(a[2]) + "</b><em>" + esc(a[3]) + "</em></div></div>"; }).join("") + "</div>" : "") + "</div>" +
-      '<div class="row">' + (function (rp) { return rp ? '<button class="btn big jw-rev" data-a="revenge">⚔️ جولة ثأر لـ' + esc(rp.name) + ": " + GM[rp.k].icon + " " + esc(GM[rp.k].name) + "</button>" : ""; })(pending ? null : C.revPick()) + '<button class="btn go big" data-a="again">🔁 جلسة جديدة بنفس ' + (C.solo() ? "اللاعبين" : "الفرق") + '</button><button class="btn" data-a="lobby">⚙️ الإعدادات واللاعبين</button></div></section>';
+      '<div class="jw-fin2' + (det ? " det" : "") + '"' + (pending ? " hidden" : "") + ">" + (det ? '<div class="jw-xd">' + xtra + "</div>" : table + awH(aw.slice(0, 4))) + "</div>" +
+      '<div class="row">' + (function (rp) { return rp ? '<button class="btn big jw-rev" data-a="revenge">⚔️ جولة ثأر لـ' + esc(rp.name) + ": " + GM[rp.k].icon + " " + esc(GM[rp.k].name) + "</button>" : ""; })(pending ? null : C.revPick()) + '<button class="btn go big" data-a="again">🔁 جلسة جديدة بنفس ' + (C.solo() ? "اللاعبين" : "الفرق") + '</button><button class="btn" data-a="lobby">⚙️ الإعدادات واللاعبين</button>' + (hasX && !pending ? '<button class="btn" data-a="findet">' + (det ? "⬅️ رجوع للملخص" : "📊 تفاصيل أكثر") + "</button>" : "") + '</div></section>';
   }
 
   /* الحسم بصورة لو الجلسة فيها «وش سنة الصورة؟» أو ما فيه جوالات */
@@ -366,7 +375,7 @@
   function field(label, body, cls) { return '<div class="field' + (cls ? " " + cls : "") + '"><span class="label">' + label + "</span>" + body + "</div>"; }
   function vSettings() {
     var s = S(), st = s.settings, TB = MAJLIS_TABS, pk = C.packs();
-    var games = '<div class="jw-gset">' + st.games.map(function (k, i) { var g = GM[k], on = !st.off[k]; return '<div class="jw-gs' + (on ? "" : " off") + '">' + chip("gon", k, on, g.icon + " " + esc(g.name)) + '<small>' + MODE[g.mode].replace(/^\S+ /, "") + "</small>" +
+    var games = '<div class="jw-gset">' + st.games.map(function (k, i) { var g = GM[k], nos = k === "draw" && C.solo(), on = !st.off[k] && !nos; return '<div class="jw-gs' + (on ? "" : " off") + '">' + chip("gon", k, on, g.icon + " " + esc(g.name), nos ? " disabled" : "") + '<small>' + (nos ? "للفرق بس" : MODE[g.mode].replace(/^\S+ /, "")) + "</small>" +
       '<button class="jw-ib" data-a="gup" data-v="' + k + '" aria-label="قدّم ' + esc(g.name) + '"' + (i ? "" : " disabled") + '>▲</button><button class="jw-ib" data-a="gdn" data-v="' + k + '" aria-label="أخّر ' + esc(g.name) + '"' + (i < st.games.length - 1 ? "" : " disabled") + ">▼</button></div>"; }).join("") + "</div>";
     return '<h2>⚙️ إعدادات لمّة</h2>' + TB.bar("jw", [["games", "<i>🎮</i> الألعاب<span class=\"mj-long\"> والترتيب</span>"], ["play", "<i>⏱</i> اللعب<span class=\"mj-long\"> والنقاط</span>"], ["room", "<i>🔗</i> الفرق<span class=\"mj-long\"> والغرفة</span>"], ["wh", "<i>🎥</i> وين حنا؟"]]) + '<div class="wsh-panes">' +
       '<div ' + TB.pane("jw", "games", "sgrid") + ">" + field("اختاروا الألعاب ورتّبوها <small>(▲▼ للترتيب)</small>", games + '<div class="chips"><button class="chip ghost" data-a="gall">الكل</button></div>', "wide") + "</div>" +
@@ -540,7 +549,8 @@
       case "adj": var pr = String(v).split(":"); C.adjust(+pr[0], +pr[1]); break;
       case "end": modal = "end"; render(); break;
       case "end-yes": modal = null; C.go("final"); break;
-      case "again": C.startSession(); break;
+      case "findet": finDet = !finDet; render(); break;
+      case "again": finDet = false; C.startSession(); break;
       case "lobby": s.phase = "lobby"; s.timer = null; C.save(); render(); C.broadcast(); break;
       case "sound": st.sound = !st.sound; C.save(); render(); break;
       case "fs": try { if (isFs()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else { var fe = document.documentElement, rq = fe.requestFullscreen || fe.webkitRequestFullscreen, pr = rq && rq.call(fe); if (pr && pr.catch) pr.catch(function () { toast("المتصفح ما سمح بالشاشة الكاملة — جرّبوا F11"); }); } } catch (err) {} break;

@@ -26,6 +26,10 @@ def main():
         if c["cont"] not in CONT or c["type"] not in TYPES or c["lvl"] not in (1, 2, 3, 4): errs.append((c["id"], "قارة/نوع/مستوى غلط")); continue
         for f in (("img/wh/%s.jpg",) if ph else ("vid/wh/%s.mp4", "img/wh/%s.jpg")):
             if not os.path.exists(os.path.join(ROOT, f % c["id"])): errs.append((c["id"], "ملف ناقص " + f % c["id"]))
+        if c.get("img2"):  # صورة ثانية من نفس الدولة تظهر بعد منتصف الوقت (1.27)
+            if not (ph and cp): errs.append((c["id"], "img2 للصور بدقة دولة بس")); continue
+            if not LICS.match(c.get("lic2", "")) or not c.get("by2") or not str(c.get("page2", "")).startswith("https://"): errs.append((c["id"], "ترخيص/مصوّر/رابط الصورة الثانية ناقص")); continue
+            if c["img2"] != "img/wh/%sb.jpg" % c["id"] or not os.path.exists(os.path.join(ROOT, c["img2"])): errs.append((c["id"], "ملف الصورة الثانية ناقص")); continue
         out.append(c)
     if errs:
         for i, m in errs: print("✗", i, m)

@@ -67,7 +67,7 @@
     return { aw: aw, tbl: tbl };
   }
   /* ---------- خريطة التخمين (1.22): نقاط الدول + زوم للمناطق + دوائر المسافة للتخمينات الغلط ---------- */
-  var VIEWS = [["w", "🌍 العالم"], ["me", "🕌 العرب"], ["eu", "🏰 أوروبا"], ["as", "🏯 آسيا"], ["af", "🌴 أفريقيا"], ["am", "🌎 الأمريكتين"]], mst = { view: "w", sel: "", alt: [] };
+  var VIEWS = [["w", "🌍 العالم"], ["me", "🕌 العرب"], ["eu", "🏰 أوروبا"], ["as", "🏯 آسيا"], ["af", "🌴 أفريقيا"], ["am", "🌎 الأمريكتين"]], mst = { view: "w", sel: "", alt: [], reg: "all", key: "", rebuild: null };
   function circlePath(lat, lon, km) {
     var R = 6371, d = km / R, la = lat * Math.PI / 180, lo = lon * Math.PI / 180, out = "", px0 = null;
     for (var i = 0; i <= 90; i++) {
@@ -85,7 +85,7 @@
     return [Math.max(full[0], Math.min(full[0] + full[2] - w, cx - w / 2)), Math.max(full[1], Math.min(full[1] + full[3] - h, cy - h / 2)), w, h];
   }
   function selHtml(e, wrong) {
-    if (!mst.sel) return '<p class="hint2">👆 اضغط على الخريطة أقرب نقطة للدولة اللي تتوقعونها</p>';
+    if (!mst.sel) return '<p class="hint2">👆 اختاروا الدولة (من القائمة أو الخريطة) ثم ثبّتوها</p>';
     var alts = mst.alt.filter(function (c) { return c !== mst.sel; }).slice(0, 3);
     return '<button class="btn go big" data-p="fdc" data-c="' + mst.sel + '">✅ ثبّت: ' + flag(mst.sel) + " " + e(cn(mst.sel)) + "</button>" +
       (alts.length ? '<div class="fd-alts"><small>أو الأقرب لضغطتك:</small>' + alts.map(function (c) { return '<button class="fd-c" data-fdsel="' + c + '">' + flag(c) + " " + e(cn(c)) + "</button>"; }).join("") + "</div>" : "");
@@ -107,7 +107,7 @@
       box.innerHTML = U.mapSvg(vb, [], { grid: true }).replace("</svg>", mk + dots + "</svg>");
       var sb = document.getElementById("fdsel"); if (sb) sb.innerHTML = selHtml(esc);
     }
-    build();
+    build(); mst.rebuild = build;
     var svg = box.querySelector("svg"); if (!svg) return; svg.style.touchAction = "manipulation";
     svg.addEventListener("pointerup", function (e) {
       var r = svg.getBoundingClientRect(); if (!r.width) return; var k = Math.min(r.width / vb[2], r.height / vb[3]), ox = r.left + (r.width - vb[2] * k) / 2, oy = r.top + (r.height - vb[3] * k) / 2, X = vb[0] + (e.clientX - ox) / k, Y = vb[1] + (e.clientY - oy) / k, L = [];
@@ -115,16 +115,37 @@
       L.sort(function (a, b) { return a[0] - b[0]; }); if (!L.length) return; mst.sel = L[0][1]; mst.alt = L.slice(0, 4).map(function (x) { return x[1]; }); build();
       if (navigator.vibrate) try { navigator.vibrate(15); } catch (er) {}
     });
-    var bar = document.getElementById("fdsel"); if (bar) bar.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-fdsel]"); if (b) { mst.sel = b.getAttribute("data-fdsel"); build(); } });
     var vs = document.getElementById("fdviews"); if (vs) vs.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-fdview]"); if (!b) return; mst.view = b.getAttribute("data-fdview"); [].forEach.call(vs.children, function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); W = (window.JW_VIEWS || {})[mst.view] || (window.JW_VIEWS || {}).w; vb = U.box(W); build(); });
   }
   /* اختيار دولة (خريطة نقاط / قائمة بحث) — يشترك فيه «من وين هالطبق؟» و«وين حنا؟» (تحدي الدول) */
   function picker(p, ctx, e, head, tr) {
+    mst.tried = (p.tries || []).map(function (t) { return t.c; });
     var mode = ctx.m === "list" ? "list" : "map", tabs = '<div class="fd-tabs" role="group" aria-label="طريقة الاختيار"><button class="chip" data-p="fdtab" data-v="map" aria-pressed="' + (mode === "map") + '">🗺️ خريطة</button><button class="chip" data-p="fdtab" data-v="list" aria-pressed="' + (mode === "list") + '">🔍 قائمة</button></div>';
     if (mode === "map") return head + tr + tabs + '<div class="fd-views" id="fdviews" role="group" aria-label="المنطقة">' + VIEWS.map(function (v) { return '<button class="chip" data-fdview="' + v[0] + '" aria-pressed="' + (mst.view === v[0]) + '">' + v[1] + "</button>"; }).join("") + '</div><div class="pmap fd-pmap" id="fdmap" data-mj-nozoom></div><div class="fd-selbar" id="fdsel">' + selHtml(e) + "</div>";
-    var q = ctx.q || "", tried = (p.tries || []).map(function (t) { return t.c; }), list = (window.FD_GEO ? FD_GEO.search(q) : []).filter(function (c) { return tried.indexOf(c) < 0; });
-    return head + tr + tabs + '<input id="fdq" class="fd-q-in" type="search" autocomplete="off" placeholder="🔍 ابحث عن الدولة (عربي أو English)" value="' + e(q) + '"><div class="fd-list" id="fdl">' + listHtml(list, e) + "</div>";
+    var q = ctx.q || "", tried = (p.tries || []).map(function (t) { return t.c; });
+    return head + tr + tabs + '<input id="fdq" class="fd-q-in" type="search" autocomplete="off" placeholder="🔍 اكتب اسم الدولة (عربي أو English)" value="' + e(q) + '"><div class="fd-regs" id="fdregs" role="group" aria-label="القارة">' + regChips() + '</div><div class="fd-list" id="fdl" data-mj-nozoom>' + listFor(q, tried, e) + '</div><div class="fd-selbar" id="fdsel">' + selHtml(e) + "</div>";
   }
+  /* (1.27) قائمة الدول: بطاقات علم كبيرة (٣ بالصف) + فلتر قارة + ضغطة تختار وزر «ثبّت» يأكّد — بدل إرسال مباشر بضغطة غلط */
+  var REGS = [["all", "الكل"], ["ar", "🕌 العرب"], ["eu", "أوروبا"], ["as", "آسيا"], ["af", "أفريقيا"], ["am", "الأمريكتين"], ["oc", "أوقيانوسيا"]], ARAB = "SA AE KW BH QA OM YE IQ SY LB JO PS EG MA DZ TN LY SD SO DJ MR KM".split(" ");
+  function inReg(c, r) { var q = M()[c]; if (!q || r === "all") return !!q; if (r === "ar") return ARAB.indexOf(c) >= 0; var ct = q.cont; return r === "eu" ? ct === "أوروبا" : r === "as" ? ct === "آسيا" : r === "af" ? ct === "أفريقيا" : r === "am" ? /أمريكا/.test(ct) : r === "oc" ? ct === "أوقيانوسيا" : true; }
+  function regChips() { return REGS.map(function (r) { return '<button class="chip" data-fdreg="' + r[0] + '" aria-pressed="' + (mst.reg === r[0]) + '">' + r[1] + "</button>"; }).join(""); }
+  function listFor(q, tried, e) {
+    var l = (window.FD_GEO ? FD_GEO.search(q) : []).filter(function (c) { return tried.indexOf(c) < 0 && inReg(c, mst.reg); });
+    return l.length ? l.map(function (c) { return '<button class="fd-c" data-fdsel="' + c + '" aria-pressed="' + (mst.sel === c) + '"><span class="fl">' + flag(c) + "</span><b>" + e(cn(c)) + "</b></button>"; }).join("") : '<p class="hint2">ما لقينا دولة بهالاسم' + (mst.reg !== "all" ? " بهالقارة" : "") + "</p>";
+  }
+  function refresh(e) {
+    var sb = document.getElementById("fdsel"); if (sb) sb.innerHTML = selHtml(e);
+    [].forEach.call(document.querySelectorAll("#fdl [data-fdsel]"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-fdsel") === mst.sel ? "true" : "false"); });
+    if (mst.rebuild && document.getElementById("fdmap")) mst.rebuild();
+  }
+  function escH(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function sync(key) { if (mst.key !== key) { mst.key = key; mst.sel = ""; mst.alt = []; } }
+  document.addEventListener("click", function (ev) {
+    var t = ev.target && ev.target.closest ? ev.target : null; if (!t) return;
+    var b = t.closest("[data-fdsel]"); if (b && !b.closest("#fdsel")) { var was = mst.sel; mst.sel = b.getAttribute("data-fdsel"); if (was !== mst.sel) mst.alt = []; refresh(escH); if (navigator.vibrate) try { navigator.vibrate(12); } catch (er) {} return; }
+    if (b) { mst.sel = b.getAttribute("data-fdsel"); refresh(escH); return; }
+    var r = t.closest("[data-fdreg]"); if (r) { mst.reg = r.getAttribute("data-fdreg"); var rg = document.getElementById("fdregs"); if (rg) rg.innerHTML = regChips(); var fl = document.getElementById("fdl"), qi = document.getElementById("fdq"); if (fl) fl.innerHTML = listFor(qi ? qi.value : "", mst.tried || [], escH); }
+  });
   /* ---------- الجوال ---------- */
   function phone(V, p, ctx) {
     var e = ctx.esc, g = V.g;
@@ -141,5 +162,5 @@
     return '<p class="pq sm">' + flag(p.c) + " " + e(p.cn) + "<br><small>أي طبق من مطبخها؟</small></p>" + '<div class="popts fd-opts c' + p.opts.length + '">' + p.opts.map(btn).join("") + "</div>" + (mine != null ? '<p class="hint2">✅ وصل جوابك — انتظروا الباقين</p>' : "");
   }
   function listHtml(list, e) { return list.length ? list.map(function (c) { return '<button class="fd-c" data-p="fdc" data-c="' + c + '">' + flag(c) + " " + e(cn(c)) + "</button>"; }).join("") : '<p class="hint2">ما لقينا دولة بهالاسم</p>'; }
-  window.FD_UI = { K: K, tvPlay: tvPlay, tvReveal: tvReveal, settings: settings, finalAw: finalAw, phone: phone, picker: picker, mapSetup: mapSetup, listHtml: listHtml, flag: flag, cn: cn };
+  window.FD_UI = { K: K, tvPlay: tvPlay, tvReveal: tvReveal, settings: settings, finalAw: finalAw, phone: phone, picker: picker, mapSetup: mapSetup, listHtml: listHtml, listFor: listFor, sync: sync, esc: escH, flag: flag, cn: cn };
 })();

@@ -68,6 +68,17 @@
     return "online";
   }
   function refreshStatus() { var s = computeStatus(); if (s !== status) { status = s; paint(true); } }
+  /* (1.27) صوت الاختيار بالجوال — يشتغل/ينطفي بزر 🔊 فوق (محفوظ بالجوال) */
+  var sndOn = Store.get("jw_psnd_v1", true) !== false, actx = null;
+  function beep(kind) {
+    if (!sndOn) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; actx = actx || new AC(); if (actx.state === "suspended") actx.resume();
+      var t = actx.currentTime, seq = kind === "ok" ? [[660, 0, .09], [880, .09, .16]] : [[kind === "undo" ? 330 : 520, 0, .07]];
+      seq.forEach(function (n) { var o = actx.createOscillator(), g = actx.createGain(); o.type = "sine"; o.frequency.value = n[0]; g.gain.setValueAtTime(0.0001, t + n[1]); g.gain.exponentialRampToValueAtTime(0.18, t + n[1] + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + n[1] + n[2]); o.connect(g); g.connect(actx.destination); o.start(t + n[1]); o.stop(t + n[1] + n[2] + 0.02); });
+    } catch (e) {}
+  }
+  var SEND_A = { ordsend: 1, whsend: 1, send: 1, sug: 1, guess: 1, desc: 1, rate: 1, done: 1, fdc: 1 };
   function buzz() { try { navigator.vibrate && navigator.vibrate(50); } catch (e) {} }
   function send(o) { if (net) net.send(o); }
 
@@ -76,6 +87,7 @@
     var m = V.me;
     return '<header class="me" style="--c:' + m.tcolor + '"><span class="pav">' + AV(m.av) + "</span><b>" + esc(m.name) + "</b>" +
       '<span class="team" style="--c:' + m.tcolor + '">' + (V.solo ? "🙋 لحالك" : m.ticon + " " + esc(m.tname) + (m.lead ? " · 👑" : "")) + "</span>" +
+      '<button class="pfs psnd" data-p="snd" aria-pressed="' + sndOn + '" aria-label="' + (sndOn ? "كتم الصوت" : "تشغيل الصوت") + '">' + (sndOn ? "🔊" : "🔇") + "</button>" +
       (canFs ? '<button class="pfs" data-p="fs" aria-label="شاشة كاملة">' + (document.fullscreenElement || document.webkitFullscreenElement ? "✕" : "⛶") + "</button>" : "") +
       '<span class="pts"><small>' + (V.solo ? "نقاطك" : "فريقك") + "</small>" + m.tscore + "</span></header>";
   }
@@ -143,8 +155,9 @@
   function play(p, lead) {
     var g = V.g;
     if (p.tv || V.gmode === "tv") return '<div class="msg big">📺 شوفوا التلفزيون<br><small>' + esc(V.gname || "") + " تنلعب بالدور على الشاشة بالريموت</small></div>";
-    if (window.WH_UI && WH_UI.K[g]) return WH_UI.phone(V, p, { esc: esc, pin: !!myPin, q: draft.fdq || "", m: draft.fdm || "map" });
-    if (window.FD_UI && FD_UI.K[g]) return FD_UI.phone(V, p, { esc: esc, fmt: U.fmtNum, q: draft.fdq || "", m: draft.fdm || "map" });
+    if (window.FD_UI && FD_UI.sync) FD_UI.sync(V.key);
+    if (window.WH_UI && WH_UI.K[g]) return WH_UI.phone(V, p, { esc: esc, pin: !!myPin, q: draft.fdq || "", m: draft.fdm || "list" });
+    if (window.FD_UI && FD_UI.K[g]) return FD_UI.phone(V, p, { esc: esc, fmt: U.fmtNum, q: draft.fdq || "", m: draft.fdm || "list" });
     if (g === "quick") {
       var fl = p.flash != null, mine = p.mine;
       return '<p class="pq sm">' + esc(p.cond) + ' <small>(' + (p.stage + 1) + '/3)</small></p><div class="pgrid2" style="--cols:' + p.cols + '">' + p.cells.map(function (c, i) {
@@ -201,7 +214,7 @@
       '<p class="hint2">' + (myPin ? "📍 الدبوس جاهز — " : "اضغط على الخريطة تحط الدبوس · ") + "اسحب بإصبع وقرّب بإصبعين</p>";
     else input = '<input id="pv" ' + (g === "snap" ? 'maxlength="40" placeholder="اكتب الجواب"' : 'inputmode="decimal" maxlength="14" dir="ltr" placeholder="' + (g === "price" ? "مثلاً 2500" : "اكتب رقم") + '"') + ' value="' + esc(draft.v) + '" aria-label="الجواب">' + (g !== "snap" ? '<p class="hint2" id="pvf">' + (draft.v && isFinite(U.parseNum(draft.v)) ? "= " + U.fmtNum(U.parseNum(draft.v)) + (g === "price" ? " ريال" : "") : "") + "</p>" : "");
     var dis = g === "pin" ? !myPin : !draft.v;
-    if (lead) return top + input + '<button class="btn go big" data-p="send"' + (dis ? " disabled" : "") + ">👑 أرسل جواب الفريق</button>" + sugList(p);
+    if (lead) return top + input + '<button class="btn go big" data-p="send"' + (dis ? " disabled" : "") + ">" + (V.solo ? "✅ أرسل جوابك" : "👑 أرسل جواب الفريق") + "</button>" + (V.solo ? "" : sugList(p));
     return top + input + '<button class="btn big" data-p="sug"' + (dis ? " disabled" : "") + ">💡 اقترح على " + esc(leadName()) + "</button>" + (p.my != null ? '<p class="hint2">اقتراحك وصل: <b>' + esc(fmtVal(p.my)) + "</b></p>" : '<p class="hint2">👑 ' + esc(leadName()) + " هو اللي يرسل جواب الفريق</p>");
   }
   function sigOf() { return JSON.stringify([V && V.phase, V && V.paused, V && V.key, V && V.p, V && V.me, V && V.mates, V && V.board, V && V.drawer, V && V.canPick, V && V.rest, V && V.win, V && V.tied, status, kicked, joined, verBad]); }
@@ -269,7 +282,7 @@
     });
     var up = function (e) {
       var was = Object.keys(ptrs).length; delete ptrs[e.pointerId];
-      if (was === 1 && start && moved < 10 && Date.now() - start.t < 600) { var q = toSvg(e.clientX, e.clientY); if (q) { myPin = U.unproj(q.x, q.y); buzz(); lastSig = ""; paint(); return; } }
+      if (was === 1 && start && moved < 10 && Date.now() - start.t < 600) { var q = toSvg(e.clientX, e.clientY); if (q) { myPin = U.unproj(q.x, q.y); buzz(); beep("tap"); lastSig = ""; paint(); return; } }
       if (!Object.keys(ptrs).length) redrawPins();
     };
     svg.addEventListener("pointerup", up); svg.addEventListener("pointercancel", function (e) { delete ptrs[e.pointerId]; });
@@ -291,6 +304,8 @@
     var b = e.target.closest("[data-p]"); if (!b || b.disabled || !V) return;
     var a = b.getAttribute("data-p"), ms = Math.round(performance.now() - t0);
     if (a === "reload") { location.reload(); return; }
+    if (a === "snd") { sndOn = !sndOn; Store.set("jw_psnd_v1", sndOn); b.textContent = sndOn ? "🔊" : "🔇"; b.setAttribute("aria-pressed", sndOn); b.setAttribute("aria-label", sndOn ? "كتم الصوت" : "تشغيل الصوت"); lastSig = ""; beep("tap"); return; }
+    if (a !== "fs") beep(SEND_A[a] ? "ok" : a === "unord" || a === "ordundo" || a === "undo" ? "undo" : "tap");
     if (a === "fs") { try { if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else { var de = document.documentElement; (de.requestFullscreen || de.webkitRequestFullscreen).call(de); } } catch (er) {} setTimeout(function () { paint(true); }, 300); return; }
     if (a === "ord" || a === "unord" || a === "ordundo") {
       var cn = ((V.p || {}).cards || []).length, o = (draft.ord || []).slice(), ix = +b.getAttribute("data-i");
@@ -327,7 +342,7 @@
   document.addEventListener("input", function (e) {
     if (e.target.id === "pv") { draft.v = e.target.value; var f = $("#pvf"); if (f) f.textContent = draft.v && isFinite(U.parseNum(draft.v)) ? "= " + U.fmtNum(U.parseNum(draft.v)) + (V && V.g === "price" ? " ريال" : "") : ""; var bt = document.querySelector('[data-p="send"],[data-p="sug"]'); if (bt) bt.disabled = !draft.v.trim(); }
     if (e.target.id === "pg") draft.g = e.target.value;
-    if (e.target.id === "fdq") { draft.fdq = e.target.value; var fl0 = $("#fdl"), tr0 = ((V && V.p && V.p.tries) || []).map(function (t) { return t.c; }); if (fl0 && window.FD_UI && window.FD_GEO) fl0.innerHTML = FD_UI.listHtml(FD_GEO.search(draft.fdq).filter(function (c) { return tr0.indexOf(c) < 0; }), esc); }
+    if (e.target.id === "fdq") { draft.fdq = e.target.value; var fl0 = $("#fdl"), tr0 = ((V && V.p && V.p.tries) || []).map(function (t) { return t.c; }); if (fl0 && window.FD_UI && window.FD_GEO) fl0.innerHTML = FD_UI.listFor(draft.fdq, tr0, esc); }
     if (e.target.id === "pd") { draft.d = e.target.value; if (Date.now() - draftT > 2500) { draftT = Date.now(); send({ t: "draft", v: draft.d }); } }
   });
   document.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.id === "pg") { e.preventDefault(); var gb = document.querySelector('[data-p="guess"]'); if (gb) gb.click(); return; } if (e.key === "Enter" && e.target.id === "pv") { e.preventDefault(); var bt = document.querySelector('[data-p="send"],[data-p="sug"]'); if (bt && !bt.disabled) bt.click(); } });

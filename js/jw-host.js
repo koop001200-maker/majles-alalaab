@@ -59,7 +59,7 @@
 
   /* ================= الحالة ================= */
   var KEY = "jw_host_v1";
-  var DEF = { games: ORDER.slice(), off: {}, lvl: 0, rounds: 2, pace: 1, penalty: true, bonus: true, teamsN: 2, solo: false, sound: true, joinBase: "", pack: "", yrN: 3, yrTimer: "img", yrSec: 60, yrMin: 8, yrGroup: false, yrFrom: 0, whMode: "world", whLvl: 0, whSec: 60, whLen: 1, whClip: 15, whRad: 20, whCont: "", whTheme: "", tnames: [], mine: false, duel: false, fdLvl: 2, fdSec: 30, fdLen: 1 };
+  var DEF = { games: ORDER.slice(), off: {}, lvl: 0, rounds: 3, pace: 1, penalty: true, bonus: true, teamsN: 2, solo: false, sound: true, joinBase: "", pack: "", yrN: 3, yrTimer: "img", yrSec: 60, yrMin: 8, yrGroup: false, yrFrom: 0, whMode: "world", whLvl: 0, whSec: 60, whLen: 0, whClip: 15, whRad: 20, whCont: "", whTheme: "", tnames: [], mine: false, duel: false, fdLvl: 2, fdSec: 30, fdLen: 0 };
   /* (1.17) نسخة الكلام بين التلفزيون والجوال — ارفعها هنا وفي jw-phone.js مع أي تغيير بشكل الرسائل (جوال بنسخة قديمة ← يحدّث نفسه) */
   var PROTO = 22;
   var DRAW_MAX = 3; // (1.21) أقصى عدد رسّامين بنفس الجولة (طلب المستخدم) — الباقين يخمّنون
@@ -80,8 +80,8 @@
   if (!(st0.sv >= 21)) { if (st0.yrN === 5) st0.yrN = 3; st0.sv = 21; } // (1.21) الافتراضي صار ٣ صور
 
   if (!(st0.sv >= 23) && +st0.fdSec === 15) st0.fdSec = 20; // (1.22) أقل وقت ٢٠ ثانية
-  st0.fdLvl = [1, 2, 3, 4].indexOf(+st0.fdLvl) >= 0 ? +st0.fdLvl : 2; st0.fdSec = [0, 20, 30, 45].indexOf(+st0.fdSec) >= 0 ? +st0.fdSec : 30; st0.fdLen = [0, 1, 2].indexOf(+st0.fdLen) >= 0 ? +st0.fdLen : 1;
-  st0.whMode = ["world", "country", "radius", "nomove", "limit", "tour"].indexOf(st0.whMode) >= 0 ? st0.whMode : "world"; st0.whLvl = [0, 1, 2, 3, 4].indexOf(+st0.whLvl) >= 0 ? +st0.whLvl : 0; st0.whSec = [0, 45, 60, 90].indexOf(+st0.whSec) >= 0 ? +st0.whSec : 60; st0.whLen = [0, 1, 2].indexOf(+st0.whLen) >= 0 ? +st0.whLen : 1;
+  st0.fdLvl = [1, 2, 3, 4].indexOf(+st0.fdLvl) >= 0 ? +st0.fdLvl : 2; st0.fdSec = [0, 20, 30, 45].indexOf(+st0.fdSec) >= 0 ? +st0.fdSec : 30; st0.fdLen = [0, 1, 2].indexOf(+st0.fdLen) >= 0 ? +st0.fdLen : 0;
+  st0.whMode = ["world", "country", "radius", "nomove", "limit", "tour"].indexOf(st0.whMode) >= 0 ? st0.whMode : "world"; st0.whLvl = [0, 1, 2, 3, 4].indexOf(+st0.whLvl) >= 0 ? +st0.whLvl : 0; st0.whSec = [0, 45, 60, 90].indexOf(+st0.whSec) >= 0 ? +st0.whSec : 60; st0.whLen = [0, 1, 2].indexOf(+st0.whLen) >= 0 ? +st0.whLen : 0;
   st0.whClip = [10, 15, 30, 45, 60].indexOf(+st0.whClip) >= 0 ? +st0.whClip : 15; st0.whRad = [1, 5, 20, 100].indexOf(+st0.whRad) >= 0 ? +st0.whRad : 20; st0.whCont = ["eu", "as", "af", "na", "sa", "oc", "me"].indexOf(st0.whCont) >= 0 ? st0.whCont : ""; st0.whTheme = String(st0.whTheme || "").slice(0, 12);
   if (!Array.isArray(st0.games)) st0.games = ORDER.slice();
   st0.games = st0.games.filter(function (k) { return GM[k]; }); ORDER.forEach(function (k) { if (st0.games.indexOf(k) < 0) st0.games.push(k); });
@@ -98,8 +98,11 @@
   if (!(st0.sv >= 25)) { // (1.23) «وين حنا؟» تنحط قبل «من وين هالطبق؟» اللي تبقى آخر لعبة
     var gl = st0.games.filter(function (k) { return k !== "fd1" && k !== "wh"; }); st0.games = gl.concat(["wh", "fd1"].filter(function (k) { return GM[k]; })); st0.sv = 25;
   }
+  if (!(st0.sv >= 26)) { // (1.27) الافتراضي ٣ جولات بكل الألعاب (اللي غيّروه بإيدهم يبقى)
+    if (+st0.rounds === 2) st0.rounds = 3; if (+st0.fdLen === 1) st0.fdLen = 0; if (+st0.whLen === 1) st0.whLen = 0; st0.sv = 26;
+  }
   if (!st0.off || typeof st0.off !== "object") st0.off = {};
-  st0.teamsN = Math.max(2, Math.min(6, +st0.teamsN || 2)); st0.rounds = Math.max(1, Math.min(4, +st0.rounds || 2)); st0.lvl = Math.max(0, Math.min(3, +st0.lvl || 0)); st0.pace = [0.75, 1, 1.5].indexOf(+st0.pace) >= 0 ? +st0.pace : 1;
+  st0.teamsN = Math.max(2, Math.min(6, +st0.teamsN || 2)); st0.rounds = Math.max(1, Math.min(4, +st0.rounds || 3)); st0.lvl = Math.max(0, Math.min(3, +st0.lvl || 0)); st0.pace = [0.75, 1, 1.5].indexOf(+st0.pace) >= 0 ? +st0.pace : 1;
   st0.yrN = [3, 5, 10, 15].indexOf(+st0.yrN) >= 0 ? +st0.yrN : 3; st0.yrTimer = ["none", "img", "match"].indexOf(st0.yrTimer) >= 0 ? st0.yrTimer : "img"; st0.yrSec = [30, 60, 90].indexOf(+st0.yrSec) >= 0 ? +st0.yrSec : 60; st0.yrMin = [5, 8, 12].indexOf(+st0.yrMin) >= 0 ? +st0.yrMin : 8; st0.yrGroup = !!st0.yrGroup; st0.yrFrom = [0, 1900, 1950].indexOf(+st0.yrFrom) >= 0 ? +st0.yrFrom : 0;
   if (qs0.get("newroom") === "1") S.code = newRoomCode();
   function save() { Store.set(KEY, S); }
@@ -218,15 +221,14 @@
   }, 5000);
 
   /* ================= مجرى الجلسة ================= */
-  function plan() { return S.settings.games.filter(function (k) { return !S.settings.off[k]; }); }
+  function plan() { return S.settings.games.filter(function (k) { return !S.settings.off[k] && !(k === "draw" && solo()); }); } // (1.27) بدون فرق (كل واحد لحاله) ما فيه لعبة رسم
   function roundsOf(k) {
     if (k === "year") return (S.yr && S.yr.n) || S.settings.yrN;
     if (S.revRound) return 1;
     if (k === "wh") return whKinds().length;
     if (FD_LEN[k]) return FD_LEN[k][S.settings.fdLen];
     var r = S.settings.rounds;
-    // (1.21) الرسم: كل واحد/فريق يرسم مرة على الأقل (بحد أقصى ٣ رسّامين بالجولة) — بلاعبين اثنين بجولة وحدة كان واحد يرسم والثاني ما جرّب
-    if (k === "draw" && !S.tbRound) { var n = liveTeams().length, t = solo() ? Math.min(n, DRAW_MAX) : Math.ceil(n / DRAW_MAX); if (t > 1) r = Math.ceil(Math.max(r, t) / t) * t; }
+    // (1.27) الرسم مثل باقي الألعاب (٣ جولات)، والرسّامين يتبدلون تلقائي بين الفرق (الأقل رسماً أول)
     return r;
   }
   function cur() { return S.plan && S.plan[S.gi]; }
@@ -300,7 +302,13 @@
   }
   var lastTickSec = -1;
   function tick() {
-    if (S.paused || !S.timer || S.phase === "lobby" || S.phase === "final") return;
+    if (S.paused || S.phase === "lobby" || S.phase === "final") return;
+    // (1.27) «وين حنا؟»: بعد منتصف الوقت تطلع صورة ثانية من نفس الدولة (بدون مؤقت: بعد ٣٠ ث)
+    if (S.phase === "play" && S.item && S.item.img2 && !S.item.h2 && cur() === "wh") {
+      var tot0 = S.timer ? S.timer.total : 60000, el0 = S.timer ? tot0 - timeLeft() : Date.now() - (S.t0 || Date.now());
+      if (el0 >= (S.timer ? tot0 / 2 : 30000)) { S.item.h2 = 1; sfx.pop(); save(); render(); }
+    }
+    if (!S.timer) return;
     var left = timeLeft(), sec = Math.ceil(left / 1000);
     if (S.phase === "play" && !S.flash) {
       if (sec <= 5 && sec > 0 && sec !== lastTickSec) { lastTickSec = sec; sfx.tick(); }
@@ -449,7 +457,7 @@
     var sc = function (a) { return (cnt.k[a.cont] || 0) * 2 + (cnt.c[a.country] || 0) * 4 + Math.abs(a.lvl - want) + Math.random() * 2.5; };
     var c = fresh.slice().sort(function (a, b) { return sc(a) - sc(b); })[0];
     used.push(c.id); ss.push(c.id); cnt.k[c.cont] = (cnt.k[c.cont] || 0) + 1; cnt.c[c.country] = (cnt.c[c.country] || 0) + 1;
-    return { id: c.id, kind: kind, nomove: st.whMode === "nomove" ? 1 : 0, lim: st.whMode === "limit" && !c.photo ? st.whClip : 0, R: st.whRad, vid: c.photo ? "" : "vid/wh/" + c.id + ".mp4", img: "img/wh/" + c.id + ".jpg", photo: c.photo ? 1 : 0, dur: c.dur, lat: c.lat, lon: c.lon, country: c.country, name: c.name, city: c.city, region: c.region, type: c.type, themes: c.themes || [], lvl: c.lvl, prec: c.prec || "exact", src: c.src, lic: c.lic, by: c.by, page: c.page, note: c.note };
+    return { id: c.id, kind: kind, nomove: st.whMode === "nomove" ? 1 : 0, lim: st.whMode === "limit" && !c.photo ? st.whClip : 0, R: st.whRad, vid: c.photo ? "" : "vid/wh/" + c.id + ".mp4", img: "img/wh/" + c.id + ".jpg", photo: c.photo ? 1 : 0, dur: c.dur, lat: c.lat, lon: c.lon, country: c.country, name: c.name, city: c.city, region: c.region, type: c.type, themes: c.themes || [], lvl: c.lvl, prec: c.prec || "exact", src: c.src, lic: c.lic, by: c.by, page: c.page, note: c.note, img2: c.img2 || "", lic2: c.lic2, by2: c.by2, page2: c.page2, h2: 0 };
   }
   /* موازنة بالجلسة المختلطة: سقف الجولة (٥٠٠٠/١٠٠٠) يتحول لحوالي ١٠٠ × (جولات الألعاب العادية ÷ جولات المقاطع) مثل «وش سنة الصورة؟» */
   function whF(max) { if (!(S.plan || []).some(function (g) { return g !== "wh"; })) return 1; return (100 / max) * Math.min(1, (S.settings.rounds || 1) / (roundsOf("wh") || 1)); }
@@ -515,7 +523,7 @@
   function whBest(add) { var L = Store.get(WH_BEST_KEY, []); if (!Array.isArray(L)) L = []; if (add) { L.push(add); L.sort(function (a, b) { return b.pts - a.pts; }); L = L.slice(0, 5); Store.set(WH_BEST_KEY, L); } return L; }
 
   /* ---------- 🌍 سفرة حول العالم (1.22): ثلاثة أنماط بصور أكل حقيقية — الأطباق من js/fd-dishes.js والدول من js/fd-countries.js ---------- */
-  var FD_LEN = { fd1: [3, 5, 8], fd2: [5, 8, 12] };
+  var FD_LEN = { fd1: [3, 5, 8], fd2: [3, 5, 8] }; // (1.27) الافتراضي ٣ جولات لكل لعبة
   var FD_LV = ["", "سهل", "متوسط", "صعب", "خبير"];
   var FD_BUCKETS = [[0, 1000], [500, 850], [1200, 700], [2500, 550], [5000, 350], [1e9, 100]]; // (كم، نقاط من ١٠٠٠) حسب الطلب — وبالجلسة المختلطة تتوازن مع باقي الألعاب (fdF)
   var FD_TRY = [1, 0.8, 0.6], FD_MAXTRY = 3;
@@ -689,6 +697,7 @@
     });
   }
   function chooseDrawer(p, id) {
+    return; // (1.27) الرسّام تلقائي — القائد ما يختار
     if (solo() || cur() !== "draw" || (S.phase !== "intro" && S.phase !== "ready") || !isLead(p)) return;
     var d = player(id); if (!d || d.team !== p.team || !(p.team in (S.drawers || {}))) return;
     S.drawers[p.team] = d.id; S.lastDrawer[p.team] = d.id; save(); render(); broadcastTeam(p.team);
@@ -1013,7 +1022,7 @@
     if ((S.phase === "intro" || S.phase === "ready") && k === "draw") {
       if (so) { var sd = player(S.drawers && S.drawers[Object.keys(S.drawers || {})[0]]); v.drawer = sd ? sd.id : ""; v.drawerName = sd ? sd.name : ""; }
       else if (S.drawers && !(p.team in S.drawers)) v.rest = 1; // (1.21) أكثر من ٣ فرق: فريقكم يرتاح هالجولة ويخمّن رسمات الباقين
-      else { v.drawer = S.drawers && S.drawers[p.team]; var dp = player(v.drawer); v.drawerName = dp ? dp.name : ""; if (lead) v.canPick = 1; }
+      else { v.drawer = S.drawers && S.drawers[p.team]; var dp = player(v.drawer); v.drawerName = dp ? dp.name : ""; }
     }
     if (k === "year" && ["play", "reveal"].indexOf(S.phase) >= 0) { v.p = { tv: 1 }; if (S.phase === "reveal" && S.res) { var yr0 = S.res.t[S.grp ? "g" : p.team]; v.p.pts = yr0 ? yr0.pts : 0; v.p.line = "السنة: " + S.res.y + (yr0 && yr0.v != null ? " — اخترتوا " + yr0.v : ""); } return v; }
     if (S.phase === "play" && S.item) {

@@ -510,3 +510,57 @@ body.phone .pfs { border: 2px solid #0003; background: #fff; border-radius: 10px
 .wh-rad { fill: rgba(16, 185, 129, .14); stroke: #10b981; stroke-dasharray: none; }
 @media (max-width: 900px) { .wh-rev { grid-template-columns: 1fr; } }
 .wh-cty { fill: rgba(250, 204, 21, .28); stroke: #facc15; stroke-width: .6; pointer-events: none; }
+
+/* (1.27) الجواب الصح + إجابات الفرق */
+.jw-key { display: flex; align-items: baseline; justify-content: center; gap: .5em; flex-wrap: wrap; background: #dcfce7; border: var(--line); border-radius: 18px; box-shadow: 4px 4px 0 var(--ink); padding: .15em .8em .25em; }
+.jw-key small { flex-basis: 100%; font-weight: 800; color: var(--green); font-size: clamp(14px, min(1.3vw, 2.4vh), 30px); }
+.jw-key b { font-family: var(--body); font-weight: 800; font-variant-numeric: lining-nums tabular-nums; font-size: clamp(38px, min(5.4vw, 9.5vh), 130px); line-height: 1.05; color: #14532d; letter-spacing: .01em; }
+.jw-key em { font-style: normal; font-weight: 800; font-size: clamp(16px, min(1.8vw, 3.3vh), 40px); color: #166534; }
+.jw-trh { margin: .2em 0 0; font-weight: 800; color: var(--muted); font-size: clamp(13px, min(1.2vw, 2.2vh), 26px); text-align: start; }
+.jw-tr { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: clamp(4px, .8vh, 9px); }
+.jw-tr li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: .7em; background: #fff; border: var(--line); border-inline-start: 12px solid var(--c); border-radius: 14px; padding: .1em .8em; font-weight: 800; font-size: clamp(14px, min(1.35vw, 2.5vh), 32px); animation: pin .5s cubic-bezier(.2, 1.4, .4, 1) backwards; }
+.jw-tr li.best { background: #fef08a; }
+.jw-tr li.none { opacity: .6; }
+.jw-tr .who { text-align: start; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jw-tr .gv { font-family: var(--body); font-weight: 800; font-size: 1.55em; line-height: 1.1; font-variant-numeric: lining-nums tabular-nums; min-width: 3.2em; text-align: center; }
+.jw-tr .gv small { font-size: .5em; margin-inline-start: .3em; color: var(--muted); }
+.jw-tr .gd { font-size: .85em; border-radius: 999px; padding: 0 .6em; white-space: nowrap; background: #e5e7eb; color: #374151; }
+.jw-tr .gd.exact { background: #16a34a; color: #fff; }
+.jw-tr .gd.lo { background: #dbeafe; color: #1e3a8a; } .jw-tr .gd.hi { background: #ffedd5; color: #9a3412; }
+.jw-tr .gp { color: var(--green); font-family: var(--body); font-size: 1.2em; font-variant-numeric: lining-nums tabular-nums; min-width: 2.4em; text-align: end; }
+html[data-mode="dark"] .jw-key { background-color: #1f3d2b !important; } html[data-mode="dark"] .jw-key b, html[data-mode="dark"] .jw-key em, html[data-mode="dark"] .jw-key small { color: #bbf7d0 !important; }
+html[data-mode="dark"] .jw-tr li { background-color: var(--dk-card) !important; color: #e2d4b8 !important; border-color: var(--dk-line) !important; }
+html[data-mode="dark"] .jw-tr li.best { background-color: #d6a944 !important; color: #2b231b !important; }
+html[data-mode="dark"] .jw-tr .gd { background-color: #4a3d2d !important; color: #e2d4b8 !important; }
+
+/* (1.27) شاشة النتيجة: ملخص واضح (جدول بأسماء + مجموع، وأهم ٤ جوايز) و«تفاصيل أكثر» بزر */
+.jw-th { display: flex; flex-direction: column; align-items: center; line-height: 1.1; } .jw-th b { font-size: .8em; font-weight: 800; max-width: 7em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jw-bt tr.jw-tot td { background: var(--ink); color: #fff; font-size: 1.15em; border-bottom: 0; } .jw-bt tr.jw-tot td:not(:first-child) { font-family: var(--body); font-variant-numeric: lining-nums tabular-nums; }
+.jw-bt td:not(:first-child), .jw-bt th { font-variant-numeric: lining-nums tabular-nums; }
+.jw-final .jw-fin2 { flex-direction: column; align-items: stretch; }
+.jw-final .jw-fin2 .jw-bt { font-size: clamp(12px, min(1.25vw, 2.3vh, calc(24vh / var(--n, 6))), 28px); }
+.jw-final .jw-fin2 .awards { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(6px, 1vw, 14px); }
+.jw-final .jw-fin2 .jw-xd { display: flex; flex-direction: column; gap: clamp(8px, 1.4vh, 18px); align-items: center; }
+.jw-final .jw-xd .jw-bt { font-size: clamp(11px, min(1.1vw, 2vh), 24px); }
+html[data-mode="dark"] .jw-bt tr.jw-tot td { background-color: #14100c !important; color: #fbf3e2 !important; }
+
+/* (1.27) «وين حنا؟»: صورة ثانية من نفس الدولة بعد منتصف الوقت — الصورتين جنب بعض */
+.wh-vbox[data-two] { width: min(100%, calc(60vh * 24 / 9)); aspect-ratio: 24 / 9; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--ink, #1f2937) !important; }
+.wh-vbox[data-two] .wh-img { min-width: 0; }
+.wh-vbox .wh-img2 { animation: whIn2 .7s cubic-bezier(.2, 1.3, .4, 1) both; }
+.wh-new2 { position: absolute; inset-inline-end: .6em; bottom: .6em; background: #fde047 !important; color: #111827 !important; border: 3px solid #111827; border-radius: 999px; padding: .05em .8em; font-weight: 800; font-size: clamp(13px, min(1.3vw, 2.4vh), 28px); animation: whIn2 .7s .2s both; }
+@keyframes whIn2 { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .wh-vbox .wh-img2, .wh-new2 { animation: none; } }
+
+/* (1.27) منتقي الدول بالجوال: بطاقات علم + فلتر قارة + تأكيد */
+.fd-regs { display: flex; gap: 6px; overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 2px 0 6px; } .fd-regs .chip { flex: none; }
+.fd-list { grid-template-columns: repeat(3, minmax(0, 1fr)); max-height: 38vh; }
+.fd-list .fd-c { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; min-height: 62px; padding: 4px 2px; text-align: center; line-height: 1.15; }
+.fd-list .fd-c .fl { font-size: 28px; line-height: 1.1; } .fd-list .fd-c b { font-size: 13px; font-weight: 800; overflow-wrap: anywhere; }
+.fd-c[aria-pressed="true"] { background: var(--yellow); box-shadow: 0 0 0 3px var(--ink); }
+.fd-selbar { position: sticky; bottom: 0; padding: 6px 0 2px; background: linear-gradient(transparent, var(--paper, #fff7e6) 30%); }
+.stage:has(.jw-tr) .jw-rp { display: none; } /* النقاط ظاهرة بصفوف الإجابات */
+/* (1.27) شاشة النهاية: صفوف الجدول مضغوطة عشان ١٣ لعبة + جوايز يكفون بالشاشة */
+.jw-final .jw-bt th, .jw-final .jw-bt td { line-height: 1.15; padding-block: .12em; }
+.jw-final .jw-fin2 .award { padding-block: .1em; }
+.jw-final .jw-fin2 .jw-bt { font-size: clamp(10px, min(1.25vw, 2.3vh, calc(20vh / var(--n, 6))), 28px); }

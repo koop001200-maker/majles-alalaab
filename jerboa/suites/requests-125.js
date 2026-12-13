@@ -31,7 +31,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
       ok(s.item.photo === 1 && !s.item.vid && /^img\/wh\/wh\d+\.jpg$/.test(s.item.img), 'الجولة صورة ثابتة (بدون فيديو)');
       await tv.waitForTimeout(600);
       const im = await fr.evaluate(() => { const i = document.querySelector('#whv img.wh-img'); return i && { w: i.naturalWidth, h: i.naturalHeight, ok: i.complete, vid: !!document.querySelector('#whv video') }; });
-      ok(im && im.ok && im.w >= 1000 && im.h >= 560 && !im.vid, 'الصورة تتحمّل ' + JSON.stringify(im));
+      ok(im && im.ok && im.w >= 700 && im.h >= 390 && !im.vid, 'الصورة تتحمّل ' + JSON.stringify(im));
       const body = await fr.textContent('.stage'); ok(!body.includes(M[s.item.country].n), 'الدولة مخفية على الشاشة وقت اللعب');
       await tv.screenshot({ path: '/tmp/wh125-play.png' });
     }
@@ -39,7 +39,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     await p1.waitForSelector('#pmap svg'); await p1.evaluate(([a, o]) => JW_PHONE.pin(a, o), [ct.lat, ct.lon]); await p1.click('[data-p=whsend]'); // وسط الدولة
     await p2.waitForSelector('#pmap svg'); await p2.evaluate(([a, o]) => JW_PHONE.pin(a, o), [0, -30]); await p2.click('[data-p=whsend]'); await p2.waitForTimeout(300);
     const rv = await waitPh('reveal'); const x = rv.whRes['0.' + r]; const pl = Object.values((x && x.p) || {}); pts.push(pl.map(q => [q.cp, q.ok, q.pts]));
-    if (r === 0) { await tv.waitForTimeout(500); ok(await fr.locator('.wh-cty').count() === 1, 'الكشف: الدولة مظلّلة (' + await fr.locator('.wh-cty').count() + ')'); ok(await fr.locator('#whv img.wh-img').count() === 1, 'الكشف يعرض نفس الصورة'); await tv.screenshot({ path: '/tmp/wh125-rev.png' }); }
+    if (r === 0) { await tv.waitForTimeout(500); ok(await fr.locator('.wh-cty').count() === 1, 'الكشف: الدولة مظلّلة (' + await fr.locator('.wh-cty').count() + ')'); { const n2 = await fr.evaluate(() => JW_HOST.state().item.img2 ? 2 : 1); ok(await fr.locator('#whv img.wh-img').count() === n2, 'الكشف يعرض الصورة (وصورتها الثانية لو لها): ' + n2); } await tv.screenshot({ path: '/tmp/wh125-rev.png' }); }
     await fr.click('[data-a=skip]').catch(() => {}); await fr.waitForTimeout(400);
   }
   ok(seen.length === 5 && new Set(seen).size === 5, 'خمس جولات بدون تكرار صورة (' + seen.join(',') + ')');

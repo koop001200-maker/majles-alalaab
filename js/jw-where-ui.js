@@ -17,7 +17,7 @@
   /* عنصر الفيديو يبقى حي بين إعادة الرسم (render يستبدل innerHTML) — ينقل لـ#whv بعد كل رسم */
   var vid = { key: "", el: null };
   function vbox(it, s, mode) {
-    return '<div class="wh-vbox" id="whv" data-wh="' + mode + '" data-key="' + s.gi + "." + s.ri + "." + (it.id || "") + '" data-src="' + (it.vid || "") + '" data-poster="' + (it.img || "") + '" data-lim="' + (it.lim || 0) + '" data-nomove="' + (it.nomove ? 1 : 0) + '">' + (it.photo ? '<img class="wh-img" src="' + (it.img || "") + '" alt="صورة من مكان حقيقي">' : "") + '<div class="wh-over" aria-live="polite"><span>⏱</span><b>خلص المقطع</b><small>خمّنوا الحين!</small></div></div>';
+    return '<div class="wh-vbox" id="whv" data-wh="' + mode + '"' + (it.img2 && (it.h2 || mode === "rev") ? ' data-two="1"' : "") + ' data-key="' + s.gi + "." + s.ri + "." + (it.id || "") + '" data-src="' + (it.vid || "") + '" data-poster="' + (it.img || "") + '" data-lim="' + (it.lim || 0) + '" data-nomove="' + (it.nomove ? 1 : 0) + '">' + (it.photo ? '<img class="wh-img" src="' + (it.img || "") + '" alt="صورة من مكان حقيقي">' + (it.img2 && (it.h2 || mode === "rev") ? '<img class="wh-img wh-img2" src="' + it.img2 + '" alt="صورة ثانية من نفس الدولة"><span class="wh-new2">📸 صورة ثانية من نفس الدولة</span>' : "") : "") + '<div class="wh-over" aria-live="polite"><span>⏱</span><b>خلص المقطع</b><small>خمّنوا الحين!</small></div></div>';
   }
   function mount() {
     var box = document.getElementById("whv");
@@ -39,7 +39,7 @@
     var pr = el.play && el.paused && !(el._ov) ? el.play() : null; if (pr && pr.catch) pr.catch(function () {});
   }
   function setOver(el, on) { el._ov = on; var b = el.parentNode; if (b) b.classList.toggle("over", !!on); }
-  function credit(it, h) { var e = h.esc; return '<p class="fd-cred">🎥 ' + e(it.by || "") + ' · <span dir="ltr">' + e(it.lic || "") + "</span> — " + e(it.src || "") + "</p>"; }
+  function credit(it, h) { var e = h.esc; return '<p class="fd-cred">' + (it.photo ? "📷 " : "🎥 ") + e(it.by || "") + ' · <span dir="ltr">' + e(it.lic || "") + "</span> — " + e(it.src || "") + (it.img2 ? " · 📸 الثانية: " + e(it.by2 || "") + ' · <span dir="ltr">' + e(it.lic2 || "") + "</span>" : "") + "</p>"; }
   function tvPlay(k, s, h) {
     var it = s.item || {}, g = h.GM[k], e = h.esc;
     var head = '<div class="fd-top"><p class="kicker">' + g.icon + " " + e(g.name) + " · الجولة " + (s.ri + 1) + " من " + h.C.roundsOf(k) + " · " + e(KIND[it.kind] || "") + "</p>" + (s.timer ? h.ring("sm") : "") + "</div>";
