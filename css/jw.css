@@ -564,3 +564,20 @@ html[data-mode="dark"] .jw-bt tr.jw-tot td { background-color: #14100c !importan
 .jw-final .jw-bt th, .jw-final .jw-bt td { line-height: 1.15; padding-block: .12em; }
 .jw-final .jw-fin2 .award { padding-block: .1em; }
 .jw-final .jw-fin2 .jw-bt { font-size: clamp(10px, min(1.25vw, 2.3vh, calc(20vh / var(--n, 6))), 28px); }
+/* (1.28) شاشة الترتيب: بطاقات كبيرة + كسب الجولة + عدّاد التالي */
+.stage.scores .board { width: min(92vw, 1100px); display: flex; flex-direction: column; gap: clamp(8px, 1.6vh, 20px); }
+.srow.jw-srow { grid-template-columns: 1.4em minmax(0, 5.5em) minmax(0, 1fr) 2.8em 2.2em; align-items: center; gap: clamp(8px, 1.2vw, 20px); background: #fff; border: var(--line); border-radius: 22px; padding: .35em .9em; box-shadow: 0 4px 0 rgba(0, 0, 0, .12); font-size: clamp(20px, min(2.2vw, 4vh), 46px); }
+.srow.jw-srow .rk { font-size: 1.2em; text-align: center; }
+.srow.jw-srow .nm { font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.srow.jw-srow .track { height: .8em; }
+.srow.jw-srow .sc { font-family: var(--body); font-variant-numeric: lining-nums tabular-nums; font-weight: 900; text-align: end; }
+.srow .gain { font-family: var(--body); font-variant-numeric: lining-nums tabular-nums; font-weight: 900; font-size: .72em; text-align: center; border-radius: 999px; padding: .05em .5em; background: #e5e7eb; color: #475569; }
+.srow .gain.up { background: #bbf7d0; color: #14532d; } .srow .gain.dn { background: #fecaca; color: #7f1d1d; }
+.jw-next { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: clamp(8px, 2vh, 24px); }
+.jw-next .note { margin: 0; display: flex; flex-direction: column; align-items: center; } .jw-next .note small { font-size: .6em; opacity: .7; }
+html[data-mode="dark"] .srow.jw-srow { background-color: var(--dk-card-2, #2a2118) !important; color: #fbf3e2 !important; }
+/* جوال: اختيار السنة */
+.pyv { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 10px 0 4px; }
+.pyv b { font-family: var(--body); font-variant-numeric: lining-nums tabular-nums; font-weight: 900; font-size: 44px; min-width: 2.6em; text-align: center; }
+.pyv .btn { padding: .5em .6em; min-width: 3em; }
+.pyr { width: 100%; height: 40px; accent-color: #0f766e; }

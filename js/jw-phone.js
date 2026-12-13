@@ -27,7 +27,7 @@
   var draft = { v: "", d: "", stars: {} }, strokesL = [], drawDirty = false, mv = null, myPin = null;
 
   /* (1.17) نفس الرقم بـjw-host.js — لو التلفزيون أحدث نحدّث الجوال مرة وحدة، ولو أقدم ننبّه يحدّثون التلفزيون */
-  var PROTO = 22, verBad = 0;
+  var PROTO = 23, verBad = 0;
   var canFs = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen) && !(window.navigator.standalone); // آيفون سفاري ما يدعمها — الزر ما يطلع
   function hello() { if (me.name && joined) net.send({ t: "hello", name: me.name, av: me.av || AVATARS[0], ver: PROTO }); }
   function verCheck(v) {
@@ -49,6 +49,7 @@
       if (!lastKey || lastKey.split(".").slice(0, 2).join(".") !== gameRound) { draft = { v: "", d: "", stars: {} }; strokesL = []; myPin = null; mv = null; }
       if (m.phase !== "play") { mv = null; }
       lastKey = newKey; t0 = performance.now(); buzz();
+      if (m.phase === "play") beep("start"); else if (m.phase === "reveal") beep(m.p && m.p.pts > 0 ? "win" : m.p && m.p.pts < 0 ? "lose" : "tick"); else if (m.phase === "board") beep("board"); else if (m.phase === "final") beep("win");
     }
     V = m; endsAt = m.paused ? 0 : Date.now() + (m.left || 0); status = "online";
     paint();
@@ -74,11 +75,11 @@
     if (!sndOn) return;
     try {
       var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; actx = actx || new AC(); if (actx.state === "suspended") actx.resume();
-      var t = actx.currentTime, seq = kind === "ok" ? [[660, 0, .09], [880, .09, .16]] : [[kind === "undo" ? 330 : 520, 0, .07]];
+      var t = actx.currentTime, SQ = { ok: [[660, 0, .09], [880, .09, .16]], win: [[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .26]], lose: [[392, 0, .16], [294, .16, .28]], start: [[440, 0, .08], [660, .1, .14]], tick: [[900, 0, .05]], go: [[1100, 0, .22]], board: [[587, 0, .09], [740, .1, .09], [880, .2, .2]] }, seq = SQ[kind] || [[kind === "undo" ? 330 : 520, 0, .07]];
       seq.forEach(function (n) { var o = actx.createOscillator(), g = actx.createGain(); o.type = "sine"; o.frequency.value = n[0]; g.gain.setValueAtTime(0.0001, t + n[1]); g.gain.exponentialRampToValueAtTime(0.18, t + n[1] + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + n[1] + n[2]); o.connect(g); g.connect(actx.destination); o.start(t + n[1]); o.stop(t + n[1] + n[2] + 0.02); });
     } catch (e) {}
   }
-  var SEND_A = { ordsend: 1, whsend: 1, send: 1, sug: 1, guess: 1, desc: 1, rate: 1, done: 1, fdc: 1 };
+  var SEND_A = { yrok: 1, ordsend: 1, whsend: 1, send: 1, sug: 1, guess: 1, desc: 1, rate: 1, done: 1, fdc: 1 };
   function buzz() { try { navigator.vibrate && navigator.vibrate(50); } catch (e) {} }
   function send(o) { if (net) net.send(o); }
 
@@ -154,6 +155,12 @@
   function fmtVal(v) { if (v && typeof v === "object") return "📍 " + v.lat.toFixed(1) + "، " + v.lon.toFixed(1); return typeof v === "number" ? U.fmtNum(v) : String(v == null ? "" : v); }
   function play(p, lead) {
     var g = V.g;
+    if (g === "year" && p.yr) { var yv = draft.yr != null ? draft.yr : p.val;
+      return '<p class="pq sm">🗓️ في أي سنة التُقطت الصورة؟<br><small>شوفوا الصورة على التلفزيون' + (p.grp ? " — اتفقوا على سنة وحدة" : " — الدور عليك") + '</small></p>' +
+        '<div class="pyv" dir="ltr"><button class="btn" data-p="yrstep" data-v="-10">−10</button><button class="btn" data-p="yrstep" data-v="-1">−1</button><b id="pyn">' + yv + '</b><button class="btn" data-p="yrstep" data-v="1">+1</button><button class="btn" data-p="yrstep" data-v="10">+10</button></div>' +
+        '<input id="pyr" class="pyr" type="range" dir="ltr" min="' + p.lo + '" max="' + p.hi + '" step="1" value="' + yv + '" aria-label="السنة"><p class="jw-ylim" dir="ltr"><span>' + p.lo + "</span><span>" + p.hi + "</span></p>" +
+        '<button class="btn go big" data-p="yrok">✅ أكّد ' + yv + "</button>"; }
+    if (g === "year" && p.yw) return '<div class="msg big">⏳ الدور على ' + esc(p.wait || "غيرك") + '<br><small>شوفوا الصورة على التلفزيون</small></div>';
     if (p.tv || V.gmode === "tv") return '<div class="msg big">📺 شوفوا التلفزيون<br><small>' + esc(V.gname || "") + " تنلعب بالدور على الشاشة بالريموت</small></div>";
     if (window.FD_UI && FD_UI.sync) FD_UI.sync(V.key);
     if (window.WH_UI && WH_UI.K[g]) return WH_UI.phone(V, p, { esc: esc, pin: !!myPin, q: draft.fdq || "", m: draft.fdm || "list" });
@@ -236,10 +243,12 @@
     if ($("#pmap")) setupMap();
     if ($("#fdmap") && window.FD_UI) FD_UI.mapSetup(V.p, esc, U);
   }
+  var tickSec = 0;
   function tickTimer() {
     var el = $("#pt"); if (!el || !V || !V.total) return;
     var left = V.paused ? V.left : Math.max(0, endsAt - Date.now());
     var sp = el.querySelector("span"), b = el.querySelector("b"); if (sp) sp.style.width = Math.min(100, left / V.total * 100).toFixed(1) + "%"; if (b) b.textContent = Math.ceil(left / 1000); el.classList.toggle("hot", left < 6000);
+    var sec = Math.ceil(left / 1000); if (!V.paused && V.phase === "play" && sec <= 3 && sec > 0 && sec !== tickSec) { tickSec = sec; beep("tick"); } else if (sec > 3) tickSec = 0;
   }
   setInterval(tickTimer, 250);
 
@@ -314,6 +323,8 @@
       else o.pop();
       draft.ord = o; buzz(); paint(true); return;
     }
+    if (a === "yrstep") { var yp = V.p || {}, y0 = draft.yr != null ? draft.yr : yp.val; draft.yr = Math.max(yp.lo, Math.min(yp.hi, (+y0 || 0) + (+b.getAttribute("data-v")))); lastSig = ""; paint(true); return; }
+    if (a === "yrok") { var yq = V.p || {}, y1 = draft.yr != null ? draft.yr : yq.val; send({ t: "yr", v: y1 }); b.disabled = true; buzz(); return; }
     if (a === "ordsend") { if ((draft.ord || []).length !== ((V.p || {}).cards || []).length) return; send({ t: "ans", v: draft.ord, ms: ms }); b.disabled = true; buzz(); return; }
     if (a === "whsend") { if (!myPin) return; send({ t: "ans", v: myPin, ms: ms }); b.disabled = true; buzz(); return; }
     if (a === "fdc") { send({ t: "ans", v: b.getAttribute("data-c"), ms: ms }); [].forEach.call(document.querySelectorAll(".fd-c"), function (x) { x.disabled = true; }); buzz(); return; }
@@ -341,6 +352,7 @@
   var draftT = 0;
   document.addEventListener("input", function (e) {
     if (e.target.id === "pv") { draft.v = e.target.value; var f = $("#pvf"); if (f) f.textContent = draft.v && isFinite(U.parseNum(draft.v)) ? "= " + U.fmtNum(U.parseNum(draft.v)) + (V && V.g === "price" ? " ريال" : "") : ""; var bt = document.querySelector('[data-p="send"],[data-p="sug"]'); if (bt) bt.disabled = !draft.v.trim(); }
+    if (e.target.id === "pyr") { draft.yr = +e.target.value; var pn = $("#pyn"), pb = document.querySelector('[data-p="yrok"]'); if (pn) pn.textContent = draft.yr; if (pb) pb.textContent = "✅ أكّد " + draft.yr; }
     if (e.target.id === "pg") draft.g = e.target.value;
     if (e.target.id === "fdq") { draft.fdq = e.target.value; var fl0 = $("#fdl"), tr0 = ((V && V.p && V.p.tries) || []).map(function (t) { return t.c; }); if (fl0 && window.FD_UI && window.FD_GEO) fl0.innerHTML = FD_UI.listFor(draft.fdq, tr0, esc); }
     if (e.target.id === "pd") { draft.d = e.target.value; if (Date.now() - draftT > 2500) { draftT = Date.now(); send({ t: "draft", v: draft.d }); } }

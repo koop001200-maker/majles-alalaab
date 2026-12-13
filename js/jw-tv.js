@@ -325,6 +325,13 @@
     }
     return '<section class="stage jw-rev">' + body + roundPts() + "</section>";
   }
+  /* (1.28) شاشة الترتيب: كم كسب كل واحد بهالجولة (أو باللعبة كلها لو خلصت) — قبل كانت أرقام بس بدون ما تعرف مين كسب */
+  function gainHtml(i, whole) {
+    var s = S(), g = 0, any = false;
+    (s.hist || []).forEach(function (h) { if (h.gi === s.gi && (whole || h.ri === s.ri) && h.pts && h.pts[i] != null) { g += h.pts[i]; any = true; } });
+    if (!any && s.res && s.res.t && s.res.t[i]) { g = s.res.t[i].pts || 0; any = true; }
+    return '<span class="gain' + (g > 0 ? " up" : g < 0 ? " dn" : "") + '" title="' + (whole ? "كسب اللعبة" : "كسب الجولة") + '">' + (g > 0 ? "+" : "") + g + "</span>";
+  }
   function vBoard() {
     var s = S(), r = s.grp ? [ent("g")] : C.ranked(), top = Math.max(1, r[0] ? r[0].score : 1), lastOfGame = s.ri + 1 >= C.roundsOf(C.cur()) || (C.cur() === "year" && s.yr && s.yr.over), g = GM[C.cur()];
     if (s.grp) top = Math.max(1, (s.ri + 1) * 1000 * C.yrF());
@@ -332,8 +339,8 @@
     var prevTop = Math.max(1, Math.max.apply(null, r.map(function (t) { return s.snap && s.snap[t.i] != null ? s.snap[t.i] : t.score; })));
     return '<section class="stage scores"><h2 class="stitle">' + (s.revRound ? "⚔️ خلصت جولة الثأر" : lastOfGame && !s.tbRound ? "🏁 خلصت «" + g.name + "»" : "📊 الترتيب") + '</h2>' + (C.duel() && !s.grp ? '<p class="jw-duel">⚔️ المواجهة: ' + r.map(function (t) { return t.icon + " " + esc(t.name) + " <b>" + t.gw + "</b>"; }).join(" · ") + "</p>" : "") + '<div class="board">' + r.map(function (t, i) {
       var sn = s.grp ? (s.snapG != null ? { g: s.snapG } : null) : s.snap, w0 = sn && sn[t.i] != null ? Math.max(0, sn[t.i]) / (s.grp ? top : prevTop) * 100 : 0;
-      return '<div class="srow jw-srow" style="--c:' + t.color + ";--w:" + (Math.max(0, t.score) / top * 100).toFixed(1) + "%;--w0:" + w0.toFixed(1) + "%;--d:" + i * 0.12 + 's"><span class="rk">' + (i + 1) + '</span><span class="nm">' + t.icon + " " + esc(t.name) + '</span><span class="track"><span class="fill"></span></span><span class="sc jw-cnt" data-from="' + (sn && sn[t.i] != null ? sn[t.i] : t.score) + '" data-to="' + t.score + '">' + t.score + "</span></div>";
-    }).join("") + '</div>' + (s.yr && s.yr.over && C.cur() === "year" ? '<p class="note">⏱ خلص وقت المباراة</p>' : "") + '<p class="note">' + esc(nextTxt) + "</p></section>";
+      return '<div class="srow jw-srow" style="--c:' + t.color + ";--w:" + (Math.max(0, t.score) / top * 100).toFixed(1) + "%;--w0:" + w0.toFixed(1) + "%;--d:" + i * 0.12 + 's"><span class="rk">' + (["🥇", "🥈", "🥉"][i] || i + 1) + '</span><span class="nm">' + t.icon + " " + esc(t.name) + '</span><span class="track"><span class="fill"></span></span>' + gainHtml(t.i, lastOfGame) + '<span class="sc jw-cnt" data-from="' + (sn && sn[t.i] != null ? sn[t.i] : t.score) + '" data-to="' + t.score + '">' + t.score + "</span></div>";
+    }).join("") + '</div>' + (s.yr && s.yr.over && C.cur() === "year" ? '<p class="note">⏱ خلص وقت المباراة</p>' : "") + '<div class="jw-next">' + ring("sm") + '<p class="note">' + esc(nextTxt) + "<small>تبدأ تلقائياً بعد لحظات</small></p></div></section>";
   }
   var finDet = false;
   function vFinal() {

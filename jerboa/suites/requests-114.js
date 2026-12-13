@@ -284,7 +284,7 @@ const pts = d => { d = Math.abs(d); for (let i = 1; i < CURVE.length; i++) { con
     await tv.evaluate(() => { const s = JW_HOST.state(); if (!s.yr) { s.gi = 0; } });
     await tv.evaluate(() => { const s = JW_HOST.state(); s.gi = 0; s.ri = 4; JW_HOST.core.next(); }); await tv.waitForTimeout(200); // من آخر جولة سؤال ← intro للسنة
     await toPhase(tv, 'play'); await tv.waitForTimeout(500);
-    ok(/شوفوا التلفزيون/.test(await phs[0].textContent('body')), 'phone shows «📺 شوفوا التلفزيون» during the TV game');
+    ok(/شوفوا التلفزيون|الدور على/.test(await phs[0].textContent('body')) || await phs[0].locator('#pyr').count() === 1, 'phone: either picks the year (its turn) or says «الدور على…/شوفوا التلفزيون»');
     const y = await yr(tv); await answer(tv, near(y, 1)); await answer(tv, near(y, 5));
     const r = (await yr(tv)).res;
     ok(r.t[y.turns[0]].pts === 96 && r.t[y.turns[1]].pts === 82, 'mixed session: photo points ÷10 (rounds 5 = photos 5 → one game worth, 1.21) (963→96, 818→82)');

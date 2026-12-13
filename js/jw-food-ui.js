@@ -108,13 +108,15 @@
       var sb = document.getElementById("fdsel"); if (sb) sb.innerHTML = selHtml(esc);
     }
     build(); mst.rebuild = build;
-    var svg = box.querySelector("svg"); if (!svg) return; svg.style.touchAction = "manipulation";
-    svg.addEventListener("pointerup", function (e) {
-      var r = svg.getBoundingClientRect(); if (!r.width) return; var k = Math.min(r.width / vb[2], r.height / vb[3]), ox = r.left + (r.width - vb[2] * k) / 2, oy = r.top + (r.height - vb[3] * k) / 2, X = vb[0] + (e.clientX - ox) / k, Y = vb[1] + (e.clientY - oy) / k, L = [];
-      codes.forEach(function (c) { var q = M()[c]; if (!q || wrong[c]) return; L.push([Math.hypot(U.px(q.lon) - X, U.py(q.lat) - Y), c]); });
-      L.sort(function (a, b) { return a[0] - b[0]; }); if (!L.length) return; mst.sel = L[0][1]; mst.alt = L.slice(0, 4).map(function (x) { return x[1]; }); build();
+    /* (1.28) المستمع على الحاوية مو على الـsvg — build() يستبدل الـsvg بعد كل ضغطة، وكان المستمع يروح معه (الضغطة الثانية ما تشتغل) */
+    box.style.touchAction = "manipulation"; box._fd = { get vb() { return vb; }, wrong: wrong, codes: codes, build: function () { build(); } };
+    if (!box._fdOn) { box._fdOn = 1; box.addEventListener("pointerup", function (e) {
+      var st = box._fd, svg = box.querySelector("svg"); if (!st || !svg) return; if (e.button > 0) return;
+      var r = svg.getBoundingClientRect(); if (!r.width) return; var v = st.vb, k = Math.min(r.width / v[2], r.height / v[3]), ox = r.left + (r.width - v[2] * k) / 2, oy = r.top + (r.height - v[3] * k) / 2, X = v[0] + (e.clientX - ox) / k, Y = v[1] + (e.clientY - oy) / k, L = [];
+      st.codes.forEach(function (c) { var q = M()[c]; if (!q || st.wrong[c]) return; L.push([Math.hypot(U.px(q.lon) - X, U.py(q.lat) - Y), c]); });
+      L.sort(function (a, b) { return a[0] - b[0]; }); if (!L.length) return; mst.sel = L[0][1]; mst.alt = L.slice(0, 4).map(function (x) { return x[1]; }); st.build();
       if (navigator.vibrate) try { navigator.vibrate(15); } catch (er) {}
-    });
+    }); }
     var vs = document.getElementById("fdviews"); if (vs) vs.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-fdview]"); if (!b) return; mst.view = b.getAttribute("data-fdview"); [].forEach.call(vs.children, function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); W = (window.JW_VIEWS || {})[mst.view] || (window.JW_VIEWS || {}).w; vb = U.box(W); build(); });
   }
   /* اختيار دولة (خريطة نقاط / قائمة بحث) — يشترك فيه «من وين هالطبق؟» و«وين حنا؟» (تحدي الدول) */

@@ -61,7 +61,7 @@
   var KEY = "jw_host_v1";
   var DEF = { games: ORDER.slice(), off: {}, lvl: 0, rounds: 3, pace: 1, penalty: true, bonus: true, teamsN: 2, solo: false, sound: true, joinBase: "", pack: "", yrN: 3, yrTimer: "img", yrSec: 60, yrMin: 8, yrGroup: false, yrFrom: 0, whMode: "world", whLvl: 0, whSec: 60, whLen: 0, whClip: 15, whRad: 20, whCont: "", whTheme: "", tnames: [], mine: false, duel: false, fdLvl: 2, fdSec: 30, fdLen: 0 };
   /* (1.17) نسخة الكلام بين التلفزيون والجوال — ارفعها هنا وفي jw-phone.js مع أي تغيير بشكل الرسائل (جوال بنسخة قديمة ← يحدّث نفسه) */
-  var PROTO = 22;
+  var PROTO = 23;
   var DRAW_MAX = 3; // (1.21) أقصى عدد رسّامين بنفس الجولة (طلب المستخدم) — الباقين يخمّنون
   var BASE = { order: 40, quick: 9, price: 40, quiz: 18, snap: 14, num: 35, draw: 70, pin: 40, desc: 10 }; // desc = وقت كل سؤال بـ«عين الصقر» (والصورة لها وقتها)
   var SOLO_MAX = 12;
@@ -203,6 +203,7 @@
     if (m.t === "ping") { sendTo(p); return; }
     if (S.paused) { sendTo(p); return; }
     if (m.t === "ans") answer(p, m);
+    else if (m.t === "yr") { var yk = yrTurnKey(); if (cur() === "year" && yk != null && (yk === "g" || yk === p.team)) yrOk(m.v); sendTo(p); }
     else if (m.t === "sug") suggest(p, m.v);
     else if (m.t === "strokes") strokes(p, m);
     else if (m.t === "guess") guess(p, m.v);
@@ -268,11 +269,11 @@
   function go(ph) {
     S.phase = ph; S.paused = false; lastTickSec = -1;
     var k = cur();
-    if (ph === "intro") setTimer(Math.round(16 * pace()));
+    if (ph === "intro") setTimer(Math.round((S.gi > 0 ? 6 : 12) * pace())); // (1.28) ٦ ثواني بين كل لعبة ولعبة وتبدأ تلقائي
     else if (ph === "ready") { setupRound(); setTimer(k === "draw" ? 6 : 3); sfx.ready(); }
     else if (ph === "play") startPlay();
     else if (ph === "reveal") { if (k === "year") yrLeavePlay(); scoreRound(); setTimer(Math.round((k === "year" || FD_LEN[k] ? 22 : k === "wh" ? 30 : 15) * pace())); }
-    else if (ph === "board") { setTimer(9); sfx.board(); }
+    else if (ph === "board") { setTimer(6); sfx.board(); }
     else if (ph === "final") { S.timer = null; finish(); }
     else S.timer = null;
     save(); render(); broadcast();
@@ -1024,7 +1025,10 @@
       else if (S.drawers && !(p.team in S.drawers)) v.rest = 1; // (1.21) أكثر من ٣ فرق: فريقكم يرتاح هالجولة ويخمّن رسمات الباقين
       else { v.drawer = S.drawers && S.drawers[p.team]; var dp = player(v.drawer); v.drawerName = dp ? dp.name : ""; }
     }
-    if (k === "year" && ["play", "reveal"].indexOf(S.phase) >= 0) { v.p = { tv: 1 }; if (S.phase === "reveal" && S.res) { var yr0 = S.res.t[S.grp ? "g" : p.team]; v.p.pts = yr0 ? yr0.pts : 0; v.p.line = "السنة: " + S.res.y + (yr0 && yr0.v != null ? " — اخترتوا " + yr0.v : ""); } return v; }
+    if (k === "year" && ["play", "reveal"].indexOf(S.phase) >= 0) { v.p = { tv: 1 };
+      if (S.phase === "play" && S.yr && !p.tv) { var tk = yrTurnKey(), tt = tk != null && tk !== "g" ? tInfo(tk) : null; // (1.28) اختيار السنة من الجوال: صاحب الدور بس
+        if (tk != null && (tk === "g" || tk === p.team)) v.p = { yr: 1, lo: S.yr.lo, hi: S.yr.hi, val: S.yr.val, grp: tk === "g" ? 1 : 0 };
+        else v.p = { tv: 1, wait: tt ? tt.name : "", yw: 1 }; } if (S.phase === "reveal" && S.res) { var yr0 = S.res.t[S.grp ? "g" : p.team]; v.p.pts = yr0 ? yr0.pts : 0; v.p.line = "السنة: " + S.res.y + (yr0 && yr0.v != null ? " — اخترتوا " + yr0.v : ""); } return v; }
     if (S.phase === "play" && S.item) {
       if (k === "quick") { var stg = it.st[S.stage], mine = S.qa[S.stage][p.id]; v.p = { stage: S.stage, cond: stg.cond, cells: stg.cells, cols: stg.cols, mine: mine ? { i: mine.i, ok: mine.ok } : null, flash: S.flash ? stg.ok : null }; }
       else if (k === "order") { var ma = S.ans[p.id]; v.p = { t: it.t, r: S.hide ? "" : it.r, top: S.hide ? "" : it.top, bot: S.hide ? "" : it.bot, hide: S.hide ? 1 : 0, unk: it.unk ? 1 : 0, cards: it.sh.map(function (ci) { return it.it[ci][0]; }), mine: ma ? ma.d : null }; }
