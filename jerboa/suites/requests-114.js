@@ -6,7 +6,7 @@ const R = process.env.JROOT || '/home/user/-.';
 const { chromium } = require('playwright');
 let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', m); };
 const URL = 'file://' + R + '/jawlat.html';
-const CURVE = [[0, 1000], [1, 963], [2, 927], [3, 891], [5, 818], [10, 640], [15, 400], [20, 200], [25, 80], [30, 0]];
+const CURVE = [[0, 1000], [1, 963], [2, 927], [3, 891], [5, 818], [10, 640], [15, 400], [20, 200], [25, 80], [30, 40], [45, 15], [70, 0]];
 const pts = d => { d = Math.abs(d); for (let i = 1; i < CURVE.length; i++) { const a = CURVE[i - 1], b = CURVE[i]; if (d <= b[0]) return Math.round(a[1] + (b[1] - a[1]) * (d - a[0]) / (b[0] - a[0])); } return 0; };
 (async () => {
   const b = await chromium.launch({ args: ['--allow-file-access-from-files'] }); const errs = [];
@@ -111,7 +111,7 @@ const pts = d => { d = Math.abs(d); for (let i = 1; i < CURVE.length; i++) { con
   {
     const { c, p } = await fresh({ names: ['أ', 'ب'] });
     const r = await p.evaluate(() => [0, 1, 2, 3, 5, 10, 15, 20, 25, 30, 45, 4, 12].map(d => JW_HOST.core.yrPts(d)));
-    ok(r.join() === '1000,963,927,891,818,640,400,200,80,0,0,' + pts(4) + ',' + pts(12), 'curve matches the spec + linear in between (' + r.join(',') + ')');
+    ok(r.join() === '1000,963,927,891,818,640,400,200,80,40,15,' + pts(4) + ',' + pts(12), 'curve matches the spec + linear in between (' + r.join(',') + ')');
     ok(await p.evaluate(() => JW_HOST.core.yrPts(1998 - 1997) === 963 && JW_HOST.core.yrPts(2003 - 1998) === 818 && JW_HOST.core.yrPts(1998 - 1988) === 640), 'spec example 1998: 1997=963 · 2003=818 · 1988=640');
     await c.close();
   }

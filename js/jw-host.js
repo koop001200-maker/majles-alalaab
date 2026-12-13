@@ -757,7 +757,7 @@
    * S.yr = {n, order:[ids لكل جولة], spare:[احتياط], bad:[صور ما فتحت], lo, hi, mLeft, over, turns:[مفاتيح], turn, val}
    * المفتاح: رقم الفريق/اللاعب، أو "g" بوضع «الكل فريق واحد»؛ الإجابة S.ans["y"+مفتاح] = {v, ms} */
   var YR_SEEN = "jw_year_seen_v1";
-  var YR_CURVE = [[0, 1000], [1, 963], [2, 927], [3, 891], [5, 818], [10, 640], [15, 400], [20, 200], [25, 80], [30, 0]];
+  var YR_CURVE = [[0, 1000], [1, 963], [2, 927], [3, 891], [5, 818], [10, 640], [15, 400], [20, 200], [25, 80], [30, 40], [45, 15], [70, 0]]; // (1.29) ذيل أنعم: غلط ٣٦ سنة ما يصير صفر
   function yrPts(d) {
     d = Math.abs(d); if (!(d >= 0)) return 0;
     for (var i = 1; i < YR_CURVE.length; i++) { var a = YR_CURVE[i - 1], b = YR_CURVE[i]; if (d <= b[0]) return Math.round(a[1] + (b[1] - a[1]) * (d - a[0]) / (b[0] - a[0])); }
@@ -1063,6 +1063,7 @@
     if (S.phase === "reveal" && S.res) { var r = S.res.t[p.team]; v.p = { pts: r ? r.pts : 0, mine: S.res.p && S.res.p[p.id] != null ? S.res.p[p.id] : null, line: revealLine(p) }; }
     if (S.phase === "board" || S.phase === "final") {
       v.board = ranked().map(function (x) { return { i: x.i, name: x.name, icon: x.icon, color: x.color, score: x.score, gw: x.gw }; }); if (duel()) v.duel = 1;
+      if (S.phase === "final") { v.gt = (S.plan || []).map(function (k, gi) { var o = {}, any = false; (S.hist || []).forEach(function (h) { if (h.gi === gi) Object.keys(h.pts).forEach(function (i) { o[i] = (o[i] || 0) + h.pts[i]; any = true; }); }); return any ? { n: GM[k].icon + " " + GM[k].name, o: o } : null; }).filter(Boolean); }
       if (S.phase === "final") { var L = leaders(); v.win = L.length > 1 && !(S.tie && S.tie.winKey != null) ? null : (S.tie && S.tie.winKey != null ? S.tie.winKey : L[0] && L[0].i); v.tied = L.length > 1 && !(S.tie && S.tie.winKey != null); }
     }
     return v;

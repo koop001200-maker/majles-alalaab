@@ -109,7 +109,7 @@
     var e = ctx.esc, kk = KIND[p.kind] || "", head = '<p class="pq sm">🎥 ' + e(kk) + (p.kind === "radius" ? " <small>(داخل " + p.R + " كم)</small>" : "") + (p.hint ? "<br><small>تلميح: " + e(p.hint) + "</small>" : "") + "</p>";
     if (p.done) return head + '<div class="msg ok">✅ وصل تخمينك — ما يتغيّر. انتظروا الباقين<br><small>' + (p.sentC ? flag(p.sentC) + " " + e(cn(p.sentC)) : p.sent ? "📍 " + p.sent.lat.toFixed(1) + "، " + p.sent.lon.toFixed(1) : "") + "</small></div>";
     if (p.kind === "country") return window.FD_UI ? FD_UI.picker(p, ctx, e, head, "") : head;
-    return head + '<button class="btn go big wh-send" data-p="whsend"' + (ctx.pin ? "" : " disabled") + ">📍 ثبّت تخمينك</button>" + '<div class="pmap" id="pmap" data-mj-nozoom></div><div class="row pmapb"><button class="btn sm" data-p="zin" aria-label="تقريب">＋</button><button class="btn sm" data-p="zout" aria-label="تبعيد">－</button><button class="btn sm" data-p="zreset" aria-label="رجوع للخريطة كاملة">⟲</button></div>' +
+    return head + '<div class="pmap" id="pmap" data-mj-nozoom></div><div class="row pmapb"><button class="btn sm" data-p="zin" aria-label="تقريب">＋</button><button class="btn sm" data-p="zout" aria-label="تبعيد">－</button><button class="btn sm" data-p="zreset" aria-label="رجوع للخريطة كاملة">⟲</button><button class="btn go wh-send" data-p="whsend"' + (ctx.pin ? "" : " disabled") + ">📍 ثبّت تخمينك</button></div>" +
       '<p class="hint2">' + (ctx.pin ? "📍 الدبوس جاهز — " : "اضغط على الخريطة تحط الدبوس · ") + "اسحب بإصبع وقرّب بإصبعين</p>";
   }
   window.WH_UI = { K: K, tvPlay: tvPlay, tvReveal: tvReveal, settings: settings, finalAw: finalAw, phone: phone, mount: mount, flag: flag, cn: cn };
