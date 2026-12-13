@@ -167,7 +167,7 @@
         '<div class="pyv" dir="ltr"><button class="btn" data-p="yrstep" data-v="-10">−10</button><button class="btn" data-p="yrstep" data-v="-1">−1</button><b id="pyn">' + yv + '</b><button class="btn" data-p="yrstep" data-v="1">+1</button><button class="btn" data-p="yrstep" data-v="10">+10</button></div>' +
         '<input id="pyr" class="pyr" type="range" dir="ltr" min="' + p.lo + '" max="' + p.hi + '" step="1" value="' + yv + '" aria-label="السنة"><p class="jw-ylim" dir="ltr"><span>' + p.lo + "</span><span>" + p.hi + "</span></p>" +
         '<button class="btn go big" data-p="yrok">✅ أكّد ' + yv + "</button>"; }
-    if (g === "year" && p.yw) return '<div class="msg big">⏳ الدور على ' + esc(p.wait || "غيرك") + '<br><small>شوفوا الصورة على التلفزيون</small></div>';
+    if (g === "year" && p.yw) return '<div class="msg big">⏳ الدور على ' + esc(p.wait || "غيرك") + '<br><small>شوفوا الصورة على التلفزيون' + (p.lo && p.hi ? ' · السنة بين ' + p.lo + ' و' + p.hi : '') + '<br>فكّروا بالسنة — دوركم قريب 🤔</small></div>';
     if (p.tv || V.gmode === "tv") return '<div class="msg big">📺 شوفوا التلفزيون<br><small>' + esc(V.gname || "") + " تنلعب بالدور على الشاشة بالريموت</small></div>";
     if (window.FD_UI && FD_UI.sync) FD_UI.sync(V.key);
     if (window.WH_UI && WH_UI.K[g]) return WH_UI.phone(V, p, { esc: esc, pin: !!myPin, q: draft.fdq || "", m: draft.fdm || "list" });
@@ -288,6 +288,14 @@
       mv = [c.x - fx * w, c.y - fy * h, w, h]; setVB(); redrawPins();
     }
     box._zoom = zoomAt; box._reset = function () { mv = vb0.slice(); setVB(); redrawPins(); };
+    // (1.30) مناطق سريعة: كل منطقة تملا الخريطة (بدل محيط فاضي فوق وتحت)
+    var REG = [["🌍 العالم", -180, -60, 180, 84], ["أوروبا", -12, 35, 45, 72], ["آسيا", 25, -10, 150, 60], ["أفريقيا", -20, -36, 52, 38], ["أمريكا الشمالية", -170, 5, -50, 75], ["أمريكا الجنوبية", -92, -56, -34, 14], ["أوقيانوسيا", 110, -48, 180, 0]];
+    box._region = function (i) {
+      var r = REG[i]; if (!r) return; var rc = svg.getBoundingClientRect(), a = rc.width && rc.height ? rc.width / rc.height : 1;
+      var x0 = (r[1] + 180) / 360 * 1000, x1 = (r[3] + 180) / 360 * 1000, y0 = (90 - r[4]) / 180 * 500, y1 = (90 - r[2]) / 180 * 500;
+      var w = Math.max(x1 - x0, (y1 - y0) * a), h = w / a; mv = [(x0 + x1) / 2 - w / 2, (y0 + y1) / 2 - h / 2, w, h]; setVB(); redrawPins();
+    };
+    if (!box.nextElementSibling || !box.nextElementSibling.classList.contains("pregs")) { var rg = document.createElement("div"); rg.className = "pregs"; rg.innerHTML = REG.map(function (r, i) { return '<button class="chip" data-p="zreg" data-v="' + i + '">' + r[0] + "</button>"; }).join(""); box.parentNode.insertBefore(rg, box.nextSibling); }
     svg.style.touchAction = "none";
     svg.addEventListener("pointerdown", function (e) { try { svg.setPointerCapture(e.pointerId); } catch (er) {} ptrs[e.pointerId] = { x: e.clientX, y: e.clientY }; if (Object.keys(ptrs).length === 1) { start = { x: e.clientX, y: e.clientY, t: Date.now() }; moved = 0; } });
     svg.addEventListener("pointermove", function (e) {
@@ -354,6 +362,7 @@
     else if (a === "drawer") send({ t: "drawer", id: b.getAttribute("data-id") });
     else if (a === "zin" || a === "zout") { var m = $("#pmap"); if (m && m._zoom) m._zoom(a === "zin" ? 1 / 1.6 : 1.6); }
     else if (a === "fdtab") { draft.fdm = b.getAttribute("data-v"); lastSig = ""; paint(); }
+    else if (a === "zreg") { var m3 = $("#pmap"); if (m3 && m3._region) m3._region(+b.getAttribute("data-v")); }
     else if (a === "zreset") { var m2 = $("#pmap"); if (m2 && m2._reset) m2._reset(); }
   });
   var draftT = 0;

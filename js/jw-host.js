@@ -1028,7 +1028,7 @@
     if (k === "year" && ["play", "reveal"].indexOf(S.phase) >= 0) { v.p = { tv: 1 };
       if (S.phase === "play" && S.yr && !p.tv) { var tk = yrTurnKey(), tt = tk != null && tk !== "g" ? tInfo(tk) : null; // (1.28) اختيار السنة من الجوال: صاحب الدور بس
         if (tk != null && (tk === "g" || tk === p.team)) v.p = { yr: 1, lo: S.yr.lo, hi: S.yr.hi, val: S.yr.val, grp: tk === "g" ? 1 : 0 };
-        else v.p = { tv: 1, wait: tt ? tt.name : "", yw: 1 }; } if (S.phase === "reveal" && S.res) { var yr0 = S.res.t[S.grp ? "g" : p.team]; v.p.pts = yr0 ? yr0.pts : 0; v.p.line = "السنة: " + S.res.y + (yr0 && yr0.v != null ? " — اخترتوا " + yr0.v : ""); } return v; }
+        else v.p = { tv: 1, wait: tt ? tt.name : "", yw: 1, lo: S.yr.lo, hi: S.yr.hi }; } if (S.phase === "reveal" && S.res) { var yr0 = S.res.t[S.grp ? "g" : p.team]; v.p.pts = yr0 ? yr0.pts : 0; v.p.line = "السنة: " + S.res.y + (yr0 && yr0.v != null ? " — اخترتوا " + yr0.v : ""); } return v; }
     if (S.phase === "play" && S.item) {
       if (k === "quick") { var stg = it.st[S.stage], mine = S.qa[S.stage][p.id]; v.p = { stage: S.stage, cond: stg.cond, cells: stg.cells, cols: stg.cols, mine: mine ? { i: mine.i, ok: mine.ok } : null, flash: S.flash ? stg.ok : null }; }
       else if (k === "order") { var ma = S.ans[p.id]; v.p = { t: it.t, r: S.hide ? "" : it.r, top: S.hide ? "" : it.top, bot: S.hide ? "" : it.bot, hide: S.hide ? 1 : 0, unk: it.unk ? 1 : 0, cards: it.sh.map(function (ci) { return it.it[ci][0]; }), mine: ma ? ma.d : null }; }
