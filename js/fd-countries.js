@@ -31,6 +31,28 @@
     ["CL", "تشيلي", -30.0, -71.0, S, SM, "chile"], ["BO", "بوليفيا", -16.7, -64.7, S, SM, "bolivia"], ["EC", "الإكوادور", -1.4, -78.4, S, SM, "الاكوادور|ecuador"], ["UY", "الأوروغواي", -32.8, -56.0, S, SM, "اوروغواي|uruguay"], ["PY", "باراغواي", -23.4, -58.4, S, SM, "paraguay"],
     ["AU", "أستراليا", -25.0, 134.0, O, OC, "استراليا|australia"], ["NZ", "نيوزيلندا", -41.0, 172.5, O, OC, "نيوزلندا|new zealand"], ["FJ", "فيجي", -17.7, 178.0, O, OC, "fiji"], ["PG", "بابوا غينيا الجديدة", -6.3, 143.9, O, OC, "papua"]
   ];
+  /* إضافة 1.26: ٧٣ دولة (لـ«وين حنا؟» — تكمّل ١٨٣). المراكز تقريبية بالقصد */
+  L = L.concat([
+    ["AL", "ألبانيا", 41.1, 20.0, E, SO, "albania"], ["AD", "أندورا", 42.5, 1.6, E, SO, "andorra"], ["BY", "بيلاروسيا", 53.7, 28.0, E, EE, "belarus|روسيا البيضاء"], ["CY", "قبرص", 35.0, 33.2, E, SO, "cyprus"],
+    ["LV", "لاتفيا", 56.9, 24.6, E, NE, "latvia"], ["LT", "ليتوانيا", 55.3, 23.9, E, NE, "lithuania"], ["LU", "لوكسمبورغ", 49.8, 6.1, E, WE, "luxembourg|لوكسمبرغ"], ["MT", "مالطا", 35.9, 14.4, E, SO, "malta"],
+    ["MD", "مولدوفا", 47.2, 28.5, E, EE, "moldova"], ["ME", "الجبل الأسود", 42.8, 19.2, E, SO, "montenegro"], ["MK", "مقدونيا الشمالية", 41.6, 21.7, E, SO, "north macedonia|macedonia|مقدونيا"], ["SK", "سلوفاكيا", 48.7, 19.5, E, EE, "slovakia"],
+    ["SI", "سلوفينيا", 46.1, 14.8, E, SO, "slovenia"], ["MC", "موناكو", 43.74, 7.42, E, WE, "monaco"],
+    ["BT", "بوتان", 27.4, 90.4, A, SA, "bhutan"], ["BN", "بروناي", 4.5, 114.7, A, SE, "brunei"], ["TL", "تيمور الشرقية", -8.8, 125.9, A, SE, "timor-leste|east timor"], ["KG", "قيرغيزستان", 41.5, 74.6, A, CE, "kyrgyzstan|قرغيزستان"],
+    ["TJ", "طاجيكستان", 38.9, 71.0, A, CE, "tajikistan"], ["TM", "تركمانستان", 39.0, 59.6, A, CE, "turkmenistan"], ["KP", "كوريا الشمالية", 40.3, 127.2, A, EA, "north korea|dem. rep. korea"], ["MV", "المالديف", 3.2, 73.2, A, SA, "maldives|جزر المالديف"],
+    ["AO", "أنغولا", -12.3, 17.5, F, AF, "angola"], ["BJ", "بنين", 9.3, 2.3, F, AF, "benin"], ["BW", "بوتسوانا", -22.3, 24.7, F, AF, "botswana"], ["BF", "بوركينا فاسو", 12.3, -1.6, F, AF, "burkina faso"],
+    ["BI", "بوروندي", -3.4, 29.9, F, AF, "burundi"], ["CM", "الكاميرون", 5.7, 12.7, F, AF, "cameroon"], ["CV", "الرأس الأخضر", 16.0, -24.0, F, AF, "cabo verde|cape verde"], ["CF", "أفريقيا الوسطى", 6.6, 20.9, F, AF, "central african rep.|central african republic"],
+    ["TD", "تشاد", 15.5, 18.7, F, AF, "chad"], ["KM", "جزر القمر", -11.9, 43.3, F, AF, "comoros"], ["CG", "الكونغو", -0.7, 15.2, F, AF, "congo|brazzaville"], ["CD", "الكونغو الديمقراطية", -2.9, 23.7, F, AF, "dem. rep. congo|drc|kinshasa"],
+    ["DJ", "جيبوتي", 11.8, 42.6, F, AF, "djibouti"], ["GQ", "غينيا الاستوائية", 1.7, 10.5, F, AF, "eq. guinea|equatorial guinea"], ["SZ", "إسواتيني", -26.5, 31.5, F, AF, "eswatini|swaziland|سوازيلاند"], ["GA", "الغابون", -0.8, 11.6, F, AF, "gabon"],
+    ["GM", "غامبيا", 13.4, -15.4, F, AF, "gambia"], ["GN", "غينيا", 10.9, -10.9, F, AF, "guinea"], ["GW", "غينيا بيساو", 12.0, -15.0, F, AF, "guinea-bissau"], ["LS", "ليسوتو", -29.6, 28.2, F, AF, "lesotho"],
+    ["LR", "ليبيريا", 6.4, -9.4, F, AF, "liberia"], ["MW", "مالاوي", -13.3, 34.3, F, AF, "malawi"], ["ML", "مالي", 17.6, -4.0, F, AF, "mali"], ["MR", "موريتانيا", 20.3, -10.3, F, AF, "mauritania"],
+    ["MU", "موريشيوس", -20.3, 57.6, F, AF, "mauritius"], ["NA", "ناميبيا", -22.6, 17.1, F, AF, "namibia"], ["NE", "النيجر", 17.6, 8.1, F, AF, "niger"], ["RW", "رواندا", -1.9, 29.9, F, AF, "rwanda"],
+    ["ST", "ساو تومي وبرينسيبي", 0.2, 6.6, F, AF, "sao tome and principe|são tomé and principe"], ["SC", "سيشل", -4.7, 55.5, F, AF, "seychelles"], ["SL", "سيراليون", 8.5, -11.8, F, AF, "sierra leone"], ["SS", "جنوب السودان", 7.3, 30.0, F, AF, "s. sudan|south sudan"],
+    ["TG", "توغو", 8.6, 0.8, F, AF, "togo"], ["ZM", "زامبيا", -13.1, 27.8, F, AF, "zambia"], ["ZW", "زيمبابوي", -19.0, 29.2, F, AF, "zimbabwe"],
+    ["BS", "الباهاماس", 25.0, -77.4, N, CM, "bahamas"], ["BB", "بربادوس", 13.2, -59.5, N, CM, "barbados"], ["BZ", "بليز", 17.2, -88.7, N, CM, "belize"], ["HN", "هندوراس", 14.8, -86.6, N, CM, "honduras"],
+    ["NI", "نيكاراغوا", 12.9, -85.2, N, CM, "nicaragua"], ["SV", "السلفادور", 13.8, -88.9, N, CM, "el salvador"], ["TT", "ترينيداد وتوباغو", 10.7, -61.2, N, CM, "trinidad and tobago|trinidad"], ["LC", "سانت لوسيا", 13.9, -61.0, N, CM, "saint lucia|st lucia"],
+    ["GY", "غيانا", 4.9, -58.9, S, SM, "guyana"], ["SR", "سورينام", 4.0, -56.0, S, SM, "suriname"],
+    ["SB", "جزر سليمان", -9.6, 160.2, O, OC, "solomon islands|solomon is."], ["VU", "فانواتو", -16.0, 167.0, O, OC, "vanuatu"], ["WS", "ساموا", -13.6, -172.4, O, OC, "samoa"], ["TO", "تونغا", -21.2, -175.2, O, OC, "tonga"]
+  ]);
   var M = {}, ORD = [];
   L.forEach(function (c) { M[c[0]] = { c: c[0], n: c[1], lat: c[2], lon: c[3], cont: c[4], reg: c[5], al: c[6] ? c[6].toLowerCase().split("|") : [] }; ORD.push(c[0]); });
   window.FD_COUNTRIES = M; window.FD_CORDER = ORD;
