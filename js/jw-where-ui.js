@@ -17,11 +17,12 @@
   /* عنصر الفيديو يبقى حي بين إعادة الرسم (render يستبدل innerHTML) — ينقل لـ#whv بعد كل رسم */
   var vid = { key: "", el: null };
   function vbox(it, s, mode) {
-    return '<div class="wh-vbox" id="whv" data-wh="' + mode + '" data-key="' + s.gi + "." + s.ri + "." + (it.id || "") + '" data-src="' + (it.vid || "") + '" data-poster="' + (it.img || "") + '" data-lim="' + (it.lim || 0) + '" data-nomove="' + (it.nomove ? 1 : 0) + '"><div class="wh-over" aria-live="polite"><span>⏱</span><b>خلص المقطع</b><small>خمّنوا الحين!</small></div></div>';
+    return '<div class="wh-vbox" id="whv" data-wh="' + mode + '" data-key="' + s.gi + "." + s.ri + "." + (it.id || "") + '" data-src="' + (it.vid || "") + '" data-poster="' + (it.img || "") + '" data-lim="' + (it.lim || 0) + '" data-nomove="' + (it.nomove ? 1 : 0) + '">' + (it.photo ? '<img class="wh-img" src="' + (it.img || "") + '" alt="صورة من مكان حقيقي">' : "") + '<div class="wh-over" aria-live="polite"><span>⏱</span><b>خلص المقطع</b><small>خمّنوا الحين!</small></div></div>';
   }
   function mount() {
     var box = document.getElementById("whv");
     if (!box) { if (vid.el && vid.el.parentNode) { try { vid.el.pause(); } catch (e) {} vid.el.parentNode.removeChild(vid.el); } return; }
+    if (!box.getAttribute("data-src")) { if (vid.el && vid.el.parentNode) { try { vid.el.pause(); } catch (e) {} vid.el.parentNode.removeChild(vid.el); } vid = { key: "", el: null }; return; } // صورة ثابتة
     var key = box.getAttribute("data-key"), lim = +box.getAttribute("data-lim") || 0, mode = box.getAttribute("data-wh"), nm = box.getAttribute("data-nomove") === "1";
     if (!vid.el || vid.key !== key) {
       if (vid.el && vid.el.parentNode) { try { vid.el.pause(); } catch (e) {} vid.el.parentNode.removeChild(vid.el); }

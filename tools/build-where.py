@@ -12,8 +12,9 @@ def main():
     src = json.load(open(os.path.join(ROOT, "data/wh-clips.json"), encoding="utf-8"))
     out, errs, seen = [], [], set()
     for c in src["clips"]:
+        ph = bool(c.get("photo"))  # صورة ثابتة بدل المقطع (img/wh/<id>.jpg بس، بدون vid)
         cp = c.get("prec") == "country"  # مقطع بدولة موثّقة بدون إحداثية: التقييم بالقرب من حدود الدولة (js/wh-borders.js)
-        e = [k for k in REQ if c.get(k) in (None, "") and not (cp and k in ("lat", "lon"))]
+        e = [k for k in REQ if c.get(k) in (None, "") and not (cp and k in ("lat", "lon")) and not (ph and k == "dur" and c.get(k) == 0)]
         if e: errs.append((c.get("id"), "ناقص: " + ",".join(e))); continue
         if c["id"] in seen: errs.append((c["id"], "id مكرر")); continue
         seen.add(c["id"])
@@ -23,7 +24,7 @@ def main():
         elif not (-90 <= c["lat"] <= 90 and -180 <= c["lon"] <= 180): errs.append((c["id"], "إحداثيات خارج النطاق")); continue
         if not LICS.match(c["lic"]): errs.append((c["id"], "ترخيص غير مسموح: " + c["lic"])); continue
         if c["cont"] not in CONT or c["type"] not in TYPES or c["lvl"] not in (1, 2, 3, 4): errs.append((c["id"], "قارة/نوع/مستوى غلط")); continue
-        for f in ("vid/wh/%s.mp4", "img/wh/%s.jpg"):
+        for f in (("img/wh/%s.jpg",) if ph else ("vid/wh/%s.mp4", "img/wh/%s.jpg")):
             if not os.path.exists(os.path.join(ROOT, f % c["id"])): errs.append((c["id"], "ملف ناقص " + f % c["id"]))
         out.append(c)
     if errs:
