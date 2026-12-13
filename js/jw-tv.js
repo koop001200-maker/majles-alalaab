@@ -117,6 +117,19 @@
     }).join("");
     return '<div class="jw-key"><small>✅ ' + esc(label) + '</small><b dir="ltr">' + esc(actualTxt) + "</b>" + (unit ? "<em>" + esc(unit) + "</em>" : "") + '</div><p class="jw-trh">إجابات ' + (C.solo() ? "اللاعبين" : "الفرق") + '</p><ol class="jw-tr">' + li + "</ol>";
   }
+  /* (1.31) كشف السعر/الرقم: بطاقة الجواب الصحيح + بطاقة لكل فريق (التخمين الكبير، الفرق، قرب ٠–١٠٠، النقاط) */
+  function numCards(label, actualTxt, unit, rows) {
+    var ok = rows.filter(function (r) { return r.v != null; }).sort(function (a, b) { return Math.abs(a.diff) - Math.abs(b.diff); }), no = rows.filter(function (r) { return r.v == null; }), all = ok.concat(no);
+    var cards = all.map(function (r) {
+      var pts = r.pts || 0, w = Math.max(0, Math.min(100, pts));
+      var gap = r.v == null ? '<div class="nc-gap none">ما أرسلوا</div>' : r.diff === 0 ? '<div class="nc-gap exact">🎯 بالضبط!</div>' : '<div class="nc-gap ' + (r.diff < 0 ? "lo" : "hi") + '">' + (r.diff < 0 ? "🔻 أقل بـ " : "🔺 أعلى بـ ") + esc(r.gap) + "</div>";
+      return '<li class="nc' + (r.best ? " win" : "") + (r.v == null ? " none" : "") + '" style="--c:' + r.c + ";--w:" + w + '%"><span class="nc-band"></span>' + (r.best ? '<i class="nc-crown" aria-hidden="true">👑</i>' : "") +
+        '<div class="nc-who">' + r.ic + " " + esc(r.n) + "" + "</div>" +
+        '<div class="nc-val" dir="ltr">' + (r.v != null ? esc(r.vt) : "—") + (r.v != null && unit ? "<small>" + esc(unit) + "</small>" : "") + "</div>" + gap +
+        '<div class="nc-meter" role="img" aria-label="القرب ' + pts + ' من ١٠٠"><b></b></div><div class="nc-foot"><span>القرب ' + pts + ' من 100</span><span class="nc-pts' + (pts ? "" : " z") + '" dir="ltr">+' + pts + "</span></div></li>";
+    }).join("");
+    return '<div class="jw-tag"><small>✅ ' + esc(label) + '</small><b dir="ltr">' + esc(actualTxt) + "</b>" + (unit ? "<em>" + esc(unit) + "</em>" : "") + '</div><ol class="jw-nc' + (all.length > 3 ? " dense" : "") + '" style="--n:' + Math.min(all.length, 6) + '">' + cards + "</ol>";
+  }
   function vYrReveal() {
     var s = S(), R = s.res || { t: {} }, r = C.yrRec(s.item && s.item.id) || {}, E = s.yr ? s.yr.turns : [];
     var guesses = E.filter(function (e) { return R.t[e] && R.t[e].v != null; }).map(function (e) { var t = ent(e); return { v: R.t[e].v, c: t.color, ic: t.icon }; });
@@ -302,7 +315,7 @@
       var guesses = T.filter(function (i) { return R.t[i] && R.t[i].v != null; }).map(function (i) { var t = C.tInfo(i); return { v: R.t[i].v, c: t.color, ic: t.icon }; });
       var actual = k === "price" ? it.p : it.a, unit = k === "price" ? " ريال" : it.u ? " " + it.u : "";
       body = (k === "price" ? '<div class="jw-prod sm"><span class="jw-pic" aria-hidden="true">' + esc(it.ic) + "</span><div><h2>" + esc(it.n) + "</h2><p>" + esc(it.spec) + "</p></div></div>" : '<h2 class="question sm">' + esc(it.q) + "</h2>") +
-        ansBlock(k === "price" ? "السعر الصحيح" : "الجواب الصحيح", U.fmtNum(actual), unit.trim(), T.map(function (i) { var t = C.tInfo(i), r = R.t[i] || {}; return { v: r.v, vt: r.v != null ? U.fmtNum(r.v) : "", diff: r.v != null ? r.v - actual : 0, gap: r.v != null ? U.fmtNum(Math.abs(r.v - actual)) + (unit ? unit : "") : "", best: r.best, pts: r.pts, c: t.color, ic: t.icon, n: t.name }; }), k) + (guesses.length ? numLine(actual, guesses, U.fmtNum) : "") +
+        numCards(k === "price" ? "السعر الصحيح" : "الجواب الصحيح", U.fmtNum(actual), unit.trim(), T.map(function (i) { var t = C.tInfo(i), r = R.t[i] || {}; return { v: r.v, vt: r.v != null ? U.fmtNum(r.v) : "", diff: r.v != null ? r.v - actual : 0, gap: r.v != null ? U.fmtNum(Math.abs(r.v - actual)) + (unit ? unit : "") : "", best: r.best, pts: r.pts, c: t.color, ic: t.icon, n: t.name }; })) +
         (k === "price" ? '<p class="jw-credit">المصدر: ' + esc(it.src) + " · تاريخ التحقق " + esc(it.ck) + "</p>" : "");
     } else if (k === "snap") {
       body = '<div class="jw-sl">' + snapHtml(it, 3, true) + '<div class="jw-sr"><p class="jw-ans">الجواب: <b>' + esc(it.a) + "</b></p>" +

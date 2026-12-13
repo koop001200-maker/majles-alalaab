@@ -606,3 +606,29 @@ html[data-mode="dark"] .pgt { background-color: var(--dk-card-2, #2a2118) !impor
 .fd-regs { flex-wrap: wrap; overflow-x: visible; }
 .pmap { height: min(50vh, 470px); }
 @media (max-height: 700px) { .pmap { height: min(38vh, 470px); } }
+
+/* 1.31: كشف «كم السعر؟» و«قرّب من الرقم» — بطاقات */
+.jw-tag { position: relative; display: flex; align-items: baseline; justify-content: center; gap: .3em; background: #dcfce7; border: var(--line); border-radius: 26px; box-shadow: 6px 6px 0 var(--ink); padding: 3.4vh 6vw 0 5vw; margin-top: 1.4vh; }
+.jw-tag small { position: absolute; top: -1.9vh; inset-inline-end: 3vw; background: var(--green); color: #fff; font-weight: 800; font-size: clamp(14px, 2.4vh, 28px); border-radius: 999px; padding: 0 1em; border: 3px solid var(--ink); }
+.jw-tag b { font-family: var(--display); font-weight: 400; font-size: clamp(46px, 11.5vh, 150px); line-height: 1.02; color: #14532d; font-variant-numeric: lining-nums tabular-nums; }
+.jw-tag em { font-style: normal; font-weight: 800; font-size: clamp(20px, 5vh, 60px); color: #166534; }
+.jw-nc { list-style: none; margin: 1.4vh 0 0; padding: 0; display: flex; justify-content: center; gap: clamp(14px, 2.4vw, 44px); width: min(100%, 1700px); }
+.nc { position: relative; flex: 0 1 calc(100% / var(--n, 2) - 3vw); max-width: 620px; background: #fff; border: var(--line); border-radius: 24px; box-shadow: 6px 6px 0 var(--ink); overflow: hidden; display: flex; flex-direction: column; }
+.nc.win { background: #fff7d6; border-color: #a16207; box-shadow: 6px 6px 0 #a16207; }
+.nc.none { opacity: .6; }
+.nc-band { height: 1.3vh; background: var(--c); flex: none; }
+.nc-crown { position: absolute; top: 1.6vh; inset-inline-end: .5em; font-style: normal; font-size: clamp(22px, 4.6vh, 52px); }
+.nc-who { padding: .4vh 1em 0; font-weight: 800; font-size: clamp(16px, 3vh, 36px); display: flex; align-items: center; gap: .4em; }
+.nc-who small { margin-inline-start: auto; font-size: .6em; color: #a16207; }
+.nc-val { font-family: var(--display); font-weight: 400; display: flex; align-items: baseline; justify-content: center; gap: .25em; font-size: clamp(30px, 7.6vh, 100px); line-height: 1.05; font-variant-numeric: lining-nums tabular-nums; padding: 0 .4em; }
+.nc-val small { font-family: var(--body); font-weight: 800; font-size: .3em; color: var(--muted); }
+.nc-gap { margin: .4vh 1em 0; text-align: center; font-weight: 800; font-size: clamp(14px, 2.7vh, 34px); border-radius: 14px; padding: .1em .4em; }
+.nc-gap.hi { background: #ffedd5; color: #9a3412; } .nc-gap.lo { background: #dbeafe; color: #1e3a8a; } .nc-gap.exact { background: #16a34a; color: #fff; } .nc-gap.none { background: #e5e7eb; color: #374151; }
+.nc-meter { margin: 1vh 1em 0; height: 2vh; min-height: 12px; background: #eee3cf; border: 3px solid var(--ink); border-radius: 999px; overflow: hidden; }
+.nc-meter b { display: block; height: 100%; width: var(--w); background: var(--c); }
+.nc-foot { display: flex; justify-content: space-between; align-items: center; padding: .2vh 1em .8vh; font-weight: 800; color: var(--muted); font-size: clamp(13px, 2.5vh, 30px); }
+.nc-pts { font-family: var(--display); font-weight: 400; font-size: 2.2em; line-height: 1; color: var(--green); } .nc-pts.z { color: #9ca3af; }
+.jw-nc.dense .nc { flex-basis: calc(100% / var(--n) - 2vw); } .jw-nc.dense .nc-meter, .jw-nc.dense .nc-foot > span:first-child { display: none; } .jw-nc.dense .nc-val { font-size: clamp(28px, 7vh, 90px); } .jw-nc.dense .nc-foot { justify-content: center; padding-bottom: .6vh; }
+html[data-mode="dark"] .nc { background-color: var(--dk-card) !important; color: #e2d4b8 !important; border-color: var(--dk-line) !important; } html[data-mode="dark"] .nc.win { background-color: #d6a944 !important; color: #2b231b !important; }
+html[data-mode="dark"] .jw-tag { background-color: #1f3d2b !important; } html[data-mode="dark"] .jw-tag b, html[data-mode="dark"] .jw-tag em { color: #bbf7d0 !important; }
+.jw-nc.dense { gap: clamp(8px, 1vw, 20px); } .jw-nc.dense .nc { flex: 1 1 0; min-width: 0; } .jw-nc.dense .nc-val { font-size: clamp(22px, 4.6vh, 64px); flex-wrap: wrap; gap: 0 .2em; } .jw-nc.dense .nc-gap { font-size: clamp(12px, 2.1vh, 26px); line-height: 1.25; } .jw-nc.dense .nc-who { font-size: clamp(14px, 2.4vh, 30px); } .jw-nc.dense .nc-crown { top: 1vh; font-size: clamp(18px, 3.2vh, 40px); } .jw-nc.dense .nc-who small { display: none; }

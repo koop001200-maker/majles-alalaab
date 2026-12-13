@@ -54,8 +54,8 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   let s = await to('num', 'play'); ok(s.g === 'num' && s.ph === 'play', 'جولة رقم');
   await ph[0].locator('#pv').fill('100'); await ph[0].click('[data-p=send]'); await ph[1].locator('#pv').fill('40'); await ph[1].click('[data-p=send]'); await ph[2].locator('#pv').fill('70'); await ph[2].click('[data-p=send]'); await F.waitForTimeout(400);
   s = await to('num', 'reveal'); await F.waitForTimeout(500);
-  const rv = await F.evaluate(() => ({ key: (document.querySelector('.jw-key b') || {}).textContent, rows: [...document.querySelectorAll('.jw-tr li')].map(l => ({ n: l.querySelector('.who').textContent.trim(), v: l.querySelector('.gv').textContent.replace(/[^\d.,]/g, ''), gd: l.querySelector('.gd').textContent.trim(), best: l.classList.contains('best') })), key2: !!document.querySelector('.jw-key small') }));
-  ok(rv.key && rv.rows.length === 3 && rv.key2, 'الأرقام: لوحة الجواب الصحيح (' + rv.key + ') + صف لكل لاعب ' + JSON.stringify(rv.rows.map(r => r.n + ':' + r.v)));
+  const rv = await F.evaluate(() => ({ key: (document.querySelector('.jw-tag b') || {}).textContent, rows: [...document.querySelectorAll('.jw-nc .nc')].map(l => ({ n: l.querySelector('.nc-who').textContent.trim(), v: l.querySelector('.nc-val').textContent.replace(/[^\d.,]/g, ''), gd: l.querySelector('.nc-gap').textContent.trim(), best: l.classList.contains('win'), pts: !!l.querySelector('.nc-pts'), meter: !!l.querySelector('.nc-meter') })), key2: !!document.querySelector('.jw-tag small') }));
+  ok(rv.key && rv.rows.length === 3 && rv.key2 && rv.rows.every(r => r.pts && r.meter), 'الأرقام: لوحة الجواب الصحيح (' + rv.key + ') + صف لكل لاعب ' + JSON.stringify(rv.rows.map(r => r.n + ':' + r.v)));
   ok(rv.rows.every(r => /أقل بـ|أعلى بـ|بالضبط/.test(r.gd)) && rv.rows.filter(r => r.best).length === 1, 'كل صف يقول أقل/أعلى بكم والأقرب مميّز: ' + rv.rows.map(r => r.gd).join(' | '));
   await tv.screenshot({ path: '/tmp/r127-num.png' });
   // صور سنة
