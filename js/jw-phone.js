@@ -170,7 +170,7 @@
     if (g === "year" && p.yw) return '<div class="msg big">⏳ الدور على ' + esc(p.wait || "غيرك") + '<br><small>شوفوا الصورة على التلفزيون' + (p.lo && p.hi ? ' · السنة بين ' + p.lo + ' و' + p.hi : '') + '<br>فكّروا بالسنة — دوركم قريب 🤔</small></div>';
     if (p.tv || V.gmode === "tv") return '<div class="msg big">📺 شوفوا التلفزيون<br><small>' + esc(V.gname || "") + " تنلعب بالدور على الشاشة بالريموت</small></div>";
     if (window.FD_UI && FD_UI.sync) FD_UI.sync(V.key);
-    if (window.WH_UI && WH_UI.K[g]) return WH_UI.phone(V, p, { esc: esc, pin: !!myPin, q: draft.fdq || "", m: draft.fdm || "list" });
+    if (window.WH_UI && WH_UI.K[g]) return WH_UI.phone(V, p, { esc: esc, pin: !!myPin, pinAt: myPin, q: draft.fdq || "", m: draft.fdm || "list" });
     if (window.FD_UI && FD_UI.K[g]) return FD_UI.phone(V, p, { esc: esc, fmt: U.fmtNum, q: draft.fdq || "", m: draft.fdm || "list" });
     if (g === "quick") {
       var fl = p.flash != null, mine = p.mine;

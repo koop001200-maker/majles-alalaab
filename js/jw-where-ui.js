@@ -79,7 +79,7 @@
   function fit(pins, U) {
     var W = (window.JW_VIEWS || {}).w || [-170, -58, 180, 80]; if (!pins.length) return U.box(W);
     var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; pins.forEach(function (q) { var x = U.px(q.lon), y = U.py(q.lat); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
-    var w = Math.max(x1 - x0, 30) * 1.6 + 30, hh = Math.max(y1 - y0, 15) * 1.6 + 16, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, full = U.box(W), r = full[2] / full[3];
+    y0 -= 10; y1 += 4; var w = Math.max(x1 - x0, 30) * 1.6 + 40, hh = Math.max(y1 - y0, 15) * 1.6 + 22, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, full = U.box(W), r = full[2] / full[3];
     if (w / hh < r) w = hh * r; else hh = w / r; if (w > full[2]) { w = full[2]; hh = full[3]; cx = full[0] + w / 2; cy = full[1] + hh / 2; }
     return [Math.max(full[0], Math.min(full[0] + full[2] - w, cx - w / 2)), Math.max(full[1], Math.min(full[1] + full[3] - hh, cy - hh / 2)), w, hh];
   }
@@ -105,12 +105,18 @@
     return { aw: aw, tbl: tbl };
   }
   /* ---------- الجوال: دبوس على الخريطة (نفس خريطة «ثبّت الدبّوس») أو اختيار دولة (نفس منتقي «من وين هالطبق؟») ---------- */
+  /* (1.32) تحت الخريطة: أقرب دولة لدبوسك (من مراكز الدول، تقريبي) عشان تتأكد قبل التثبيت */
+  function nearTxt(pt, e) {
+    var m = M(), best = null, bd = 1e9; if (!window.FD_GEO) return "📍 الدبوس جاهز";
+    Object.keys(m).forEach(function (k) { var d = FD_GEO.dist(pt, m[k]); if (d < bd) { bd = d; best = k; } });
+    return best ? "📍 الدبوس قرب " + flag(best) + " <b>" + e(cn(best)) + "</b>" : "📍 الدبوس جاهز";
+  }
   function phone(V, p, ctx) {
     var e = ctx.esc, kk = KIND[p.kind] || "", head = '<p class="pq sm">🎥 ' + e(kk) + (p.kind === "radius" ? " <small>(داخل " + p.R + " كم)</small>" : "") + (p.hint ? "<br><small>تلميح: " + e(p.hint) + "</small>" : "") + "</p>";
     if (p.done) return head + '<div class="msg ok">✅ وصل تخمينك — ما يتغيّر. انتظروا الباقين<br><small>' + (p.sentC ? flag(p.sentC) + " " + e(cn(p.sentC)) : p.sent ? "📍 تخمينك مثبّت على الخريطة" : "") + "</small></div>";
     if (p.kind === "country") return window.FD_UI ? FD_UI.picker(p, ctx, e, head, "") : head;
     return head + '<div class="pmap" id="pmap" data-mj-nozoom></div><div class="row pmapb"><button class="btn sm" data-p="zin" aria-label="تقريب">＋</button><button class="btn sm" data-p="zout" aria-label="تبعيد">－</button><button class="btn sm" data-p="zreset" aria-label="رجوع للخريطة كاملة">⟲</button><button class="btn go wh-send" data-p="whsend"' + (ctx.pin ? "" : " disabled") + ">📍 ثبّت تخمينك</button></div>" +
-      '<p class="hint2">' + (ctx.pin ? "📍 الدبوس جاهز — " : "اضغط على الخريطة تحط الدبوس · ") + "اسحب بإصبع وقرّب بإصبعين</p>";
+      '<p class="hint2 wh-near">' + (ctx.pinAt ? nearTxt(ctx.pinAt, e) : "اضغط على الخريطة تحط الدبوس") + "</p><p class=\"hint2 sm2\">اسحب بإصبع وقرّب بإصبعين · الأزرار تقرّبك للقارة</p>";
   }
   window.WH_UI = { K: K, tvPlay: tvPlay, tvReveal: tvReveal, settings: settings, finalAw: finalAw, phone: phone, mount: mount, flag: flag, cn: cn };
 })();

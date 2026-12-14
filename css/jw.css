@@ -505,7 +505,7 @@ body.phone .pfs { border: 2px solid #0003; background: #fff; border-radius: 10px
 .wh-rev { grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); }
 .wh-rev .wh-vbox { width: 100%; }
 .wh-info { padding-top: 6px; } .wh-info .fd-ans { font-size: clamp(18px, 3vh, 34px); margin: 4px 0; }
-.wh-map { height: clamp(150px, 36vh, 420px); }
+.wh-map { height: clamp(170px, 40vh, 460px); }
 .wh-ln { stroke-dasharray: 5 4; opacity: .9; }
 .wh-rad { fill: rgba(16, 185, 129, .14); stroke: #10b981; stroke-dasharray: none; }
 @media (max-width: 900px) { .wh-rev { grid-template-columns: 1fr; } }
@@ -644,3 +644,5 @@ html[data-mode="dark"] .nc.win .nc-val small, html[data-mode="dark"] .nc.win .nc
 .jw-nc.pnl.dense .nc-gap { font-size: clamp(11px, 1.8vh, 22px); } .jw-nc.pnl.dense .nc-who { font-size: clamp(13px, 2.1vh, 26px); } .jw-nc.pnl.dense .nc-val { font-size: clamp(20px, 3.8vh, 52px); } .jw-nc.pnl.dense .nc-pts { font-size: 1.6em; } .jw-nc.pnl.dense .nc-band { height: .8vh; } .jw-nc.pnl.dense .nc-crown { display: none; }
 .jw-ypn .jw-tag b { font-size: clamp(40px, 9.5vh, 130px); }
 .jw-nc.pnl .nc-foot { font-size: clamp(12px, 2.1vh, 26px); } .jw-nc.pnl .nc-foot > span:first-child { white-space: nowrap; }
+
+.wh-near { font-size: 1.05em; margin: 4px 0 0; } .wh-near b { color: var(--ink); } .sm2 { font-size: .85em; opacity: .75; margin-top: 0; }
