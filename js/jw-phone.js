@@ -275,7 +275,14 @@
   /* ---------------- خريطة الدبوس ---------------- */
   function setupMap() {
     var box = $("#pmap"), p = V.p || {}, vb0 = p.vb; if (!vb0) return;
-    if (!mv) mv = vb0.slice();
+    // (1.34) العالم كله: نملا الصندوق بدل شريطين بحر فوق وتحت — نمدّ الارتفاع (قطب/بحر قليل) ونقص أطراف الباسفيك الزايدة بس
+    var fillBox = function (v) {
+      if (!v || v[2] < 600) return v; var r = box.getBoundingClientRect(), a = r.width && r.height ? r.width / r.height : 0; if (!a) return v;
+      var w = v[2], h = w / a, cx = v[0] + w / 2, cy = v[1] + v[3] / 2; if (h > 500) { h = 500; w = h * a; } if (h < v[3]) { h = v[3]; w = h * a; }
+      return [Math.max(0, Math.min(1000 - w, cx - w / 2)), Math.max(0, Math.min(500 - h, cy - h / 2)), w, h];
+    };
+    if (!mv) mv = fillBox(vb0.slice());
+    var vbHome = fillBox(vb0.slice());
     box.innerHTML = U.mapSvg(mv, pinsNow(), { grid: true });
     var svg = box.querySelector("svg"), ptrs = {}, start = null, moved = 0;
     function setVB() { svg.setAttribute("viewBox", mv.map(function (n) { return n.toFixed(3); }).join(" ")); }
@@ -287,7 +294,7 @@
       if (!c) return; var fx = (c.x - mv[0]) / mv[2], fy = (c.y - mv[1]) / mv[3];
       mv = [c.x - fx * w, c.y - fy * h, w, h]; setVB(); redrawPins();
     }
-    box._zoom = zoomAt; box._reset = function () { mv = vb0.slice(); setVB(); redrawPins(); };
+    box._zoom = zoomAt; box._reset = function () { mv = vbHome.slice(); setVB(); redrawPins(); };
     // (1.30) مناطق سريعة: كل منطقة تملا الخريطة (بدل محيط فاضي فوق وتحت)
     var REG = [["🌍 العالم", -180, -60, 180, 84], ["أوروبا", -12, 35, 45, 72], ["آسيا", 25, -10, 150, 60], ["أفريقيا", -20, -36, 52, 38], ["أمريكا الشمالية", -170, 5, -50, 75], ["أمريكا الجنوبية", -92, -56, -34, 14], ["أوقيانوسيا", 110, -48, 180, 0]];
     box._region = function (i) {
