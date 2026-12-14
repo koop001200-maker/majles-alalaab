@@ -632,3 +632,15 @@ html[data-mode="dark"] .pgt { background-color: var(--dk-card-2, #2a2118) !impor
 html[data-mode="dark"] .nc { background-color: var(--dk-card) !important; color: #e2d4b8 !important; border-color: var(--dk-line) !important; } html[data-mode="dark"] .nc.win { background-color: #d6a944 !important; color: #2b231b !important; }
 html[data-mode="dark"] .jw-tag { background-color: #1f3d2b !important; } html[data-mode="dark"] .jw-tag b, html[data-mode="dark"] .jw-tag em { color: #bbf7d0 !important; }
 .jw-nc.dense { gap: clamp(8px, 1vw, 20px); } .jw-nc.dense .nc { flex: 1 1 0; min-width: 0; } .jw-nc.dense .nc-val { font-size: clamp(22px, 4.6vh, 64px); flex-wrap: wrap; gap: 0 .2em; } .jw-nc.dense .nc-gap { font-size: clamp(12px, 2.1vh, 26px); line-height: 1.25; } .jw-nc.dense .nc-who { font-size: clamp(14px, 2.4vh, 30px); } .jw-nc.dense .nc-crown { top: 1vh; font-size: clamp(18px, 3.2vh, 40px); } .jw-nc.dense .nc-who small { display: none; }
+html[data-mode="dark"] .nc.win .nc-val small, html[data-mode="dark"] .nc.win .nc-foot, html[data-mode="dark"] .nc.win .nc-who small { color: #4a3410 !important; }
+/* 1.32: «وش سنة الصورة؟» — نفس البطاقات داخل اللوحة الجانبية */
+.jw-ypn .jw-tag { margin-top: 0; padding-inline: 3vw; } .jw-ypn .jw-tag b { font-size: clamp(44px, 11vh, 140px); }
+.jw-nc.pnl { flex-wrap: wrap; width: 100%; gap: clamp(8px, 1.2vh, 16px); margin-top: 0; }
+.jw-nc.pnl .nc { flex: 1 1 calc(50% - 12px); max-width: none; min-width: 0; }
+.jw-nc.pnl .nc-val { font-size: clamp(30px, 6.4vh, 84px); }
+.jw-nc.pnl.dense .nc { flex: 1 1 calc(33% - 12px); } .jw-nc.pnl.dense .nc-val { font-size: clamp(22px, 4.4vh, 60px); }
+.jw-nc.pnl:not(.dense) .nc-meter { margin-top: .6vh; }
+.jw-nc.pnl .nc-gap { font-size: clamp(13px, 2.3vh, 30px); white-space: nowrap; } .jw-nc.pnl .nc-who { font-size: clamp(15px, 2.7vh, 34px); }
+.jw-nc.pnl.dense .nc-gap { font-size: clamp(11px, 1.8vh, 22px); } .jw-nc.pnl.dense .nc-who { font-size: clamp(13px, 2.1vh, 26px); } .jw-nc.pnl.dense .nc-val { font-size: clamp(20px, 3.8vh, 52px); } .jw-nc.pnl.dense .nc-pts { font-size: 1.6em; } .jw-nc.pnl.dense .nc-band { height: .8vh; } .jw-nc.pnl.dense .nc-crown { display: none; }
+.jw-ypn .jw-tag b { font-size: clamp(40px, 9.5vh, 130px); }
+.jw-nc.pnl .nc-foot { font-size: clamp(12px, 2.1vh, 26px); } .jw-nc.pnl .nc-foot > span:first-child { white-space: nowrap; }

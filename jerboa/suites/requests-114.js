@@ -100,8 +100,8 @@ const pts = d => { d = Math.abs(d); for (let i = 1; i < CURVE.length; i++) { con
     const d1 = Math.abs(v1 - realY), d2 = 5;
     ok(y.res.t[first].pts === pts(d1) && y.res.t[y.turns.find(k => k !== first)].pts === 818, 'points follow the table (diff ' + d1 + ' → ' + pts(d1) + ', diff 5 → 818)');
     const rv = await fr.evaluate(() => document.body.innerText);
-    ok(rv.includes(String(realY)) && /📍/.test(rv) && /💡|🔎/.test(rv) && /فرق|بالضبط/.test(rv), 'reveal: the year, each guess with its difference, info card');
-    ok(await fr.locator('.jw-tr li.best').count() >= 1, 'reveal highlights the closest');
+    ok(rv.includes(String(realY)) && /📍/.test(rv) && /💡|🔎/.test(rv) && /فرق|بالضبط|أقدم بـ|أحدث بـ/.test(rv), 'reveal: the year, each guess with its difference, info card');
+    ok(await fr.locator('.jw-nc .nc.win').count() >= 1, 'reveal highlights the closest');
     const sc = await st(fr);
     ok(sc.teams[+first].score === pts(d1), 'the standings got the round points');
     await c.close();
@@ -300,7 +300,7 @@ const pts = d => { d = Math.abs(d); for (let i = 1; i < CURVE.length; i++) { con
     ok(inView(m.ok) && inView(m.rng) && m.img && m.img.h > Math.min(200, m.vh * 0.25) && !m.sx, w + '×' + h + ': photo big (' + Math.round(m.img && m.img.h) + 'px), slider + confirm visible, no side scroll');
     await answer(p, (await yr(p)).y); await answer(p, near(await yr(p), 3)); await answer(p, near(await yr(p), -12));
     await p.waitForTimeout(300);
-    const rv = await p.evaluate(() => { const vh = innerHeight, rows = [...document.querySelectorAll('.jw-tr li')].map(e => e.getBoundingClientRect().bottom), main = document.querySelector('main'); return { rows: rows.every(b => b <= vh + 1) || main.scrollHeight > main.clientHeight, n: rows.length }; });
+    const rv = await p.evaluate(() => { const vh = innerHeight, rows = [...document.querySelectorAll('.jw-nc .nc')].map(e => e.getBoundingClientRect().bottom), main = document.querySelector('main'); return { rows: rows.every(b => b <= vh + 1) || main.scrollHeight > main.clientHeight, n: rows.length }; });
     ok(rv.n === 3 && rv.rows, w + '×' + h + ': reveal rows fit (or scroll inside on portrait)');
     if (w === 1920) await p.screenshot({ path: (process.env.SHOTS || '/tmp') + '/yr-reveal-1920.png' });
     await c.close();

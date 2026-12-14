@@ -118,22 +118,23 @@
     return '<div class="jw-key"><small>✅ ' + esc(label) + '</small><b dir="ltr">' + esc(actualTxt) + "</b>" + (unit ? "<em>" + esc(unit) + "</em>" : "") + '</div><p class="jw-trh">إجابات ' + (C.solo() ? "اللاعبين" : "الفرق") + '</p><ol class="jw-tr">' + li + "</ol>";
   }
   /* (1.31) كشف السعر/الرقم: بطاقة الجواب الصحيح + بطاقة لكل فريق (التخمين الكبير، الفرق، قرب ٠–١٠٠، النقاط) */
-  function numCards(label, actualTxt, unit, rows) {
+  function numCards(label, actualTxt, unit, rows, kind, panel, max) {
+    max = max || 100;
     var ok = rows.filter(function (r) { return r.v != null; }).sort(function (a, b) { return Math.abs(a.diff) - Math.abs(b.diff); }), no = rows.filter(function (r) { return r.v == null; }), all = ok.concat(no);
     var cards = all.map(function (r) {
-      var pts = r.pts || 0, w = Math.max(0, Math.min(100, pts));
-      var gap = r.v == null ? '<div class="nc-gap none">ما أرسلوا</div>' : r.diff === 0 ? '<div class="nc-gap exact">🎯 بالضبط!</div>' : '<div class="nc-gap ' + (r.diff < 0 ? "lo" : "hi") + '">' + (r.diff < 0 ? "🔻 أقل بـ " : "🔺 أعلى بـ ") + esc(r.gap) + "</div>";
+      var pts = r.pts || 0, w = Math.max(0, Math.min(100, Math.round(pts / max * 100)));
+      var gap = r.v == null ? '<div class="nc-gap none">ما أرسلوا</div>' : r.diff === 0 ? '<div class="nc-gap exact">🎯 بالضبط!</div>' : '<div class="nc-gap ' + (r.diff < 0 ? "lo" : "hi") + '">' + (kind === "year" ? (r.diff < 0 ? "⬅️ أقدم بـ " + esc(r.gap) : "أحدث بـ " + esc(r.gap) + " ➡️") : (r.diff < 0 ? "🔻 أقل بـ " : "🔺 أعلى بـ ") + esc(r.gap)) + "</div>";
       return '<li class="nc' + (r.best ? " win" : "") + (r.v == null ? " none" : "") + '" style="--c:' + r.c + ";--w:" + w + '%"><span class="nc-band"></span>' + (r.best ? '<i class="nc-crown" aria-hidden="true">👑</i>' : "") +
         '<div class="nc-who">' + r.ic + " " + esc(r.n) + "" + "</div>" +
         '<div class="nc-val" dir="ltr">' + (r.v != null ? esc(r.vt) : "—") + (r.v != null && unit ? "<small>" + esc(unit) + "</small>" : "") + "</div>" + gap +
-        '<div class="nc-meter" role="img" aria-label="القرب ' + pts + ' من ١٠٠"><b></b></div><div class="nc-foot"><span>القرب ' + pts + ' من 100</span><span class="nc-pts' + (pts ? "" : " z") + '" dir="ltr">+' + pts + "</span></div></li>";
+        '<div class="nc-meter" role="img" aria-label="القرب ' + pts + ' من ' + max + '"><b></b></div><div class="nc-foot"><span>القرب ' + pts + ' من ' + max + '</span><span class="nc-pts' + (pts ? "" : " z") + '" dir="ltr">+' + pts + "</span></div></li>";
     }).join("");
-    return '<div class="jw-tag"><small>✅ ' + esc(label) + '</small><b dir="ltr">' + esc(actualTxt) + "</b>" + (unit ? "<em>" + esc(unit) + "</em>" : "") + '</div><ol class="jw-nc' + (all.length > 3 ? " dense" : "") + '" style="--n:' + Math.min(all.length, 6) + '">' + cards + "</ol>";
+    return '<div class="jw-tag"><small>✅ ' + esc(label) + '</small><b dir="ltr">' + esc(actualTxt) + "</b>" + (unit ? "<em>" + esc(unit) + "</em>" : "") + '</div><ol class="jw-nc' + (all.length > (panel ? 2 : 3) ? " dense" : "") + (panel ? " pnl" : "") + '" style="--n:' + Math.min(all.length, 6) + '">' + cards + "</ol>";
   }
   function vYrReveal() {
     var s = S(), R = s.res || { t: {} }, r = C.yrRec(s.item && s.item.id) || {}, E = s.yr ? s.yr.turns : [];
     var guesses = E.filter(function (e) { return R.t[e] && R.t[e].v != null; }).map(function (e) { var t = ent(e); return { v: R.t[e].v, c: t.color, ic: t.icon }; });
-    var rows = ansBlock("السنة الصحيحة", String(r.y), "", E.map(function (e) { var t = ent(e), x = R.t[e] || {}; return { v: x.v, vt: String(x.v), diff: x.v != null ? x.v - r.y : 0, gap: Math.abs(x.d || 0) + " " + (Math.abs(x.d) === 1 ? "سنة" : Math.abs(x.d) === 2 ? "سنتين" : Math.abs(x.d) <= 10 ? "سنين" : "سنة"), best: x.best, pts: x.pts, c: t.color, ic: t.icon, n: t.name }; }), "year");
+    var rows = numCards("السنة الصحيحة", String(r.y), "", E.map(function (e) { var t = ent(e), x = R.t[e] || {}; return { v: x.v, vt: String(x.v), diff: x.v != null ? x.v - r.y : 0, gap: Math.abs(x.d || 0) + " " + (Math.abs(x.d) === 1 ? "سنة" : Math.abs(x.d) === 2 ? "سنتين" : Math.abs(x.d) <= 10 ? "سنين" : "سنة"), best: x.best, pts: x.pts, c: t.color, ic: t.icon, n: t.name }; }), "year", true, Math.max(1, Math.round(1000 * C.yrF())));
     return '<section class="stage jw-rev jw-yrv"><figure class="jw-yph">' + yrImg(r, "rev") + "</figure>" +
       '<div class="jw-ypn">' + rows +
         '<div class="jw-yinfo"><b>' + esc(r.t || "") + "</b><span>📍 " + esc(r.place || "") + "</span>" + (r.fact ? "<span>💡 " + esc(r.fact) + "</span>" : "") + (r.clue ? "<span>🔎 " + esc(r.clue) + "</span>" : "") +

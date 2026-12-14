@@ -61,7 +61,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   // صور سنة
   s = await to('year', 'play'); ok(s.g === 'year', 'جولة سنة');
   s = await to('year', 'reveal'); await F.waitForTimeout(500);
-  const yv = await F.evaluate(() => ({ key: (document.querySelector('.jw-key b') || {}).textContent, lab: (document.querySelector('.jw-key small') || {}).textContent, rows: document.querySelectorAll('.jw-tr li').length, fits: (() => { const r = document.querySelector('.jw-yinfo'); return r ? r.getBoundingClientRect().bottom <= innerHeight : null; })() }));
+  const yv = await F.evaluate(() => ({ key: (document.querySelector('.jw-tag b') || {}).textContent, lab: (document.querySelector('.jw-tag small') || {}).textContent, rows: document.querySelectorAll('.jw-nc .nc').length, fits: (() => { const r = document.querySelector('.jw-yinfo'); return r ? r.getBoundingClientRect().bottom <= innerHeight : null; })() }));
   ok(/^\d{3,4}$/.test((yv.key || '').trim()) && /السنة الصحيحة/.test(yv.lab) && yv.rows >= 1, 'السنة: لوحة الجواب الصحيح ' + JSON.stringify(yv));
   ok(yv.fits !== false, 'بطاقة معلومات الصورة تكفي بالشاشة');
   await tv.screenshot({ path: '/tmp/r127-year.png' });
