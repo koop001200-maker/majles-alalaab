@@ -81,7 +81,10 @@
     var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; pins.forEach(function (q) { var x = U.px(q.lon), y = U.py(q.lat); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
     y0 -= 10; y1 += 4; var w = Math.max(x1 - x0, 30) * 1.6 + 40, hh = Math.max(y1 - y0, 15) * 1.6 + 22, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, full = U.box(W), r = full[2] / full[3];
     if (w / hh < r) w = hh * r; else hh = w / r; if (w > full[2]) { w = full[2]; hh = full[3]; cx = full[0] + w / 2; cy = full[1] + hh / 2; }
-    return [Math.max(full[0], Math.min(full[0] + full[2] - w, cx - w / 2)), Math.max(full[1], Math.min(full[1] + full[3] - hh, cy - hh / 2)), w, hh];
+    var vx = Math.max(full[0], Math.min(full[0] + full[2] - w, cx - w / 2)), vy = Math.max(full[1], Math.min(full[1] + full[3] - hh, cy - hh / 2));
+    // (1.35) جسم الدبوس يطلع فوق نقطته (~٤ ر) والاسم فوقه — لو دبوس قريب من الحافة العليا نوسّع الإطار لفوق بدل ما ينقص
+    var need = y0 - 4.6 * (w / 70); if (need < vy) { var nh = vy + hh - need, nw = nh * (w / hh); vx = Math.max(full[0] - 200, vx - (nw - w) / 2); vy = need; w = nw; hh = nh; }
+    return [vx, vy, w, hh];
   }
   var CONTS = [["", "🌍 العالم كله"], ["me", "🕌 العرب"], ["eu", "🏰 أوروبا"], ["as", "🏯 آسيا"], ["af", "🌴 أفريقيا"], ["na", "🗽 أمريكا الشمالية"], ["sa", "🌎 أمريكا الجنوبية"], ["oc", "🦘 أوقيانوسيا"]];
   function settings(st, h) {
