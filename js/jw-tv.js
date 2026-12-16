@@ -187,23 +187,24 @@
           return '<div class="jw-m' + (p.online ? "" : " off") + '"><span class="pav">' + AV(p.av) + "</span><b>" + esc(p.name) + "</b>" +
             (so ? "" : '<button class="jw-ib jw-crown' + (L ? " on" : "") + '" data-a="lead" data-id="' + esc(p.id) + '" aria-pressed="' + L + '" aria-label="' + (L ? esc(p.name) + " هو القائد" : "خلّ " + esc(p.name) + " القائد") + '">👑</button>' +
             '<button class="jw-ib" data-a="team" data-id="' + esc(p.id) + '" aria-label="انقل ' + esc(p.name) + ' لفريق ثاني">⇄</button>') + '<button class="jw-ib kick" data-a="kick" data-id="' + esc(p.id) + '" aria-label="إزالة ' + esc(p.name) + '">✕</button></div>';
-        }).join("") : '<p class="jw-empty">ينتظر لاعبين…</p>') + "</div></div>";
+        }).join("") : "") + (so && ms.length ? "" : '<p class="jw-empty jw-slot">📱 ' + (ms.length ? "مكان للاعب جديد…" : "ينتظر لاعبين…") + "</p>") + "</div></div>";
     }
     var on = C.plan();
     var sum = U.cnt(on.length, "لعبة وحدة", "لعبتين", "ألعاب", "لعبة") + " · " + U.cnt(st.rounds, "جولة وحدة", "جولتين", "جولات", "جولة") + " لكل لعبة · صعوبة " + C.LV[st.lvl] + " · " + (st.pace < 1 ? "وقت سريع" : st.pace > 1 ? "وقت مريح" : "وقت عادي") + (st.pack ? " · حزمة «" + esc(st.pack) + "»" : "") + (on.indexOf("year") >= 0 ? " · 🗓️ " + st.yrN + " صور (" + yrTimerTxt() + ")" : "");
-    return '<section class="lobby jw-lobby" data-mjhome="jw">' +
-      '<div class="join"><h1 class="title"><em>لمّة</em></h1><p class="sub">١٣ لعبة بجلسة وحدة — ' + (so ? "كل واحد لحاله 🙋" : "فريق ضد فريق") + ' 📱📺</p>' +
-        '<div class="qr">' + qrSvg(url) + '</div><p class="howjoin">امسح الرمز بكاميرا الجوال، أو افتح الرابط واكتب الرمز</p>' +
+    var gl = on.map(function (k, j) { var g = GM[k]; return '<li class="jw-gc" style="--g:' + g.color + '" title="' + esc(g.name) + '"><i>' + (j + 1) + "</i><span>" + g.icon + "</span><b>" + esc(g.name) + "</b></li>"; }).join("");
+    return '<section class="lobby jw-lobby jw-3c" data-mjhome="jw">' +
+      '<div class="join jw-join"><h2 class="jw-jh">📱 ادخلوا بجوالاتكم</h2>' +
+        '<div class="qr">' + qrSvg(url) + '</div><p class="howjoin">صوّروا الرمز بكاميرا الجوال — أو افتحوا الرابط واكتبوا الأرقام</p>' +
         '<div class="codebig">' + s.code.split("").map(function (c) { return "<i>" + c + "</i>"; }).join("") + '</div><p class="url" dir="ltr">' + esc(url) + '</p><p class="net" id="net">' + statusText() + "</p></div>" +
-      '<div class="side"><div class="jw-gl" aria-label="الألعاب بالترتيب">' + on.map(function (k, j) { var g = GM[k]; return '<span class="jw-gc" style="--g:' + g.color + '" title="' + esc(g.name) + '"><i>' + (j + 1) + "</i>" + g.icon + "<b>" + esc(g.name) + "</b></span>"; }).join("") + "</div>" +
-        '<div class="plist jw-tl"><h2>' + (so ? "اللاعبين" : "الفرق") + ' <span>' + n + "</span>" + (n > 1 && !so ? '<button class="btn sm" data-a="shuffle">🔀 خلط</button>' : "") + "</h2>" + modeRow() +
-          (C.names() ? '<p class="jw-fam">🏆 أسماء الفرق من المجلس</p>' : "") + '<div class="jw-teams c' + Math.min(N, 3) + '">' + teams + "</div>" +
-          (C.plan().indexOf("year") >= 0 ? '<div class="jw-tvadd"><label for="jw-tvname">📺 بدون جوال؟ أضيفوا اسم يلعب «وش سنة الصورة؟» على التلفزيون</label><div class="row"><input id="jw-tvname" maxlength="16" autocomplete="off" placeholder="الاسم"><button class="btn sm" data-a="tvadd">➕ أضف</button></div></div>' : "") +
-          (n && !so ? '<p class="tip">👑 القائد يرسل جواب فريقه بألعاب التشاور — اضغط 👑 لتغييره، و⇄ لنقل لاعب · ✏️ لاسم الفريق</p>' : n ? '<p class="tip">🙋 كل لاعب له نقاطه — اضغط ✕ لإزالة لاعب</p>' : '<p class="empty">امسحوا الرمز بالجوال وادخلوا بأسمائكم 📱</p>') + "</div>" +
-        '<div class="lfoot"><span class="summary">' + sum + "</span>" +
-          '<div class="row mj-lrow"><button class="btn mj-sec" data-a="settings">⚙️ الإعدادات</button><button class="btn mj-sec" data-a="content">🗂 المحتوى</button>' + fsBtn("btn mj-sec") + '' + MAJLIS_HOWTO.button("jw", "sm") +
+      '<div class="plist jw-tl"><h2>' + (so ? "اللاعبين" : "الفرق") + ' <span>' + n + "</span>" + (n > 1 && !so ? '<button class="btn sm" data-a="shuffle">🔀 خلط</button>' : "") + "</h2>" + modeRow() +
+        (C.names() ? '<p class="jw-fam">🏆 أسماء الفرق من المجلس</p>' : "") + '<div class="jw-teams c' + Math.min(N, 3) + '">' + teams + "</div>" +
+        (on.indexOf("year") >= 0 ? '<div class="jw-tvadd"><label for="jw-tvname">📺 بدون جوال؟ أضيفوا اسم يلعب «وش سنة الصورة؟» على التلفزيون</label><div class="row"><input id="jw-tvname" maxlength="16" autocomplete="off" placeholder="الاسم"><button class="btn sm" data-a="tvadd">➕ أضف</button></div></div>' : "") +
+        (n && !so ? '<p class="tip">👑 القائد يرسل جواب فريقه بألعاب التشاور — اضغط 👑 لتغييره، و⇄ لنقل لاعب · ✏️ لاسم الفريق</p>' : n ? '<p class="tip">🙋 كل لاعب له نقاطه — اضغط ✕ لإزالة لاعب</p>' : '<p class="empty">امسحوا الرمز بالجوال وادخلوا بأسمائكم 📱</p>') + "</div>" +
+      '<div class="jw-plan"><div class="jw-pcard"><h2>خطة اللعب <small>' + U.cnt(on.length, "لعبة وحدة", "لعبتين", "ألعاب", "لعبة") + "</small></h2>" +
+        '<ol class="jw-gl" aria-label="الألعاب بالترتيب">' + gl + '</ol><span class="summary">' + sum + "</span></div>" +
+        '<div class="lfoot"><div class="row mj-lrow"><button class="btn mj-sec" data-a="settings">⚙️ الإعدادات</button><button class="btn mj-sec" data-a="content">🗂 المحتوى</button>' + fsBtn("btn mj-sec") + MAJLIS_HOWTO.button("jw", "sm") + "</div>" +
           '<button class="btn go big mj-cta" data-a="start"' + (!C.canStart() ? " disabled" : " data-nav-first") + ">ابدأ اللمّة 🎮</button></div></div>" +
-      "</div></section>";
+      "</section>";
   }
   function whScoringLine() { var m = S().settings.whMode; return m === "country" ? "الدولة الصح ١٠٠٠ + ١٠٠ لكل صح ورا بعض (لين ١٥٠٠) · الغلط صفر" : m === "radius" ? "داخل الدائرة ١٠٠٠ + ١٠٠ لكل صح ورا بعض · برا الدائرة صفر" : m === "tour" ? "بطولة بمراحل: عالم (من ٥٠٠٠) ثم دول ثم دقة ثم مقطع ختامي +١٠٠٠" : "كل ما قرب دبوسك زادت النقاط لين ٥٠٠٠ (أقل من ١ كم ٥٠٠٠ تقريباً · ١٠٠ كم ٣٢٠٠ · ١٠٠٠ كم ١٤٠٠ · ٥٠٠٠+ كم ١٠٠) · نقاط الفريق = متوسط لاعبيه · بالجلسة المختلطة تتوازن مع باقي الألعاب"; }
   function scoringLine(k) {

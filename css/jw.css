@@ -650,3 +650,48 @@ html[data-mode="dark"] .nc.win .nc-val small, html[data-mode="dark"] .nc.win .nc
 /* 1.34: خريطة الجوال بنسبة عريضة (بحار أقل فوق وتحت) + الشرائح والأزرار تبقى ظاهرة بالشاشات القصيرة */
 .pmap { height: auto; aspect-ratio: 1.8 / 1; max-height: 44vh; }
 @media (max-height: 700px) { .pmap { height: auto; max-height: 36vh; } }
+
+/* (1.41) الردهة ثلاث أعمدة: الدخول (يمين) · الفرق (وسط) · خطة اللعب وزر البدء (يسار) */
+.jw-lobby.jw-3c { grid-template-columns: clamp(280px, 22vw, 440px) minmax(0, 1fr) clamp(260px, 19vw, 380px); gap: clamp(12px, 1.4vw, 28px); }
+.jw-3c > * { min-height: 0; }
+.jw-3c .jw-join { background: #fff; border: var(--line); border-radius: 20px; box-shadow: var(--sh); padding: clamp(10px, 1.6vh, 22px) clamp(10px, 1vw, 20px); justify-content: space-evenly; gap: clamp(6px, 1.4vh, 18px); }
+.jw-jh { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(20px, min(1.7vw, 3.2vh), 40px); line-height: 1.2; }
+.jw-3c .qr { width: min(100%, 44vh); padding: clamp(6px, 1vh, 14px); box-shadow: none; }
+.jw-3c .codebig { font-size: clamp(30px, min(3vw, 6vh), 70px); }
+.jw-3c .howjoin { max-width: 22em; }
+.jw-3c .url { max-width: 100%; }
+.jw-3c .plist { box-shadow: var(--sh); }
+.jw-3c .plist h2 { margin-bottom: 4px; }
+.jw-slot { margin: 4px 0 0; padding: .35em .5em; border: 2px dashed #0003; border-radius: 10px; text-align: center; font-size: clamp(12px, min(.9vw, 1.7vh), 19px); }
+.jw-plan { display: flex; flex-direction: column; gap: clamp(8px, 1.2vh, 16px); }
+.jw-pcard { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #fff; border: var(--line); border-radius: 20px; box-shadow: var(--sh); padding: clamp(8px, 1.3vh, 18px) clamp(8px, .8vw, 16px); }
+.jw-pcard h2 { margin: 0 0 6px; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-family: var(--display); font-weight: 400; font-size: clamp(18px, min(1.5vw, 2.8vh), 34px); }
+.jw-pcard h2 small { font-family: var(--body); font-weight: 800; font-size: .5em; opacity: .75; }
+.jw-3c .jw-gl { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; flex-wrap: nowrap; gap: clamp(2px, .45vh, 6px); }
+.jw-3c .jw-gc { display: flex; align-items: center; gap: .45em; flex: 1 1 0; min-height: 1.7em; max-height: 2.6em; border: 0; border-inline-end: 6px solid var(--g); border-radius: 8px; background: var(--soft); padding: 0 .5em; font-size: clamp(12px, min(.9vw, 1.85vh), 21px); }
+.jw-3c .jw-gc i { flex: none; width: 1.55em; height: 1.55em; font-size: .72em; }
+.jw-3c .jw-gc b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jw-3c .summary { margin-top: 6px; font-size: clamp(11px, min(.75vw, 1.5vh), 16px); line-height: 1.45; background: none !important; padding: 0 !important; border-radius: 0 !important; }
+.jw-3c .lfoot { gap: clamp(6px, 1vh, 12px); }
+.jw-3c .lfoot .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+html:root body .jw-3c .lfoot .row > * { box-sizing: border-box; width: 100%; min-width: 0; justify-content: center; font-size: clamp(12px, min(.85vw, 1.7vh), 19px); padding-inline: .4em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html:root body .jw-3c .lfoot .btn.mj-cta { width: 100%; min-width: 0; box-sizing: border-box; font-size: clamp(20px, min(1.9vw, 3.6vh), 44px) !important; padding: .3em .5em .4em !important; }
+html[data-mode="dark"] :is(.jw-3c .jw-join, .jw-pcard, .jw-slot) { background-color: var(--dk-card) !important; color: #e2d4b8 !important; border-color: var(--dk-line) !important; }
+html[data-mode="dark"] .jw-3c .jw-gc { background-color: var(--dk-card-2, #3a2e23) !important; }
+html[data-mode="dark"] .jw-3c .qr { background: #fff !important; }
+/* شاشات أصغر: الدخول والفرق فوق، والخطة صف تحت */
+@media (max-width: 1100px) {
+  .jw-lobby.jw-3c { grid-template-columns: clamp(220px, 30vw, 320px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+  .jw-3c .jw-plan { grid-column: 1 / -1; flex-direction: row; align-items: stretch; }
+  .jw-3c .jw-pcard { flex: 1; }
+  .jw-3c .jw-gl { flex-direction: row; flex-wrap: wrap; overflow: visible; }
+  .jw-3c .jw-gc { flex: none; max-height: none; }
+  .jw-3c .summary { display: none; }
+  .jw-3c .lfoot { width: clamp(220px, 30vw, 320px); }
+}
+@media (max-width: 900px) {
+  .jw-lobby.jw-3c { grid-template-columns: 1fr; grid-template-rows: auto auto auto; overflow-y: auto; }
+  .jw-3c .jw-plan { flex-direction: column; }
+  .jw-3c .lfoot { width: auto; }
+  .jw-3c .qr { width: clamp(110px, 22vh, 180px); }
+}
