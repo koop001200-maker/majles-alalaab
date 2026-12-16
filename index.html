@@ -792,7 +792,8 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   <form id="dvform" autocomplete="off"><input id="dvcode" type="password" inputmode="numeric" maxlength="12" placeholder="الرمز" aria-label="رمز المطورين"><button type="submit" class="done">فتح</button></form>
   <p class="dv-err" id="dverr" role="alert" hidden>الرمز غير صحيح</p>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
-    <li><b>نسخة 1.37:</b> 🏁 <b>زر «إنهاء البطولة»</b> أحمر واضح بهيدر بطولة المجلس طول ما البطولة شغّالة: «🏆 نتوّج الحين بالترتيب الحالي» (الألعاب الباقية تنشال، والتراجع يرجّعها) أو «🗑 إلغاء البطولة بدون تتويج» (ضغطتين) أو رجوع. 🎬 <b>لمّة</b> بشكل جديد على التلفزيون: مسرح ليلي ببقعة ضوء بدل خلفية الرمل، هيدر زجاجي فيه مسار الألعاب (أيقونة كل لعبة والحالية تضوي) ولوحة نقاط الفرق طول اللعب، بطاقات بظل ناعم، مؤقت متوهّج، وأزرار المقدّم بشريط صغير تحت. الجوال والوضع الداكن ما تغيّروا. اختبار requests-137.</li>
+    <li><b>نسخة 1.38:</b> «🏠 الرئيسية» من داخل أي لعبة يرجّع للرئيسية دايم — قبل كانت تفتح البطولة لو فيه بطولة معلّقة (حتى من اللعب الحر). البطولة تنفتح بعد اللعبة بس من «📊 النتيجة الحين»/«🏆 رجوع للبطولة» أو «رجوع» من لعبة فتحتها البطولة، والنتيجة تبقى تنتظر بزر 🏆. وشاشة لمّة الأولى انرتّبت: بطاقة الفرق أول، خطة الألعاب أيقونات بشريط واحد بدل ١٣ اسم، زر «شاشة كاملة» واحد بالهيدر، «ينتظر لاعبين» صار ينقرا، و«ابدأ اللمّة» كامل داخل الشاشة.</li>
+<li><b>نسخة 1.37:</b> 🏁 <b>زر «إنهاء البطولة»</b> أحمر واضح بهيدر بطولة المجلس طول ما البطولة شغّالة: «🏆 نتوّج الحين بالترتيب الحالي» (الألعاب الباقية تنشال، والتراجع يرجّعها) أو «🗑 إلغاء البطولة بدون تتويج» (ضغطتين) أو رجوع. 🎬 <b>لمّة</b> بشكل جديد على التلفزيون: مسرح ليلي ببقعة ضوء بدل خلفية الرمل، هيدر زجاجي فيه مسار الألعاب (أيقونة كل لعبة والحالية تضوي) ولوحة نقاط الفرق طول اللعب، بطاقات بظل ناعم، مؤقت متوهّج، وأزرار المقدّم بشريط صغير تحت. الجوال والوضع الداكن ما تغيّروا. اختبار requests-137.</li>
     <li><b>نسخة 1.36:</b> 🎮 <b>مكرك</b> (صفحة خارجية تجريبية <code>makrak.html</code> بطلب المستخدم، مو مسجّلة بالرئيسية): برنامج مسابقات بشاشة وحدة وأدوار، ٢–٦ لاعبين أو فرق، ٨ ألعاب بدون حكم (الجرس الأسرع، الصورة تتكشف، ذاكرة خاطفة، رتبها صح، عينك ميزان، مين الكذاب، لغز الفريق، مين يعرف الثاني)، رصيد لمّة مشترك، كرت مضاعفة، جولة حاسمة ×٢، وسؤال حسم عند التعادل. «ممنوع تقول» و«التمثيل الصامت» انلغت لأنها تحتاج حكم. ما انعمل: صوت، كرت حماية/تحدي، وضع الجوال. اختبار requests-130.</li>
     <li><b>نسخة 1.35:</b> 🗺️ <b>لمّة</b> (بطلب المستخدم «الخريطة مقصوصة من فوق ليه»): كشف «وين حنا؟» على التلفزيون كان يقص دبوس قريب من الحافة العليا (جسم الدبوس واسمه يطلعون فوق نقطته)؛ الحين `fit` بـjw-where-ui.js يوسّع الإطار لفوق بقدر الدبوس بدل القص. خريطة الجوال نفسها (العالم كامل من القطب لقطب) ما كانت مقصوصة — فحصت الـviewBox. مختبر: ٦ لاعبين لحالهم ١٣٦٦×٧٦٨ بوين حنا، لقطة الكشف والدبوس بأمريكا ظاهر كامل؛ سويتات 112·123·124·125·127 تعدّي. ما انجرّب: نفس التوسعة بكشف «من وين هالطبق؟» (خريطة ثانية).</li>
     <li><b>نسخة 1.34:</b> 🗺️ <b>لمّة</b> (بطلب المستخدم «صلّح وقلّل مساحة البحار لتظهر الخريطة أفضل»): خريطة الجوال (وين حنا؟ وثبّت الدبّوس) بنسبة عريضة ١٫٨:١ (بدل صندوق طويل)، والعالم الكامل يملا الصندوق بدل شريطي بحر فوق وتحت (`fillBox` بـjw-phone.js: يمدّ الارتفاع ويقص أطراف الباسفيك الزايدة بس)، وشرائح المناطق والأزرار صارت ظاهرة بالكامل على الجوال القصير ٣٦٠×٦٤٠ (كانت الشرائح تنقص). مختبر: لقطات ٣٦٠×٦٤٠ و٣٩٠×٨٤٤ للعالم والمناطق، وسويتات 112·121·123·124·125·127·128 تعدّي. ما انجرّب: كشف التلفزيون ما تغيّر؛ والخريطة أصغر ارتفاعاً على الجوال (تقريب/مناطق تعوّض).</li>
@@ -2183,8 +2184,8 @@ main { gap: clamp(8px, 1.8vh, 24px); }
         famSyncWho(names, famDraft.kind); famClearPick();
         famView = null; famSet(famNew(famDraft.kind, names, famDraft.games.slice(), famDraft.dbl, famDraft.pick, famDraft.joker, famDraft.cards, famDraft.hide)); famStage(); break;
       case "randgames": famReadTeams(); var pool = gameList().map(function (g) { return g.href; }); for (var q = pool.length - 1; q > 0; q--) { var z = Math.floor(Math.random() * (q + 1)), tmp = pool[q]; pool[q] = pool[z]; pool[z] = tmp; } famDraft.games = pool.slice(0, Math.min(famDraft.n, pool.length)); famDraft.err = ""; famSetup(); break;
-      case "play": if (!f) break; famClearPick(); f.waiting = true; famSet(f); closeDlg(famDlg); open(f.games[f.idx], true); break;
-      case "replay": if (!f) break; famClearPick(); f.waiting = true; famSet(f); closeDlg(famDlg); open(f.games[f.idx], true); break;
+      case "play": if (!f) break; famClearPick(); f.waiting = true; famSet(f); closeDlg(famDlg); famLaunch = f.games[f.idx]; open(f.games[f.idx], true); break;
+      case "replay": if (!f) break; famClearPick(); f.waiting = true; famSet(f); closeDlg(famDlg); famLaunch = f.games[f.idx]; open(f.games[f.idx], true); break;
       case "crownnow": // (1.10) اللقب انحسم: نتوّج على طول والباقي ما ينلعب (التراجع يرجّعها كلها)
         if (!f || !famClinched(f)) break;
         for (var ck = f.idx; ck < f.nReg; ck++) { f.teams.forEach(function (t) { if (t.jk === ck) delete t.jk; }); f.results[ck] = { skipped: true, early: true }; }
@@ -2372,14 +2373,20 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     setTimeout(function () { try { frame.contentWindow.focus(); } catch (e) {} }, 300);
   }
   var howtoOpen = false;
-  function close() {
+  /* (1.38) البطولة تنفتح بعد اللعبة بس لو البطولة هي اللي فتحتها (famLaunch) وما ضغطوا «🏠 الرئيسية» —
+     قبل كانت أي لعبة من اللعب الحر تودّي للبطولة لو فيه بطولة معلّقة تنتظر نتيجة */
+  var famLaunch = null;
+  function close(home) {
+    var src = frame ? frame.getAttribute("src") : null, toFam = !home && !!famLaunch && famLaunch === src;
+    if (home) famLaunch = null;
     play.hidden = true; howtoOpen = false; if (frame) { frame.remove(); frame = null; } refresh();
     var first = document.querySelector(".game"); if (first) first.focus();
-    paintFamBar(); famAfterGame(); if (window.__paintFit) window.__paintFit();
+    paintFamBar(); if (toFam) famAfterGame(); if (window.__paintFit) window.__paintFit();
   }
   document.querySelector(".games").addEventListener("click", function (e) {
     var a = e.target.closest("a.game"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
     e.preventDefault();
+    famLaunch = null;
     if (a.classList.contains("sublocked") && window.MAJLIS_PASS && !MAJLIS_PASS.isSub()) { open(a.getAttribute("href"), true); return; } // (0.99) قفل اللعبة نفسها فيه «👀 طريقة اللعب» و«⭐ اشترك»
     if (a.classList.contains("locked")) { a.classList.remove("nudge"); void a.offsetWidth; a.classList.add("nudge"); setTimeout(function () { a.classList.remove("nudge"); }, 450); return; }
     open(a.getAttribute("href"), true);
@@ -2411,7 +2418,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     if (m && typeof m === "object" && typeof m.howto === "boolean") { howtoOpen = m.howto; return; }
     if (m && typeof m === "object" && (Array.isArray(m.famscores) || Array.isArray(m.famwin))) { famScores = {}; famOrder = []; if (Array.isArray(m.famscores)) m.famscores.slice(0, 8).forEach(function (x) { if (x && typeof x.n === "string" && isFinite(+x.s)) famScores[x.n.trim()] = +x.s; }); else m.famwin.slice(0, 6).forEach(function (n) { famScores[String(n).trim()] = 1; }); return; }
     if (m === "who") { close(); openWho(); return; }
-    if (m === "home") { close(); try { history.replaceState(null, "", location.pathname + location.search); } catch (err) {} }
+    if (m === "home" || m === "famback") { close(m === "home"); try { history.replaceState(null, "", location.pathname + location.search); } catch (err) {} }
     else if (m === "fs-on") { enterFs(); setTimeout(tellFrame, 400); }
     else if (m === "fs-off") { exitFs(); setTimeout(tellFrame, 400); }
     else if (m === "hello") tellFrame();
@@ -2424,7 +2431,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     close();
   });
   var m = /^#play=([\w.-]+\.html)$/.exec(location.hash);
-  if (m && document.querySelector('a.game:not(.locked)[href="' + m[1] + '"]')) { try { history.replaceState({ play: m[1] }, "", location.hash); } catch (e) {} open(m[1], false); }
+  if (m && document.querySelector('a.game:not(.locked)[href="' + m[1] + '"]')) { var fw = famGet(); if (fw && fw.waiting && fw.games[fw.idx] === m[1]) famLaunch = m[1]; try { history.replaceState({ play: m[1] }, "", location.hash); } catch (e) {} open(m[1], false); }
 })();
 /* أسماء الألعاب بسطر واحد: الصورة نص البطاقة، فالاسم الطويل («خمّن وش هو؟») كان ينكسر سطرين على التلفزيون (وثلاثة أسماء على الآيباد).
    نصغّر خط الاسم اللي ما يركب بس، لين ٨٥٪ — وإذا ما ركب حتى كذا يرجع سطرين بحجمه الطبيعي */

@@ -89,8 +89,8 @@
         try { box.animate([{ transform: "translateY(100%)" }, { transform: "none" }], { duration: 380, easing: "cubic-bezier(.2,1.2,.4,1)" }); } catch (e) {}
         var tick = function () { txt.textContent = "🏆 بطولة المجلس: نشوف نتيجة اللعبة وترتيب البطولة بعد " + left + " ث"; bar.style.transform = "scaleX(" + (left / 10) + ")"; };
         tick(); fit(box); // (1.19) بعد ما ينكتب النص — قبل كان يقيس شريط فاضي
-        var iv = setInterval(function () { left--; if (left <= 0) { clearInterval(iv); send("home"); } else tick(); }, 1000);
-        go.onclick = function () { clearInterval(iv); send("home"); };
+        var iv = setInterval(function () { left--; if (left <= 0) { clearInterval(iv); send("famback"); } else tick(); }, 1000);
+        go.onclick = function () { clearInterval(iv); send("famback"); };
         var halt = function (ev) { if (box.contains(ev.target)) return; clearInterval(iv); bar.style.display = "none"; txt.textContent = "🏆 بطولة المجلس: اضغطوا «📊 النتيجة الحين» لما تخلصون"; fit(box); document.removeEventListener("pointerdown", halt, true); document.removeEventListener("keydown", halt, true); };
         document.addEventListener("pointerdown", halt, true); document.addEventListener("keydown", halt, true);
         stay.onclick = function () { clearInterval(iv); box.remove(); pill(); };
@@ -100,7 +100,7 @@
         var b = document.createElement("button"), ink = "var(--sd-ink, #111827)";
         b.type = "button"; b.className = "mj-fampill"; b.setAttribute("data-mj-famback", ""); b.textContent = "🏆 رجوع للبطولة";
         b.style.cssText = "position:fixed;z-index:2147483001;left:clamp(10px,2vw,26px);bottom:clamp(6px,1.2vh,14px);font:800 clamp(14px,min(1.3vw,2.4vh),22px)/1.2 Changa,sans-serif;color:#fff;background:var(--sd-green,#047857);border:3px solid " + ink + ";border-radius:999px;padding:.4em 1.1em;box-shadow:0 5px 0 rgba(0,0,0,.25),0 10px 24px rgba(0,0,0,.25);cursor:pointer;direction:rtl";
-        b.onclick = function () { send("home"); };
+        b.onclick = function () { send("famback"); };
         document.documentElement.appendChild(b); fit(b);
       }
       /* نقترح الفايز على المجلس من نتيجة اللعبة المحفوظة: أي قائمة فيها أسماء فرق الجولة ونقاطها */

@@ -10,7 +10,7 @@ await p.click('[data-f=play]');await p.waitForTimeout(900);
 const fr=p.frames().find(x=>x!==p.mainFrame());ok(!!fr,'game frame open');
 ok(await fr.evaluate(()=>JSON.stringify(window.MAJLIS_FAM_TEAMS&&MAJLIS_FAM_TEAMS()))==='["أ","ب","ج"]','game sees tournament teams');
 await fr.evaluate(()=>parent.postMessage({majlis:{famscores:[{n:'أ',s:5},{n:'ب',s:9},{n:'ج',s:5}]}},'*'));
-await fr.evaluate(()=>parent.postMessage({majlis:'home'},'*'));await p.waitForTimeout(400);
+await fr.evaluate(()=>parent.postMessage({majlis:'famback'},'*'));await p.waitForTimeout(400);
 const t=await p.textContent('#fambox');ok(t.includes('رتّبناها لكم'),'ranking prefilled from game scores');
 ok(!(await p.locator('[data-f=famok]').isDisabled()),'confirm ready');
 await p.click('[data-f=famok]');await p.waitForTimeout(150);
