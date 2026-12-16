@@ -64,13 +64,15 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
         names: [].filter.call(document.querySelectorAll('.jw-gc b'), vis).length, chips: document.querySelectorAll('.jw-gc').length,
         fs: [].filter.call(document.querySelectorAll('[data-a=fs]'), vis).length,
         cta: cta.top >= 0 && cta.bottom <= innerHeight && cta.left >= 0 && cta.right <= innerWidth,
-        scroll: document.scrollingElement.scrollHeight <= innerHeight + 2, col
+        scroll: document.scrollingElement.scrollHeight <= innerHeight + 2, col,
+        wash: [].some.call(document.querySelectorAll('.mj-home-bg'), e => getComputedStyle(e).display !== 'none')
       };
     });
     ok(r.chips >= 10 && r.names === 0, w + ': الخطة أيقونات بس (' + r.chips + ' لعبة، بدون أسماء)');
     ok(r.fs === 1, w + ': زر «شاشة كاملة» واحد (بالهيدر)');
     ok(r.cta && r.scroll, w + ': «ابدأ اللمّة» كامل داخل الشاشة وبدون تمرير');
-    const m = /rgba?\((\d+), (\d+), (\d+)/.exec(r.col); ok(m && (+m[1] + +m[2] + +m[3]) < 400, w + ': «ينتظر لاعبين» غامق على البطاقة الفاتحة (' + r.col + ')');
+    const m = /rgba?\((\d+), (\d+), (\d+)/.exec(r.col); ok(m && (+m[1] + +m[2] + +m[3]) > 500, w + ': «ينتظر لاعبين» فاتح على لوح الفريق الغامق (' + r.col + ')');
+    ok(!r.wash, w + ': طبقة خلفية التراث الفاتحة (.mj-home-bg) مخفية — كانت تغسل المسرح الليلي (1.39)');
     await c.close();
   }
   ok(errs.length === 0, 'بدون أخطاء JS ' + errs.slice(0, 3));

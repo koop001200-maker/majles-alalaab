@@ -111,41 +111,65 @@ html[data-mode="dark"] .jw-trk li { background: rgba(226, 212, 184, .08); border
 html[data-mode="dark"] .jw-trk li.now { background: #3a2d21; }
 html[data-mode="dark"] body.g-jw[data-jw]:not(.phone) :is(.kicker, .hint3) { color: #e2d4b8 !important; }
 
-/* ---------- الردهة (1.38، المستخدم: «ما أعجبني واجهة اللعبة أول ما أدخل») ----------
-   قبل: ١٣ شريحة ألعاب بأسمائها فوق (زحمة)، زرّين «شاشة كاملة»، «ينتظر لاعبين» فاتح على أبيض، و«ابدأ» ينقص تحت.
-   الحين: بطاقة الفرق أول، الخطة أيقونات صغيرة بشريط زجاجي تحتها، وصف أزرار واحد: الثانوية زجاج والبدء ذهبي/أخضر واضح. */
+/* ---------- الردهة (1.39، المستخدم: «ما أعجبني واجهة اللعبة أول ما أدخل» ثم «الشكل الجديد ما حل المشكلة») ----------
+   كل شي مباشرة على المسرح الليلي بدون بطاقة بيضاء كبيرة: الانضمام يمين (الشعار + QR + الرمز)،
+   الفرق ألواح زجاج بلون الفريق واللاعبين شرائح بيضاء، والخانة الفاضية متقطّعة. تحت: الخطة أيقونات وصف أزرار واحد. */
 html:not([data-mode="dark"]):has(body.g-jw[data-jw]:not(.phone))::before { display: none; }
-html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby { gap: clamp(16px, 2.6vw, 48px); padding-bottom: clamp(6px, 1.4vh, 18px); }
-html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .join { background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02)); border: 1px solid var(--glass-b); border-radius: 28px; padding: clamp(10px, 2vh, 28px) clamp(10px, 1.4vw, 26px); }
-html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .qr { box-shadow: 0 0 0 6px rgba(255,255,255,.08), 0 18px 50px rgba(0,0,0,.45); }
-html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .side { gap: clamp(8px, 1.3vh, 16px); }
-html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .plist { order: 1; border: 0; border-radius: 24px; box-shadow: var(--sh); }
-html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .plist h2 span { background: #1d1652; }
-html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .jw-teams { flex: 1; min-height: 0; }
-html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .jw-team { background: #f7f5fc; border: 0; border-top: 6px solid var(--c); border-radius: 18px; box-shadow: 0 2px 0 rgba(22,16,58,.08), 0 8px 20px rgba(22,16,58,.10); }
-html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .jw-team .jw-empty { color: #6b6480 !important; font-style: normal; }
-html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .plist .empty { color: #3b3360; }
-/* الخطة: أيقونات بس (الاسم بالـtitle وبالشرح) — شريط زجاجي واحد */
-html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .jw-gl { order: 2; flex-wrap: nowrap; justify-content: center; align-items: center; gap: clamp(4px, .5vw, 10px); background: var(--glass); border: 1px solid var(--glass-b); border-radius: 999px; padding: clamp(4px, .7vh, 9px) clamp(10px, 1vw, 18px); overflow: hidden; }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby { --L: html; gap: clamp(18px, 3vw, 60px); padding: clamp(4px, 1vh, 14px) clamp(4px, .6vw, 12px) clamp(6px, 1.4vh, 18px); color: var(--on); }
+/* الانضمام */
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .join { gap: clamp(6px, 1.3vh, 18px); }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .title { font-size: clamp(54px, min(6.4vw, 11vh), 150px); }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .title em { background: none; border: 0; box-shadow: none; transform: none; padding: 0; color: var(--gold); text-shadow: 0 0 .35em rgba(242,193,78,.55), 0 .06em 0 #7a5410; }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .sub { font-weight: 700; font-size: clamp(14px, min(1.2vw, 2.2vh), 26px); color: var(--on-soft) !important; margin: 0; }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .qr { border: 0; border-radius: 22px; padding: clamp(8px, 1vh, 16px); box-shadow: 0 0 0 clamp(4px, .5vh, 8px) rgba(242,193,78,.35), 0 0 60px rgba(242,193,78,.25), 0 20px 50px rgba(0,0,0,.5); width: clamp(150px, min(18vw, 31vh), 400px); }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .howjoin { font-size: clamp(13px, min(1vw, 1.9vh), 22px); color: var(--on-soft) !important; margin: 0; }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .codebig { gap: .12em; }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .codebig i, html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .codebig i:nth-child(odd) { background: rgba(255,255,255,.96); color: #1d1652; border: 0; border-radius: .18em; box-shadow: 0 .08em 0 #b9b2d6, 0 8px 22px rgba(0,0,0,.4); }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .url { font-size: clamp(10px, min(.7vw, 1.3vh), 15px); opacity: .55; margin: 0; }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .net { margin: 0; }
+/* الفرق */
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .side { gap: clamp(8px, 1.4vh, 18px); }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .plist { order: 1; background: none; border: 0; box-shadow: none; padding: 0; gap: clamp(6px, 1.1vh, 14px); }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .plist h2 { display: flex; align-items: center; gap: .4em; margin: 0; color: var(--on); font-size: clamp(22px, min(1.9vw, 3.4vh), 42px); }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .plist h2 span { background: var(--gold); color: #1d1652; }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .plist h2 .btn { margin-inline-start: auto; }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .jw-mode { background: none; padding: 0; gap: clamp(4px, .5vw, 10px); }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby :is(.jw-mode .chip, .plist h2 .btn) { background: var(--glass) !important; color: var(--on) !important; border: 1px solid var(--glass-b) !important; box-shadow: none !important; font-size: clamp(13px, min(1vw, 1.9vh), 21px); padding: .25em .95em; }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .jw-mode .chip[aria-pressed="true"] { background: var(--on) !important; color: #1d1652 !important; border-color: var(--on) !important; }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .jw-teams { flex: 0 1 auto; gap: clamp(10px, 1.2vw, 22px); overflow: visible; }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .jw-team { background: linear-gradient(180deg, color-mix(in srgb, var(--c) 26%, transparent), rgba(255,255,255,.04) 70%); border: 1px solid var(--glass-b); border-top: 5px solid var(--c); border-radius: 20px; padding: clamp(8px, 1.2vh, 16px) clamp(8px, .8vw, 16px); box-shadow: 0 14px 36px rgba(0,0,0,.3) !important; min-height: clamp(110px, 22vh, 300px); }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .jw-team h3 { color: var(--on); font-size: clamp(20px, min(1.7vw, 3vh), 38px); margin-bottom: clamp(6px, 1vh, 12px); }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .jw-team h3 small { box-shadow: 0 0 0 2px rgba(255,255,255,.25); }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .jw-team h3 .jw-ib { background: var(--glass); border: 1px solid var(--glass-b); color: var(--on); }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .jw-ml { gap: clamp(4px, .7vh, 8px); }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .jw-m { background: rgba(255,255,255,.95); border: 0; border-radius: 14px; padding: .2em .5em; box-shadow: 0 4px 12px rgba(0,0,0,.25); color: #1d1652; font-size: clamp(14px, min(1.15vw, 2.1vh), 24px); }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .jw-m .jw-ib:not(.kick):not(.on) { border: 1px solid #d7d2ea; background: #f4f2fb; }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .jw-team .jw-empty { margin: 0; border: 2px dashed rgba(255,255,255,.28); border-radius: 14px; padding: .55em; text-align: center; color: var(--on-soft) !important; font-style: normal; font-weight: 700; font-size: clamp(13px, min(1.05vw, 2vh), 22px); }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .plist > .empty { order: 2; flex: 1; display: grid; place-items: center; margin: 0; text-align: center; color: var(--on) !important; font-size: clamp(18px, min(1.7vw, 3.1vh), 38px); }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .plist > .tip { order: 4; margin: 0; text-align: center; color: var(--on-soft) !important; font-size: clamp(12px, min(.95vw, 1.8vh), 20px); }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .plist > .jw-tvadd { order: 3; margin: 0; flex-direction: row; align-items: center; gap: .6em; color: var(--on-soft); }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .plist:not(:has(> .empty)) > .jw-tvadd { margin-top: auto; }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .jw-tvadd label { white-space: nowrap; }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .jw-tvadd .row { flex: 1; }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .jw-tvadd input { background: var(--glass); border: 1px solid var(--glass-b); color: var(--on); }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .jw-tvadd input::placeholder { color: var(--on-soft); opacity: .8; }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .jw-tvadd .btn { background: var(--glass) !important; color: var(--on) !important; border: 1px solid var(--glass-b) !important; box-shadow: none !important; }
+/* الخطة: أيقونات بس */
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .jw-gl { order: 2; flex-wrap: nowrap; justify-content: center; align-items: center; gap: clamp(4px, .5vw, 10px); background: none; border: 0; border-top: 1px solid var(--glass-b); padding: clamp(6px, 1vh, 12px) 0 0; overflow: hidden; }
 html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .jw-gl::before { content: "خطة اللعب"; color: var(--on-soft); font-weight: 800; font-size: clamp(12px, min(.95vw, 1.8vh), 19px); white-space: nowrap; margin-inline-end: .4em; }
-html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .jw-gc { flex: 0 0 auto; border: 0; border-bottom: 3px solid var(--g); border-radius: 10px; background: rgba(255,255,255,.12); padding: .12em .3em; font-size: clamp(16px, min(1.35vw, 2.5vh), 30px); box-shadow: none; }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .jw-gc { flex: 0 0 auto; border: 0; border-bottom: 3px solid var(--g); border-radius: 10px; background: rgba(255,255,255,.1); padding: .12em .3em; font-size: clamp(16px, min(1.3vw, 2.4vh), 28px); box-shadow: none; }
 html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .jw-gc :is(b, i) { display: none; }
+/* الفوتر */
 html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .lfoot { order: 3; gap: clamp(6px, 1vh, 12px); }
-html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .lfoot .summary { background: none; color: var(--on-soft); padding: 0 .4em; text-align: center; }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby :is(.lfoot, .mj-lrow) { background: none !important; box-shadow: none !important; border: 0 !important; }
+html[data-theme] body.g-jw[data-jw]:not(.phone) .jw-lobby .lfoot .summary, html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .lfoot .summary { background: none; color: var(--on-soft, #cfc6e8) !important; padding: 0 .4em; text-align: center; }
+html[data-mode="dark"] body.g-jw[data-jw]:not(.phone) .jw-lobby .lfoot .summary { color: #e2d4b8 !important; }
 html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .mj-lrow { flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: clamp(6px, .7vw, 14px); }
 html:root body.g-jw[data-jw]:not(.phone) .jw-lobby .mj-lrow .btn.mj-sec, html:root body.g-jw[data-jw]:not(.phone) .jw-lobby .mj-lrow [data-mjhow] { background: var(--glass) !important; color: var(--on) !important; border: 1px solid var(--glass-b) !important; box-shadow: none !important; border-radius: 14px !important; font-size: clamp(13px, min(1.05vw, 2vh), 22px) !important; }
 html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .mj-lrow [data-mjhow] * { color: inherit !important; }
 html:root:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .btn.mj-cta { margin-inline-start: auto; border: 0 !important; border-radius: 18px !important; background: linear-gradient(180deg, #34d399, #059669) !important; color: #fff !important; box-shadow: 0 0 0 4px rgba(52,211,153,.22), 0 12px 34px rgba(5,150,105,.5) !important; min-height: 2.1em; font-size: clamp(22px, min(2.2vw, 4vh), 46px) !important; }
 html:root:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .btn.mj-cta::after { display: none; }
 html:root:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .btn.mj-cta:disabled { background: rgba(255,255,255,.14) !important; color: var(--on-soft) !important; box-shadow: none !important; filter: none; opacity: 1; }
-html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby :is(.lfoot, .mj-lrow) { background: none !important; box-shadow: none !important; border: 0 !important; }
-html[data-theme] body.g-jw[data-jw]:not(.phone) .jw-lobby .lfoot .summary { color: var(--on-soft, #cfc6e8) !important; }
-html[data-mode="dark"] body.g-jw[data-jw]:not(.phone) .jw-lobby .lfoot .summary { color: #e2d4b8 !important; }
-html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .jw-gl::before { color: var(--on); }
-/* المساحة الفاضية تحت الفرق: دعوة الدخول بالوسط، وإضافة اسم التلفزيون تحت */
-html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .jw-teams { flex: 0 0 auto; }
-html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .plist > .empty { order: 2; flex: 1; display: grid; place-items: center; margin: 0; text-align: center; }
-html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .plist > .tip { order: 4; margin: .4em 0 0; text-align: center; color: #5b5478; }
-html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .plist > .tip ~ .jw-tvadd, html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .plist:not(:has(> .empty)) > .jw-tvadd { margin-top: auto; }
-html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .plist > .empty { font-size: clamp(18px, min(1.7vw, 3.1vh), 36px); color: #3b3360; }
-html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .plist > .jw-tvadd { order: 3; }
+/* طبقة «خلفية التراث» المشتركة لشاشات بداية الألعاب (js/majlis.js `.mj-home-bg`) فاتحة وكانت تغسل المسرح الليلي — هي السبب إن الردهة طلعت باهتة */
+html:not([data-mode="dark"]):has(body.g-jw[data-jw]:not(.phone)) .mj-home-bg { display: none !important; }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-lobby .jw-mode { border: 0 !important; background: none !important; box-shadow: none !important; }
