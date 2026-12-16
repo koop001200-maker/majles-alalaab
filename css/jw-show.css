@@ -1,0 +1,112 @@
+/* لمّة — مظهر «استوديو» للتلفزيون (1.37، بطلب المستخدم «غير واجهة لعبة لمّة لأفضل واجهة ممكنة»).
+   للتلفزيون بس (body[data-jw] بدون .phone) وبالوضع الفاتح بس — الداكن والجوال ما تغيّروا.
+   الفكرة: مسرح ليلي (خلفية عميقة + بقعة ضوء)، البطاقات بيضاء بظل ناعم بدل الظل الكرتوني الحاد،
+   هيدر زجاجي فيه مسار الألعاب ولوحة نقاط مصغّرة، وأزرار المقدّم بشريط صغير تحت. */
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) {
+  --line: clamp(2px, .14vw, 3px) solid rgba(22, 16, 58, .16);
+  --sh: 0 clamp(8px, 1vh, 16px) clamp(22px, 3vh, 44px) rgba(4, 3, 20, .42);
+  --hard: 0 4px 0 rgba(22, 16, 58, .16), 0 10px 26px rgba(4, 3, 20, .38);
+  --glass: rgba(255, 255, 255, .08);
+  --glass-b: rgba(255, 255, 255, .16);
+  --on: #f6f0e2;
+  --on-soft: #cfc6e8;
+  --gold: #f2c14e;
+  background-color: #120f33 !important;
+  background-image:
+    radial-gradient(ellipse 52% 42% at 50% 36%, rgba(255, 214, 140, .17), transparent 72%),
+    radial-gradient(ellipse 90% 55% at 50% 115%, rgba(20, 184, 166, .28), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.045' stroke-width='2'%3E%3Cpath d='M60 10 L110 60 L60 110 L10 60 Z'/%3E%3Cpath d='M60 38 L82 60 L60 82 L38 60 Z'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(165deg, #1d1652 0%, #141044 46%, #0b2b3a 100%) !important;
+  background-size: auto, auto, 120px 120px, auto !important;
+  background-repeat: no-repeat, no-repeat, repeat, no-repeat !important;
+  background-attachment: fixed !important;
+}
+
+/* ---------- الهيدر: شريط زجاجي ---------- */
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .bar {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .03));
+  border-bottom: 1px solid var(--glass-b);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .25);
+  margin-bottom: clamp(4px, 1vh, 12px);
+}
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .logo-s {
+  color: var(--gold); text-shadow: 0 2px 14px rgba(242, 193, 78, .45);
+}
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .bar .pill {
+  background: var(--glass); color: var(--on); border: 1px solid var(--glass-b); box-shadow: none;
+}
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .bar .pill.code { background: rgba(242, 193, 78, .16); color: var(--gold); border-color: rgba(242, 193, 78, .45); }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .bar .pill.jw-gp { border-bottom: 3px solid var(--g); }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .bar .pill small { color: var(--on-soft); opacity: 1; }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .bar .btn {
+  background: var(--glass); color: var(--on); border: 1px solid var(--glass-b); box-shadow: none;
+}
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .bar .btn:hover:not(:disabled),
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .bar .btn:focus-visible { background: rgba(255, 255, 255, .18); transform: none; box-shadow: none; }
+
+/* مسار الألعاب */
+.jw-trk { display: flex; gap: clamp(3px, .35vw, 7px); margin: 0; padding: 0; list-style: none; align-items: center; }
+.jw-trk li { display: grid; place-items: center; width: clamp(22px, min(1.9vw, 3.4vh), 40px); aspect-ratio: 1; border-radius: 50%; font-size: clamp(11px, min(1vw, 1.8vh), 20px); background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .14); filter: grayscale(.6); opacity: .65; transition: transform .3s, opacity .3s; }
+.jw-trk li.done { opacity: .9; filter: none; background: rgba(255, 255, 255, .14); }
+.jw-trk li.now { opacity: 1; filter: none; background: #fff; border: 3px solid var(--g); transform: scale(1.22); box-shadow: 0 0 0 4px rgba(255, 255, 255, .12), 0 0 18px var(--g); }
+
+/* لوحة النقاط المصغّرة */
+.jw-sbar { display: inline-flex; gap: clamp(4px, .4vw, 8px); align-items: center; }
+.jw-sb { display: inline-flex; align-items: center; gap: .3em; font-weight: 800; font-size: clamp(12px, min(1vw, 1.9vh), 22px); color: var(--on, #fff); background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .16); border-inline-start: 5px solid var(--c); border-radius: 12px; padding: .1em .6em; white-space: nowrap; }
+.jw-sb b { font-family: var(--display); font-weight: 400; font-size: 1.25em; color: #fff; min-width: 1.4em; text-align: center; font-variant-numeric: tabular-nums; }
+html[data-mode="dark"] .jw-sb { color: #e2d4b8; }
+
+/* ---------- النصوص اللي فوق الخلفية مباشرة ---------- */
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) :is(.kicker, .rno, .stitle, .hint3, .jw-fam, .jw-unit, .jw-empty, .jw-duel, .sub, .howjoin, .url, .net, .jw-ordr, .jw-ylim span, .podium b, .podium em, .podium .pav) { color: var(--on) !important; }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) :is(.url, .net) { color: var(--on-soft) !important; }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .stitle { text-shadow: 0 3px 22px rgba(0, 0, 0, .45); }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .kicker { color: var(--gold) !important; letter-spacing: .01em; }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .rno { font-weight: 800; font-size: clamp(14px, min(1.2vw, 2.2vh), 26px); background: rgba(255, 255, 255, .08); border: 1px solid var(--glass-b); border-radius: 999px; padding: .1em 1em; }
+
+/* ---------- البطاقات: ظل ناعم بدل الكرتوني ---------- */
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) :is(.catbig, .question, .jw-how li, .opt, .jw-c, .nc, .jw-key, .jw-tag, .jw-tchip, .row, .jw-rev .opt.truth, .reveal .opt.spot, .reveal .opt.truth, .codebig i, .mode, .toast) {
+  box-shadow: var(--hard);
+}
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .catbig { box-shadow: 0 0 0 6px rgba(255, 255, 255, .06), 0 24px 60px rgba(0, 0, 0, .5); }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .question { box-shadow: 0 0 0 5px rgba(255, 255, 255, .05), 0 18px 44px rgba(0, 0, 0, .45); }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-c.ok { box-shadow: 0 0 0 6px var(--green), 0 0 40px rgba(110, 231, 183, .7); }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-scoring { background: rgba(255, 255, 255, .1); color: var(--on); border: 1px solid var(--glass-b); }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-mode { background: rgba(242, 193, 78, .16); color: var(--gold); border: 1px solid rgba(242, 193, 78, .5); }
+
+/* المؤقت: حلقة متوهجة */
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .ring {
+  background: conic-gradient(#34d399 calc(var(--p) * 360deg), rgba(255, 255, 255, .12) 0);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, .06), 0 0 34px rgba(52, 211, 153, .35);
+}
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .ring.hot { background: conic-gradient(#f87171 calc(var(--p) * 360deg), rgba(255, 255, 255, .12) 0); box-shadow: 0 0 0 4px rgba(255, 255, 255, .06), 0 0 40px rgba(248, 113, 113, .6); }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .ring b { border: 0; box-shadow: inset 0 -4px 0 rgba(22, 16, 58, .1); }
+
+/* ---------- الأزرار ---------- */
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .screen .btn { box-shadow: var(--hard); }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .screen .btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 0 rgba(22, 16, 58, .16), 0 16px 34px rgba(4, 3, 20, .45); }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .screen .btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 rgba(22, 16, 58, .16), 0 4px 10px rgba(4, 3, 20, .35); }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .screen .btn.go {
+  background: linear-gradient(180deg, #23b47e, #0f7a55) !important; color: #fff !important;
+  box-shadow: 0 5px 0 #0a4f37, 0 14px 34px rgba(16, 185, 129, .35);
+}
+
+/* ---------- أزرار المقدّم: شريط صغير زجاجي ---------- */
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .hostbar {
+  align-self: center; width: max-content; max-width: calc(100% - 24px); gap: 4px;
+  margin-bottom: clamp(6px, 1.2vh, 14px); padding: 4px 8px;
+  background: rgba(8, 6, 28, .55); border: 1px solid var(--glass-b); border-radius: 999px;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .hostbar .btn {
+  background: transparent; color: var(--on-soft); border: 0; box-shadow: none;
+}
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .hostbar .btn:hover:not(:disabled),
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .hostbar .btn:focus-visible { background: rgba(255, 255, 255, .14); color: #fff; transform: none; box-shadow: none; }
+
+@media (prefers-reduced-motion: reduce) { .jw-trk li { transition: none; } }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) .jw-ordtb i { color: #2a1d14 !important; }
+html:not([data-mode="dark"]) body.g-jw[data-jw]:not(.phone) :is(.jw-card, .jw-team, .panel) { box-shadow: var(--hard); }
+/* الداكن: يبقى على شكله القديم، بس مسار الألعاب ونصوص فوق الخلفية تنقرا */
+html[data-mode="dark"] .jw-trk li { background: rgba(226, 212, 184, .08); border-color: rgba(226, 212, 184, .2); }
+html[data-mode="dark"] .jw-trk li.now { background: #3a2d21; }
+html[data-mode="dark"] body.g-jw[data-jw]:not(.phone) :is(.kicker, .hint3) { color: #e2d4b8 !important; }

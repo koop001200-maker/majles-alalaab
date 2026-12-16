@@ -264,6 +264,8 @@ main > h1 { margin-top: clamp(12px, 3vh, 36px); }
 #famdlg .f-home { margin-inline-start: auto; font: 800 .85em/1.2 var(--body); color: var(--ink); background: var(--sd-cream, #fff); border: 3px solid var(--ink); border-radius: 999px; padding: .35em 1em; box-shadow: 3px 3px 0 var(--ink); cursor: pointer; white-space: nowrap; }
 #famdlg .f-prog + .f-home { margin-inline-start: 0; }
 #famdlg .f-home:hover, #famdlg .f-home:focus-visible { background: var(--yellow); }
+#famdlg .f-end { font: 800 .85em/1.2 var(--body); color: #fff; background: #b4232c; border: 3px solid var(--ink); border-radius: 999px; padding: .35em 1em; box-shadow: 3px 3px 0 var(--ink); cursor: pointer; white-space: nowrap; }
+#famdlg .f-end:hover, #famdlg .f-end:focus-visible { background: #d63a3a; }
 #famdlg .f-body { min-height: 0; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: clamp(12px, 1.6vw, 32px); padding: 0 clamp(14px, 2.6vw, 52px); }
 #famdlg .f-body.f-solo { grid-template-columns: minmax(0, 1fr); width: min(100%, 1300px); margin: 0 auto; }
 #famdlg :is(.f-main, .f-side) { min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: clamp(8px, 1.5vh, 18px); padding: clamp(12px, 2.2vh, 30px) clamp(12px, 1.6vw, 32px); background: var(--sd-cream, #fff); border: 3px solid var(--ink); border-radius: 22px; box-shadow: 0 6px 0 rgba(42, 29, 20, .14), 0 16px 36px rgba(42, 29, 20, .08); scrollbar-width: thin; }
@@ -790,6 +792,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   <form id="dvform" autocomplete="off"><input id="dvcode" type="password" inputmode="numeric" maxlength="12" placeholder="الرمز" aria-label="رمز المطورين"><button type="submit" class="done">فتح</button></form>
   <p class="dv-err" id="dverr" role="alert" hidden>الرمز غير صحيح</p>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
+    <li><b>نسخة 1.37:</b> 🏁 <b>زر «إنهاء البطولة»</b> أحمر واضح بهيدر بطولة المجلس طول ما البطولة شغّالة: «🏆 نتوّج الحين بالترتيب الحالي» (الألعاب الباقية تنشال، والتراجع يرجّعها) أو «🗑 إلغاء البطولة بدون تتويج» (ضغطتين) أو رجوع. 🎬 <b>لمّة</b> بشكل جديد على التلفزيون: مسرح ليلي ببقعة ضوء بدل خلفية الرمل، هيدر زجاجي فيه مسار الألعاب (أيقونة كل لعبة والحالية تضوي) ولوحة نقاط الفرق طول اللعب، بطاقات بظل ناعم، مؤقت متوهّج، وأزرار المقدّم بشريط صغير تحت. الجوال والوضع الداكن ما تغيّروا. اختبار requests-137.</li>
     <li><b>نسخة 1.36:</b> 🎮 <b>مكرك</b> (صفحة خارجية تجريبية <code>makrak.html</code> بطلب المستخدم، مو مسجّلة بالرئيسية): برنامج مسابقات بشاشة وحدة وأدوار، ٢–٦ لاعبين أو فرق، ٨ ألعاب بدون حكم (الجرس الأسرع، الصورة تتكشف، ذاكرة خاطفة، رتبها صح، عينك ميزان، مين الكذاب، لغز الفريق، مين يعرف الثاني)، رصيد لمّة مشترك، كرت مضاعفة، جولة حاسمة ×٢، وسؤال حسم عند التعادل. «ممنوع تقول» و«التمثيل الصامت» انلغت لأنها تحتاج حكم. ما انعمل: صوت، كرت حماية/تحدي، وضع الجوال. اختبار requests-130.</li>
     <li><b>نسخة 1.35:</b> 🗺️ <b>لمّة</b> (بطلب المستخدم «الخريطة مقصوصة من فوق ليه»): كشف «وين حنا؟» على التلفزيون كان يقص دبوس قريب من الحافة العليا (جسم الدبوس واسمه يطلعون فوق نقطته)؛ الحين `fit` بـjw-where-ui.js يوسّع الإطار لفوق بقدر الدبوس بدل القص. خريطة الجوال نفسها (العالم كامل من القطب لقطب) ما كانت مقصوصة — فحصت الـviewBox. مختبر: ٦ لاعبين لحالهم ١٣٦٦×٧٦٨ بوين حنا، لقطة الكشف والدبوس بأمريكا ظاهر كامل؛ سويتات 112·123·124·125·127 تعدّي. ما انجرّب: نفس التوسعة بكشف «من وين هالطبق؟» (خريطة ثانية).</li>
     <li><b>نسخة 1.34:</b> 🗺️ <b>لمّة</b> (بطلب المستخدم «صلّح وقلّل مساحة البحار لتظهر الخريطة أفضل»): خريطة الجوال (وين حنا؟ وثبّت الدبّوس) بنسبة عريضة ١٫٨:١ (بدل صندوق طويل)، والعالم الكامل يملا الصندوق بدل شريطي بحر فوق وتحت (`fillBox` بـjw-phone.js: يمدّ الارتفاع ويقص أطراف الباسفيك الزايدة بس)، وشرائح المناطق والأزرار صارت ظاهرة بالكامل على الجوال القصير ٣٦٠×٦٤٠ (كانت الشرائح تنقص). مختبر: لقطات ٣٦٠×٦٤٠ و٣٩٠×٨٤٤ للعالم والمناطق، وسويتات 112·121·123·124·125·127·128 تعدّي. ما انجرّب: كشف التلفزيون ما تغيّر؛ والخريطة أصغر ارتفاعاً على الجوال (تقريب/مناطق تعوّض).</li>
@@ -1699,11 +1702,26 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     famBox.classList.toggle("f-in", (o.view || "") !== famLastView); famLastView = o.view || "";
     famBox.innerHTML = '<header class="f-top"><p class="f-brand"><span aria-hidden="true">🏆</span> ' + T_NAME + (o.sub ? " <small>" + o.sub + "</small>" : "") + "</p>" + (o.prog || "") +
       '<span class="f-tools"><button type="button" class="f-snd" data-f="snd" aria-pressed="' + famSndOn() + '" title="أصوات الاحتفال (طبل وتصفيق)">' + (famSndOn() ? "🔊" : "🔇") + "</button>" +
+      (famEndOk(o.view) ? '<button type="button" class="f-end" data-f="endask" title="تتوّجون بالترتيب الحالي أو تلغون البطولة">🏁 إنهاء البطولة</button>' : "") +
       '<button type="button" class="f-home" data-f="hide" title="البطولة تبقى محفوظة وترجعون لها من زر «بطولة المجلس»">🏠 الرئيسية</button></span></header>' +
       '<div class="f-body' + (o.side ? "" : " f-solo") + '"><section class="f-main' + (o.mcls ? " " + o.mcls : "") + '">' + o.main + "</section>" +
       (o.side ? '<aside class="f-side' + (o.scls ? " " + o.scls : "") + '">' + o.side + "</aside>" : "") + "</div>" +
       (o.foot ? '<footer class="f-foot">' + o.foot + "</footer>" : "");
     famBox.scrollTop = 0;
+  }
+  /* 🏁 (1.37) زر «إنهاء البطولة» بالهيدر: يبين لما البطولة شغّالة وما تتوّجت (مو بالتجهيز ولا التتويج) */
+  function famEndOk(view) { var f = famGet(); return !!f && f.idx < f.nReg && !/^(final|final-res|tie|endask|setup|league)$/.test(view || ""); }
+  function famEndAsk(f) {
+    var played = f.results.some(function (r) { return r && r.pts; }), lead = "";
+    if (played) { var st = famStanding(f).filter(function (x) { return x.pos === 1; }); lead = st.map(function (x) { return fesc(f.teams[x.i].name); }).join(" و "); }
+    famPaint({ view: "endask", prog: famProg(f), mcls: "f-center",
+      main: '<h2 class="f-h">🏁 إنهاء البطولة؟</h2>' +
+        (played ? '<p>لعبتوا ' + f.results.filter(function (r) { return r && r.pts; }).length + " من " + f.nReg + " ألعاب. المتصدّر الحين: <b>" + lead + "</b></p>" +
+          '<p class="f-muted">«نتوّج الحين» يحسب الترتيب الحالي والألعاب الباقية تنشال (تقدرون تتراجعون).</p>' : '<p>ما لعبتوا ولا لعبة للحين — ما فيه ترتيب نتوّج عليه.</p>'),
+      side: famSide(f, "📊 الترتيب الحالي"),
+      foot: '<div class="f-row">' + (played ? '<button type="button" class="f-go" data-f="endcrown">🏆 نتوّج الحين بالترتيب الحالي</button>' : "") +
+        '<button type="button" data-f="endback">↩ رجوع للبطولة</button></div>' +
+        '<div class="f-row f-links"><button type="button" class="f-link" data-f="quit">🗑 إلغاء البطولة بدون تتويج</button></div>' });
   }
   function famProg(f) { // نقاط المسار فوق: ✔ خلصت، المضيئة الحين، والباقي الجاية
     return '<ol class="f-prog" aria-label="مسار البطولة">' + f.games.map(function (g, i) {
@@ -2171,6 +2189,12 @@ main { gap: clamp(8px, 1.8vh, 24px); }
         if (!f || !famClinched(f)) break;
         for (var ck = f.idx; ck < f.nReg; ck++) { f.teams.forEach(function (t) { if (t.jk === ck) delete t.jk; }); f.results[ck] = { skipped: true, early: true }; }
         f.idx = f.nReg; famView = null; famSet(f); famStage(); var cr = famBox.querySelector("[data-f=results], [data-f=playoff]"); if (cr) cr.focus(); break;
+      case "endask": if (!f) break; famClearPick(); famEndAsk(f); var eb = famBox.querySelector("[data-f=endcrown], [data-f=endback]"); if (eb) eb.focus(); break;
+      case "endback": if (!f) break; famView = null; if (f.waiting) famResult(); else famStage(); break;
+      case "endcrown": // (1.37) إنهاء البطولة بالترتيب الحالي: الباقي «early» مثل «نتوّج الحين» (التراجع يرجّعها كلها)
+        if (!f || f.idx >= f.nReg || !f.results.some(function (r) { return r && r.pts; })) break;
+        for (var ec = f.idx; ec < f.nReg; ec++) { f.teams.forEach(function (t) { if (t.jk === ec) delete t.jk; }); f.results[ec] = { skipped: true, early: true }; }
+        f.idx = f.nReg; f.waiting = false; famView = null; famSet(f); famStage(); var ecr = famBox.querySelector("[data-f=results], [data-f=playoff]"); if (ecr) ecr.focus(); break;
       case "goon": if (!f) break; f.goOn = f.idx; famSet(f); famStage(); var gp = famBox.querySelector(".f-draw, [data-f=play]"); if (gp) gp.focus(); break;
       case "skipgame": if (!f || f.idx >= f.nReg) break; f.teams.forEach(function (t) { if (t.jk === f.idx) delete t.jk; }); f.results[f.idx] = { skipped: true }; f.idx++; famSet(f); famStage(); break;
       case "playoff":
