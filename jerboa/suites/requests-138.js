@@ -1,4 +1,4 @@
-// طلب 1.38: «إذا ضغطت الرئيسية يوديني للبطولة ليه» + «ما أعجبني واجهة لمّة أول ما أدخل»
+// طلب 1.38: «إذا ضغطت الرئيسية يوديني للبطولة ليه» (شكل لمّة الجديد انشال بطلب المستخدم 1.40)
 const R = process.env.JROOT || '/home/user/-.';
 const { chromium } = require('playwright');
 let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', m); };
@@ -47,32 +47,6 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     await p.click('a.game[href="jawlat.html"]'); await p.waitForTimeout(1500);
     await p.goBack(); await p.waitForTimeout(700);
     ok(!(await famOpen(p)), 'لعب حر + «رجوع» → الرئيسية مو البطولة');
-    await c.close();
-  }
-  // ٣) ردهة لمّة من الطريق الحقيقي: الخطة أيقونات بس، زر شاشة كاملة واحد، «ابدأ» كامل داخل الشاشة، ونص الانتظار ينقرا
-  for (const [w, h] of [[1920, 1080], [1366, 768], [1280, 720]]) {
-    const [c, p] = await fresh(w, h);
-    await p.click('#go'); await p.waitForTimeout(700);
-    await p.click('a.game[href="jawlat.html"]'); await p.waitForTimeout(2500);
-    const fr = await frameOf(p);
-    await fr.waitForSelector('.jw-lobby');
-    const r = await fr.evaluate(() => {
-      const vis = el => { const s = getComputedStyle(el), b = el.getBoundingClientRect(); return s.display !== 'none' && s.visibility !== 'hidden' && b.width > 0; };
-      const cta = document.querySelector('.jw-lobby [data-a=start]').getBoundingClientRect();
-      const em = document.querySelector('.jw-team .jw-empty'), col = em ? getComputedStyle(em).color : '';
-      return {
-        names: [].filter.call(document.querySelectorAll('.jw-gc b'), vis).length, chips: document.querySelectorAll('.jw-gc').length,
-        fs: [].filter.call(document.querySelectorAll('[data-a=fs]'), vis).length,
-        cta: cta.top >= 0 && cta.bottom <= innerHeight && cta.left >= 0 && cta.right <= innerWidth,
-        scroll: document.scrollingElement.scrollHeight <= innerHeight + 2, col,
-        wash: [].some.call(document.querySelectorAll('.mj-home-bg'), e => getComputedStyle(e).display !== 'none')
-      };
-    });
-    ok(r.chips >= 10 && r.names === 0, w + ': الخطة أيقونات بس (' + r.chips + ' لعبة، بدون أسماء)');
-    ok(r.fs === 1, w + ': زر «شاشة كاملة» واحد (بالهيدر)');
-    ok(r.cta && r.scroll, w + ': «ابدأ اللمّة» كامل داخل الشاشة وبدون تمرير');
-    const m = /rgba?\((\d+), (\d+), (\d+)/.exec(r.col); ok(m && (+m[1] + +m[2] + +m[3]) > 500, w + ': «ينتظر لاعبين» فاتح على لوح الفريق الغامق (' + r.col + ')');
-    ok(!r.wash, w + ': طبقة خلفية التراث الفاتحة (.mj-home-bg) مخفية — كانت تغسل المسرح الليلي (1.39)');
     await c.close();
   }
   ok(errs.length === 0, 'بدون أخطاء JS ' + errs.slice(0, 3));

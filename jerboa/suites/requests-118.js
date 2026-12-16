@@ -41,8 +41,8 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   {
     const { tv, fr, c } = await open(1366, 768);
     const lb = await fr.$$eval('[data-a=fs]', l => l.map(x => x.textContent.trim()));
-    ok(lb.length === 1 && lb.every(t => /شاشة كاملة/.test(t)), 'top bar: «⛶ شاشة كاملة» with text — one button (1.38: removed the duplicate from the lobby) (' + lb.join(' | ') + ')');
-    await fr.click('[data-a=fs]'); await tv.waitForTimeout(800);
+    ok(lb.length === 2 && lb.every(t => /شاشة كاملة/.test(t)), 'lobby + top bar: «⛶ شاشة كاملة» with text (' + lb.join(' | ') + ')');
+    await fr.click('.lfoot [data-a=fs]'); await tv.waitForTimeout(800);
     const on = await tv.evaluate(() => !!document.fullscreenElement);
     const lb2 = await fr.$$eval('[data-a=fs]', l => l.map(x => x.textContent.trim()));
     ok(on && lb2.every(t => /خروج/.test(t)), 'click → the whole majlis page goes fullscreen, buttons say «✕ خروج» (' + on + ')');
