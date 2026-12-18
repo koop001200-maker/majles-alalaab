@@ -26,7 +26,7 @@
   }
   function hostbar() {
     var s = S(); if (s.phase === "lobby" || s.phase === "final") return "";
-    return '<footer class="hostbar"><button class="btn sm" data-a="pause">' + (s.paused ? "▶ استئناف" : "⏸ إيقاف") + '</button><button class="btn sm" data-a="skip">⏭ التالي</button>' +
+    return '<footer class="hostbar">' + vpDock() + '<button class="btn sm" data-a="pause">' + (s.paused ? "▶ استئناف" : "⏸ إيقاف") + '</button><button class="btn sm" data-a="skip">⏭ التالي</button>' +
       (s.phase !== "intro" ? '<button class="btn sm" data-a="redo">🔁 إعادة الجولة</button>' : "") + '<button class="btn sm" data-a="scores">✏️ النقاط</button><button class="btn sm" data-a="end">✕ إنهاء</button></footer>';
   }
   function statusText() {
@@ -94,11 +94,12 @@
   function vYrPlay() {
     var s = S(), y = s.yr, r = C.yrItem(); if (!r || !y) return '<section class="stage"><p class="kicker">…</p></section>';
     var e = C.yrTurnKey(), t = e != null ? ent(e) : null, v = y.val, grp = !!s.grp;
-    var chips = y.turns.map(function (k, j) { var x = ent(k), done = !!s.ans["y" + k]; return '<span class="jw-tchip' + (done ? " ok" : "") + (j === y.turn ? " now" : "") + '" style="--c:' + x.color + '"><b>' + TI(x) + " " + esc(x.name) + "</b><small>" + (done ? "✅ أكّد" : j === y.turn ? "🎯 دوره" : "⏳ ينتظر") + "</small></span>"; }).join("");
+    var chips = y.turns.map(function (k) { var x = ent(k), done = !!s.ans["y" + k], tvE = C.yrTvEnt(k); return '<span class="jw-tchip' + (done ? " ok" : "") + (k === e ? " now" : "") + '" style="--c:' + x.color + '"><b>' + TI(x) + " " + esc(x.name) + "</b><small>" + (done ? "✅ أكّد" : k === e ? "🎯 دوره على التلفزيون" : tvE ? "📺 بعدين على التلفزيون" : "📱 يختار بجواله") + "</small></span>"; }).join("");
     return '<section class="stage jw-play jw-yr"><figure class="jw-yph">' + yrImg(r) + "</figure>" +
       '<div class="jw-ypn"><p class="kicker">🗓️ في أي سنة التُقطت هذه الصورة؟</p>' +
         (s.timer ? '<div class="jw-yrt">' + ring("sm") + "<small>" + (s.settings.yrTimer === "match" && !s.tbRound ? "⏱ وقت المباراة" : "⏱ وقت الصورة") + "</small></div>" : "") +
-        (t ? '<p class="jw-yturn" style="--c:' + t.color + '">' + (grp ? "👪 اتفقوا على سنة وحدة" : "الدور على: <b>" + TI(t) + " " + esc(t.name) + "</b>") + "</p>" : "") +
+        (t ? '<p class="jw-yturn" style="--c:' + t.color + '">' + (grp ? "👪 اتفقوا على سنة وحدة" : "📺 على التلفزيون: <b>" + TI(t) + " " + esc(t.name) + "</b>") + "</p>" : "") +
+        (!t ? '<p class="jw-yturn jw-yall">📱 كل واحد يختار السنة من جواله الحين — بدون ما يشوف الثاني</p>' + (grp ? "" : '<div class="jw-ts">' + chips + "</div>") + "</div></section>" : "") +
         '<div class="jw-yv" dir="ltr"><button class="btn sm" data-a="yr-step" data-v="-10" aria-label="ناقص عشر سنين">−10</button><button class="btn sm" data-a="yr-step" data-v="-1" aria-label="ناقص سنة">−1</button>' +
           '<input id="jw-ynum" type="number" inputmode="numeric" min="' + y.lo + '" max="' + y.hi + '" step="1" value="' + v + '" aria-label="السنة">' +
           '<button class="btn sm" data-a="yr-step" data-v="1" aria-label="زائد سنة">+1</button><button class="btn sm" data-a="yr-step" data-v="10" aria-label="زائد عشر سنين">+10</button></div>' +
@@ -164,8 +165,9 @@
   /* ================= الشاشات ================= */
   /* (1.18) زر الشاشة الكاملة بنص واضح — داخل المجلس يطلب من الصفحة الأم (majlis.js) */
   function isFs() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
-  function fsBtn(cls) { var on = isFs(); return '<button class="' + cls + '" data-a="fs" aria-pressed="' + on + '">' + (on ? "✕ خروج من الشاشة الكاملة" : "⛶ شاشة كاملة") + "</button>"; }
-  ["fullscreenchange", "webkitfullscreenchange"].forEach(function (ev) { document.addEventListener(ev, function () { [].forEach.call(document.querySelectorAll("[data-a=fs]"), function (b) { var on = isFs(); b.setAttribute("aria-pressed", on); b.textContent = on ? "✕ خروج من الشاشة الكاملة" : "⛶ شاشة كاملة"; }); }); });
+  /* (1.45) بالشاشة الكاملة النص «✕ خروج» قصير — النص الطويل كان يفيض ويتقص بأزرار الردهة */
+  function fsBtn(cls) { var on = isFs(); return '<button class="' + cls + '" data-a="fs" aria-pressed="' + on + '" aria-label="' + (on ? "خروج من الشاشة الكاملة" : "شاشة كاملة") + '">' + (on ? "✕ خروج" : "⛶ شاشة كاملة") + "</button>"; }
+  ["fullscreenchange", "webkitfullscreenchange"].forEach(function (ev) { document.addEventListener(ev, function () { [].forEach.call(document.querySelectorAll("[data-a=fs]"), function (b) { var on = isFs(); b.setAttribute("aria-pressed", on); b.setAttribute("aria-label", on ? "خروج من الشاشة الكاملة" : "شاشة كاملة"); b.textContent = on ? "✕ خروج" : "⛶ شاشة كاملة"; }); }); });
   /* (1.17) «👥 فرق» أو «🙋 كل واحد لحاله» + أسماء الفرق — مقفلة لو الأسماء من بطولة المجلس */
   function modeRow() {
     if (C.locked()) return "";
@@ -199,7 +201,7 @@
         '<div class="codebig">' + s.code.split("").map(function (c) { return "<i>" + c + "</i>"; }).join("") + '</div><p class="url" dir="ltr">' + esc(url) + '</p><p class="net" id="net">' + statusText() + "</p></div>" +
       '<div class="plist jw-tl"><h2>' + (so ? "اللاعبين" : "الفرق") + ' <span>' + n + "</span>" + (n > 1 && !so ? '<button class="btn sm" data-a="shuffle">🔀 خلط</button>' : "") + "</h2>" + modeRow() +
         (C.names() ? '<p class="jw-fam">🏆 أسماء الفرق من المجلس</p>' : "") + '<div class="jw-teams c' + Math.min(N, 3) + '">' + teams + "</div>" +
-        (on.indexOf("year") >= 0 ? '<div class="jw-tvadd"><label for="jw-tvname">📺 بدون جوال؟ أضيفوا اسم يلعب «وش سنة الصورة؟» على التلفزيون</label><div class="row"><input id="jw-tvname" maxlength="16" autocomplete="off" placeholder="الاسم"><button class="btn sm" data-a="tvadd">➕ أضف</button></div></div>' : "") +
+        '<div class="jw-tvadd"><label for="jw-tvname">📺 بدون جوال؟ أضيفوا اسمه ويلعب كل الألعاب من التلفزيون</label><div class="row"><input id="jw-tvname" maxlength="16" autocomplete="off" placeholder="الاسم"><button class="btn sm" data-a="tvadd">➕ أضف</button></div></div>' +
         (n && !so ? '<p class="tip">👑 القائد يرسل جواب فريقه بألعاب التشاور — اضغط 👑 لتغييره، و⇄ لنقل لاعب · ✏️ لاسم الفريق</p>' : n ? '<p class="tip">🙋 كل لاعب له نقاطه — اضغط ✕ لإزالة لاعب</p>' : '<p class="empty">امسحوا الرمز بالجوال وادخلوا بأسمائكم 📱</p>') + "</div>" +
       '<div class="jw-plan"><div class="jw-pcard"><h2>خطة اللعب <small>' + U.cnt(on.length, "لعبة وحدة", "لعبتين", "ألعاب", "لعبة") + "</small></h2>" +
         '<ol class="jw-gl" aria-label="الألعاب بالترتيب">' + gl + '</ol><span class="summary">' + sum + "</span></div>" +
@@ -502,6 +504,35 @@
   }
 
   /* ================= الرسم ================= */
+  /* (1.45) لاعبين التلفزيون (بدون جوال) يلعبون كل الألعاب بجوال افتراضي: زر «🎮 الاسم» تحت يفتح شاشة جواله فوق التلفزيون */
+  var vpId = "";
+  function vpList() { var s = S(); return s.phase === "play" && C.cur() !== "year" ? s.players.filter(function (p) { return p.tv && p.online; }) : []; }
+  function vpDone(p) {
+    var s = S(), a = s.ans || {}, g = GM[C.cur()];
+    if (g && g.mode === "lead") return !!a["t" + p.team];
+    if (s.qa && s.qa[s.stage] && s.qa[s.stage][p.id]) return true;
+    return !!a[p.id] && !(C.cur() === "fd1" && !a[p.id].done);
+  }
+  function vpDock() {
+    var l = vpList(); if (!l.length) return "";
+    return '<span class="jw-vpd"><small>📺 بدون جوال:</small>' + l.map(function (p) {
+      var d = vpDone(p);
+      return '<button class="btn sm' + (d ? "" : " go") + '" data-a="vp" data-v="' + U.esc(p.id) + '">' + (d ? "✅ " : "🎮 ") + U.esc(p.name) + "</button>";
+    }).join("") + "</span>";
+  }
+  function vpOpen(id) {
+    var s = S(), p = C.player(id); if (!p || !p.tv) return;
+    vpClose(); vpId = id;
+    var src = "jawlat.html?room=" + encodeURIComponent(s.code) + "&tvp=" + encodeURIComponent(id) + "&tvn=" + encodeURIComponent(p.name) + "&tva=" + encodeURIComponent(p.av || "");
+    var w = document.createElement("aside"); w.id = "jw-vp"; w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-label", "جوال " + p.name);
+    w.innerHTML = '<span class="vp-in"><span class="vp-h"><b>🎮 دور ' + U.esc(p.name) + ' — جاوب هنا وكأنه جوالك</b><button class="btn sm go" data-vpx="1">✓ رجوع للتلفزيون</button></span>' +
+      '<iframe id="jw-vpf" title="جوال ' + U.esc(p.name) + '" src="' + src + '"></iframe></span>';
+    document.body.appendChild(w);
+    w.addEventListener("click", function (e) { if (e.target === w || (e.target.closest && e.target.closest("[data-vpx]"))) vpClose(); });
+    var f = w.querySelector("iframe"); f.addEventListener("load", function () { try { f.focus(); } catch (e) {} });
+  }
+  function vpClose() { var w = document.getElementById("jw-vp"); if (w) w.parentNode.removeChild(w); vpId = ""; render(); }
+  C.setTvSink(function (id, m) { var f = document.getElementById("jw-vpf"); if (f && id === vpId && f.contentWindow) f.contentWindow.postMessage({ jwtv: 2, to: id, m: m }, "*"); });
   function render() {
     var s = S(), v = { lobby: vLobby, intro: vIntro, ready: vReady, play: vPlay, reveal: vReveal, board: vBoard, final: vFinal }[s.phase] || vLobby, html;
     try { html = (C.newer() ? '<div class="jw-upd" role="alert">🔄 الجوالات على نسخة أحدث من التلفزيون — حدّثوا هالصفحة (اللعب محفوظ) <button class="btn sm go" data-a="reload">🔄 حدّث</button></div>' : "") + topbar() + '<main class="screen">' + v() + "</main>" + hostbar() + vModal() + (s.paused ? '<div class="paused">⏸ متوقف مؤقتاً<button class="btn go big" data-a="pause">▶ استئناف</button></div>' : ""); }
@@ -530,6 +561,7 @@
     var s = S(), st = s.settings;
     switch (a) {
       case "start": C.startSession(); break;
+      case "vp": vpOpen(v); break;
       case "settings": modal = "settings"; errMsg = ""; render(); break;
       case "solo": if (!C.setSolo(v === "1")) toast(C.locked() ? "🏆 الطريقة من بطولة المجلس" : "تتغير قبل البداية بس"); render(); C.broadcast(); break;
       case "tnames": if (C.locked()) { toast("🏆 أسماء الفرق من بطولة المجلس"); break; } modal = "tnames"; render(); var f0 = document.getElementById("jw-tn0"); if (f0) f0.focus(); break;
@@ -655,6 +687,7 @@
       }
     }
     if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.key === "Escape" && vpId) { vpClose(); return; }
     if (e.key === "Escape" && modal) { modal = null; cmEdit = null; render(); }
     else if (e.key === " " && s.phase !== "lobby" && s.phase !== "final" && !modal) { e.preventDefault(); act("pause"); }
     else if ((e.key === "n" || e.key === "N") && s.phase !== "lobby" && s.phase !== "final" && !modal) { e.preventDefault(); act("skip"); }

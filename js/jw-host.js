@@ -163,7 +163,8 @@
   }
   function player(id) { for (var i = 0; i < S.players.length; i++) if (S.players[i].id === id) return S.players[i]; return null; }
   function members(i) { return S.players.filter(function (p) { return p.team === i; }); }
-  function onlineIn(i) { return members(i).filter(function (p) { return p.online && !p.tv; }); }
+  function onlineIn(i) { return members(i).filter(function (p) { return p.online; }).sort(function (a, b) { return (a.tv ? 1 : 0) - (b.tv ? 1 : 0); }); } // (1.45) لاعبين التلفزيون يلعبون بجوال افتراضي — الجوالات أول
+  function playOn(p) { return !!p && p.online; }
   function phoneOn(p) { return !!p && p.online && !p.tv; }
   function isLead(p) { return !!p && S.teams[p.team] && S.teams[p.team].lead === p.id; }
   function smallestTeam() {
@@ -195,7 +196,7 @@
         S.players.push(p); ensureTeams();
         if (!S.teams[p.team].lead) S.teams[p.team].lead = pid;
         sfx.join(); save(); render(); broadcast();
-      } else { var was = p.online; p.online = true; p.av = av || p.av; if (!was) { render(); broadcast(); } }
+      } else { var was = p.online; p.online = true; if (!p.tv) p.av = av || p.av; if (!was) { render(); broadcast(); } }
       sendTo(p); return;
     }
     if (!p) { net.send(pid, { t: "who" }); return; }
@@ -203,7 +204,7 @@
     if (m.t === "ping") { sendTo(p); return; }
     if (S.paused) { sendTo(p); return; }
     if (m.t === "ans") answer(p, m);
-    else if (m.t === "yr") { var yk = yrTurnKey(); if (cur() === "year" && yk != null && (yk === "g" || yk === p.team)) yrOk(m.v); sendTo(p); }
+    else if (m.t === "yr") { var yk = yrEntOf(p); if (cur() === "year" && yk != null) yrOk(m.v, yk); sendTo(p); }
     else if (m.t === "sug") suggest(p, m.v);
     else if (m.t === "strokes") strokes(p, m);
     else if (m.t === "guess") guess(p, m.v);
@@ -253,9 +254,8 @@
   function startSession() {
     ensureTeams();
     var pl = plan(); if (!pl.length) { toast("اختاروا لعبة وحدة على الأقل من الإعدادات"); return; }
-    var hasYr = pl.indexOf("year") >= 0, phones = S.players.some(function (p) { return !p.tv; });
+    var hasYr = pl.indexOf("year") >= 0;
     if (hasYr && liveTeams().length < 2) { addTvNames(); ensureTeams(); }
-    if (!phones && hasYr) pl = pl.filter(function (k) { return GM[k].mode === "tv"; });
     var grp = hasYr && (S.settings.yrGroup || liveTeams().length < 2);
     if (grp) pl = ["year"];
     if (!grp && liveTeams().length < 2) { toast(solo() ? "يلزم لاعبين على الأقل — امسحوا الرمز بالجوال" : "يلزم فريقين فيهم لاعبين على الأقل — امسحوا الرمز بالجوال"); return; }
@@ -345,7 +345,7 @@
   }
   function startPlay() {
     var k = cur(); S.t0 = Date.now(); S.part = {};
-    S.players.forEach(function (p) { if (phoneOn(p)) S.part[p.id] = 1; });
+    S.players.forEach(function (p) { if (playOn(p)) S.part[p.id] = 1; });
     if (k === "year") { yrStartPlay(); sfx.start(); return; }
     if (k === "wh") { if (S.settings.whSec) setTimer(S.settings.whSec); else S.timer = null; sfx.start(); return; }
     if (FD_LEN[k]) { if (S.settings.fdSec) setTimer(S.settings.fdSec); else S.timer = null; sfx.start(); return; }
@@ -668,7 +668,7 @@
     var k = cur(), g = GM[k]; if (!g) return false;
     if (g.mode === "lead") return liveTeams().every(function (i) { return S.ans["t" + i] || !onlineIn(i).length; });
     if (k === "year") return yrAllIn();
-    var on = S.players.filter(phoneOn); if (!on.length) return false;
+    var on = S.players.filter(playOn); if (!on.length) return false;
     if (k === "fd1") return on.every(function (p) { return S.ans[p.id] && S.ans[p.id].done; });
     if (k === "order" && S.hide) return false;
     if (k === "quick" || k === "desc") { if (S.look) return false; var a = S.qa[S.stage]; return on.every(function (p) { return a[p.id]; }); }
@@ -808,17 +808,20 @@
   function yrLeavePlay() {
     if (S.settings.yrTimer === "match" && !S.tbRound && S.timer) { S.yr.mLeft = Math.max(0, Math.round(timeLeft())); if (S.yr.mLeft < 1000) S.yr.over = true; }
   }
-  function yrTurnKey() { return S.yr && S.yr.turns[S.yr.turn]; }
+  /* (1.45) مع بعض: كل خانة فيها جوال متصل تجاوب من الجوال بنفس الوقت؛ الخانات اللي بدون جوال (لاعبين التلفزيون) بس هي اللي بالدور على التلفزيون */
+  function yrTvEnt(e) { return e === "g" || !members(+e).some(phoneOn); }
+  function yrTurnKey() { if (!S.yr) return undefined; for (var i = 0; i < S.yr.turns.length; i++) { var e = S.yr.turns[i]; if (!S.ans["y" + e] && yrTvEnt(e)) return e; } return undefined; }
+  function yrEntOf(p) { if (!S.yr || !p) return undefined; var e = S.grp ? "g" : p.team; return S.yr.turns.indexOf(e) >= 0 ? e : undefined; }
   function yrAllIn() { return !!S.yr && S.yr.turns.length > 0 && S.yr.turns.every(function (e) { return S.ans["y" + e]; }); }
   /* التأكيد: الدور الحالي بس، ومرة وحدة (ما تنعدّل بعد التأكيد)، والسنة لازم تكون داخل مدى المكتبة */
-  function yrOk(v) {
+  function yrOk(v, e) {
     if (S.phase !== "play" || cur() !== "year" || S.paused || !S.yr) return false;
-    var e = yrTurnKey(); if (e == null || S.ans["y" + e]) return false;
+    if (e === undefined) e = yrTurnKey(); if (e == null || S.ans["y" + e]) return false;
     v = Math.round(+v); if (!(v >= S.yr.lo && v <= S.yr.hi)) { toast("⚠️ اختاروا سنة بين " + S.yr.lo + " و" + S.yr.hi); return false; }
     S.ans["y" + e] = { v: v, ms: Date.now() - (S.t0 || Date.now()) };
     S.yr.turn++; S.yr.val = yrMid(); sfx.pop();
     if (yrAllIn()) { go("reveal"); return true; }
-    save(); render(); return true;
+    save(); render(); broadcast(); return true;
   }
   /* صورة ما فتحت: تتبدّل باحتياط وما تنحسب الجولة (الإجابات تتصفّر) — ولو خلص الاحتياط نختصر المباراة */
   function yrFail(id) {
@@ -1026,9 +1029,9 @@
       else { v.drawer = S.drawers && S.drawers[p.team]; var dp = player(v.drawer); v.drawerName = dp ? dp.name : ""; }
     }
     if (k === "year" && ["play", "reveal"].indexOf(S.phase) >= 0) { v.p = { tv: 1 };
-      if (S.phase === "play" && S.yr && !p.tv) { var tk = yrTurnKey(), tt = tk != null && tk !== "g" ? tInfo(tk) : null; // (1.28) اختيار السنة من الجوال: صاحب الدور بس
-        if (tk != null && (tk === "g" || tk === p.team)) v.p = { yr: 1, lo: S.yr.lo, hi: S.yr.hi, val: S.yr.val, grp: tk === "g" ? 1 : 0 };
-        else v.p = { tv: 1, wait: tt ? tt.name : "", yw: 1, lo: S.yr.lo, hi: S.yr.hi }; } if (S.phase === "reveal" && S.res) { var yr0 = S.res.t[S.grp ? "g" : p.team]; v.p.pts = yr0 ? yr0.pts : 0; v.p.line = "السنة: " + S.res.y + (yr0 && yr0.v != null ? " — اخترتوا " + yr0.v : ""); } return v; }
+      if (S.phase === "play" && S.yr) { var tk = yrEntOf(p); // (1.45) كل واحد يختار من جواله بنفس الوقت
+        if (tk != null && !S.ans["y" + tk]) v.p = { yr: 1, lo: S.yr.lo, hi: S.yr.hi, val: yrMid(), grp: tk === "g" ? 1 : 0 };
+        else v.p = { tv: 1, wait: "", yw: 1, done: tk != null ? 1 : 0, lo: S.yr.lo, hi: S.yr.hi }; } if (S.phase === "reveal" && S.res) { var yr0 = S.res.t[S.grp ? "g" : p.team]; v.p.pts = yr0 ? yr0.pts : 0; v.p.line = "السنة: " + S.res.y + (yr0 && yr0.v != null ? " — اخترتوا " + yr0.v : ""); } return v; }
     if (S.phase === "play" && S.item) {
       if (k === "quick") { var stg = it.st[S.stage], mine = S.qa[S.stage][p.id]; v.p = { stage: S.stage, cond: stg.cond, cells: stg.cells, cols: stg.cols, mine: mine ? { i: mine.i, ok: mine.ok } : null, flash: S.flash ? stg.ok : null }; }
       else if (k === "order") { var ma = S.ans[p.id]; v.p = { t: it.t, r: S.hide ? "" : it.r, top: S.hide ? "" : it.top, bot: S.hide ? "" : it.bot, hide: S.hide ? 1 : 0, unk: it.unk ? 1 : 0, cards: it.sh.map(function (ci) { return it.it[ci][0]; }), mine: ma ? ma.d : null }; }
@@ -1098,7 +1101,13 @@
     if (S.stage >= 2) out.push("🔤 أول حرف: «" + String(it.a || "").charAt(0) + "»");
     return out.join(" · ");
   }
-  function sendTo(p) { if (net && p) net.send(p.id, viewFor(p)); }
+  var tvSink = null; // (1.45) جوال افتراضي على التلفزيون (jw-tv.js) لكل لاعب تلفزيون
+  function sendTo(p) { if (!p) return; if (p.tv) { if (tvSink) tvSink(p.id, viewFor(p)); return; } if (net) net.send(p.id, viewFor(p)); }
+  window.addEventListener("message", function (e) {
+    var d = e.data; if (!d || d.jwtv !== 1 || typeof d.pid !== "string") return;
+    var fr = document.getElementById("jw-vpf"); if (!fr || e.source !== fr.contentWindow) return;
+    var p = player(d.pid); if (p && p.tv) onMsg(d.pid, d.m);
+  });
   function broadcast() { S.players.forEach(sendTo); }
   function broadcastTeam(i) { members(i).forEach(sendTo); }
   setInterval(function () { if (["play", "intro", "ready"].indexOf(S.phase) >= 0) broadcast(); }, 5000);
@@ -1110,7 +1119,7 @@
     cur: cur, plan: plan, dur: dur, timeLeft: timeLeft, setTimer: setTimer, ranked: ranked, leaders: leaders, duel: duel, gameWins: gameWins, revPick: revPick, revenge: revenge, standings: standings, finish: finish, record: record,
     snapHint: snapHint, inv: inv, ordBest: ordBest, UNK_SEC: UNK_SEC, broadcast: broadcast, solo: solo, eyeQs: eyeQs, canGuess: canGuess, boardFor: boardFor, drawerOf: drawerOf, drawDur: drawDur, lookDur: lookDur, artAward: artAward, topTeam: topTeam, emo: emo, sendTo: sendTo, startNet: startNet, newRoomCode: newRoomCode, netStatus: function () { return netStatus; },
     whPts: whPts, whCD: whCD, whPool: whPool, whKinds: whKinds, whStats: whStats, whBest: whBest, WH_MODES: WH_MODES, WH_ANCH: WH_ANCH, fdBest: fdBest, fdStats: fdStats, fdLvlName: FD_LV, fdBuckets: FD_BUCKETS, fdHint: fdHint, fdSetup: fdSetup,
-    yrF: yrF, yrPts: yrPts, yrOk: yrOk, yrFail: yrFail, yrItem: yrItem, yrRec: yrRec, yrEnts: yrEnts, yrTurnKey: yrTurnKey, yrLib: yrLib, addTv: addTv, canStart: canStart, roundsOf: roundsOf, phoneOn: phoneOn, YR_CURVE: YR_CURVE,
+    yrF: yrF, yrPts: yrPts, yrOk: yrOk, yrFail: yrFail, yrItem: yrItem, yrRec: yrRec, yrEnts: yrEnts, yrTurnKey: yrTurnKey, yrTvEnt: yrTvEnt, playOn: playOn, setTvSink: function (f) { tvSink = f; }, yrLib: yrLib, addTv: addTv, canStart: canStart, roundsOf: roundsOf, phoneOn: phoneOn, YR_CURVE: YR_CURVE,
     names: function () { return NAMES_IN; }, setSolo: setSolo, setTName: setTName, locked: function () { return !!(OUT && OUT.fam); }, newer: function () { return newer; }, PROTO: PROTO, outside: function () { return OUT; }, nT: nT, LV: LV, GM: GM, ORDER: ORDER, net: function () { return net; }
   };
   var render = function () { if (window.JW_VIEW) window.JW_VIEW.render(); };

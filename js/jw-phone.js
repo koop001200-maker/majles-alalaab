@@ -17,7 +17,10 @@
   if (params.get("p") && !Store.get(meKey, null)) me = { pids: {}, name: "" };
   // (1.20) مذكر/مؤنث للفايز (كان «فاز نورة») — الفرق جمع، و«لحاله» حسب الاسم
   function gw(name, m, f, mp, fp) { try { return window.MAJLIS_G ? MAJLIS_G.t(name, !(V && V.solo), m, f, mp || m, fp || f) : m; } catch (e) { return m; } }
-  function saveMe() { Store.set(meKey, me); }
+  /* (1.45) جوال افتراضي داخل التلفزيون للاعب بدون جوال: ?tvp=<id>&tvn=<الاسم> — الرسائل بـpostMessage مع الصفحة الأم، وما نحفظ شي بالتخزين */
+  var tvp = params.get("tvp") ? String(params.get("tvp")).slice(0, 40) : "";
+  if (tvp) { me = { pids: {}, name: String(params.get("tvn") || "").slice(0, 16), av: String(params.get("tva") || "").slice(0, 12), joined: true, joinedCode: code }; me.pids[code] = tvp; document.body.classList.add("tvp"); }
+  function saveMe() { if (!tvp) Store.set(meKey, me); }
   var pid = me.pids[code] || (me.pids[code] = "p" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4));
   saveMe();
 
@@ -28,7 +31,7 @@
 
   /* (1.17) نفس الرقم بـjw-host.js — لو التلفزيون أحدث نحدّث الجوال مرة وحدة، ولو أقدم ننبّه يحدّثون التلفزيون */
   var PROTO = 23, verBad = 0;
-  var canFs = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen) && !(window.navigator.standalone); // آيفون سفاري ما يدعمها — الزر ما يطلع
+  var canFs = !tvp && !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen) && !(window.navigator.standalone); // آيفون سفاري ما يدعمها — الزر ما يطلع
   function hello() { if (me.name && joined) net.send({ t: "hello", name: me.name, av: me.av || AVATARS[0], ver: PROTO }); }
   function verCheck(v) {
     v = +v || 0; if (v === PROTO) { verBad = 0; return; }
@@ -57,7 +60,11 @@
   var tstat = "connecting", startedAt = Date.now();
   function connect() {
     if (!code) return;
-    net = window.WshNet.ns("jw").join(code, pid, { onMsg: onMsg, onOpen: hello, onStatus: function (s) { tstat = s; refreshStatus(); } });
+    if (tvp) {
+      var lastH = 0; tstat = "online";
+      net = { send: function (o) { try { parent.postMessage({ jwtv: 1, pid: pid, m: o }, "*"); } catch (e) {} }, lastHostMsg: function () { return lastH; } };
+      window.addEventListener("message", function (e) { var d = e.data; if (e.source === parent && d && d.jwtv === 2 && d.to === pid && d.m) { lastH = Date.now(); onMsg(d.m); } });
+    } else net = window.WshNet.ns("jw").join(code, pid, { onMsg: onMsg, onOpen: hello, onStatus: function (s) { tstat = s; refreshStatus(); } });
     hello();
     setInterval(function () { if (joined) net.send(V ? { t: "ping" } : { t: "hello", name: me.name, av: me.av || AVATARS[0] }); refreshStatus(); }, 3000);
   }
@@ -167,7 +174,7 @@
         '<div class="pyv" dir="ltr"><button class="btn" data-p="yrstep" data-v="-10">−10</button><button class="btn" data-p="yrstep" data-v="-1">−1</button><b id="pyn">' + yv + '</b><button class="btn" data-p="yrstep" data-v="1">+1</button><button class="btn" data-p="yrstep" data-v="10">+10</button></div>' +
         '<input id="pyr" class="pyr" type="range" dir="ltr" min="' + p.lo + '" max="' + p.hi + '" step="1" value="' + yv + '" aria-label="السنة"><p class="jw-ylim" dir="ltr"><span>' + p.lo + "</span><span>" + p.hi + "</span></p>" +
         '<button class="btn go big" data-p="yrok">✅ أكّد ' + yv + "</button>"; }
-    if (g === "year" && p.yw) return '<div class="msg big">⏳ الدور على ' + esc(p.wait || "غيرك") + '<br><small>شوفوا الصورة على التلفزيون' + (p.lo && p.hi ? ' · السنة بين ' + p.lo + ' و' + p.hi : '') + '<br>فكّروا بالسنة — دوركم قريب 🤔</small></div>';
+    if (g === "year" && p.yw) return p.done ? '<div class="msg big">✅ وصلت إجابتكم<br><small>انتظروا الباقين — السنة تنكشف على التلفزيون</small></div>' : '<div class="msg big">👀 شوفوا الصورة على التلفزيون<br><small>' + (p.lo && p.hi ? 'السنة بين ' + p.lo + ' و' + p.hi : '') + '</small></div>';
     if (p.tv || V.gmode === "tv") return '<div class="msg big">📺 شوفوا التلفزيون<br><small>' + esc(V.gname || "") + " تنلعب بالدور على الشاشة بالريموت</small></div>";
     if (window.FD_UI && FD_UI.sync) FD_UI.sync(V.key);
     if (window.WH_UI && WH_UI.K[g]) return WH_UI.phone(V, p, { esc: esc, pin: !!myPin, pinAt: myPin, q: draft.fdq || "", m: draft.fdm || "list" });

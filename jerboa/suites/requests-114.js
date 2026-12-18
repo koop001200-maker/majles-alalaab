@@ -65,7 +65,7 @@ const pts = d => { d = Math.abs(d); for (let i = 1; i < CURVE.length; i++) { con
     const imgOk = await fr.evaluate(() => { const i = document.querySelector('.jw-yph img'); return i.complete && i.naturalWidth > 0; });
     ok(imgOk, 'the bundled photo loads from img/yr');
     const t = await fr.evaluate(() => document.body.innerText);
-    ok(/في أي سنة التُقطت هذه الصورة؟/.test(t) && /الدور على/.test(t) && /تأكيد الإجابة/.test(t), 'question + whose turn + «تأكيد الإجابة»');
+    ok(/في أي سنة التُقطت هذه الصورة؟/.test(t) && /الدور على|على التلفزيون:/.test(t) && /تأكيد الإجابة/.test(t), 'question + whose turn + «تأكيد الإجابة»');
     await noLeak(fr, 'play');
     ok(y.lo === 1850 && y.hi === Math.max(2021, new Date().getFullYear()), 'year range is padded past the library (oldest photo 1862, newest 2021) so an edge photo is not given away (' + y.lo + '–' + y.hi + ')');
     const v0 = await fr.evaluate(() => +document.querySelector('#jw-yrng').value);
@@ -90,7 +90,7 @@ const pts = d => { d = Math.abs(d); for (let i = 1; i < CURVE.length; i++) { con
     y = await yr(fr);
     ok(!y.ans['y' + y.turn] && /بين/.test(await fr.textContent('#jw-yerr')), 'a year outside the range is refused with a message');
     // تعديل بعد التأكيد: ما يتغيّر
-    const okAgain = await fr.evaluate(f0 => { const s = JW_HOST.state(); s.yr.turn = s.yr.turns.indexOf(f0); const r = JW_HOST.core.yrOk(1990); s.yr.turn = s.yr.turns.indexOf(f0) === 0 ? 1 : 0; return r; }, first);
+    const okAgain = await fr.evaluate(f0 => JW_HOST.core.yrOk(1990, f0), first); // (1.45) الكيان صريح — مو بالدور
     y = await yr(fr);
     ok(okAgain === false && y.ans['y' + first].v === v1, 'a confirmed answer cannot be changed afterwards');
     const realY = y.y, g2 = realY + 5 <= y.hi ? realY + 5 : realY - 5;
@@ -285,7 +285,7 @@ const pts = d => { d = Math.abs(d); for (let i = 1; i < CURVE.length; i++) { con
     await tv.evaluate(() => { const s = JW_HOST.state(); s.gi = 0; s.ri = 4; JW_HOST.core.next(); }); await tv.waitForTimeout(200); // من آخر جولة سؤال ← intro للسنة
     await toPhase(tv, 'play'); await tv.waitForTimeout(500);
     ok(/شوفوا التلفزيون|الدور على/.test(await phs[0].textContent('body')) || await phs[0].locator('#pyr').count() === 1, 'phone: either picks the year (its turn) or says «الدور على…/شوفوا التلفزيون»');
-    const y = await yr(tv); await answer(tv, near(y, 1)); await answer(tv, near(y, 5));
+    const y = await yr(tv); await tv.evaluate(([a, b, t]) => { JW_HOST.core.yrOk(a, t[0]); JW_HOST.core.yrOk(b, t[1]); }, [near(y, 1), near(y, 5), y.turns]); await tv.waitForTimeout(300); // (1.45) الجوالين مع بعض
     const r = (await yr(tv)).res;
     ok(r.t[y.turns[0]].pts === 96 && r.t[y.turns[1]].pts === 82, 'mixed session: photo points ÷10 (rounds 5 = photos 5 → one game worth, 1.21) (963→96, 818→82)');
     await c.close();

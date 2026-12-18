@@ -19,18 +19,18 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   // 1) سنة الصورة من الجوال
   await only(['year']); await fr.click('[data-a=start]'); await fr.waitForTimeout(300);
   let s = await to('year', 'play');
-  const first = s.turn, ph = { 0: p1, 1: p2 }, a = ph[first], o = ph[1 - first];
-  await a.waitForSelector('#pyr'); await o.waitForTimeout(300);
-  ok(await a.locator('#pyr').count() === 1 && await a.locator('[data-p=yrstep]').count() === 4 && await a.locator('[data-p=yrok]').count() === 1, 'جوال صاحب الدور: منزلق + ±1/±10 + تأكيد');
-  ok(await o.locator('#pyr').count() === 0 && /الدور على/.test(await o.textContent('body')), 'الجوال الثاني: «الدور على …» بدون منزلق');
+  const first = 0, ph = { 0: p1, 1: p2 }, a = ph[first], o = ph[1 - first]; // (1.45) الكل مع بعض — مو بالدور
+  await a.waitForSelector('#pyr'); await o.waitForSelector('#pyr');
+  ok(await a.locator('#pyr').count() === 1 && await a.locator('[data-p=yrstep]').count() === 4 && await a.locator('[data-p=yrok]').count() === 1, 'جوال اللاعب: منزلق + ±1/±10 + تأكيد');
+  ok(await o.locator('#pyr').count() === 1, 'الجوال الثاني يختار بنفس الوقت (1.45)');
   const lo = await a.evaluate(() => +document.querySelector('#pyr').min), v0 = +(await a.textContent('#pyn'));
   await a.click('[data-p=yrstep][data-v="10"]'); await a.waitForTimeout(150);
   ok(+(await a.textContent('#pyn')) === v0 + 10, '+10 يغيّر السنة (' + v0 + '→' + (v0 + 10) + ')');
   await a.evaluate(() => { const r = document.querySelector('#pyr'); r.value = 1950; r.dispatchEvent(new Event('input', { bubbles: true })); });
   ok((await a.textContent('#pyn')).trim() === '1950' && /1950/.test(await a.textContent('[data-p=yrok]')), 'المنزلق يحدّث الرقم وزر التأكيد');
   await a.click('[data-p=yrok]'); await fr.waitForTimeout(500);
-  s = await st(); ok(s.ans['y' + first] && s.ans['y' + first].v === 1950 && s.turn === 1 - first, 'التأكيد وصل التلفزيون (1950) والدور انتقل');
-  await o.waitForSelector('#pyr'); await o.evaluate(() => { const r = document.querySelector('#pyr'); r.value = 1990; r.dispatchEvent(new Event('input', { bubbles: true })); });
+  s = await st(); ok(s.ans['y' + first] && s.ans['y' + first].v === 1950 && s.ph === 'play', 'التأكيد وصل التلفزيون (1950) وننتظر الثاني');
+  await o.evaluate(() => { const r = document.querySelector('#pyr'); r.value = 1990; r.dispatchEvent(new Event('input', { bubbles: true })); });
   await a.waitForTimeout(200); ok(await a.locator('#pyr').count() === 0, 'اللي أكّد ما يقدر يغيّر');
   await o.click('[data-p=yrok]'); s = await to('year', 'reveal'); ok(s.ph === 'reveal', 'الاثنين أكّدوا ← الكشف');
   await tv.screenshot({ path: '/tmp/r128-yr.png' });
