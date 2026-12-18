@@ -34,10 +34,11 @@
   function ptsWord(n) { n = Math.abs(n); return n === 1 ? "نقطة" : n === 2 ? "نقطتين" : (n >= 3 && n <= 10 ? "نقاط" : "نقطة"); }
 
   /* ---------- bank ---------- */
+  var RECAT = window.KH_RECAT || {};
   function defaultBank() {
     var out = [];
     Object.keys(window.KH_RAW).forEach(function (c) {
-      window.KH_RAW[c].forEach(function (r, i) { out.push({ id: c + "-" + (i + 1), cat: c, name: r[0], emoji: r[1], syn: r[2] ? r[2].split("|") : [], lvl: r[3] }); });
+      window.KH_RAW[c].forEach(function (r, i) { out.push({ id: c + "-" + (i + 1), cat: RECAT[r[0]] || c, name: r[0], emoji: r[1], syn: r[2] ? r[2].split("|") : [], lvl: r[3] }); });
     });
     return out;
   }
@@ -76,6 +77,16 @@
     if (Store.raw(K.bank)) Store.set(K.bank, bank);
     Store.set("kh_bank_ver", 5);
   }
+  /* bank v6 (1.42): عناصر كانت بفئة غلط انتقلت لفئتها (KH_RECAT) — نفس الشي للبنك المحفوظ، بس لو العائلة ما غيّرت فئتها */
+  if (Store.get("kh_bank_ver", 1) < 6) {
+    var orig6 = {}; Object.keys(window.KH_RAW).forEach(function (c) { window.KH_RAW[c].forEach(function (r) { orig6[r[0]] = c; }); });
+    bank.forEach(function (it) { var to = RECAT[it.name]; if (to && it.cat === orig6[it.name]) it.cat = to; });
+    if (Store.raw(K.bank)) Store.set(K.bank, bank);
+    Store.set("kh_bank_ver", 6);
+  }
+  /* المتشابهات: اسم ← أسماء من نفس مجموعاته (KH_SIM)، مع عدد المجموعات المشتركة للترتيب */
+  var SIM = {};
+  (window.KH_SIM || []).forEach(function (g) { g.forEach(function (a) { var m = SIM[a] || (SIM[a] = {}); g.forEach(function (b) { if (b !== a) m[b] = (m[b] || 0) + 1; }); }); });
   function saveBank() { Store.set(K.bank, bank); }
   /* التلميح (درجتين، يدفع المخمّن من وقته — والسؤال بـ«إيه/لا» يبقى أساس اللعبة):
      ١) 🗣️ كلمة من العائلة: الباقين يقولون كلمة وحدة توصف الشيء (بدون اسمه ولا حروفه) — ياخذ ثلث الوقت الباقي
@@ -84,20 +95,30 @@
   var HINT_MAX = 2, HINT_OPTS = 6, HINT_LAST_SEC = 10;
   var HINT_NAME = ["", "🗣️ كلمة من العائلة", "🎯 ٦ خيارات"];
   function hintCostText(lv) { return lv === 1 ? "ثلث الوقت" : "فرصة وحدة"; }
+  /* خيارات 🎯: الجواب + ٥ من أقرب الأشياء له — أول من مجموعته المتشابهة (KH_SIM) بنفس الفئة، ثم من نفس الفئة، وآخر شي من برا.
+     ما ندخل شي يطابق الجواب (اسمه أو مرادفه) عشان ما يصير فيه جوابين صح. */
+  function hintPool(it) {
+    var sim = SIM[it.name] || {}, nm = {};
+    var ok = function (x) { if (!x || x.id === it.id || x.name === it.name || nm[x.name]) return false; if (matches(x.name, it) || matches(it.name, x)) return false; nm[x.name] = 1; return true; };
+    var tiers = [[], [], [], []];
+    shuffle(bank.slice()).forEach(function (x) {
+      var w = sim[x.name] || 0, sc = x.cat === it.cat;
+      tiers[w && sc ? (w > 1 ? 0 : 1) : sc ? 2 : 3].push(x);
+    });
+    var out = []; tiers.forEach(function (t) { t.forEach(function (x) { if (ok(x)) out.push(x); }); });
+    return out;
+  }
   function hintOpts(it) {
     var c = game.cur;
     if (c.hintOptsFor !== it.id || !Array.isArray(c.hintOpts)) {
-      var same = bank.filter(function (x) { return x.cat === it.cat && x.id !== it.id && x.name !== it.name; });
-      if (same.length < HINT_OPTS - 1) same = same.concat(bank.filter(function (x) { return x.cat !== it.cat && x.name !== it.name; }));
-      var seen = {}; same = shuffle(same.slice()).filter(function (x) { if (seen[x.name]) return false; seen[x.name] = 1; return true; });
-      c.hintOpts = shuffle(same.slice(0, HINT_OPTS - 1).map(function (x) { return x.name; }).concat(it.name)); c.hintOptsFor = it.id;
+      c.hintOpts = shuffle(hintPool(it).slice(0, HINT_OPTS - 1).map(function (x) { return x.name; }).concat(it.name)); c.hintOptsFor = it.id;
     }
     return c.hintOpts;
   }
   function hintHTML(it, lv) {
     var out = [];
     out.push('<div class="hint-row"><b>🗣️</b> العائلة تعطيك <b>كلمة وحدة</b> توصف الشيء — بدون اسمه ولا حروفه</div>');
-    if (lv >= 2) out.push('<div class="hint-row"><b>🎯</b> ' + gw(curName(), "اختار", "اختاري", "اختاروا", "اختارن") + " واحد — " + gw(curName(), "عندك", "عندك", "عندكم", "عندكن") + ' <b>فرصة وحدة</b></div><div class="hint-opts">' + hintOpts(it).map(function (nm) { return '<button class="chip" data-act="pickopt" data-v="' + esc(nm) + '">' + esc(nm) + "</button>"; }).join("") + "</div>");
+    if (lv >= 2) out.push('<div class="hint-row"><b>🎯</b> ' + gw(curName(), "اختار", "اختاري", "اختاروا", "اختارن") + " واحد — " + gw(curName(), "عندك", "عندك", "عندكم", "عندكن") + ' <b>فرصة وحدة</b> · كلها قريبة من الجواب من ' + cat(it.cat).icon + " «" + esc(cat(it.cat).name) + "»</div>" + '<div class="hint-opts">' + hintOpts(it).map(function (nm) { return '<button class="chip" data-act="pickopt" data-v="' + esc(nm) + '">' + esc(nm) + "</button>"; }).join("") + "</div>");
     return out.join("");
   }
   function item(id) { for (var i = 0; i < bank.length; i++) if (bank[i].id === id) return bank[i]; return null; }
@@ -148,6 +169,7 @@
     return false;
   }
   window.KH_MATCH = matches; // exposed for tests
+  window.KH_TEST = { pool: hintPool, bank: function () { return bank; } }; // (1.42) خيارات 🎯 للاختبار
 
   /* ---------- settings ---------- */
   var defaults = {
