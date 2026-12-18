@@ -128,7 +128,7 @@
   }
   function setTName(i, v) { if (OUT && OUT.fam) return false; S.settings.tnames[i] = String(v || "").replace(/\s+/g, " ").trim().slice(0, 16); save(); return true; }
   function nameIdx(p) { var i = NAMES_IN ? NAMES_IN.indexOf(p.name) : -1; return i < 0 ? 99 : i; }
-  var AVE = { "@dabb": "🦎", "@jerboa": "🐭", "@dove": "🕊️", "@dukhal": "🐦" };
+  var AVE = { "@dabb": "🦎", "@jerboa": "🐭", "@dove": "🕊️", "@dukhal": "🐦", "@fennec": "🦊", "@camel": "🐪", "@falcon": "🦅", "@cat": "🐱", "@oryx": "🦌", "@gazelle": "🦌", "@horse": "🐎", "@wolf": "🐺", "@hedgehog": "🦔", "@turtle": "🐢", "@bee": "🐝", "@owl": "🦉", "@dolphin": "🐬", "@leopard": "🐆", "@hoopoe": "🐦", "@goat": "🐐", "@sheep": "🐑", "@rabbit": "🐇", "@hubara": "🐦", "@hamour": "🐟", "@ibex": "🐐" };
   function emo(av) { av = String(av || ""); return av.charAt(0) === "@" ? AVE[av] || "🙂" : av || "🙂"; }
   function ensureTeams() {
     if (solo()) { // كل لاعب خانة: بالردهة الترتيب = أسماء المجلس ثم الدخول، ووسط الجلسة المتأخر ياخذ خانة جديدة
@@ -149,7 +149,7 @@
     S.teams.forEach(function (t, i) { var lp = player(t.lead), ph = members(i).filter(function (p) { return !p.tv; }); if (!lp || lp.team !== i || (lp.tv && ph.length)) t.lead = (ph[0] || members(i)[0] || {}).id || ""; });
   }
   function tInfo(i) {
-    if (solo()) { var p = members(i)[0]; return { i: i, name: p ? p.name : "—", icon: emo(p && p.av), color: p ? p.color : "#64748b", score: S.teams[i] ? S.teams[i].score : 0, gw: gameWins()[i] || 0, solo: 1 }; }
+    if (solo()) { var p = members(i)[0]; return { i: i, name: p ? p.name : "—", icon: emo(p && p.av), av: p && p.av, color: p ? p.color : "#64748b", score: S.teams[i] ? S.teams[i].score : 0, gw: gameWins()[i] || 0, solo: 1 }; }
     var b = U.TEAMS[i] || U.TEAMS[0], cu = !(OUT && OUT.fam) && S.settings.tnames[i], nm = cu || (NAMES_IN && NAMES_IN[i] ? NAMES_IN[i] : b.name); return { i: i, name: nm, icon: b.icon, color: b.color, score: S.teams[i] ? S.teams[i].score : 0, gw: gameWins()[i] || 0 };
   }
   function tLabel(i) { var t = tInfo(i); return t.icon + " " + t.name; }
@@ -1062,7 +1062,7 @@
     }
     if (S.phase === "reveal" && S.res) { var r = S.res.t[p.team]; v.p = { pts: r ? r.pts : 0, mine: S.res.p && S.res.p[p.id] != null ? S.res.p[p.id] : null, line: revealLine(p) }; }
     if (S.phase === "board" || S.phase === "final") {
-      v.board = ranked().map(function (x) { return { i: x.i, name: x.name, icon: x.icon, color: x.color, score: x.score, gw: x.gw }; }); if (duel()) v.duel = 1;
+      v.board = ranked().map(function (x) { return { i: x.i, name: x.name, icon: x.icon, av: x.av, color: x.color, score: x.score, gw: x.gw }; }); if (duel()) v.duel = 1;
       if (S.phase === "final") { v.gt = (S.plan || []).map(function (k, gi) { var o = {}, any = false; (S.hist || []).forEach(function (h) { if (h.gi === gi) Object.keys(h.pts).forEach(function (i) { o[i] = (o[i] || 0) + h.pts[i]; any = true; }); }); return any ? { n: GM[k].icon + " " + GM[k].name, o: o } : null; }).filter(Boolean); }
       if (S.phase === "final") { var L = leaders(); v.win = L.length > 1 && !(S.tie && S.tie.winKey != null) ? null : (S.tie && S.tie.winKey != null ? S.tie.winKey : L[0] && L[0].i); v.tied = L.length > 1 && !(S.tie && S.tie.winKey != null); }
     }

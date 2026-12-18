@@ -84,6 +84,13 @@
     if (Store.raw(K.bank)) Store.set(K.bank, bank);
     Store.set("kh_bank_ver", 6);
   }
+  /* bank v7 (1.44): أربع فئات جديدة (معالم العالم، جسم الإنسان، الفضاء والطقس، أشياء زمان) تنضاف للبنك المحفوظ */
+  if (Store.get("kh_bank_ver", 1) < 7) {
+    var NEW7 = { world: 1, body: 1, space: 1, old: 1 }, have7 = {}; bank.forEach(function (it) { have7[it.id] = 1; have7["n:" + it.name] = 1; });
+    defaultBank().forEach(function (it) { var m = /^([a-z]+)-\d+$/.exec(it.id); if (m && NEW7[m[1]] && !have7[it.id] && !have7["n:" + it.name]) bank.push(it); });
+    if (Store.raw(K.bank)) Store.set(K.bank, bank);
+    Store.set("kh_bank_ver", 7);
+  }
   /* المتشابهات: اسم ← أسماء من نفس مجموعاته (KH_SIM)، مع عدد المجموعات المشتركة للترتيب */
   var SIM = {};
   (window.KH_SIM || []).forEach(function (g) { g.forEach(function (a) { var m = SIM[a] || (SIM[a] = {}); g.forEach(function (b) { if (b !== a) m[b] = (m[b] || 0) + 1; }); }); });

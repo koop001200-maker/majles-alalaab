@@ -11,7 +11,7 @@
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   };
-  var AVATARS = ["@dabb", "@jerboa", "@dove", "@dukhal", "🦊", "🐪", "🦅", "🐱", "🐼", "🦁", "🐸", "🐙", "🦄", "🐧", "🐢", "🐝", "🦉", "🐬", "🐯", "🐨", "🐵", "🦒", "🐳", "🦜"];
+  var AVATARS = ["@dabb", "@jerboa", "@fennec", "@camel", "@falcon", "@oryx", "@gazelle", "@hubara", "@hoopoe", "@dove", "@dukhal", "@ibex", "@horse", "@wolf", "@leopard", "@cat", "@hedgehog", "@rabbit", "@goat", "@sheep", "@owl", "@bee", "@turtle", "@dolphin", "@hamour"];
   var meKey = "jw_me_v1" + (params.get("p") ? "_" + params.get("p") : "");
   var me = Store.get(meKey, null) || {}; if (!me.pids || typeof me.pids !== "object") me.pids = {};
   if (params.get("p") && !Store.get(meKey, null)) me = { pids: {}, name: "" };
@@ -144,14 +144,14 @@
     if (ph === "board" || ph === "final") {
       var b = V.board || [], top = Math.max(1, b[0] ? (V.duel ? b[0].gw : b[0].score) : 1);
       var head = ph === "final" ? (V.tied ? '<div class="msg big">⚔️ تعادل!<br><small>المقدّم يحسمها</small></div>' : '<div class="msg big ok">' + (V.win === V.me.team ? (V.solo ? "🏆 " + gw(V.me.name, "فزت", "فزتي") + "!" : "🏆 فاز فريقكم!") : (function (wn) { return "🏆 " + esc(wn) + " " + gw(wn, "فاز", "فازت", "فازوا", "فازن") + "!"; })((b.filter(function (x) { return x.i === V.win; })[0] || {}).name || "")) + "</div>") : '<p class="label">📊 الترتيب</p>';
-      return head + '<div class="pboard">' + b.map(function (r, i) { return '<div class="prow' + (r.i === V.me.team ? " me2" : "") + '" style="--c:' + r.color + ";--w:" + (Math.max(0, V.duel ? r.gw : r.score) / top * 100).toFixed(1) + '%"><span class="rk">' + (i + 1) + '</span><span class="nm">' + r.icon + " " + esc(r.name) + '</span><span class="track"><span class="fill"></span></span><span class="sc">' + (V.duel ? (r.gw || 0) + " 🏆" : r.score) + "</span><span></span></div>"; }).join("") + "</div>" + (V.duel ? '<p class="pnote">⚔️ مواجهة: كل لعبة نقطة للأحسن فيها</p>' : "") + finTable(b);
+      return head + '<div class="pboard">' + b.map(function (r, i) { return '<div class="prow' + (r.i === V.me.team ? " me2" : "") + '" style="--c:' + r.color + ";--w:" + (Math.max(0, V.duel ? r.gw : r.score) / top * 100).toFixed(1) + '%"><span class="rk">' + (i + 1) + '</span><span class="nm">' + (r.av && r.av.charAt(0) === "@" ? AV(r.av) : r.icon) + " " + esc(r.name) + '</span><span class="track"><span class="fill"></span></span><span class="sc">' + (V.duel ? (r.gw || 0) + " 🏆" : r.score) + "</span><span></span></div>"; }).join("") + "</div>" + (V.duel ? '<p class="pnote">⚔️ مواجهة: كل لعبة نقطة للأحسن فيها</p>' : "") + finTable(b);
     }
     return '<div class="msg">…</div>';
   }
   /* (1.29) نهاية اللعبة بالجوال: جدول نقاط كل لعبة (مو بس الترتيب) */
   function finTable(b) {
     if (V.phase !== "final" || !V.gt || !V.gt.length) return "";
-    return '<div class="pgt-w"><table class="pgt"><thead><tr><th>اللعبة</th>' + b.map(function (r) { return '<th style="--c:' + r.color + '">' + r.icon + "</th>"; }).join("") + "</tr></thead><tbody>" +
+    return '<div class="pgt-w"><table class="pgt"><thead><tr><th>اللعبة</th>' + b.map(function (r) { return '<th style="--c:' + r.color + '">' + (r.av && r.av.charAt(0) === "@" ? AV(r.av) : r.icon) + "</th>"; }).join("") + "</tr></thead><tbody>" +
       V.gt.map(function (g) { var best = Math.max.apply(null, b.map(function (r) { return g.o[r.i] || 0; })); return "<tr><td>" + esc(g.n) + "</td>" + b.map(function (r) { var x = g.o[r.i] || 0; return '<td class="' + (r.i === V.me.team ? "me " : "") + (x === best && x > 0 ? "b" : "") + '">' + x + "</td>"; }).join("") + "</tr>"; }).join("") +
       '<tr class="tot"><td>المجموع</td>' + b.map(function (r) { return '<td class="' + (r.i === V.me.team ? "me" : "") + '">' + r.score + "</td>"; }).join("") + "</tr></tbody></table></div>";
   }

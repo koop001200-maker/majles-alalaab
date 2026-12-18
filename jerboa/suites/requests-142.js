@@ -30,7 +30,7 @@ const sub = () => { try { localStorage.setItem('majlis_sub_v1', JSON.stringify({
       });
       return { n: bank.length, miss, mixed, unc, rc, ids, bad, weak, clash };
     });
-    ok(d.n === 978, 'البنك ٩٧٨ عنصر (' + d.n + ')');
+    ok(d.n === 1051, 'البنك ١٠٥١ عنصر — ٩٧٨ + ٧٣ من فئات 1.44 (' + d.n + ')');
     ok(!d.miss.length && !d.mixed.length, 'كل أسماء المجموعات موجودة وكل مجموعة من فئة وحدة ' + d.miss.concat(d.mixed).join('،'));
     ok(!d.unc.length, 'كل كلمة لها ٥ متشابهات أو أكثر ' + d.unc.join('،'));
     ok(!d.rc.length, 'العناصر المنقولة صارت بفئتها الصح ' + d.rc.join('،'));
@@ -53,7 +53,7 @@ const sub = () => { try { localStorage.setItem('majlis_sub_v1', JSON.stringify({
     });
     await p.reload(); await p.waitForTimeout(400);
     const m = await p.evaluate(() => { const B = {}; KH_TEST.bank().forEach(it => B[it.name] = it.cat); return { a: B['قدر الضغط'], b: B['كورة'], c: B['معداد'], v: localStorage.getItem('kh_bank_ver'), saved: JSON.parse(localStorage.getItem('kh_bank_v1')).find(it => it.name === 'طاسة').cat }; });
-    ok(m.a === 'kitchen' && m.b === 'games' && m.saved === 'kitchen' && m.v === '6', 'بنك محفوظ قديم: العناصر تنتقل وتنحفظ (قدر الضغط→المطبخ، كورة→الألعاب)');
+    ok(m.a === 'kitchen' && m.b === 'games' && m.saved === 'kitchen' && m.v === '7', 'بنك محفوظ قديم: العناصر تنتقل وتنحفظ (قدر الضغط→المطبخ، كورة→الألعاب)');
     ok(m.c === 'tools', 'اللي غيّرت العائلة فئته يبقى مثل ما هو');
     await c.close();
   }

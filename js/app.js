@@ -53,6 +53,14 @@
     if (Store.get(K.bank, null)) Store.set(K.bank, bank);
     Store.set("mak_bank_ver", 3);
   }
+  /* bank v4 (1.44): ستة أقسام جديدة (أكلات، دول ومدن، مهن، جسم الإنسان، الفضاء، رياضات) تنضاف للبنك المحفوظ */
+  if (Store.get("mak_bank_ver", 1) < 4) {
+    var have4 = {};
+    bank.forEach(function (q) { have4[q.id] = 1; });
+    clone(window.DEFAULT_QUESTIONS).forEach(function (q) { if (!have4[q.id] && /^(fd|wd|jb|bd|sp|st)\d+$/.test(q.id)) bank.push(q); });
+    if (Store.get(K.bank, null)) Store.set(K.bank, bank);
+    Store.set("mak_bank_ver", 4);
+  }
   function saveBank() { Store.set(K.bank, bank); }
   function findQ(id) { for (var i = 0; i < bank.length; i++) if (bank[i].id === id) return bank[i]; return null; }
 
@@ -79,6 +87,14 @@
     var OLD8 = ["prophets", "sahaba", "seerah", "quran", "places", "worship", "general", "whoami"], NEW4 = ["ksa", "science", "nature", "home"];
     if (OLD8.every(function (c) { return settings.cats.indexOf(c) >= 0; }) && !NEW4.some(function (c) { return settings.cats.indexOf(c) >= 0; }))
       settings.cats = settings.cats.concat(NEW4.filter(function (c) { return CATS.some(function (x) { return x.id === c; }); }));
+  })();
+  // (1.44) أقسام جديدة: تنضاف لمن كان مختار كل الأقسام الـ12 القديمة
+  (function () {
+    var OLD12 = ["prophets", "sahaba", "seerah", "quran", "places", "worship", "general", "whoami", "ksa", "science", "nature", "home"], NEW6 = ["food", "world", "jobs", "body", "space", "sports"];
+    if (Store.get("mak_cats_v", 1) < 2) {
+      if (OLD12.every(function (c) { return settings.cats.indexOf(c) >= 0; })) settings.cats = settings.cats.concat(NEW6.filter(function (c) { return settings.cats.indexOf(c) < 0; }));
+      Store.set("mak_cats_v", 2);
+    }
   })();
   settings.rounds = Math.min(30, Math.max(3, Math.round(+settings.rounds) || 8));
   settings.level = [1, 2, 3].indexOf(+settings.level) >= 0 ? +settings.level : 2;
