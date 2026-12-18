@@ -130,6 +130,17 @@
       e.preventDefault(); send("home");
     }, true);
     // keyboard shortcut F11-style: let Escape-from-fullscreen be handled by the browser on the hub
+  } else {
+    /* (1.43) اللعبة مفتوحة لحالها بمتصفح ما يدعم الشاشة الكاملة (الآيفون): زر اللعبة يطلع شرح «إضافة إلى الشاشة الرئيسية» بدل ما يسوي ولا شي */
+    var de = document.documentElement, fsOk = !!(de.requestFullscreen || de.webkitRequestFullscreen) && (document.fullscreenEnabled === true || document.webkitFullscreenEnabled === true);
+    if (!fsOk) {
+      var fsHint = function () {
+        if (window.MAJLIS_FSHINT) { window.MAJLIS_FSHINT.show(); return; }
+        var sc = document.createElement("script"); sc.src = "js/majlis-iosfs.js"; sc.onload = function () { if (window.MAJLIS_FSHINT) window.MAJLIS_FSHINT.show(); };
+        (document.head || de).appendChild(sc);
+      };
+      try { Element.prototype.requestFullscreen = function () { fsHint(); return Promise.resolve(); }; } catch (e) {}
+    }
   }
 
   /* ---------------- 2) fit or page every box that would scroll ---------------- */

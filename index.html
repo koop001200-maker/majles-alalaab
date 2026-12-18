@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>مجلس الألعاب</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2a1d14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="مجلس الألعاب">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
+<script src="js/majlis-iosfs.js"></script>
 <meta name="description" content="ألعاب عائلية جماعية: من أنا؟ وخمّن وش هو؟ ولخبطة حروف ولمّة ووش الصح؟">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -792,6 +801,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   <form id="dvform" autocomplete="off"><input id="dvcode" type="password" inputmode="numeric" maxlength="12" placeholder="الرمز" aria-label="رمز المطورين"><button type="submit" class="done">فتح</button></form>
   <p class="dv-err" id="dverr" role="alert" hidden>الرمز غير صحيح</p>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
+    <li><b>نسخة 1.43:</b> الشاشة الكاملة بالآيفون: سفاري الآيفون ما يسمح بشاشة كاملة للصفحات (حتى iOS 26 — بس الفيديو)، فزر ⛶ كان ما يسوي شي. الحين يطلع شرح «اضغطوا المشاركة ⬆️ ← إضافة إلى الشاشة الرئيسية ← افتحوه من الأيقونة»، ولما ينفتح من الأيقونة يشتغل كتطبيق بدون شريط سفاري والزر يختفي. أضفنا أيقونة المجلس وملف التطبيق (manifest). الآيباد والكمبيوتر والتلفزيون بدون تغيير.</li>
     <li><b>نسخة 1.42:</b> خمّن وش هو: ربطنا كل كلمة بموضوعها — ٢٧ كلمة كانت بفئة غلط انتقلت (مثل قدر الضغط والطاسة للمطبخ، والكورة والنرد والبزل للرياضة والألعاب، والمعداد للمدرسة)، والبنك المحفوظ يتحدث بدون ما يلمس اللي غيّرته العائلة. والتلميح الثاني (🎯 ٦ خيارات) صارت خياراته الغلط كلمات قريبة من الجواب ومن نفس فئته (مثلاً الدباب مع الدباب البر والسكوتر والسكيت بورد)، وما يطلع خيار يطابق الجواب، والتلميح يذكر الفئة.</li>
 <li><b>نسخة 1.41:</b> ردهة لمّة على التلفزيون صارت ثلاث أعمدة (التصميم ٣ اللي اخترته): الدخول يمين بباركود كبير والرمز تحته، الفرق بالوسط مع خانة «مكان للاعب جديد»، وخطة اللعب قائمة مرقّمة وزر البدء يسار. الشاشات الأصغر من ١١٠٠ الخطة تنزل صف تحت.</li>
 <li><b>نسخة 1.40:</b> رجّعنا شكل لمّة الأصلي على التلفزيون (بطلب المستخدم: «قبل التغييرات أفضل») — انشال المظهر الليلي وتعديلات الردهة كلها (1.37–1.39). إصلاح «🏠 الرئيسية» (1.38) وزر «🏁 إنهاء البطولة» (1.37) باقيين.</li>
@@ -2345,16 +2355,20 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   /* One continuous full screen: games open inside this page, so full screen never drops between games. */
   var play = document.getElementById("play"), frame = null, fsBtn = document.getElementById("fs");
   function isFs() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  var FSH = window.MAJLIS_FSHINT; // (1.43) الآيفون: ما فيه شاشة كاملة للصفحات — نشرح «إضافة إلى الشاشة الرئيسية» بدل زر ما يسوي شي
   function enterFs() {
     var el = document.documentElement, f = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (FSH && (FSH.standalone() || !FSH.supported())) { FSH.show(); return; }
     if (!f) return;
     try { var pr = f.call(el); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
+    if (FSH && FSH.iphone()) setTimeout(function () { if (!isFs()) FSH.show(); }, 900);
   }
   function exitFs() { var f = document.exitFullscreen || document.webkitExitFullscreen; if (f && isFs()) { try { var pr = f.call(document); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} } }
   function tellFrame() { try { if (frame) frame.contentWindow.postMessage({ majlisFs: isFs() }, "*"); } catch (e) {} }
   function paintFs() { fsBtn.textContent = isFs() ? "✕ خروج" : "⛶ شاشة كاملة"; tellFrame(); }
   ["fullscreenchange", "webkitfullscreenchange"].forEach(function (ev) { document.addEventListener(ev, paintFs); });
   fsBtn.addEventListener("click", function () { if (isFs()) exitFs(); else enterFs(); });
+  if (FSH && FSH.standalone()) fsBtn.style.display = "none"; // مفتوح من الشاشة الرئيسية = أكبر شاشة أصلاً
 
   function open(href, push) {
     var gd = document.querySelector('a.game[href="' + href + '"]');
