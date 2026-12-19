@@ -7,7 +7,7 @@
   if (window.MAJLIS_FSHINT) return;
   var d = document, el = d.documentElement, ua = navigator.userAgent || "";
   function mm(q) { try { return !!(window.matchMedia && window.matchMedia(q).matches); } catch (e) { return false; } }
-  function standalone() { return !!(navigator.standalone || mm("(display-mode: standalone)") || mm("(display-mode: fullscreen)")); }
+  function standalone() { return !!(navigator.standalone || mm("(display-mode: standalone)") /* لا «fullscreen»: يطابق لو المتصفح نفسه بملء الشاشة (ماك/F11) وكان يخفي الزر */); }
   function supported() { var f = el.requestFullscreen || el.webkitRequestFullscreen; return !!f && (d.fullscreenEnabled === true || d.webkitFullscreenEnabled === true); }
   function iphone() { return /iPhone|iPod/.test(ua); }
   var box = null, last = null;
