@@ -37,7 +37,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
 
   // 2) ترتيب: كسب الجولة + ٦ ثواني
   s = await st(); for (let i = 0; i < 6 && s.ph === 'reveal'; i++) { await fr.evaluate(() => JW_HOST.act('skip')); await fr.waitForTimeout(250); s = await st(); }
-  ok(s.ph === 'board' && s.t === 6000, 'شاشة الترتيب مؤقتها ٦ ثواني (' + s.t + ')');
+  ok(s.ph === 'board' && s.t === 8000, 'شاشة الترتيب مؤقتها ٨ ثواني (' + s.t + ')');
   const g = await fr.evaluate(() => [...document.querySelectorAll('.srow .gain')].map(x => x.textContent.trim()));
   ok(g.length === 2 && g.every(x => /^[+-]?\d+$/.test(x)), 'كل صف فيه كسب الجولة: ' + g.join(','));
   ok(await fr.locator('.jw-next #ring').count() === 1, 'عدّاد «التالي» ظاهر');
@@ -53,7 +53,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   await only(['quiz', 'num']); await fr.click('[data-a=start]'); await fr.waitForTimeout(300);
   s = await st(); ok(s.ph === 'intro' && s.gi === 0, 'أول لعبة: مقدمة'); const t1 = s.t;
   for (let i = 0; i < 40; i++) { s = await st(); if (s.gi === 1 && s.ph === 'intro') break; await fr.evaluate(() => JW_HOST.act('skip')); await fr.waitForTimeout(150); }
-  ok(s.gi === 1 && s.ph === 'intro' && s.t === 6000, 'بين لعبة ولعبة: مقدمة ٦ ثواني (' + s.t + ') وتبدأ تلقائي · أول لعبة ' + t1);
+  ok(s.gi === 1 && s.ph === 'intro' && s.t === 8000, 'بين لعبة ولعبة: مقدمة ٨ ثواني (' + s.t + ') وتبدأ تلقائي · أول لعبة ' + t1);
 
   // 5) خريطة الدول: أكثر من ضغطة
   await fr.evaluate(() => JW_HOST.act('end-yes')); await fr.waitForTimeout(500); await fr.click('[data-a=lobby]'); await fr.waitForTimeout(400);

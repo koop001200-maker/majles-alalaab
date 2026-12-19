@@ -355,7 +355,7 @@
     if (s.grp) top = Math.max(1, (s.ri + 1) * 1000 * C.yrF());
     var nextTxt = s.tbRound || s.revRound ? "⚔️ النتيجة النهائية" : !lastOfGame ? "التالي: الجولة " + (s.ri + 2) + " من " + g.name : s.gi + 1 < s.plan.length ? "التالي: " + GM[s.plan[s.gi + 1]].icon + " " + GM[s.plan[s.gi + 1]].name : "التالي: 🏆 النتيجة النهائية";
     var prevTop = Math.max(1, Math.max.apply(null, r.map(function (t) { return s.snap && s.snap[t.i] != null ? s.snap[t.i] : t.score; })));
-    return '<section class="stage scores"><h2 class="stitle">' + (s.revRound ? "⚔️ خلصت جولة الثأر" : lastOfGame && !s.tbRound ? "🏁 خلصت «" + g.name + "»" : "📊 الترتيب") + '</h2>' + (C.duel() && !s.grp ? '<p class="jw-duel">⚔️ المواجهة: ' + r.map(function (t) { return TI(t) + " " + esc(t.name) + " <b>" + t.gw + "</b>"; }).join(" · ") + "</p>" : "") + '<div class="board">' + r.map(function (t, i) {
+    return '<section class="stage scores"><h2 class="stitle">' + (s.revRound ? "⚔️ خلصت جولة الثأر" : lastOfGame && !s.tbRound ? "🏁 خلصت «" + g.name + "»" : "📊 الترتيب") + '</h2>' + (C.duel() && !s.grp ? '<p class="jw-duel">⚔️ المواجهة: ' + r.map(function (t) { return TI(t) + " " + esc(t.name) + " <b>" + t.gw + "</b>"; }).join(" · ") + "</p>" : "") + '<div class="board' + (r.length > 6 ? " two" : "") + '" style="--n:' + r.length + ";--rows:" + (r.length > 6 ? Math.ceil(r.length / 2) : r.length) + '">' + r.map(function (t, i) {
       var sn = s.grp ? (s.snapG != null ? { g: s.snapG } : null) : s.snap, w0 = sn && sn[t.i] != null ? Math.max(0, sn[t.i]) / (s.grp ? top : prevTop) * 100 : 0;
       return '<div class="srow jw-srow" style="--c:' + t.color + ";--w:" + (Math.max(0, t.score) / top * 100).toFixed(1) + "%;--w0:" + w0.toFixed(1) + "%;--d:" + i * 0.12 + 's"><span class="rk">' + (["🥇", "🥈", "🥉"][i] || i + 1) + '</span><span class="nm">' + TI(t) + " " + esc(t.name) + '</span><span class="track"><span class="fill"></span></span>' + gainHtml(t.i, lastOfGame) + '<span class="sc jw-cnt" data-from="' + (sn && sn[t.i] != null ? sn[t.i] : t.score) + '" data-to="' + t.score + '">' + t.score + "</span></div>";
     }).join("") + '</div>' + (s.yr && s.yr.over && C.cur() === "year" ? '<p class="note">⏱ خلص وقت المباراة</p>' : "") + '<div class="jw-next">' + ring("sm") + '<p class="note">' + esc(nextTxt) + "<small>تبدأ تلقائياً بعد لحظات</small></p></div></section>";
@@ -386,9 +386,15 @@
     var whA = window.WH_UI ? WH_UI.finalAw(FH()) : { aw: [], tbl: "" }; whA.aw.forEach(function (x) { aw.push(x); });
     var yx = C.topTeam(s.aw && s.aw.yx); if (yx) aw.push(["🗓️", "عين الزمن", C.tInfo(yx.i).name, "السنة بالضبط " + U.times(yx.v)]);
     var awH = function (list) { return list.length ? '<div class="awards">' + list.map(function (a) { return '<div class="award"><span>' + a[0] + "</span><div><small>" + a[1] + "</small><b>" + esc(a[2]) + "</b><em>" + esc(a[3]) + "</em></div></div>"; }).join("") + "</div>" : ""; };
-    var xtra = yrStats() + fdA.tbl + whA.tbl + awH(aw.slice(4)), hasX = !!xtra, det = finDet && hasX; // (1.27) الملخص: الجدول + أهم ٤ جوايز، والباقي بزر «تفاصيل»
+    /* (1.48) الملخص: ترتيب الكل بقائمة كبيرة واضحة (بدل جدول صغير) + أهم ٤ جوايز؛ الجدول بكل الألعاب والباقي خلف «تفاصيل أكثر» */
+    var topSc = Math.max(1, r[0] ? Math.max.apply(null, r.map(function (t) { return t.score; })) : 1);
+    var rank = '<ol class="jw-rk' + (r.length > 6 ? " two" : "") + '" style="--n:' + r.length + ";--rows:" + (r.length > 6 ? Math.ceil(r.length / 2) : r.length) + '" aria-label="الترتيب النهائي">' + r.map(function (t, i) {
+      var k = place(t, i);
+      return '<li class="jw-rkr' + (k === 1 ? " first" : "") + '" style="--c:' + t.color + ";--w:" + (Math.max(0, t.score) / topSc * 100).toFixed(1) + '%"><span class="rk">' + (["🥇", "🥈", "🥉"][k - 1] || k) + '</span><span class="nm">' + TI(t) + " " + esc(t.name) + '</span><span class="track"><span class="fill"></span></span><b class="sc">' + (du ? t.gw + " 🏆" : t.score) + "</b>" + (du ? "<small>" + t.score + "</small>" : "") + "</li>";
+    }).join("") + "</ol>";
+    var xtra = table + yrStats() + fdA.tbl + whA.tbl + awH(aw.slice(4)), hasX = !!xtra, det = finDet && hasX;
     return '<section class="stage final jw-final"><h2 class="stitle">' + esc(title) + "</h2>" + (pending ? "" : tieHtml) + '<div class="podium">' + order.join("") + "</div>" + (pending ? tieHtml : "") +
-      '<div class="jw-fin2' + (det ? " det" : "") + '"' + (pending ? " hidden" : "") + ">" + (det ? '<div class="jw-xd">' + xtra + "</div>" : table + awH(aw.slice(0, 4))) + "</div>" +
+      '<div class="jw-fin2' + (det ? " det" : "") + '"' + (pending ? " hidden" : "") + ">" + (det ? '<div class="jw-xd">' + xtra + "</div>" : rank + awH(aw.slice(0, 4))) + "</div>" +
       '<div class="row">' + (function (rp) { return rp ? '<button class="btn big jw-rev" data-a="revenge">⚔️ جولة ثأر لـ' + esc(rp.name) + ": " + GM[rp.k].icon + " " + esc(GM[rp.k].name) + "</button>" : ""; })(pending ? null : C.revPick()) + '<button class="btn go big" data-a="again">🔁 جلسة جديدة بنفس ' + (C.solo() ? "اللاعبين" : "الفرق") + '</button><button class="btn" data-a="lobby">⚙️ الإعدادات واللاعبين</button>' + (hasX && !pending ? '<button class="btn" data-a="findet">' + (det ? "⬅️ رجوع للملخص" : "📊 تفاصيل أكثر") + "</button>" : "") + '</div></section>';
   }
 

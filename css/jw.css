@@ -704,3 +704,29 @@ html[data-mode="dark"] .jw-3c .qr { background: #fff !important; }
 #jw-vp .vp-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #fff8ea; font-size: 1.05rem; }
 #jw-vp .vp-h b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #jw-vp iframe { flex: 1; width: 100%; border: 0; border-radius: 22px; background: #f6ecd8; box-shadow: 0 0 0 6px #3a2614, 0 18px 50px rgba(0, 0, 0, .5); }
+
+/* (1.48) صورة «وش سنة الصورة؟» بالجوال */
+body.phone .pyph { margin: 0 0 8px; background: #171310; border: 3px solid #2a1d14; border-radius: 14px; overflow: hidden; display: flex; align-items: center; justify-content: center; height: 34vh; max-height: 340px; min-height: 150px; }
+body.phone .pyph img { display: block; width: 100%; height: 100%; object-fit: contain; }
+@media (max-height: 700px) { body.phone .pyph { height: 26vh; min-height: 120px; } }
+
+/* (1.48) ترتيب الجولة بعدد كبير: الخط يصغر حسب عدد الصفوف، وأكثر من ٦ = عمودين بدل ما يطلعون برا الشاشة */
+.stage.scores .board { --rows: 4; }
+.stage.scores .board .srow.jw-srow { font-size: clamp(13px, min(2.2vw, 4vh, calc(24vh / var(--rows))), 46px); }
+.stage.scores .board.two { width: min(96vw, 1500px); display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--rows), auto); grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(10px, 1.6vw, 28px); }
+.stage.scores .board.two .srow.jw-srow { grid-template-columns: 1.4em minmax(0, 6em) minmax(0, 1fr) 3em 2.4em; }
+.stage.scores .stitle { margin-block: .1em; }
+.stage.scores .board.two .srow.jw-srow { font-size: clamp(13px, min(1.6vw, 4vh, calc(24vh / var(--rows))), 40px); }
+
+/* (1.48) النهاية: ترتيب الكل بقائمة كبيرة */
+.jw-rk { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; flex-direction: column; gap: clamp(5px, 1vh, 12px); }
+.jw-rk.two { display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--rows), auto); grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(8px, 1.2vw, 20px); }
+.jw-rkr { display: grid; grid-template-columns: 1.5em minmax(0, 7em) minmax(30px, 1fr) 3em; align-items: center; gap: .5em; background: #fff; border: var(--line); border-radius: 16px; padding: .2em .7em; box-shadow: 0 3px 0 rgba(0, 0, 0, .12); font-size: clamp(14px, min(1.7vw, calc(40vh / var(--rows, 6) / 1.9)), 34px); }
+.jw-rkr.first { background: #fff4c7; }
+.jw-rkr .rk { text-align: center; font-weight: 900; } .jw-rkr .nm { font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jw-rkr .track { height: .7em; background: #efe6d2; border-radius: 99px; border: 2px solid var(--ink, #2a1d14); overflow: hidden; } .jw-rkr .fill { display: block; height: 100%; width: var(--w); background: var(--c); }
+.jw-rkr .sc { font-family: var(--body); font-variant-numeric: lining-nums tabular-nums; text-align: end; }
+.jw-rkr small { display: none; }
+html[data-mode="dark"] .jw-rkr { background-color: var(--dk-card-2, #2a2118) !important; color: #fbf3e2 !important; }
+html[data-mode="dark"] .jw-rkr.first { background-color: #4a3410 !important; }
+.jw-rk.two .jw-rkr { grid-template-columns: 1.5em minmax(0, 1fr) 2.6em; } .jw-rk.two .track { display: none; }

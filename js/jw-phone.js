@@ -167,14 +167,16 @@
     return '<p class="label">💡 اقتراحات فريقك (اضغط وحدة تعبّيها)</p><div class="psug">' + p.sug.map(function (s, i) { return '<button class="pchip done" data-p="usesug" data-i="' + i + '">' + esc(s.n) + ": <b>" + esc(fmtVal(s.v)) + "</b></button>"; }).join("") + "</div>";
   }
   function fmtVal(v) { if (v && typeof v === "object") return "📍 " + v.lat.toFixed(1) + "، " + v.lon.toFixed(1); return typeof v === "number" ? U.fmtNum(v) : String(v == null ? "" : v); }
+  /* (1.48) صورة «وش سنة الصورة؟» بجوال اللاعب (نفس صورة التلفزيون) — لو ما انفتحت تختفي والتلفزيون يعرضها */
+  function yrPhoto(p) { return p.img ? '<figure class="pyph"><img src="' + esc(p.img) + '" alt="الصورة المطلوب تخمين سنتها" decoding="async" onerror="this.parentNode.style.display=\'none\'"></figure>' : ""; }
   function play(p, lead) {
     var g = V.g;
     if (g === "year" && p.yr) { var yv = draft.yr != null ? draft.yr : p.val;
-      return '<p class="pq sm">🗓️ في أي سنة التُقطت الصورة؟<br><small>شوفوا الصورة على التلفزيون' + (p.grp ? " — اتفقوا على سنة وحدة" : " — الدور عليك") + '</small></p>' +
+      return yrPhoto(p) + '<p class="pq sm">🗓️ في أي سنة التُقطت الصورة؟' + (p.grp ? "<br><small>اتفقوا على سنة وحدة</small>" : "") + '</p>' +
         '<div class="pyv" dir="ltr"><button class="btn" data-p="yrstep" data-v="-10">−10</button><button class="btn" data-p="yrstep" data-v="-1">−1</button><b id="pyn">' + yv + '</b><button class="btn" data-p="yrstep" data-v="1">+1</button><button class="btn" data-p="yrstep" data-v="10">+10</button></div>' +
         '<input id="pyr" class="pyr" type="range" dir="ltr" min="' + p.lo + '" max="' + p.hi + '" step="1" value="' + yv + '" aria-label="السنة"><p class="jw-ylim" dir="ltr"><span>' + p.lo + "</span><span>" + p.hi + "</span></p>" +
         '<button class="btn go big" data-p="yrok">✅ أكّد ' + yv + "</button>"; }
-    if (g === "year" && p.yw) return p.done ? '<div class="msg big">✅ وصلت إجابتكم<br><small>انتظروا الباقين — السنة تنكشف على التلفزيون</small></div>' : '<div class="msg big">👀 شوفوا الصورة على التلفزيون<br><small>' + (p.lo && p.hi ? 'السنة بين ' + p.lo + ' و' + p.hi : '') + '</small></div>';
+    if (g === "year" && p.yw) return yrPhoto(p) + (p.done ? '<div class="msg big">✅ وصلت إجابتكم<br><small>انتظروا الباقين — السنة تنكشف على التلفزيون</small></div>' : '<div class="msg big">👀 شوفوا الصورة<br><small>' + (p.lo && p.hi ? 'السنة بين ' + p.lo + ' و' + p.hi : '') + '</small></div>');
     if (p.tv || V.gmode === "tv") return '<div class="msg big">📺 شوفوا التلفزيون<br><small>' + esc(V.gname || "") + " تنلعب بالدور على الشاشة بالريموت</small></div>";
     if (window.FD_UI && FD_UI.sync) FD_UI.sync(V.key);
     if (window.WH_UI && WH_UI.K[g]) return WH_UI.phone(V, p, { esc: esc, pin: !!myPin, pinAt: myPin, q: draft.fdq || "", m: draft.fdm || "list" });

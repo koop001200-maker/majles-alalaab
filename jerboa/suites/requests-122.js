@@ -63,7 +63,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   }
   // الإعدادات: مستوى/وقت/طول
   await fr.click('[data-a=settings]'); await fr.waitForTimeout(250); await fr.click('[data-mjtab="jw:play"]');
-  ok(await fr.locator('[data-a=fdLvl]').count() === 4 && await fr.locator('[data-a=fdSec]').count() === 4 && await fr.locator('[data-a=fdLen]').count() === 3, 'الإعدادات: ٤ مستويات · ٤ خيارات وقت · ٣ أطوال');
+  ok(await fr.locator('[data-a=fdLvl]').count() === 4 && await fr.locator('[data-a=fdSec]').count() === 5 && await fr.locator('[data-a=fdLen]').count() === 3, 'الإعدادات: ٤ مستويات · ٥ خيارات وقت (١.٤٨: +٦٠ ث) · ٣ أطوال');
   ok(!(await fr.locator('[data-a=fdSec][data-v="15"]').count()) && await fr.locator('[data-a=fdSec][data-v="20"]').count() === 1, 'أقل وقت ٢٠ ثانية (ما فيه ١٥)');
   ok(await fr.locator('[data-a=fdLvl][data-v="2"]').getAttribute('aria-pressed') === 'true' && await fr.locator('[data-a=fdSec][data-v="30"]').getAttribute('aria-pressed') === 'true', 'الافتراضي: متوسط + ٣٠ ثانية');
   await fr.click('[data-a=fdLen][data-v="0"]'); await fr.click('[data-a=close]'); await fr.waitForTimeout(200);

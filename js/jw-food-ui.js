@@ -55,7 +55,7 @@
   function settings(st, h) {
     var c = h.chip, C = h.C;
     return h.field("🌍 سفرة حول العالم", '<div class="chips">' + [1, 2, 3, 4].map(function (n) { return c("fdLvl", n, st.fdLvl === n, C.fdLvlName[n]); }).join("") + "</div>" +
-      '<div class="chips">' + [[20, "٢٠ ث"], [30, "٣٠ ث"], [45, "٤٥ ث"], [0, "بدون وقت"]].map(function (x) { return c("fdSec", x[0], st.fdSec === x[0], x[1]); }).join("") + "</div>" +
+      '<div class="chips">' + [[20, "٢٠ ث"], [30, "٣٠ ث"], [45, "٤٥ ث"], [60, "٦٠ ث"], [0, "بدون وقت"]].map(function (x) { return c("fdSec", x[0], st.fdSec === x[0], x[1]); }).join("") + "</div>" +
       '<div class="chips">' + [[0, "قصيرة ٣·٥·٣"], [1, "عادية ٥·٨·٥"], [2, "طويلة ٨·١٢·٨"]].map(function (x) { return c("fdLen", x[0], st.fdLen === x[0], x[1]); }).join("") + "</div>", "wide");
   }
   function finalAw(h) {

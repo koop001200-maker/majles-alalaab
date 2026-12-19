@@ -176,7 +176,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     s = await skipTo(fr, 'final');
     const W = await fr.evaluate(() => JW_HOST.core.ranked().map(t => ({ n: t.name, gw: t.gw, sc: t.score })));
     ok(W[0].n === 'نورة' && W[0].gw === 2 && W[1].gw === 1, 'duel: نورة 2 games – فهد 1 (' + JSON.stringify(W) + ')');
-    const T = await fr.textContent('.stage');
+    let T = await fr.textContent('.stage'); if (await fr.locator('[data-a=findet]').count()) { await fr.click('[data-a=findet]'); await fr.waitForTimeout(250); T += await fr.textContent('.stage'); }
     ok(/نورة فازت/.test(T) && /ألعاب فازها/.test(T) && /🏆/.test(T), 'final: «نورة فازت!», podium in games 🏆 + «🏆 ألعاب فازها» row');
     const R0 = await fr.evaluate(() => JW_HOST.state().result);
     ok(R0[0].name === 'نورة' && R0[0].score === 2 && R0[1].score === 1, 'result for the tournament/honor = games won (' + JSON.stringify(R0) + ')');
@@ -212,7 +212,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     if (!(await ph[1].locator('[data-p=opt]').count())) console.log('   (diag) phone:', s.ph, s.g, (await ph[1].evaluate(() => document.body.innerText)).replace(/\s+/g, ' ').slice(0, 200));
     await ph[1].click(`[data-p=opt][data-i="${s.item.ok}"]`); await ph[0].click(`[data-p=opt][data-i="${(s.item.ok + 1) % 4}"]`); await ph[0].waitForTimeout(300);
     s = await skipTo(fr, 'final');
-    const T = await fr.textContent('.stage');
+    let T = await fr.textContent('.stage'); if (await fr.locator('[data-a=findet]').count()) { await fr.click('[data-a=findet]'); await fr.waitForTimeout(250); T += await fr.textContent('.stage'); }
     ok(s.ph === 'final' && /ثأر: أسئلة السرعة/.test(T), 'back to the final; the table has a «⚔️ ثأر» row');
     ok(!(await fr.locator('[data-a=revenge]').count()), 'only one revenge per session');
     const h1 = await tv.evaluate(() => JSON.parse(localStorage.getItem('majlis_honor') || '[]').filter(x => x.game === 'jw'));

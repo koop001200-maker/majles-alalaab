@@ -90,9 +90,9 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   // النتيجة النهائية
   for (let i = 0; i < 120; i++) { const q = await st2(); if (q.ph === 'final') break; if (q.ph === 'play') await F.click('[data-a=skip]').catch(() => {}); else await F.click('[data-a=skip]').catch(() => {}); await F.waitForTimeout(300); }
   await F.waitForTimeout(1200);
-  const fin = await F.evaluate(() => ({ ph: JW_HOST.state().phase, th: [...document.querySelectorAll('.jw-bt th .jw-th b')].map(x => x.textContent), tot: !!document.querySelector('.jw-bt tr.jw-tot'), det: !!document.querySelector('[data-a=findet]'), awards: document.querySelectorAll('.jw-fin2 .awards .award').length, vis: (() => { const b = document.querySelector('[data-a=again]'); return b && b.getBoundingClientRect().bottom <= innerHeight; })() }));
-  ok(fin.ph === 'final' && fin.th.length === 3 && fin.tot && fin.awards <= 4 && fin.vis, 'النتيجة: جدول بأسماء ' + fin.th.join('،') + ' + صف المجموع + جوايز ≤٤ والأزرار تبان ' + JSON.stringify(fin));
-  if (fin.det) { await F.click('[data-a=findet]'); await F.waitForTimeout(300); ok(await F.locator('.jw-xd').count() === 1 && await F.locator('[data-a=findet]').textContent().then(t => /رجوع/.test(t)), '«تفاصيل أكثر» تفتح الجداول الإضافية'); await F.click('[data-a=findet]'); }
+  const fin = await F.evaluate(() => ({ ph: JW_HOST.state().phase, th: [...document.querySelectorAll('.jw-rkr .nm')].map(x => x.textContent.trim()), tot: document.querySelectorAll('.jw-rkr').length >= 2, det: !!document.querySelector('[data-a=findet]'), awards: document.querySelectorAll('.jw-fin2 .awards .award').length, vis: (() => { const b = document.querySelector('[data-a=again]'); return b && b.getBoundingClientRect().bottom <= innerHeight; })() }));
+  ok(fin.ph === 'final' && fin.th.length === 3 && fin.tot && fin.awards <= 4 && fin.vis, 'النتيجة (1.48 قائمة ترتيب): أسماء ' + fin.th.join('،') + ' + جوايز ≤٤ والأزرار تبان ' + JSON.stringify(fin));
+  if (fin.det) { await F.click('[data-a=findet]'); await F.waitForTimeout(300); ok(await F.locator('.jw-bt tr.jw-tot').count() === 1, 'جدول المجموع بالتفاصيل'); ok(await F.locator('.jw-xd').count() === 1 && await F.locator('[data-a=findet]').textContent().then(t => /رجوع/.test(t)), '«تفاصيل أكثر» تفتح الجداول الإضافية'); await F.click('[data-a=findet]'); }
   await tv.screenshot({ path: '/tmp/r127-final.png' });
   ok(errs.length === 0, 'ما فيه أخطاء ' + errs.slice(0, 3).join(' | '));
   await b.close(); console.log(f ? 'FAILS ' + f : 'all passed'); process.exit(f ? 1 : 0);
