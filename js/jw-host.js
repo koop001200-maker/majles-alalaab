@@ -241,7 +241,7 @@
   function level(stage) { var L = S.settings.lvl; if (L) return L; return Math.min(3, 1 + (S.ri || 0) + (stage || 0)); }
 
   /* (1.14) «وش سنة الصورة؟» تنلعب على التلفزيون بس: لو ما فيه جوالات تمشي لحالها، ولو أقل من خانتين = «الكل فريق واحد» */
-  function addTvNames() { if (!NAMES_IN) return; NAMES_IN.forEach(function (nm, i) { if (S.players.some(function (x) { return x.name === nm; })) return; addTv(nm, solo() ? -1 : i); }); }
+  function addTvNames() { if (!NAMES_IN || (solo() && !(OUT && OUT.solo))) return; /* (1.47) لحاله وأسماء المجلس فرق: ما نضيفها لاعبين */ NAMES_IN.forEach(function (nm, i) { if (S.players.some(function (x) { return x.name === nm; })) return; addTv(nm, solo() ? -1 : i); }); }
   function addTv(name, team) {
     name = String(name || "").replace(/\s+/g, " ").trim().slice(0, 16); if (!name) return null;
     if (S.players.some(function (x) { return x.name === name; })) return null;
