@@ -126,7 +126,7 @@
     var cards = all.map(function (r) {
       var pts = r.pts || 0, w = Math.max(0, Math.min(100, Math.round(pts / max * 100)));
       var gap = r.v == null ? '<div class="nc-gap none">ما أرسلوا</div>' : r.diff === 0 ? '<div class="nc-gap exact">🎯 بالضبط!</div>' : '<div class="nc-gap ' + (r.diff < 0 ? "lo" : "hi") + '">' + (kind === "year" ? (r.diff < 0 ? "⬅️ أقدم بـ " + esc(r.gap) : "أحدث بـ " + esc(r.gap) + " ➡️") : (r.diff < 0 ? "🔻 أقل بـ " : "🔺 أعلى بـ ") + esc(r.gap)) + "</div>";
-      return '<li class="nc' + (r.best ? " win" : "") + (r.v == null ? " none" : "") + '" style="--c:' + r.c + ";--w:" + w + '%"><span class="nc-band"></span>' + (r.best ? '<i class="nc-crown" aria-hidden="true">👑</i>' : "") +
+      return '<li class="nc' + (r.best && (r.pts == null || r.pts > 0) ? " win" : "") + (r.v == null ? " none" : "") + '" style="--c:' + r.c + ";--w:" + w + '%"><span class="nc-band"></span>' + (r.best && (r.pts == null || r.pts > 0) ? '<i class="nc-crown" aria-hidden="true">👑</i>' : "") +
         '<div class="nc-who">' + r.ic + " " + esc(r.n) + "" + "</div>" +
         '<div class="nc-val" dir="ltr">' + (r.v != null ? esc(r.vt) : "—") + (r.v != null && unit ? "<small>" + esc(unit) + "</small>" : "") + "</div>" + gap +
         '<div class="nc-meter" role="img" aria-label="القرب ' + pts + ' من ' + max + '"><b></b></div><div class="nc-foot"><span>القرب ' + pts + ' من ' + max + '</span><span class="nc-pts' + (pts ? "" : " z") + '" dir="ltr">+' + pts + "</span></div></li>";
@@ -327,9 +327,16 @@
         T.map(function (i) { var t = C.tInfo(i), r = R.t[i] || {}; return '<div class="jw-sa2" style="--c:' + t.color + '"><b>' + TI(t) + " " + esc(t.name) + "</b><span>" + (r.v ? "«" + esc(r.v) + "» " + (r.ok ? "✅" : "❌") + " <small>(اللقطة " + (r.stage + 1) + ")</small>" : "ما جاوبوا") + "</span>" + (r.v ? '<button class="btn sm" data-a="ovr" data-v="' + i + '">' + (r.ok ? "↩️ اعتبرها غلط" : "✔️ اعتبرها صح") + "</button>" : "") + "</div>"; }).join("") +
         credit(it) + "</div></div>";
     } else if (k === "pin") {
-      var vb = U.box((window.JW_VIEWS || {})[it.v] || [-170, -58, 180, 80]);
-      var pins = [{ lat: it.lat, lon: it.lon, k: "true", t: "📍" }].concat(T.filter(function (i) { return R.t[i] && R.t[i].v; }).map(function (i) { var t = C.tInfo(i); return { lat: R.t[i].v.lat, lon: R.t[i].v.lon, c: t.color, k: "team", t: t.icon + " " + U.fmtNum(Math.round(R.t[i].d)) + " كم" }; }));
-      body = '<div class="jw-ph"><h2 class="question sm">📍 ' + esc(it.q) + '</h2></div><div class="jw-mapbox">' + U.mapSvg(vb, pins, { grid: true }) + "</div>";
+      var view = (window.JW_VIEWS || {})[it.v] || [-170, -58, 180, 80], pr = T.filter(function (i) { return R.t[i] && R.t[i].v; }).sort(function (a, b) { return R.t[a].d - R.t[b].d; });
+      // (1.49) الدبوس مرقّم (١ = الأقرب) بلون الفريق، وجنب الخريطة قائمة بنفس الأرقام: الاسم والمسافة والنقاط؛ والإطار يضيق على التخمينات
+      var pins = [{ lat: it.lat, lon: it.lon, k: "true", t: "📍" }].concat(pr.map(function (i, j) { var t = C.tInfo(i); return { lat: R.t[i].v.lat, lon: R.t[i].v.lon, c: t.color, k: "team", n: j + 1, t: t.name }; }));
+      // لو أي تخمين برا إطار السؤال (مثلاً برج إيفل وتخمين بأمريكا) نوسّع للعالم، وإلا كان الدبوس يختفي برا الخريطة
+      var vv = view, ob = U.box(view); if (pins.some(function (q) { var x = U.px(q.lon), y = U.py(q.lat); return x < ob[0] || x > ob[0] + ob[2] || y < ob[1] || y > ob[1] + ob[3]; })) vv = (window.JW_VIEWS || {}).w || view;
+      var vb = window.WH_UI && WH_UI.fit ? WH_UI.fit(pins, U, vv) : U.box(vv);
+      var miss = T.filter(function (i) { return !(R.t[i] && R.t[i].v); });
+      body = '<div class="jw-ph"><h2 class="question sm">📍 ' + esc(it.q) + '</h2></div><div class="jw-pinrev"><div class="jw-mapbox">' + U.mapSvg(vb, pins, { grid: true }) + '</div><ol class="jw-pl">' +
+        pr.map(function (i, j) { var t = C.tInfo(i), r = R.t[i]; return '<li style="--c:' + t.color + '"' + (j === 0 ? ' class="win"' : "") + '><i class="jw-rn">' + (j + 1) + '</i><span class="jw-pn2">' + TI(t) + " " + esc(t.name) + '</span><span class="jw-pd">' + U.fmtNum(Math.round(r.d)) + ' كم</span><b>+' + (r.pts || 0) + "</b></li>"; }).join("") +
+        miss.map(function (i) { var t = C.tInfo(i); return '<li class="miss" style="--c:' + t.color + '"><i class="jw-rn">–</i><span class="jw-pn2">' + TI(t) + " " + esc(t.name) + '</span><span class="jw-pd">ما ثبّتوا</span></li>'; }).join("") + "</ol></div>";
     } else if (k === "draw") {
       var bks = Object.keys(it.boards || {}).map(Number);
       if (C.solo()) {

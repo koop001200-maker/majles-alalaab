@@ -38,12 +38,15 @@
     var it = s.item || {}, R = s.res || { t: {}, p: {} }, e = h.esc, U = h.U;
     if (k === "fd1") {
       var pins = [{ lat: M()[it.c].lat, lon: M()[it.c].lon, k: "true", t: "🍽️ " + cn(it.c) }], rows = s.players.filter(function (p) { return s.ans[p.id] && s.ans[p.id].tries.length; });
-      rows.forEach(function (p) { var a = s.ans[p.id], l = a.tries[a.tries.length - 1], c = l.ok ? it.c : a.tries.slice().sort(function (x, y) { return x.km - y.km; })[0].c; if (!l.ok && M()[c]) pins.push({ lat: M()[c].lat, lon: M()[c].lon, c: h.C.tInfo(p.team).color, k: "team", t: p.name }); });
+      // (1.49) الأعلى نقاطاً أول ويتسلسلون؛ اللي أصاب ✅ بدون دبوس (الجواب نفسه)، واللي غلط دبوسه مرقّم بأقرب دولة جرّبها
+      var okOf = function (p) { var a = s.ans[p.id]; return a.tries[a.tries.length - 1].ok; };
+      rows.sort(function (a, b) { return (R.p[b.id] || 0) - (R.p[a.id] || 0); });
+      rows.forEach(function (p, i) { p._n = i + 1; var a = s.ans[p.id], c = okOf(p) ? it.c : a.tries.slice().sort(function (x, y) { return x.km - y.km; })[0].c; if (!okOf(p) && M()[c]) pins.push({ lat: M()[c].lat, lon: M()[c].lon, c: h.C.tInfo(p.team).color, k: "team", n: p._n, t: p.name }); });
       var vb = fitBox(pins, U);
       return '<div class="fd-rev fd1r"><figure class="fd-photo sm"><img src="' + e(it.img) + '" alt="' + e(it.ar) + '"><figcaption>' + e(it.ar) + (it.orig ? " <small dir=\"auto\">" + e(it.orig) + "</small>" : "") + "</figcaption></figure>" +
         '<div class="fd-rinfo"><h2 class="fd-ans">' + flag(it.c) + " " + e(cn(it.c)) + (it.also && it.also.length ? " <small>· تُنسب أيضاً: " + it.also.map(function (c) { return flag(c) + " " + e(cn(c)); }).join("، ") + "</small>" : "") + '</h2><p class="fd-lbl">🧂 ' + (it.ing || []).map(e).join("، ") + '</p><p class="fd-hist">📜 ' + e(it.hist) + '</p><p class="fd-fact">💡 ' + e(it.fact) + "</p>" + credit(it, h) +
         '<div class="fd-map">' + U.mapSvg(vb, pins, { grid: true }) + '</div></div><ol class="fd-res">' + (rows.length ? rows.map(function (p) { var a = s.ans[p.id], pt = R.p[p.id] != null ? R.p[p.id] : 0;
-          return '<li style="--c:' + h.C.tInfo(p.team).color + '"><span>' + h.AV(p.av) + " " + e(p.name) + '</span><span class="fd-tries">' + a.tries.map(function (t) { return '<i class="' + (t.ok ? "ok" : "") + '" title="' + e(t.n) + '">' + flag(t.c) + (t.ok ? "✅" : "") + "</i>"; }).join("") + "</span><b>" + pt + "</b></li>"; }).join("") : "<li><span>ما أحد خمّن 😅</span></li>") + "</ol></div>";
+          return '<li style="--c:' + h.C.tInfo(p.team).color + '"><i class="jw-rn' + (okOf(p) ? " ok" : "") + '">' + (okOf(p) ? "✓" : p._n) + '</i><span>' + h.AV(p.av) + " " + e(p.name) + '</span><span class="fd-tries">' + a.tries.map(function (t) { return '<i class="' + (t.ok ? "ok" : "") + '" title="' + e(t.n) + '">' + flag(t.c) + (t.ok ? "✅" : "") + "</i>"; }).join("") + "</span><b>" + pt + "</b></li>"; }).join("") : "<li><span>ما أحد خمّن 😅</span></li>") + "</ol></div>";
     }
     var t = it.t || {};
     if (k === "fd2") {

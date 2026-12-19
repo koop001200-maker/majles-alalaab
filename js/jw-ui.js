@@ -26,14 +26,23 @@
   /* pins: [{lat, lon, c (لون), t (نص صغير), k: "true"|"team"|"sug"}] · lines من كل دبوس للحقيقة */
   function pinsMarkup(vb, pins) {
     var w = vb[2], r = w / 70, fs = w / 34;
-    var truth = (pins || []).filter(function (p) { return p.k === "true"; })[0], placed = [];
-    return (pins || []).map(function (p) {
+    var truth = (pins || []).filter(function (p) { return p.k === "true"; })[0], placed = [], heads = [];
+    // (1.49) الأقرب (رقم ١) فوق، والأبعد تحته؛ والنجمة تحت الكل
+    var list = (pins || []).slice().sort(function (a, b) { return (b.k === "true" ? 1e3 : b.n || 0) - (a.k === "true" ? 1e3 : a.n || 0); });
+    return list.map(function (p) {
       var x = px(p.lon), y = py(p.lat), s = "";
+      if (p.n && p.k === "team") { // دبابيس متطابقة المكان تتزاحم: نزيحها جنب بعض عشان كل رقم يبان
+        for (var sh = 0, x0 = x; sh < 8 && heads.some(function (q) { return Math.abs(q.x - x) < r * 1.9 && Math.abs(q.y - y) < r * 1.2; }); sh++) x = x0 + (sh % 2 ? -1 : 1) * r * 2.1 * Math.ceil((sh + 1) / 2);
+        heads.push({ x: x, y: y });
+      }
       if (truth && p.k === "team") s += '<line x1="' + x.toFixed(2) + '" y1="' + y.toFixed(2) + '" x2="' + px(truth.lon).toFixed(2) + '" y2="' + py(truth.lat).toFixed(2) + '" stroke="' + p.c + '" stroke-width="' + (r / 3).toFixed(3) + '" stroke-dasharray="' + (r / 1.5).toFixed(3) + '" opacity=".9"/>';
       if (p.k === "true") s += '<g class="jw-star"><circle cx="' + x.toFixed(2) + '" cy="' + y.toFixed(2) + '" r="' + (r * 1.5).toFixed(3) + '" fill="#facc15" stroke="#111827" stroke-width="' + (r / 3).toFixed(3) + '"/><circle cx="' + x.toFixed(2) + '" cy="' + y.toFixed(2) + '" r="' + (r * 0.45).toFixed(3) + '" fill="#111827"/></g>';
       else if (p.k === "sug") s += '<circle cx="' + x.toFixed(2) + '" cy="' + y.toFixed(2) + '" r="' + (r * 0.7).toFixed(3) + '" fill="' + p.c + '" fill-opacity=".55" stroke="#111827" stroke-width="' + (r / 5).toFixed(3) + '"/>';
-      else s += '<path d="M' + x.toFixed(2) + " " + y.toFixed(2) + "l" + (-r).toFixed(3) + " " + (-2.2 * r).toFixed(3) + "a" + (r * 1.05).toFixed(3) + " " + (r * 1.05).toFixed(3) + " 0 1 1 " + (2 * r).toFixed(3) + ' 0z" fill="' + p.c + '" stroke="#111827" stroke-width="' + (r / 4).toFixed(3) + '"/>';
-      if (p.t) {
+      else {
+        s += '<path d="M' + x.toFixed(2) + " " + y.toFixed(2) + "l" + (-r).toFixed(3) + " " + (-2.2 * r).toFixed(3) + "a" + (r * 1.05).toFixed(3) + " " + (r * 1.05).toFixed(3) + " 0 1 1 " + (2 * r).toFixed(3) + ' 0z" fill="' + p.c + '" stroke="#111827" stroke-width="' + (r / 4).toFixed(3) + '"/>';
+        if (p.n) s += '<circle cx="' + x.toFixed(2) + '" cy="' + (y - 2.2 * r).toFixed(2) + '" r="' + (r * 0.78).toFixed(3) + '" fill="#fff"/><text x="' + x.toFixed(2) + '" y="' + (y - 2.2 * r + r * 0.38).toFixed(2) + '" font-size="' + (r * 1.1).toFixed(3) + '" text-anchor="middle" class="jw-pn">' + p.n + "</text>";
+      }
+      if (p.t && !p.n) {
         // (1.32) الاسم ما ينقص بحرف الخريطة: نثبّته جوّا الإطار، ونقلبه تحت الدبوس لو ما كفى فوق، ونفرّق الأسماء المتقاربة
         var half = Math.min(vb[2] / 2, fs * (0.34 * String(p.t).length + 0.5)), lx = Math.max(vb[0] + half, Math.min(vb[0] + vb[2] - half, x)), ly = y - (p.k === "true" ? 2 : 3) * r;
         if (ly < vb[1] + fs * 1.05) ly = y + (p.k === "true" ? 2.4 : 1.4) * r + fs;

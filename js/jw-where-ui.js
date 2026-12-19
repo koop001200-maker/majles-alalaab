@@ -60,10 +60,10 @@
     var it = s.item || {}, R = s.res || { t: {}, p: {} }, e = h.esc, U = h.U, rec = ((s.whRes || {})[s.gi + "." + s.ri] || { p: {} }).p;
     var cp = it.prec === "country", B = cp ? (window.WH_BORDERS || {})[it.country] : null, pins = cp ? [] : [{ lat: it.lat, lon: it.lon, k: "true", t: "📍 " + (it.city || cn(it.country)) }], lines = "", rows = [], bpath = "", fp = [];
     if (cp) { var cc = (window.FD_COUNTRIES || {})[it.country]; if (B) { B.forEach(function (r) { var d = "", xs = [], ys = []; for (var i = 0; i < r.length; i += 2) { d += (i ? "L" : "M") + U.px(r[i] / 10).toFixed(1) + " " + U.py(r[i + 1] / 10).toFixed(1); xs.push(r[i] / 10); ys.push(r[i + 1] / 10); } bpath += d + "Z"; }); var bx = B.reduce(function (best, r) { var a = [1e9, -1e9, 1e9, -1e9]; for (var i = 0; i < r.length; i += 2) { a[0] = Math.min(a[0], r[i]); a[1] = Math.max(a[1], r[i]); a[2] = Math.min(a[2], r[i + 1]); a[3] = Math.max(a[3], r[i + 1]); } a.ar = (a[1] - a[0]) * (a[3] - a[2]); return !best || a.ar > best.ar ? a : best; }, null); fp = [{ lat: bx[2] / 10, lon: bx[0] / 10 }, { lat: bx[3] / 10, lon: bx[1] / 10 }]; } else if (cc) pins.push({ lat: cc[2], lon: cc[3], k: "true", t: "📍 " + cn(it.country) }); }
-    s.players.forEach(function (p) {
-      var r = rec[p.id]; if (!r) return; rows.push([p, r]);
-      if (r.lat != null) pins.push({ lat: r.lat, lon: r.lon, c: h.C.tInfo(p.team).color, k: "team", t: p.name });
-    });
+    s.players.forEach(function (p) { var r = rec[p.id]; if (r) rows.push([p, r]); });
+    // (1.49) نرتّب الأقرب أول ونرقّم: الرقم على الدبوس نفسه ونفسه بالقائمة (بدل الأسماء فوق الخريطة)
+    rows.sort(function (a, b) { return (a[1].ok === b[1].ok ? 0 : a[1].ok ? -1 : 1) || (a[1].d == null ? 1e9 : a[1].d) - (b[1].d == null ? 1e9 : b[1].d); });
+    rows.forEach(function (x, i) { x.n = i + 1; var r = x[1]; if (r.lat != null) pins.push({ lat: r.lat, lon: r.lon, c: h.C.tInfo(x[0].team).color, k: "team", n: x.n, t: x[0].name }); });
     var vb = fit(pins.filter(function (q) { return q.k !== 'true' || !cp; }).concat(fp, cp && !B && pins[0] ? [] : []), U), w = vb[2], extra = "";
     if (bpath) extra += '<path d="' + bpath + '" class="wh-cty"/>';
     rows.forEach(function (x) { var r = x[1]; if (r.lat == null || cp) return; var col = h.C.tInfo(x[0].team).color; extra += '<line class="wh-ln" x1="' + U.px(r.lon).toFixed(1) + '" y1="' + U.py(r.lat).toFixed(1) + '" x2="' + U.px(it.lon).toFixed(1) + '" y2="' + U.py(it.lat).toFixed(1) + '" stroke="' + col + '" stroke-width="' + (w / 260).toFixed(2) + '"/>'; });
@@ -71,13 +71,13 @@
     var svg = U.mapSvg(vb, pins, { grid: true }).replace("</svg>", extra + "</svg>");
     var list = rows.length ? rows.map(function (x) {
       var p = x[0], r = x[1], right = it.kind === "country" ? flag(r.c) + " " + e(cn(r.c)) + (r.ok ? " ✅" : " ❌") : r.cp ? (r.ok ? "داخل الدولة ✅" : U.fmtNum(Math.round(r.d)) + " كم عن الدولة") : U.fmtNum(Math.round(r.d)) + " كم" + (it.kind === "radius" ? (r.ok ? " ✅" : " ❌") : "");
-      return '<li style="--c:' + h.C.tInfo(p.team).color + '"><span>' + h.AV(p.av) + " " + e(p.name) + '</span><span class="fd-tries">' + right + "</span><b>" + (R.p[p.id] != null ? R.p[p.id] : 0) + "</b></li>";
+      return '<li style="--c:' + h.C.tInfo(p.team).color + '"><i class="jw-rn">' + x.n + '</i><span>' + h.AV(p.av) + " " + e(p.name) + '</span><span class="fd-tries">' + right + "</span><b>" + (R.p[p.id] != null ? R.p[p.id] : 0) + "</b></li>";
     }).join("") : "<li><span>ما أحد خمّن 😅</span></li>";
     return '<div class="fd-rev wh-rev"><div class="wh-rl">' + vbox(it, s, "rev") + '<div class="wh-info"><h2 class="fd-ans">' + flag(it.country) + " " + e(it.name) + '</h2><p class="fd-hist">📍 ' + e(cn(it.country)) + (it.city ? " · " + e(it.city) : "") + (it.region ? " · " + e(it.region) : "") + "</p>" +
       '<p class="fd-fact">🧭 ' + (it.prec === "country" ? "الدولة موثّقة من مصدر المقطع — النقاط بالقرب من حدودها" : it.prec === "city" ? "الإحداثيات لوسط المدينة" : "إحداثيات المقطع") + (it.note ? " · " + e(it.note) : "") + "</p>" + credit(it, h) + '</div></div><div class="wh-rr"><div class="fd-map wh-map">' + svg + '</div><ol class="fd-res">' + list + "</ol></div></div>";
   }
-  function fit(pins, U) {
-    var W = (window.JW_VIEWS || {}).w || [-170, -58, 180, 80]; if (!pins.length) return U.box(W);
+  function fit(pins, U, view) {
+    var W = view || (window.JW_VIEWS || {}).w || [-170, -58, 180, 80]; if (!pins.length) return U.box(W);
     var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; pins.forEach(function (q) { var x = U.px(q.lon), y = U.py(q.lat); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
     y0 -= 10; y1 += 4; var w = Math.max(x1 - x0, 30) * 1.6 + 40, hh = Math.max(y1 - y0, 15) * 1.6 + 22, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, full = U.box(W), r = full[2] / full[3];
     if (w / hh < r) w = hh * r; else hh = w / r; if (w > full[2]) { w = full[2]; hh = full[3]; cx = full[0] + w / 2; cy = full[1] + hh / 2; }
@@ -121,5 +121,5 @@
     return head + '<div class="pmap" id="pmap" data-mj-nozoom></div><div class="row pmapb"><button class="btn sm" data-p="zin" aria-label="تقريب">＋</button><button class="btn sm" data-p="zout" aria-label="تبعيد">－</button><button class="btn sm" data-p="zreset" aria-label="رجوع للخريطة كاملة">⟲</button><button class="btn go wh-send" data-p="whsend"' + (ctx.pin ? "" : " disabled") + ">📍 ثبّت تخمينك</button></div>" +
       '<p class="hint2 wh-near">' + (ctx.pinAt ? nearTxt(ctx.pinAt, e) : "اضغط على الخريطة تحط الدبوس") + "</p><p class=\"hint2 sm2\">اسحب بإصبع وقرّب بإصبعين · الأزرار تقرّبك للقارة</p>";
   }
-  window.WH_UI = { K: K, tvPlay: tvPlay, tvReveal: tvReveal, settings: settings, finalAw: finalAw, phone: phone, mount: mount, flag: flag, cn: cn };
+  window.WH_UI = { fit: fit, K: K, tvPlay: tvPlay, tvReveal: tvReveal, settings: settings, finalAw: finalAw, phone: phone, mount: mount, flag: flag, cn: cn };
 })();
