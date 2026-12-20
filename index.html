@@ -803,6 +803,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   <form id="dvform" autocomplete="off"><input id="dvcode" type="password" inputmode="numeric" maxlength="12" placeholder="الرمز" aria-label="رمز المطورين"><button type="submit" class="done">فتح</button></form>
   <p class="dv-err" id="dverr" role="alert" hidden>الرمز غير صحيح</p>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
+    <li><b>نسخة 1.60:</b> الرئيسية على الجوال: زرّا «⛶ شاشة كاملة» و«🏠 الرئيسية» كانا يتداخلان لما تضيق الشاشة (جوال ٣٢٠، أو تكبير ١١٥٪+ على جوال ≤٤١٢) — «الرئيسية» تغطي «شاشة كاملة» وما تنضغط. الحين الصفحة تقيس التداخل الفعلي: إذا تداخلا تصير «شاشة كاملة» أيقونة ⛶ بس (✕ وقت الشاشة الكاملة)، وإذا لسا ما كفى تصير «الرئيسية» 🏠 بس، والاسم يبقى لقارئ الشاشة. ينعاد القياس مع تغيير المقاس أو ضغط A+/A−. على الشاشات اللي يكفيها المكان (تلفزيون، لابتوب، جوال ٣٦٠+ بدون تكبير) النص كامل وما تغيّر شي. اختبار requests-160 (٧٤ فحص؛ بالكود القديم زر ⛶ ما ينضغط لأن «الرئيسية» فوقه).</li>
     <li><b>نسخة 1.59:</b> إصلاحات من فحص الجربوع الكامل — مع تكبير الشاشة (A+ ١٣٠٪) على الجوال والتابلت: (١) حوار «✍️ سجّلوا أسماءكم»: الصندوق كان <code>max-height: 92vh</code> و<code>width: 94vw</code>، والـvh/vw ما تتقلّص مع تكبير الصفحة (٩٢vh × ١٫٣ = ١٢٠٪ من الشاشة)، فعلى جوال ٣٦٠×٦٤٠ و٣٩٠×٨٤٤ زر «يلا ✔» يطلع تحت الشاشة وما يتضغط، وعلى ١٠٢٤×٧٦٨ الصندوق مقصوص ٢٤٨px من اليسار. الحين الصندوق داخل الشاشة ويتمرر لو المحتوى ما كفى، ونفس العلاج لحوار «شيخ المجلس» (كان مقصوص على الجوال). (٢) الرئيسية للضيف: سطر «🎁 مجاناً لكم…» كان <code>94vw</code> فتنزاح الصفحة أفقياً على الجوال. (٣) موسوعة الأسئلة: عرض حقل البحث الطبيعي كان يصير الحد الأدنى لشريط البحث، فتفيض الصفحة بمجرد ظهور زر ✕. على شاشة التلفزيون واللابتوب بدون تكبير ما تغيّر شي (قيس قبل وبعد). والجربوع: مفتّش التقلّب يكتب العنصر المسبّب للتمرير الأفقي، وما يحسب «تداخل/خارج الشاشة» لأزرار شفافة (شاشة البداية وهي تطلع) ولا لشرائح داخل شريط تمرير (إيجابيات كاذبة)، وله اختبار (sweep-invariants) واختبار requests-159 (١٤٠ فحص، يفشل ٣٣ منها بالكود القديم).</li>
     <li><b>نسخة 1.58:</b> إصلاح من فحص الجربوع الكامل: «خمّن وش هو؟» بالوضع الداكن — أي ضغطة على مساحة فاضية بشاشة الإعدادات (عنوان حقل، تلميح، خلفية اللوحة، زر «إضافة») كانت تخرّب «نمط اللعب» (فردي/فرق/مواجهة): ينفك الاختيار ويطلع «undefined» تحت الأزرار، لأن وسم الوضع الداكن على <code>&lt;html data-mode="dark"&gt;</code> كان يلتقطه معالج الضغط كأنه زر نمط. الحين يتجاهل عنصر الصفحة الجذر. والجربوع نفسه صار يكتب وين صار الخطأ فعلاً (الصفحة والمقاس وآخر القفزات) وفيه خيار <code>--hops</code> وملف نتائج كامل <code>PROBLEMS_OUT</code>.</li>
     <li><b>نسخة 1.57:</b> إصلاحات من فحص الجربوع الكامل: (١) فتح سين جيم أو كود نيمز مباشرة بدون رمز المطورين يرجّع للرئيسية بدون أي خطأ بالكونسول، (٢) الوضع الداكن: شارة «⭐ الأكثر اختياراً» بالرئيسية وسطر «طريقة اللعب» وشارات الشرح المصوّر في «لمّة» (✅ الجواب، ⚡ الأسرع، رقم السنة) كانت شبه مخفية (تباين ١٫٤ من ٤٫٥) وصارت مقروءة، (٣) الجربوع نفسه: اختبارات الإعدادات والدخول من الرئيسية تعرف إن اللعبتين للمطورين، وفحص التقلّب ما يعدّ الأزرار البنية بالداكن «سودا» ولا الزر المقصوص داخل منطقة تمرير «متداخل».</li>
@@ -2396,7 +2397,21 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   }
   function exitFs() { var f = document.exitFullscreen || document.webkitExitFullscreen; if (f && isFs()) { try { var pr = f.call(document); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} } }
   function tellFrame() { try { if (frame) frame.contentWindow.postMessage({ majlisFs: isFs() }, "*"); } catch (e) {} }
-  function paintFs() { fsBtn.textContent = isFs() ? "✕ خروج" : "⛶ شاشة كاملة"; var sf = document.getElementById("spfs"); if (sf) sf.textContent = fsBtn.textContent; tellFrame(); }
+  function paintFs() { var full = isFs() ? "✕ خروج" : "⛶ شاشة كاملة"; fsBtn.textContent = full; var sf = document.getElementById("spfs"); if (sf) sf.textContent = full; fitPills(); tellFrame(); }
+  /* (1.60) «⛶ شاشة كاملة» (يسار) و«🏠 الرئيسية» (يمين) ثابتين من جهتين: لما تضيق الشاشة (جوال ٣٢٠، أو تكبير ١١٥٪+ على الجوال) نص الأولى يمتد فوق الثانية.
+     نقيس الفعلي: لو تداخلا نصغّر «شاشة كاملة» لأيقونتها (⛶/✕)، ولو لسا → «الرئيسية» لـ🏠 (والاسم بـaria-label). ResizeObserver على الصفحة يلقط تغيّر المقاس والتكبير (بدون resize). */
+  var hmBtn = document.getElementById("hm"), hmFull = hmBtn ? hmBtn.textContent : "";
+  function fitPills() {
+    if (!hmBtn) return;
+    fsBtn.textContent = isFs() ? "✕ خروج" : "⛶ شاشة كاملة"; fsBtn.removeAttribute("aria-label"); hmBtn.textContent = hmFull; hmBtn.removeAttribute("aria-label");
+    function hit() { if (!fsBtn.offsetWidth || !hmBtn.offsetWidth) return false; var a = fsBtn.getBoundingClientRect(), b = hmBtn.getBoundingClientRect(); return a.right + 6 > b.left && a.left < b.right; }
+    if (!hit()) return;
+    fsBtn.textContent = isFs() ? "✕" : "⛶"; fsBtn.setAttribute("aria-label", isFs() ? "خروج من الشاشة الكاملة" : "شاشة كاملة");
+    if (hit()) { hmBtn.textContent = "🏠"; hmBtn.setAttribute("aria-label", "الرئيسية"); }
+  }
+  try { new ResizeObserver(fitPills).observe(document.documentElement); } catch (e) { window.addEventListener("resize", fitPills); }
+  window.addEventListener("load", fitPills); try { document.fonts.ready.then(fitPills); document.fonts.addEventListener("loadingdone", fitPills); } catch (e) {}
+  fitPills();
   ["fullscreenchange", "webkitfullscreenchange"].forEach(function (ev) { document.addEventListener(ev, paintFs); });
   fsBtn.addEventListener("click", function () { if (isFs()) exitFs(); else enterFs(); });
   var spFsB = document.getElementById("spfs"); if (spFsB) { spFsB.addEventListener("click", function () { fsBtn.click(); }); if (FSH && FSH.standalone()) spFsB.style.display = "none"; }
