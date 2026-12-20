@@ -38,7 +38,10 @@ async function invariants(p, page, scr, rec) {
     const dark = c => { const m = c.match(/\d+(\.\d+)?/g); if (!m) return false; const [r, g, b, a = 1] = m.map(Number); return a > 0.5 && (r + g + b) / 3 < 45; };
     // 1. page itself never scrolls (TV-first, no scrolling) — except the documented tiny-landscape leftover
     if (de.scrollHeight > innerHeight + 2 && innerHeight > 420 && !document.querySelector('[data-free-scroll]')) out.push(`vertical scroll ${de.scrollHeight}>${innerHeight}`); // (1.57) صفحات التمرير الحر (موسوعة/كود نيمز/حروف) تتمرر بالتصميم
-    if (de.scrollWidth > innerWidth + 2) { const off = [...document.querySelectorAll('body *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.right > innerWidth + 2 && getComputedStyle(e).position !== 'fixed'; }).slice(0, 3).map(e => e.tagName.toLowerCase() + '.' + String(e.className).slice(0, 20)); out.push(`horizontal scroll ${de.scrollWidth}>${innerWidth} by ${off.join(' ')}`); }
+    if (de.scrollWidth > innerWidth + 2) { const off = [...document.querySelectorAll('body *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.right > innerWidth + 2 && getComputedStyle(e).position !== 'fixed'; }).slice(0, 3).map(e => e.tagName.toLowerCase() + '.' + String(e.className).slice(0, 20));
+      // (1.58) المسبّب الفعلي: أول عنصر خارج الشاشة لو انشال (display:none) ينقص عرض الصفحة — يشتغل بس لما يصير الخطأ
+      const base = de.scrollWidth, cul = []; for (const e of document.querySelectorAll('body *')) { const r = e.getBoundingClientRect(); if (!r.width || (r.left >= -2 && r.right <= innerWidth + 2)) continue; const o = e.style.display; e.style.display = 'none'; const w = de.scrollWidth; e.style.display = o; if (w < base - 5) { cul.push(e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + '.' + String(e.className).trim().split(/\s+/).slice(0, 2).join('.') + ' «' + (e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 20) + '» ' + Math.round(r.left) + '..' + Math.round(r.right)); if (cul.length >= 2) break; } }
+      out.push(`horizontal scroll ${de.scrollWidth}>${innerWidth} by ${off.join(' ')}${cul.length ? ' | المسبّب: ' + cul.join(' ; ') : ''}`); }
     // 2. unfilled template tokens, "undefined", "NaN", "[object Object]" on screen
     const t = document.body.innerText || ''; const bad = t.match(/undefined|NaN|\[object Object\]/); if (bad) out.push('bad text on screen: ' + bad[0]);
     // 3. visible buttons that are black (touch/hover bug)
@@ -55,14 +58,14 @@ async function invariants(p, page, scr, rec) {
     });
     if (small > 3) out.push(small + ' text elements under 10px: ' + smallList.slice(0, 3).join(' | '));
     if (clipped.length) out.push('clipped text: ' + clipped.slice(0, 3).join(' | '));
-    const bs = [...document.querySelectorAll('button:not([disabled]):not(.hx), a.btn')].filter(b => { const r = b.getBoundingClientRect(); if (!(r.width > 0 && r.height > 0) || getComputedStyle(b).visibility === 'hidden') return false; const t = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2)), Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2))); return !!t && (b === t || b.contains(t) || t.contains(b)); }).slice(0, 60);
+    const bs = [...document.querySelectorAll('button:not([disabled]):not(.hx), a.btn')].filter(b => { const r = b.getBoundingClientRect(); if (!(r.width > 0 && r.height > 0) || getComputedStyle(b).visibility === 'hidden') return false; for (let q = b; q && q.nodeType === 1; q = q.parentElement) if (parseFloat(getComputedStyle(q).opacity) < 0.05) return false; /* (1.58) شفاف تماماً (شاشة البداية وهي تطلع ٤٨٠ms) ما يُعدّ ظاهر */ const t = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2)), Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2))); return !!t && (b === t || b.contains(t) || t.contains(b)); }).slice(0, 60);
     /* (1.57) زرّ داخل منطقة تمرير/قصّ وزرّ برّاها: تقاطع الصناديق مجرد جزء مقصوص مو تداخل ظاهر — نتجاهله (التداخل بين زرّين بنفس المنطقة أو برّاها كلها يبقى خطأ) */
     const scr = e => { for (let q = e.parentElement; q && q !== document.body && q !== document.documentElement; q = q.parentElement) { const s = getComputedStyle(q); if (/(auto|scroll|hidden|clip)/.test(s.overflowX + s.overflowY) && (q.scrollHeight > q.clientHeight + 1 || q.scrollWidth > q.clientWidth + 1)) return q; } return null; };
     for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) { if (bs[i].contains(bs[j]) || bs[j].contains(bs[i])) continue; const a = bs[i].getBoundingClientRect(), b = bs[j].getBoundingClientRect(); const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left), oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top); if (ox > 6 && oy > 6 && getComputedStyle(bs[i]).position !== 'fixed' && getComputedStyle(bs[j]).position !== 'fixed' && scr(bs[i]) === scr(bs[j])) { out.push('buttons overlap: ' + (bs[i].textContent || bs[i].className).trim().slice(0, 12) + ' × ' + (bs[j].textContent || bs[j].className).trim().slice(0, 12) + ' [' + Math.round(ox) + 'x' + Math.round(oy) + '] in ' + (bs[i].parentElement.className || bs[i].parentElement.id) + ' view ' + location.hash); i = bs.length; break; } }
     // 5. injected markup must never execute
     if (window.__pwn) out.push('XSS: injected script ran');
     // 6. elements hanging off-screen
-    document.querySelectorAll('.btn, button, h1, h2').forEach(b => { const r = b.getBoundingClientRect(); if (r.width && (r.right < -4 || r.left > innerWidth + 4)) out.push('element outside screen: ' + (b.textContent || '').trim().slice(0, 20)); });
+    document.querySelectorAll('.btn, button, h1, h2').forEach(b => { const r = b.getBoundingClientRect(); if (r.width && (r.right < -4 || r.left > innerWidth + 4) && !scr(b)) out.push('element outside screen: ' + (b.textContent || '').trim().slice(0, 20)); }); /* (1.58) داخل شريط/منطقة تمرير (شرائح التصنيفات…) يوصله بالتمرير = تصميم، مو خطأ */
     return out;
   }).catch(() => []);
   if (!r.length) return;
@@ -104,3 +107,4 @@ module.exports = async function () {
   await b.close();
   return { hops: hopsDone, runs };
 };
+module.exports.invariants = invariants; // (1.58) مكشوف للاختبار: suites/sweep-invariants.js

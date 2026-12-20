@@ -76,7 +76,7 @@
   /* تصغير/تكبير الشاشة (A− / A+ في الرئيسية): نسبة وحدة لكل الموقع تنحفظ (majlis_zoom). داخل إطار اللعبة ما نطبّقها مرة ثانية لأن الرئيسية مطبّقتها */
   var ZK = "majlis_zoom", ZMIN = 0.7, ZMAX = 1.3, ZSTEP = 0.1;
   function getZ() { try { var v = parseFloat(localStorage.getItem(ZK)); return v >= ZMIN - 0.001 && v <= ZMAX + 0.001 ? Math.round(v * 10) / 10 : 1; } catch (e) { return 1; } }
-  function applyZ() { var framed = false; try { framed = window.top !== window; } catch (e) { framed = true; } var z = getZ(); root.style.zoom = framed || z === 1 ? "" : String(z); root.classList.toggle("majlis-zoomed", !framed && z > 1); }
+  function applyZ() { var framed = false; try { framed = window.top !== window; } catch (e) { framed = true; } var z = getZ(); root.style.zoom = framed || z === 1 ? "" : String(z); root.classList.toggle("majlis-zoomed", !framed && z > 1); if (framed || z === 1) root.style.removeProperty("--mz"); else root.style.setProperty("--mz", String(z)); /* (1.59) vw/vh ما تتقلّص مع zoom الصفحة (٩٢vh×١٫٣ = ١٢٠٪ من الشاشة): الحوارات تقسم عليه calc(92vh / var(--mz, 1)) */ }
   /* عند التكبير قد يزيد المحتوى عن الشاشة في بعض الألعاب: نسمح بتمرير الصفحة بدل ما ينقص منها شي */
   (function () { var st = document.createElement("style"); st.id = "majlis-zoom-css"; st.textContent = "html.majlis-zoomed body { overflow-y: auto !important; }"; (document.head || root).appendChild(st); })();
   applyZ();
