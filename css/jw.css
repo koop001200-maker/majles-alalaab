@@ -758,3 +758,28 @@ html:root body .jw-2r .lfoot .btn.mj-cta { flex: 0 0 clamp(260px, 32%, 560px); w
 .jw-2r .qr { width: min(100%, 33vh); }
 .jw-2r .jw-join { gap: clamp(4px, .8vh, 10px); }
 .jw-2r .codebig { font-size: clamp(26px, min(2.6vw, 5vh), 60px); }
+
+/* (1.53) ⚙️ إعدادات اللعبة (فوق يسار): باركود + أدوات المقدّم + تعديل الفرق */
+.jw-gear { white-space: nowrap; }
+.modal:has(.jw-gm) { width: min(100%, 980px); max-height: 92vh; overflow-y: auto; text-align: start; }
+.modal:has(.jw-gm) h2 { text-align: center; margin: 0; }
+.jw-gm { display: grid; grid-template-columns: minmax(150px, 230px) minmax(0, 1fr); gap: clamp(10px, 1.6vw, 24px); align-items: start; }
+.jw-gm-q { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.jw-gm-q .qr { width: min(100%, 220px, 30vh); }
+.jw-gm-q .codebig { font-size: clamp(22px, 3.2vh, 38px); }
+.jw-gm-q .howjoin { margin: 0; text-align: center; font-weight: 700; font-size: clamp(12px, 1.8vh, 18px); }
+.jw-gm-m { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.jw-gm-a { display: flex; flex-wrap: wrap; gap: 8px; }
+.jw-gm-h { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(16px, 2.4vh, 24px); }
+.jw-gm .jw-teams { overflow: visible; }
+.jw-gm .jw-m { font-size: clamp(13px, 2vh, 19px); }
+.jw-gm .jw-tvadd select { font: inherit; border: var(--line); border-radius: 12px; padding: .2em .4em; background: #fff; max-width: 40%; }
+.modal:has(.jw-gm) > .row { justify-content: center; }
+@media (max-width: 760px) { .jw-gm { grid-template-columns: 1fr; } }
+html[data-mode="dark"] .jw-tvadd select { background-color: var(--dk-card) !important; color: #e2d4b8 !important; border-color: var(--dk-line) !important; }
+/* (1.53) نقاط الجولة جوّا رأس عمود الفريق (بدل صف مكرر تحت يركب على الأزرار) */
+.jw-col h3 { display: flex; justify-content: space-between; align-items: baseline; gap: .5em; }
+.jw-colp { font-style: normal; font-family: var(--display); color: var(--green); font-size: 1.15em; font-variant-numeric: lining-nums tabular-nums; }
+.jw-col.best { background: var(--yellow); }
+html[data-mode="dark"] .jw-col.best { background-color: #d6a944 !important; color: #2b231b !important; }
+html[data-mode="dark"] .jw-colp { color: #7fd1a3 !important; } html[data-mode="dark"] .jw-col.best .jw-colp { color: #1f4d36 !important; }

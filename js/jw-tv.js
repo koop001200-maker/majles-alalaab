@@ -22,12 +22,13 @@
       (play ? '<span class="pill jw-gp" style="--g:' + g.color + '">' + g.icon + " " + g.name + " <small>" + (s.tbRound ? "⚔️ حسم" : (s.gi + 1) + "/" + s.plan.length) + "</small></span>" : "") +
       (play && s.phase !== "intro" && !s.tbRound ? '<span class="pill">الجولة <b>' + (s.ri + 1) + "</b> من " + C.roundsOf(k) + "</span>" : "") +
       '</div><div class="bar-l"><span class="pill code" title="رمز الغرفة">🔑 ' + s.code + "</span>" +
+      (s.phase !== "lobby" && s.phase !== "final" ? '<button class="btn sm jw-gear" data-a="gmenu" aria-label="إعدادات اللعبة">⚙️ إعدادات</button>' : "") +
       '<button class="btn sm" data-a="sound" aria-label="الصوت" aria-pressed="' + (s.settings.sound ? "true" : "false") + '">' + (s.settings.sound ? "🔊" : "🔇") + '</button>' + fsBtn("btn sm jw-fs") + '</div></header>';
   }
   function hostbar() {
     var s = S(); if (s.phase === "lobby" || s.phase === "final") return "";
-    return '<footer class="hostbar">' + vpDock() + '<button class="btn sm" data-a="pause">' + (s.paused ? "▶ استئناف" : "⏸ إيقاف") + '</button><button class="btn sm" data-a="skip">⏭ التالي</button>' +
-      (s.phase !== "intro" ? '<button class="btn sm" data-a="redo">🔁 إعادة الجولة</button>' : "") + '<button class="btn sm" data-a="scores">✏️ النقاط</button><button class="btn sm" data-a="end">✕ إنهاء</button></footer>';
+    /* (1.53) تحت: الإيقاف والتالي بس — باقي أدوات المقدّم (النقاط، إعادة الجولة، إنهاء، الباركود، الفرق) بزر ⚙️ فوق يسار */
+    return '<footer class="hostbar">' + vpDock() + '<button class="btn sm" data-a="pause">' + (s.paused ? "▶ استئناف" : "⏸ إيقاف") + '</button><button class="btn sm" data-a="skip">⏭ التالي</button></footer>';
   }
   function statusText() {
     return { online: "🟢 الغرفة جاهزة", connecting: "🟡 جاري تجهيز الغرفة… (تأكد أن التلفزيون متصل بالإنترنت)", reconnecting: "🟡 إعادة الاتصال…", offline: "🔴 لا يوجد إنترنت — جاري المحاولة", taken: "🟡 الرمز مستخدم، جاري المحاولة…", local: "🟢 وضع النوافذ المحلية", unsupported: "🔴 المتصفح لا يدعم الاتصال", error: "🔴 تعذّر تجهيز الغرفة", closed: "" }[C.netStatus()] || "";
@@ -295,7 +296,7 @@
     var s = S(), k = C.cur(), it = s.item || {}, R = s.res || { t: {}, p: {} }, T = C.liveTeams(), body = "";
     if (k === "year") return vYrReveal();
     var pl = function (i, extra) { return C.members(i).filter(function (p) { return R.p[p.id] != null; }).sort(function (a, b) { return R.p[b.id] - R.p[a.id]; }).slice(0, 6).map(function (p) { return '<li><span>' + AV(p.av) + " " + esc(p.name) + "</span>" + (extra ? extra(p) : "") + "<b>" + R.p[p.id] + "</b></li>"; }).join(""); };
-    var cols = function (extra) { return '<div class="jw-cols">' + T.map(function (i) { var t = C.tInfo(i); return '<div class="jw-col" style="--c:' + t.color + '"><h3>' + TI(t) + " " + esc(t.name) + "</h3><ol>" + (pl(i, extra) || "<li><span>ما جاوبوا</span></li>") + "</ol></div>"; }).join("") + "</div>"; };
+    var inCols = false, cols = function (extra) { inCols = true; return '<div class="jw-cols">' + T.map(function (i) { var t = C.tInfo(i), r0 = R.t[i] || { pts: 0 }; return '<div class="jw-col' + (r0.best || r0.top ? " best" : "") + '" style="--c:' + t.color + '"><h3><span>' + TI(t) + " " + esc(t.name) + '</span><em class="jw-colp">' + (r0.pts > 0 ? "+" : "") + r0.pts + "</em></h3><ol>" + (pl(i, extra) || "<li><span>ما جاوبوا</span></li>") + "</ol></div>"; }).join("") + "</div>"; };
     if (k === "quick") body = '<h2 class="stitle">⚡ نتيجة سرعة البديهة</h2>' + cols() + (s.aw && s.aw.fast ? '<p class="note">أسرع يد بالجلسة لين الحين: ' + esc(s.aw.fast.n) + " (" + (s.aw.fast.ms / 1000).toFixed(1) + "ث)</p>" : "");
     else if (k === "order") {
       var hit = R.hit || [], nn = R.n || 0;
@@ -346,7 +347,7 @@
     } else if (k === "desc") {
       body = '<div class="jw-dr">' + sceneHtml(it, "sm") + '<ol class="jw-eyea">' + (it.st || []).map(function (q) { return "<li><span>" + esc(q.q) + "</span><b>" + (q.e[q.ok] ? q.e[q.ok] + " " : "") + esc(q.o[q.ok]) + "</b></li>"; }).join("") + "</ol></div>" + cols(function (p) { var n = R.ok && R.ok[p.id]; return n != null ? '<i class="jw-okn">' + n + "/" + (it.st || []).length + "</i>" : ""; });
     }
-    return '<section class="stage jw-rev">' + body + roundPts() + "</section>";
+    return '<section class="stage jw-rev">' + body + (inCols ? "" : roundPts()) + "</section>"; /* (1.53) لو فيه أعمدة فرق، نقاط الجولة جوّا رأس كل عمود (ما نكررها تحت ونزحم الشاشة) */
   }
   /* (1.28) شاشة الترتيب: كم كسب كل واحد بهالجولة (أو باللعبة كلها لو خلصت) — قبل كانت أرقام بس بدون ما تعرف مين كسب */
   function gainHtml(i, whole) {
@@ -505,9 +506,30 @@
       '<div class="jw-log"><b>📝 السجل</b>' + ((s.log || []).slice(-8).reverse().map(function (l) { var d = new Date(l.at); return "<span>" + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) + " · " + (l.t >= 0 ? esc(C.tLabel(l.t)) + " " + (l.d > 0 ? "+" : "") + l.d + " (" + esc(l.why) + ")" : esc(l.why)) + "</span>"; }).join("") || "<span>ما فيه تعديلات</span>") + "</div>" +
       '<div class="row"><button class="btn go" data-a="close">تم ✓</button></div>';
   }
+  /* (1.53) ⚙️ إعدادات اللعبة: الباركود + تعديل النقاط/إعادة الجولة/إنهاء + تعديل الفرق (إخراج لاعب وإدخال لاعب) */
+  function vGame() {
+    var s = S(), N = C.nT(), so = C.solo(), url = joinUrl(), teams = "";
+    var rowOf = function (p) {
+      return '<div class="jw-m' + (p.online ? "" : " off") + '"><span class="pav">' + AV(p.av) + "</span><b>" + esc(p.name) + (p.tv ? " 📺" : "") + "</b>" +
+        (so ? "" : '<button class="jw-ib" data-a="team" data-id="' + esc(p.id) + '" aria-label="انقل ' + esc(p.name) + ' لفريق ثاني">⇄</button>') +
+        '<button class="jw-ib kick" data-a="kick" data-id="' + esc(p.id) + '" aria-label="إخراج ' + esc(p.name) + '">✕</button></div>';
+    };
+    if (so) teams = '<div class="jw-team" style="--c:#0f766e"><h3><span>اللاعبين</span><small>' + s.players.length + '</small></h3><div class="jw-ml">' + s.players.map(rowOf).join("") + "</div></div>";
+    else for (var i = 0; i < N; i++) {
+      var t = C.tInfo(i), ms = C.members(i);
+      teams += '<div class="jw-team" style="--c:' + t.color + '"><h3><span>' + TI(t) + " " + esc(t.name) + "</span><small>" + ms.length + '</small></h3><div class="jw-ml">' + (ms.length ? ms.map(rowOf).join("") : '<p class="jw-empty jw-slot">فاضي</p>') + "</div></div>";
+    }
+    var opts = ""; if (!so) for (var j = 0; j < N; j++) opts += '<option value="' + j + '">' + esc(C.tInfo(j).name) + "</option>";
+    return '<h2>⚙️ إعدادات اللعبة</h2><div class="jw-gm">' +
+      '<div class="jw-gm-q"><div class="qr">' + qrSvg(url) + '</div><div class="codebig">' + s.code.split("").map(function (c) { return "<i>" + c + "</i>"; }).join("") + '</div><p class="howjoin">📱 لاعب جديد يمسح الباركود ويدخل</p></div>' +
+      '<div class="jw-gm-m"><div class="jw-gm-a"><button class="btn" data-a="scores">✏️ تعديل النقاط</button>' + (s.phase !== "intro" ? '<button class="btn" data-a="redo">🔁 إعادة الجولة</button>' : "") + '<button class="btn" data-a="end">✕ إنهاء اللعبة</button></div>' +
+      '<h3 class="jw-gm-h">👥 ' + (so ? "اللاعبين" : "الفرق") + '</h3><div class="jw-teams c' + (so ? 1 : Math.min(N, 3)) + '">' + teams + "</div>" +
+      '<div class="jw-tvadd"><label for="jw-tvname">➕ لاعب جديد بدون جوال (يلعب من التلفزيون)</label><div class="row"><input id="jw-tvname" maxlength="16" autocomplete="off" placeholder="الاسم">' + (so ? "" : '<select id="jw-tvteam" aria-label="الفريق">' + opts + "</select>") + '<button class="btn sm" data-a="tvadd">➕ أضف</button></div></div></div></div>' +
+      '<div class="row"><button class="btn go" data-a="close">تم ✓</button></div>';
+  }
   function vModal() {
     if (!modal) return "";
-    var inner = modal === "settings" ? vSettings() : modal === "tnames" ? vTNames() : modal === "content" ? vContent() : modal === "scores" ? vScores() :
+    var inner = modal === "settings" ? vSettings() : modal === "tnames" ? vTNames() : modal === "content" ? vContent() : modal === "scores" ? vScores() : modal === "game" ? vGame() :
       modal === "end" ? '<h2>إنهاء الجلسة؟</h2><p>تنعرض النتيجة النهائية الحين.</p><div class="row"><button class="btn go" data-a="end-yes">إنهاء وعرض النتائج</button><button class="btn" data-a="close">إلغاء</button></div>' :
       modal === "redo" ? '<h2>إعادة الجولة؟</h2><p>تنشال نقاط هذي الجولة ويطلع محتوى جديد.</p><div class="row"><button class="btn go" data-a="redo-yes">إعادة</button><button class="btn" data-a="close">إلغاء</button></div>' : "";
     var tabbed = modal === "settings" || (modal === "content" && unlocked() && !cmEdit);
@@ -548,10 +570,11 @@
     var s = S(), v = { lobby: vLobby, intro: vIntro, ready: vReady, play: vPlay, reveal: vReveal, board: vBoard, final: vFinal }[s.phase] || vLobby, html;
     try { html = (C.newer() ? '<div class="jw-upd" role="alert">🔄 الجوالات على نسخة أحدث من التلفزيون — حدّثوا هالصفحة (اللعب محفوظ) <button class="btn sm go" data-a="reload">🔄 حدّث</button></div>' : "") + topbar() + '<main class="screen">' + v() + "</main>" + hostbar() + vModal() + (s.paused ? '<div class="paused">⏸ متوقف مؤقتاً<button class="btn go big" data-a="pause">▶ استئناف</button></div>' : ""); }
     catch (e) { console.error(e); s.phase = "lobby"; html = topbar() + '<main class="screen">' + vLobby() + "</main>"; }
-    var focusId = document.activeElement && document.activeElement.id;
+    var focusId = document.activeElement && document.activeElement.id, tvn0 = $("#jw-tvname"), tvv = tvn0 ? tvn0.value : "";
     document.body.setAttribute("data-jw", s.phase + (C.cur() && s.phase !== "lobby" ? " " + C.cur() : ""));
     (window.MAJLIS_PAINT || function (r, h) { r.innerHTML = h; })($("#app"), html, s.phase === "lobby" && modal ? modal : "");
     if (window.WH_UI) WH_UI.mount();
+    if (tvv) { var tvn1 = $("#jw-tvname"); if (tvn1) tvn1.value = tvv; }
     if (focusId) { var f = document.getElementById(focusId); if (f) f.focus(); }
     if (s.phase === "play" && C.cur() === "year" && !modal && (!document.activeElement || document.activeElement === document.body)) { var yr0 = $("#jw-yrng"); if (yr0) yr0.focus(); }
     countUp();
@@ -594,7 +617,7 @@
       case "fdLvl": case "fdSec": case "fdLen": case "whLvl": case "whSec": case "whLen": case "whClip": case "whRad": st[a] = +v; C.save(); render(); break;
       case "whMode": case "whCont": case "whTheme": st[a] = String(v); C.save(); render(); break;
       case "yrGroup": st.yrGroup = !st.yrGroup; C.save(); render(); break;
-      case "tvadd": var tn = $("#jw-tvname"), np = tn && C.addTv(tn.value); if (np) { C.save(); render(); C.broadcast(); toast("📺 " + np.name + " " + (window.MAJLIS_G ? MAJLIS_G.t(np.name, false, "انضاف ويلعب", "انضافت وتلعب", "انضافوا ويلعبون", "انضافن ويلعبن") : "انضاف ويلعب") + " على التلفزيون"); var t2 = $("#jw-tvname"); if (t2) t2.focus(); } else if (tn && tn.value.trim()) toast("الاسم موجود أو الخانات مليانة"); break;
+      case "tvadd": var tn = $("#jw-tvname"), tt = $("#jw-tvteam"), np = tn && C.addTv(tn.value, tt ? +tt.value : undefined); if (np) { C.save(); render(); C.broadcast(); toast("📺 " + np.name + " " + (window.MAJLIS_G ? MAJLIS_G.t(np.name, false, "انضاف ويلعب", "انضافت وتلعب", "انضافوا ويلعبون", "انضافن ويلعبن") : "انضاف ويلعب") + " على التلفزيون"); var t2 = $("#jw-tvname"); if (t2) t2.focus(); } else if (tn && tn.value.trim()) toast("الاسم موجود أو الخانات مليانة"); break;
       case "yr-step": if (s.yr) { var nv = Math.max(s.yr.lo, Math.min(s.yr.hi, (s.yr.val || 0) + (+v || 0))); yrSync(nv); } break;
       case "yr-ok": var yn = $("#jw-ynum"), yv = yn ? yn.value : s.yr && s.yr.val; if (!String(yv).trim() || !(+yv >= s.yr.lo && +yv <= s.yr.hi)) { yrSync(yv, "num"); var er0 = $("#jw-yerr"); if (er0) er0.textContent = "⚠️ اكتبوا سنة بين " + s.yr.lo + " و" + s.yr.hi; return; } C.yrOk(yv); setTimeout(function () { var rg = $("#jw-yrng"); if (rg && C.cur() === "year" && S().phase === "play") rg.focus(); }, 0); break;
       case "yr-fail": C.yrFail(v); break;
@@ -605,11 +628,12 @@
       case "teamsN": st.teamsN = +v; C.ensureTeams(); s.players.forEach(function (p, i) { p.team = i % st.teamsN; }); s.teams.forEach(function (t) { t.lead = ""; }); C.ensureTeams(); C.save(); render(); C.broadcast(); break;
       case "newcode": s.code = C.newRoomCode(); s.players = []; s.teams.forEach(function (t) { t.lead = ""; }); C.save(); C.startNet(); modal = null; render(); toast("غرفة جديدة — امسحوا الرمز من جديد"); break;
       case "shuffle": var ps = s.players.slice(); for (var i = ps.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), tmp = ps[i]; ps[i] = ps[j]; ps[j] = tmp; } ps.forEach(function (p, i2) { p.team = i2 % st.teamsN; }); s.teams.forEach(function (t) { t.lead = ""; }); C.ensureTeams(); C.save(); render(); C.broadcast(); break;
-      case "kick": var kp = C.player(id); if (kp) { s.players = s.players.filter(function (x) { return x.id !== id; }); s.kicked.push(id); C.ensureTeams(); var n = C.net(); if (n) n.send(id, { t: "kicked" }); C.save(); render(); C.broadcast(); } break;
+      case "kick": var kp = C.player(id); if (kp && s.phase !== "lobby" && ((!C.solo() && C.members(kp.team).length < 2) || (C.solo() && s.players.length < 3))) { toast(C.solo() ? "لازم يبقى لاعبين اثنين على الأقل" : "آخر لاعب بالفريق — ضيفوا البديل أول ثم أخرجوا الثاني"); break; } if (kp) { s.players = s.players.filter(function (x) { return x.id !== id; }); s.kicked.push(id); C.ensureTeams(); var n = C.net(); if (n) n.send(id, { t: "kicked" }); C.save(); render(); C.broadcast(); } break;
       case "team": var tp = C.player(id); if (tp) { tp.team = (tp.team + 1) % st.teamsN; C.ensureTeams(); if (!s.teams[tp.team].lead) s.teams[tp.team].lead = tp.id; C.save(); render(); C.broadcast(); } break;
       case "lead": var lp = C.player(id); if (lp) { s.teams[lp.team].lead = lp.id; C.save(); render(); C.broadcast(); toast("👑 " + lp.name + " قائد " + C.tInfo(lp.team).name); } break;
       case "pause": if (!s.timer) return; if (s.paused) { s.paused = false; s.timer.endsAt = Date.now() + s.timer.left; } else { s.timer.left = Math.max(0, s.timer.endsAt - Date.now()); s.paused = true; } C.save(); render(); C.broadcast(); break;
       case "skip": if (s.paused) { s.paused = false; if (s.timer) s.timer.endsAt = Date.now() + s.timer.left; } C.advance(); break;
+      case "gmenu": modal = "game"; render(); break;
       case "redo": modal = "redo"; render(); break;
       case "redo-yes": modal = null; C.redoRound(); break;
       case "scores": modal = "scores"; render(); break;
