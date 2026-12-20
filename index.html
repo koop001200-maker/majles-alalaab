@@ -181,6 +181,7 @@ main > h1 { margin-top: clamp(12px, 3vh, 36px); }
 .devbox .dv-notes ul { margin: .4em 0 0; padding-inline-start: 1.2em; display: grid; gap: 4px; font-size: 14px; font-weight: 600; max-height: 38vh; overflow-y: auto; }
 .subrow { gap: clamp(8px, 1vw, 16px); flex-wrap: wrap; }
 .subbtn.fambtn { background: var(--yellow); }
+.fam-ghost { position: fixed; left: 0; bottom: 0; width: 4px; height: 4px; overflow: hidden; border: 0; padding: 0; margin: 0; opacity: 0; z-index: 60; }
 .fam .box { text-align: center; }
 .fam p { margin: 0; font-weight: 700; }
 .fam .f-step { font-weight: 800; color: #4b5563; }
@@ -413,7 +414,7 @@ main > h1 { margin-top: clamp(12px, 3vh, 36px); }
 :root #famdlg.f-stage #fambox .f-podium > div.p3 { background: linear-gradient(#fbe7d3, #d9a273) !important; }
 /* 🎬 1.05 الإضاءة: كل عمود عليه «ظلام» (u.f-dk) يخفي الاسم لين يجيه ضوءه، وكشافات (s.f-ray) تنزل من سقف المسرح لراس العمود —
    طولها --rh من JS، وحركتها clip-path (الراس ثابت فوق والقاعدة تمشي). الثابت (رجوع للمسرح/حركة أقل) = آخر لقطة */
-:root #famdlg.f-stage .f-podium > div > u.f-dk { position: absolute; inset: -4px; z-index: 3; border-radius: inherit; background: linear-gradient(#1b120c, #0e0906); box-shadow: inset 0 1px 0 rgba(255, 230, 190, .07); opacity: 0; pointer-events: none; }
+:root #famdlg.f-stage .f-podium > div > u.f-dk { position: absolute; inset: -4px; z-index: 3; border-radius: inherit; background: linear-gradient(#1b120c, #0e0906); box-shadow: inset 0 1px 0 rgba(255, 230, 190, .07); opacity: 0; }
 :root #famdlg.f-stage .f-podium > div:not(.p1) > u.f-dk { opacity: .3; }
 /* الشكل (clip-path) على ::before والتنعيم (blur) على الكشاف نفسه — عشان حواف الضوء تطلع ناعمة مثل الضباب مو مثلث حاد */
 :root #famdlg.f-stage .f-ray { position: absolute; z-index: -1; left: 50%; bottom: calc(100% - .4em); width: 400%; height: var(--rh, 70vh); transform: translateX(-50%); pointer-events: none; filter: blur(5px); }
@@ -528,7 +529,7 @@ main > h1 { margin-top: clamp(12px, 3vh, 36px); }
 #play iframe { width: 100%; height: 100%; border: 0; display: block; }
 /* شاشة «جارٍ الفتح» فورية لين تجهز اللعبة، بدل الفراغ */
 .play-loading { position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; gap: 14px; background: var(--violet); color: var(--ink); font: 800 clamp(20px, 3.4vh, 34px)/1.2 var(--body); transition: opacity .18s ease; }
-.play-loading.out { opacity: 0; pointer-events: none; }
+.play-loading.out { opacity: 0; }
 .play-loading i { width: clamp(38px, 7vh, 64px); aspect-ratio: 1; border: 6px solid rgba(42,29,20,.2); border-top-color: var(--ink); border-radius: 50%; animation: plspin .8s linear infinite; }
 @keyframes plspin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .play-loading i { animation-duration: 2.4s; } }
@@ -801,6 +802,8 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   <form id="dvform" autocomplete="off"><input id="dvcode" type="password" inputmode="numeric" maxlength="12" placeholder="الرمز" aria-label="رمز المطورين"><button type="submit" class="done">فتح</button></form>
   <p class="dv-err" id="dverr" role="alert" hidden>الرمز غير صحيح</p>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
+    <li><b>نسخة 1.51:</b> لمّة — شرح اللعبة قبل البداية صار بالرسوم: ٣ خطوات متحركة (تلفزيون وجوال مصغّرين، إصبع يضغط، دبوس ينزل، نقاط تطلع) تتبدّل إضاءتها كل ٢٫٢ ثانية بدل قائمة الكلام، لكل الألعاب الـ١٣؛ والنص الأصلي باقي لقارئ الشاشة. المشهد مضغوط عشان زر «يلا نبدأ» يبقى داخل الشاشة بـ١٩٢٠ و١٣٦٦ و١٠٢٤.</li>
+<li><b>نسخة 1.50:</b> (١) شاشة البداية: زر «⛶ شاشة كاملة» (كان مغطّى بالشاشة). (٢) الرئيسية: ألعاب الجوالات صارت وش الصح؟ ← برا السالفة ← لمّة. (٣) شلنا زر «بطولة المجلس» اللي تحت (البطولة تنفتح من شاشة البداية)، وزر الشيخ صار يكتب «لسا ما فيه شيخ» أو «شيخكم <الاسم>» (شيختكم/شيخاتكم حسب الاسم). (٤) ردهة لمّة: شلنا بطاقة «خطة اللعب» وقائمة الألعاب، وصار فيها زر «🎮 الألعاب» يفتح الإعدادات على تبويب الألعاب، و«🗂 المحتوى» انتقل لداخل الإعدادات، وزر «🔑 غرفة جديدة» جنب الباركود، والأزرار كلها بشريط تحت.</li>
     <li><b>نسخة 1.49:</b> لمّة: كشف ألعاب الخريطة (ثبّت الدبّوس، وين حنا؟، من وين هالطبق؟) صار يُقرا من النظرة الأولى: كل دبوس عليه رقم بلون فريقه (١ = الأقرب) وجنب الخريطة قائمة مرتّبة بنفس الأرقام فيها الاسم والمسافة والنقاط، بدل الأسماء المتزاحمة فوق الخريطة؛ الدبابيس اللي بنفس المكان تتفرّق جنب بعض. إصلاح: لو تخمين برا إطار السؤال (مثلاً برج إيفل وتخمين بأمريكا) الدبوس كان يختفي، الحين الإطار يتوسّع. وما عاد يطلع 👑 على بطاقة نقاطها ٠. جرّبناها بتجربة حيّة: جوالين (فريقين) + لاعب على الشاشة بالجوال الافتراضي على ثلاث ألعاب خريطة.</li>
     <li><b>نسخة 1.48:</b> لمّة: (١) «وش سنة الصورة؟» الصورة تطلع بجوال اللاعب كمان (نفس صورة التلفزيون) فوق المنزلق. (٢) السرعة صارت بكل الألعاب: أول ١٥٪ من الوقت نقاط كاملة وبعدها تنزل لين ٧٠٪ — السعر/الرقم/الدبوس/السناب/السنة/سفرة/وين حنا (والباقي كانت فيه سرعة أصلاً). (٣) «من وين هالطبق؟» آخر لعبة دقيقة على الأقل، وخيار ٦٠ ث بإعدادات السفرة. (٤) بين الألعاب ٨ ثواني (كانت ٦) وتبدأ تلقائي، وشاشة الترتيب ٨ ثواني. (٥) النتائج: ترتيب الجولة يصغّر ويصير عمودين لو أكثر من ٦ فما يطلع برا الشاشة، ونهاية اللعبة صارت قائمة ترتيب كبيرة لكل اللاعبين + أهم الجوايز، والجدول الصغير بكل الألعاب صار بزر «📊 تفاصيل أكثر».</li>
     <li><b>نسخة 1.47:</b> لمّة: لما تختارون «كل واحد لحاله» ما عاد يطلع تحتها «🏆 أسماء الفرق من المجلس»، وأسماء الفرق ما تنضاف لاعبين بالغلط. (لو بطولة المجلس لاعبين تبقى «أسماء اللاعبين من المجلس».)</li>
@@ -953,6 +956,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
 <div class="splash" id="splash" role="dialog" aria-label="ابدأ">
   <span class="sp-float" style="top:10%;right:8%" aria-hidden="true">🎲</span><span class="sp-float" style="top:18%;left:9%;animation-delay:-1s" aria-hidden="true">🐪</span>
   <span class="sp-float" style="bottom:12%;right:12%;animation-delay:-2s" aria-hidden="true">☕</span><span class="sp-float" style="bottom:16%;left:8%;animation-delay:-3s" aria-hidden="true">🧩</span>
+  <button class="fs sp-fs" id="spfs" type="button">⛶ شاشة كاملة</button>
   <div class="sp-box">
     <h1>مجلس<span>الألعاب!</span></h1>
     <p>ألعاب جماعية للعائلة… كيف بتلعبون اليوم؟</p>
@@ -1021,21 +1025,21 @@ main { gap: clamp(8px, 1.8vh, 24px); }
       <h2>وش الصح؟</h2>
       <p>اكتب كذبة مقنعة واكشف الحقيقة</p>
     </a>
-    <a class="game g11" href="jawlat.html" data-g="jw">
-      <div class="art"><span class="emo" aria-hidden="true">📱🎪📺</span><span class="dev-tag">📺+📱 شاشة وجوالات</span></div>
-      <span class="chip sets"></span><span class="new" id="new-j">جديدة</span><span class="live" id="resume-j" hidden>جارية</span>
-      <h2>لمّة</h2>
-      <p>١٣ لعبة بجلسة وحدة — فيها «رتّبها» وأسئلة ورسم وخريطة و«🌍 سفرة حول العالم»</p>
-    </a>
     <a class="game g6" href="bara.html" data-g="br">
       <div class="art"><span class="emo" aria-hidden="true">🤫🕵️🎭</span><span class="dev-tag">📱 جوال واحد</span></div>
       <span class="chip sets"></span>
       <h2>برا السالفة</h2>
       <p>واحد منكم ما يعرف الموضوع… اكشفوه!</p>
     </a>
+    <a class="game g11" href="jawlat.html" data-g="jw">
+      <div class="art"><span class="emo" aria-hidden="true">📱🎪📺</span><span class="dev-tag">📺+📱 شاشة وجوالات</span></div>
+      <span class="chip sets"></span><span class="new" id="new-j">جديدة</span><span class="live" id="resume-j" hidden>جارية</span>
+      <h2>لمّة</h2>
+      <p>١٣ لعبة بجلسة وحدة — فيها «رتّبها» وأسئلة ورسم وخريطة و«🌍 سفرة حول العالم»</p>
+    </a>
   </nav>
   <div class="subrow"><button class="subbtn" id="sub" type="button"></button></div>
-  <div class="subrow"><button class="subbtn alt fambtn" id="fambtn" type="button">🏆 بطولة المجلس</button><button class="subbtn alt" id="honorbtn" type="button">👑 شيخ المجلس</button></div>
+  <div class="subrow"><button class="fam-ghost" id="fambtn" type="button" tabindex="-1" aria-hidden="true">🏆 بطولة المجلس</button><button class="subbtn alt" id="honorbtn" type="button">👑 لسا ما فيه شيخ</button></div>
 </main>
 <div class="sp-names fam" id="famdlg" hidden role="dialog" aria-label="بطولة المجلس"><div class="box" id="fambox"></div></div>
 <div class="sp-names fam" id="honordlg" hidden role="dialog" aria-label="شيخ المجلس"><div class="box" id="honorbox"></div></div>
@@ -2127,6 +2131,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     f.saved = true; famSet(f); lgAdd(f);
   }
   function paintFamBar() {
+    try { paintHonorBtn(); } catch (e) {}
     var f = famGet(), sb = document.getElementById("spfamsub");
     if (sb) sb.textContent = !f ? "ألعاب ورا بعض · نقاط ودوري وألقاب" : f.idx >= f.games.length ? "🏁 البطولة خلصت — شوفوا التتويج" : "▶ كمّلوا: " + (f.idx >= f.nReg ? "⚡ لعبة فاصلة" : "اللعبة " + (f.idx + 1) + " من " + f.nReg);
     if (!f || f.idx >= f.games.length || !document.getElementById("play").hidden) { famBar.hidden = true; return; }
@@ -2355,6 +2360,15 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     honorPaint();
     var fb = honorBox.querySelector('[data-h="' + act + '"]') || honorBox.querySelector('[data-h="close"]'); if (fb) fb.focus(); // الريموت: التركيز يبقى على نفس الزر بعد إعادة الرسم
   });
+  /* (1.50) زر أسفل الرئيسية: «لسا ما فيه شيخ» أو «شيخكم <الاسم>» — من نفس حساب نافذة الشيخ (يرسمها مخفية ثم يقرا الاسم) */
+  function paintHonorBtn() {
+    var b = document.getElementById("honorbtn"); if (!b || !honorBox || !honorDlg.hidden) return;
+    honorKind = null; honorView = "main"; honorPaintInner();
+    var n = honorBox.querySelector(".h-name:not(.h-none)"), k = honorBox.querySelector(".h-kick");
+    var w = k ? k.textContent.replace(/\s*المجلس\s*$/, "").trim() : "شيخ", pos = { "شيخ": "شيخكم", "شيخة": "شيختكم", "شيخات": "شيخاتكم" }[w] || "شيخكم";
+    b.textContent = n ? "👑 " + pos + " " + n.textContent : "👑 لسا ما فيه شيخ";
+    honorKind = null; honorBox.classList.remove("h-main"); honorBox.innerHTML = "";
+  }
   document.getElementById("honorbtn").addEventListener("click", function () { honorKind = null; honorView = "main"; honorBox.removeAttribute("data-arm"); honorPaint(); openDlg(honorDlg); });
   document.addEventListener("keydown", function (e) { if (e.key !== "Escape") return; if (!famDlg.hidden) { e.preventDefault(); closeDlg(famDlg); } else if (!honorDlg.hidden) { e.preventDefault(); closeDlg(honorDlg); } });
   paintFamBar();
@@ -2371,9 +2385,10 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   }
   function exitFs() { var f = document.exitFullscreen || document.webkitExitFullscreen; if (f && isFs()) { try { var pr = f.call(document); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} } }
   function tellFrame() { try { if (frame) frame.contentWindow.postMessage({ majlisFs: isFs() }, "*"); } catch (e) {} }
-  function paintFs() { fsBtn.textContent = isFs() ? "✕ خروج" : "⛶ شاشة كاملة"; tellFrame(); }
+  function paintFs() { fsBtn.textContent = isFs() ? "✕ خروج" : "⛶ شاشة كاملة"; var sf = document.getElementById("spfs"); if (sf) sf.textContent = fsBtn.textContent; tellFrame(); }
   ["fullscreenchange", "webkitfullscreenchange"].forEach(function (ev) { document.addEventListener(ev, paintFs); });
   fsBtn.addEventListener("click", function () { if (isFs()) exitFs(); else enterFs(); });
+  var spFsB = document.getElementById("spfs"); if (spFsB) { spFsB.addEventListener("click", function () { fsBtn.click(); }); if (FSH && FSH.standalone()) spFsB.style.display = "none"; }
   if (FSH && FSH.standalone()) fsBtn.style.display = "none"; // مفتوح من الشاشة الرئيسية = أكبر شاشة أصلاً
 
   function open(href, push) {

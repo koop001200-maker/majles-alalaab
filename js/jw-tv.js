@@ -193,19 +193,15 @@
         }).join("") : "") + (so && ms.length ? "" : '<p class="jw-empty jw-slot">📱 ' + (ms.length ? "مكان للاعب جديد…" : "ينتظر لاعبين…") + "</p>") + "</div></div>";
     }
     var on = C.plan();
-    var sum = U.cnt(on.length, "لعبة وحدة", "لعبتين", "ألعاب", "لعبة") + " · " + U.cnt(st.rounds, "جولة وحدة", "جولتين", "جولات", "جولة") + " لكل لعبة · صعوبة " + C.LV[st.lvl] + " · " + (st.pace < 1 ? "وقت سريع" : st.pace > 1 ? "وقت مريح" : "وقت عادي") + (st.pack ? " · حزمة «" + esc(st.pack) + "»" : "") + (on.indexOf("year") >= 0 ? " · 🗓️ " + st.yrN + " صور (" + yrTimerTxt() + ")" : "");
-    var gl = on.map(function (k, j) { var g = GM[k]; return '<li class="jw-gc" style="--g:' + g.color + '" title="' + esc(g.name) + '"><i>' + (j + 1) + "</i><span>" + g.icon + "</span><b>" + esc(g.name) + "</b></li>"; }).join("");
-    return '<section class="lobby jw-lobby jw-3c" data-mjhome="jw">' +
+    return '<section class="lobby jw-lobby jw-3c jw-2r" data-mjhome="jw">' +
       '<div class="join jw-join"><h2 class="jw-jh">📱 ادخلوا بجوالاتكم</h2>' +
         '<div class="qr">' + qrSvg(url) + '</div><p class="howjoin">صوّروا الرمز بكاميرا الجوال — أو افتحوا الرابط واكتبوا الأرقام</p>' +
-        '<div class="codebig">' + s.code.split("").map(function (c) { return "<i>" + c + "</i>"; }).join("") + '</div><p class="url" dir="ltr">' + esc(url) + '</p><p class="net" id="net">' + statusText() + "</p></div>" +
+        '<div class="codebig">' + s.code.split("").map(function (c) { return "<i>" + c + "</i>"; }).join("") + '</div><p class="url" dir="ltr">' + esc(url) + '</p><p class="net" id="net">' + statusText() + '</p><button class="btn sm jw-newroom" data-a="newcode">🔑 غرفة جديدة</button></div>' +
       '<div class="plist jw-tl"><h2>' + (so ? "اللاعبين" : "الفرق") + ' <span>' + n + "</span>" + (n > 1 && !so ? '<button class="btn sm" data-a="shuffle">🔀 خلط</button>' : "") + "</h2>" + modeRow() +
         (C.names() && (!so || C.locked() || (C.outside() && C.outside().solo)) ? '<p class="jw-fam">' + (so ? "🏆 أسماء اللاعبين من المجلس" : "🏆 أسماء الفرق من المجلس") + "</p>" : "") + '<div class="jw-teams c' + Math.min(N, 3) + '">' + teams + "</div>" +
         '<div class="jw-tvadd"><label for="jw-tvname">📺 بدون جوال؟ أضيفوا اسمه ويلعب كل الألعاب من التلفزيون</label><div class="row"><input id="jw-tvname" maxlength="16" autocomplete="off" placeholder="الاسم"><button class="btn sm" data-a="tvadd">➕ أضف</button></div></div>' +
         (n && !so ? '<p class="tip">👑 القائد يرسل جواب فريقه بألعاب التشاور — اضغط 👑 لتغييره، و⇄ لنقل لاعب · ✏️ لاسم الفريق</p>' : n ? '<p class="tip">🙋 كل لاعب له نقاطه — اضغط ✕ لإزالة لاعب</p>' : '<p class="empty">امسحوا الرمز بالجوال وادخلوا بأسمائكم 📱</p>') + "</div>" +
-      '<div class="jw-plan"><div class="jw-pcard"><h2>خطة اللعب <small>' + U.cnt(on.length, "لعبة وحدة", "لعبتين", "ألعاب", "لعبة") + "</small></h2>" +
-        '<ol class="jw-gl" aria-label="الألعاب بالترتيب">' + gl + '</ol><span class="summary">' + sum + "</span></div>" +
-        '<div class="lfoot"><div class="row mj-lrow"><button class="btn mj-sec" data-a="settings">⚙️ الإعدادات</button><button class="btn mj-sec" data-a="content">🗂 المحتوى</button>' + fsBtn("btn mj-sec") + MAJLIS_HOWTO.button("jw", "sm") + "</div>" +
+      '<div class="jw-plan"><div class="lfoot"><div class="row mj-lrow"><button class="btn mj-sec" data-a="gamesset">🎮 الألعاب <small>(' + on.length + ')</small></button><button class="btn mj-sec" data-a="settings">⚙️ الإعدادات</button>' + fsBtn("btn mj-sec") + MAJLIS_HOWTO.button("jw", "sm") + "</div>" +
           '<button class="btn go big mj-cta" data-a="start"' + (!C.canStart() ? " disabled" : " data-nav-first") + ">ابدأ اللمّة 🎮</button></div></div>" +
       "</section>";
   }
@@ -237,8 +233,8 @@
     var s = S(), k = C.cur(), g = GM[k];
     return '<section class="stage jw-intro" style="--g:' + g.color + '"><p class="rno">اللعبة ' + (s.gi + 1) + " من " + s.plan.length + "</p>" +
       '<h2 class="catbig">' + g.icon + " " + esc(g.name) + '</h2><p class="jw-mode">' + modeOf(g) + "</p>" +
-      '<ol class="jw-how">' + howOf(g).map(function (h, i) { return '<li style="--i:' + i + '">' + esc(h) + "</li>"; }).join("") + "</ol>" +
-      '<p class="jw-scoring">🏅 ' + esc(scoringLine(k)) + "</p>" +
+      (window.JW_DEMO && JW_DEMO.html(k) ? JW_DEMO.html(k) + '<ol class="sr-only">' + howOf(g).map(function (h) { return "<li>" + esc(h) + "</li>"; }).join("") + "</ol>" :
+        '<ol class="jw-how">' + howOf(g).map(function (h, i) { return '<li style="--i:' + i + '">' + esc(h) + "</li>"; }).join("") + '</ol><p class="jw-scoring">🏅 ' + esc(scoringLine(k)) + "</p>") +
       (k === "draw" ? drawersLine() : "") +
       '<div class="row">' + ring("sm") + '<button class="btn go big" data-a="skip" data-nav-first>يلا نبدأ ▶</button></div></section>';
   }
@@ -416,7 +412,7 @@
     var games = '<div class="jw-gset">' + st.games.map(function (k, i) { var g = GM[k], nos = k === "draw" && C.solo(), on = !st.off[k] && !nos; return '<div class="jw-gs' + (on ? "" : " off") + '">' + chip("gon", k, on, g.icon + " " + esc(g.name), nos ? " disabled" : "") + '<small>' + (nos ? "للفرق بس" : MODE[g.mode].replace(/^\S+ /, "")) + "</small>" +
       '<button class="jw-ib" data-a="gup" data-v="' + k + '" aria-label="قدّم ' + esc(g.name) + '"' + (i ? "" : " disabled") + '>▲</button><button class="jw-ib" data-a="gdn" data-v="' + k + '" aria-label="أخّر ' + esc(g.name) + '"' + (i < st.games.length - 1 ? "" : " disabled") + ">▼</button></div>"; }).join("") + "</div>";
     return '<h2>⚙️ إعدادات لمّة</h2>' + TB.bar("jw", [["games", "<i>🎮</i> الألعاب<span class=\"mj-long\"> والترتيب</span>"], ["play", "<i>⏱</i> اللعب<span class=\"mj-long\"> والنقاط</span>"], ["room", "<i>🔗</i> الفرق<span class=\"mj-long\"> والغرفة</span>"], ["wh", "<i>🎥</i> وين حنا؟"]]) + '<div class="wsh-panes">' +
-      '<div ' + TB.pane("jw", "games", "sgrid") + ">" + field("اختاروا الألعاب ورتّبوها <small>(▲▼ للترتيب)</small>", games + '<div class="chips"><button class="chip ghost" data-a="gall">الكل</button></div>', "wide") + "</div>" +
+      '<div ' + TB.pane("jw", "games", "sgrid") + ">" + field("اختاروا الألعاب ورتّبوها <small>(▲▼ للترتيب)</small>", games + '<div class="chips"><button class="chip ghost" data-a="gall">الكل</button></div>', "wide") + field("🗂 المحتوى <small>(أسئلة وأسعار وصور — برمز الإعدادات)</small>", '<div class="chips"><button class="chip ghost" data-a="content">🗂 افتح لوحة المحتوى</button></div>', "wide") + "</div>" +
       '<div ' + TB.pane("jw", "play", "sgrid") + ">" +
         field("الصعوبة", '<div class="chips">' + C.LV.map(function (l, i) { return chip("lvl", i, st.lvl === i, l); }).join("") + "</div>") +
         field("الجولات لكل لعبة", '<div class="chips">' + [1, 2, 3, 4].map(function (n) { return chip("rounds", n, st.rounds === n, n); }).join("") + "</div>") +
@@ -576,6 +572,7 @@
       case "start": C.startSession(); break;
       case "vp": vpOpen(v); break;
       case "settings": modal = "settings"; errMsg = ""; render(); break;
+      case "gamesset": if (window.MAJLIS_TABS) MAJLIS_TABS.set("jw", "games"); modal = "settings"; errMsg = ""; render(); break;
       case "solo": if (!C.setSolo(v === "1")) toast(C.locked() ? "🏆 الطريقة من بطولة المجلس" : "تتغير قبل البداية بس"); render(); C.broadcast(); break;
       case "tnames": if (C.locked()) { toast("🏆 أسماء الفرق من بطولة المجلس"); break; } modal = "tnames"; render(); var f0 = document.getElementById("jw-tn0"); if (f0) f0.focus(); break;
       case "reload": location.reload(); break;

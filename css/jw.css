@@ -745,3 +745,16 @@ html[data-mode="dark"] .jw-rkr.first { background-color: #4a3410 !important; }
 .jw-pl .jw-pd { color: #6b4a1e; font-size: .85em; white-space: nowrap; }
 .jw-pl b { color: var(--green); }
 @media (max-width: 900px) { .jw-pinrev { grid-template-columns: 1fr; } }
+
+/* (1.50) ردهة لمّة: عمودين (الرمز + الفرق) وشريط أزرار تحت — بدون بطاقة «خطة اللعب» */
+.jw-lobby.jw-2r { grid-template-columns: clamp(300px, 26vw, 480px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+.jw-2r .jw-plan { grid-column: 1 / -1; flex-direction: row; align-items: stretch; }
+.jw-2r .lfoot { width: 100%; display: flex; flex-direction: row; align-items: stretch; gap: clamp(8px, 1vw, 20px); }
+.jw-2r .lfoot .row { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+html:root body .jw-2r .lfoot .btn.mj-cta { flex: 0 0 clamp(260px, 32%, 560px); width: auto; }
+.jw-2r .jw-newroom { margin-top: 6px; }
+.jw-2r .jw-tvadd { margin-top: auto; }
+@media (max-width: 900px) { .jw-lobby.jw-2r { grid-template-columns: 1fr; grid-template-rows: auto auto auto; } .jw-2r .lfoot { flex-direction: column; } .jw-2r .lfoot .row { grid-template-columns: repeat(2, minmax(0, 1fr)); } html:root body .jw-2r .lfoot .btn.mj-cta { flex: none; width: 100%; } }
+.jw-2r .qr { width: min(100%, 33vh); }
+.jw-2r .jw-join { gap: clamp(4px, .8vh, 10px); }
+.jw-2r .codebig { font-size: clamp(26px, min(2.6vw, 5vh), 60px); }

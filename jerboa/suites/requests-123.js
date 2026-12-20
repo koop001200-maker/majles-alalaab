@@ -59,7 +59,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   // ===== ١) الجلسة العادية: «وين حنا؟» قبل «من وين هالطبق؟» وباقي الألعاب سليمة =====
   const dp = await fr.evaluate(() => JW_HOST.core.plan());
   ok(dp.length === 13 && dp[0] === 'fd2' && dp[dp.length - 1] === 'fd1' && dp[dp.length - 2] === 'wh', 'الخطة الافتراضية ١٣ لعبة: fd2 أول · wh قبل الأخيرة · fd1 آخر (' + dp.join() + ')');
-  ok(await fr.locator('.jw-gc').count() === 13 && (await fr.locator('.jw-gc').allTextContents()).some(t => /وين حنا/.test(t)), 'الردهة تعرض ١٣ لعبة وفيها «وين حنا؟»');
+  { const pl0 = await fr.evaluate(() => JW_HOST.core.plan()); ok(pl0.length === 13 && pl0.indexOf('wh') >= 0 && /13/.test(await fr.locator('[data-a=gamesset]').textContent()), 'الخطة ١٣ لعبة وفيها «وين حنا؟» (والزر يعدّها)'); }
   {
     const o = await open(null, () => { try { if (!localStorage.getItem('t123')) { localStorage.setItem('t123', '1'); localStorage.setItem('jw_host_v1', JSON.stringify({ code: '12345', phase: 'lobby', players: [], teams: [], settings: { sv: 24, rounds: 2, games: ['fd2', 'quick', 'price', 'quiz', 'snap', 'num', 'draw', 'pin', 'desc', 'order', 'year', 'fd1'], off: {} } })); } } catch (e) {} });
     const q = await o.fr.evaluate(() => ({ g: JW_HOST.core.plan(), sv: JW_HOST.state().settings.sv, m: JW_HOST.state().settings.whMode }));
