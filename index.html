@@ -133,14 +133,13 @@ html.majlis-zoomed body { overflow-y: auto; } html.majlis-zoomed main { justify-
 .game.locked { cursor: not-allowed; }
 .game.locked .art > :not(.soonbadge), .game.locked h2, .game.locked p { filter: grayscale(.75) saturate(.6); opacity: .75; }
 .game.locked .art { filter: saturate(.5); }
-.game.locked .art .soonbadge { filter: saturate(2); }
+.game.locked > .soonbadge { filter: none; opacity: 1; }
 .game.locked:hover, .game.locked:focus-visible { transform: none; box-shadow: clamp(5px, .5vw, 10px) clamp(5px, .5vw, 10px) 0 var(--ink); }
 .game.locked .chip { display: none; }
 .game .chip.sets { display: none; } /* عدّاد المجموعات انشال من البطاقات */
-.free-line { margin: calc(-1 * clamp(2px, .6vh, 8px)) auto 0; text-align: center; font-weight: 800; font-size: clamp(13px, min(1.4vw, 2.3vh), 24px); background: rgba(255,255,255,.85); border: 3px solid var(--ink); border-radius: 999px; padding: .15em 1em; width: max-content; max-width: 94vw; }
+.free-line { margin: clamp(8px, 1.6vh, 20px) auto 0; text-align: center; font-weight: 800; font-size: clamp(13px, min(1.4vw, 2.3vh), 24px); background: rgba(255,255,255,.85); border: 3px solid var(--ink); border-radius: 999px; padding: .15em 1em; width: max-content; max-width: 94vw; }
 .art { position: relative; }
-.soonbadge { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-6deg); background: var(--yellow); color: var(--ink); border: var(--line); border-radius: 999px; padding: .1em .9em; font: 400 clamp(18px, min(2vw, 4vh), 44px)/1.3 var(--display); box-shadow: 3px 3px 0 var(--ink); z-index: 2; white-space: nowrap; }
-.game:not(.locked) .soonbadge { top: clamp(16px, 1.8vw, 30px); left: clamp(16px, 1.8vw, 30px); transform: rotate(-4deg); font: 800 clamp(12px, min(.9vw, 1.8vh), 20px)/1.4 var(--body); background: #c4b5fd; padding: 0 .8em; }
+.soonbadge { position: absolute; top: -14px; left: -12px; transform: rotate(-4deg); background: #dc2626; color: #fff; border-radius: 999px; padding: .1em .9em; font: 800 clamp(14px, min(1.2vw, 2.4vh), 26px)/1.4 var(--body); box-shadow: 0 3px 0 rgba(0,0,0,.25); z-index: 3; white-space: nowrap; }
 .game.nudge { animation: shake .4s; }
 @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
 .g6 .art { background: repeating-linear-gradient(45deg, #a78bfa 0 18px, #8b5cf6 18px 36px); }
@@ -649,7 +648,6 @@ main { justify-content: center; gap: clamp(14px, 3.2vh, 40px); }
   .game .art { flex: 0 0 46%; height: 100%; }
   .game h2 { flex: 1; font-size: clamp(26px, 4vw, 44px); }
   .game p { display: none; }
-  .soonbadge { font-size: clamp(18px, 2.6vw, 28px); }
   .sp-box p { font-size: clamp(18px, 2.6vw, 30px); }
   .sp-mode .sp-q { font-size: clamp(18px, 2.6vw, 28px); }
   .sp-mode button { font-size: clamp(16px, 2.3vw, 24px); }
@@ -804,6 +802,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   <form id="dvform" autocomplete="off"><input id="dvcode" type="password" inputmode="numeric" maxlength="12" placeholder="الرمز" aria-label="رمز المطورين"><button type="submit" class="done">فتح</button></form>
   <p class="dv-err" id="dverr" role="alert" hidden>الرمز غير صحيح</p>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
+    <li><b>نسخة 1.56:</b> ردهة «لمّة» أهدأ: شلنا رابط الغرفة وجملة «صوّروا الرمز» وجملة «القائد يرسل جواب فريقه»، وزر «الألعاب» صار داخل ⚙️ الإعدادات، وخانة «لاعب بدون جوال» سطر واحد (وتفرغ بعد الإضافة)، والتنبيه صار فوق ما يغطي الأزرار. الرئيسية: شارة «قريباً/للمطورين» صارت فوق يسار مثل «جديدة»، وسين جيم وكود نيمز آخر ألعاب «شاشة وحدة» ورا بعض، وزر «🏆 بطولة المجلس» رجع ظاهر جنب «اشترك»، وجملة «مجاناً لكم» نزلت عن العنوان. وسين جيم وكود نيمز صفحاتهم نفسها تقفل: بدون رمز المطورين ترجع للرئيسية (جوالات اللاعبين بـ?room= تدخل).</li>
     <li><b>نسخة 1.55:</b> (١) سين جيم وكود نيمز صارت للمطورين: مقفلة بالرئيسية وتنفتح برمز ⚙️ (1234 ثم 1122) — الاشتراك ما يفتحها وشارة «للمشتركين» انشالت من سين جيم، وبالرمز تدخل البطولة. (٢) وش الصح؟: شلنا أزرار «وضع العائلة» و«تحدي سريع» (والأربعة فوق)؛ بالإعدادات صار «السرعة» ⚡ سريع · ⚖️ متوسط · 🎉 ممتع (يضبط الجولات ووقت الكتابة والتصويت) و«نظام اللعب» (كل واحد لنفسه / فرق). الردهة: شلنا الرابط وجملة «امسح الرمز…»، وزر «🔑 غرفة جديدة» جنب الباركود، وتحت شريط «ابدأ · الإعدادات · كيف نخدع» مثل باقي الألعاب. (٣) شارة «⭐ الأكثر اختياراً» على خمّن وش هو؟ ولخبطة حروف. (٤) زر الشيخ تحت الرئيسية يختفي لين يكون فيه شيخ، ونص «لسا» انشال.</li>
     <li><b>نسخة 1.54:</b> لمّة — «وش سنة الصورة؟»: كل دور على التلفزيون له وقته الكامل (يبدأ جديد بعد تأكيد اللي قبله أو لما ينتهي وقته وتظهر «⌛ خلص وقته»)، والجوالات تتشارك المؤقت الأول بس وتنقفل بعده. (بوقت المباراة الكاملة ما تغيّر شي.)</li>
     <li><b>نسخة 1.53:</b> لمّة — (١) شريط المقدّم تحت صار «⏸ إيقاف» و«⏭ التالي» بس، وفوق يسار زر «⚙️ إعدادات» فيه: ✏️ تعديل النقاط، 🔁 إعادة الجولة، ✕ إنهاء اللعبة، الباركود ورمز الغرفة (لاعب جديد يمسحه ويدخل وسط اللعب)، وتعديل الفرق: ✕ إخراج لاعب، ⇄ نقله لفريق ثاني، ➕ إدخال لاعب جديد بدون جوال بالفريق اللي تختاره (آخر لاعب بالفريق ما ينشال — ضيفوا البديل أول). (٢) «من وين هالطبق؟» صارت «وين هذا الطبق؟». (٣) نقاط الجولة بسرعة البديهة وعين الصقر ورتّبها صارت جوّا رأس عمود كل فريق بدل صف مكرر تحت — «رتّبها» على شاشة ١٣٦٦×٧٦٨ كان الصف يركب على الأزرار. (٤) اسم اللاعب اللي تكتبه ما يتمسح لو تحدّثت الشاشة وقت الكتابة. ما انلمس: توقيت «وش سنة الصورة؟» (بانتظار توضيح).</li>
@@ -1005,12 +1004,6 @@ main { gap: clamp(8px, 1.8vh, 24px); }
       <h2>حروف وألوف</h2>
       <p>فريقان وأجراس ولوحة حروف سداسية</p>
     </a>
-    <a class="game g8" href="seenjeem.html" data-g="sj" data-dev>
-      <div class="art"><span class="emo" aria-hidden="true">❓🏆⏱️</span><span class="soonbadge">🔜 قريباً</span><span class="dev-tag">📺 شاشة + جوال اختياري</span></div>
-      <span class="chip sets"></span>
-      <h2>سين جيم</h2>
-      <p>مسابقة عائلية بفئات وأسئلة وأجراس</p>
-    </a>
     <a class="game g9" href="suwar.html" data-g="sw">
       <span class="subonly" hidden>⭐ للمشتركين</span>
       <div class="art"><span class="emo" aria-hidden="true">🌻➕☀️</span><span class="dev-tag">📺 شاشة + جوال اختياري</span></div>
@@ -1018,8 +1011,16 @@ main { gap: clamp(8px, 1.8vh, 24px); }
       <h2>تحدي الصور</h2>
       <p>اربطوا بين الصور واحجزوا الإجابة</p>
     </a>
+    <a class="game g8" href="seenjeem.html" data-g="sj" data-dev>
+      <span class="soonbadge">🔜 قريباً</span>
+      <div class="art"><span class="emo" aria-hidden="true">❓🏆⏱️</span><span class="dev-tag">📺 شاشة + جوال اختياري</span></div>
+      <span class="chip sets"></span>
+      <h2>سين جيم</h2>
+      <p>مسابقة عائلية بفئات وأسئلة وأجراس</p>
+    </a>
     <a class="game g10" href="codenames.html" data-g="cn" data-dev>
-      <div class="art"><span class="emo" aria-hidden="true">🕵️🔑💀</span><span class="soonbadge">🔜 قريباً</span><span class="dev-tag">📺 شاشة + قائد آلي أو جوال</span></div>
+      <span class="soonbadge">🔜 قريباً</span>
+      <div class="art"><span class="emo" aria-hidden="true">🕵️🔑💀</span><span class="dev-tag">📺 شاشة + قائد آلي أو جوال</span></div>
       <span class="chip sets"></span>
       <h2>كود نيمز</h2>
       <p>لمّحوا بكلمة وخمّنوا الكلمات السرية</p>
@@ -1044,8 +1045,8 @@ main { gap: clamp(8px, 1.8vh, 24px); }
       <p>١٣ لعبة بجلسة وحدة — فيها «رتّبها» وأسئلة ورسم وخريطة و«🌍 سفرة حول العالم»</p>
     </a>
   </nav>
-  <div class="subrow"><button class="subbtn" id="sub" type="button"></button></div>
-  <div class="subrow"><button class="fam-ghost" id="fambtn" type="button" tabindex="-1" aria-hidden="true">🏆 بطولة المجلس</button><button class="subbtn alt" id="honorbtn" type="button" hidden></button></div>
+  <div class="subrow"><button class="subbtn" id="sub" type="button"></button><button class="subbtn fambtn" id="fambtn" type="button">🏆 بطولة المجلس</button></div>
+  <div class="subrow"><button class="subbtn alt" id="honorbtn" type="button" hidden></button></div>
 </main>
 <div class="sp-names fam" id="famdlg" hidden role="dialog" aria-label="بطولة المجلس"><div class="box" id="fambox"></div></div>
 <div class="sp-names fam" id="honordlg" hidden role="dialog" aria-label="شيخ المجلس"><div class="box" id="honorbox"></div></div>

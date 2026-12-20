@@ -248,7 +248,7 @@ const URL = 'file://' + R + '/jawlat.html';
     const c = await b.newContext({ viewport: { width: 1366, height: 768 }, reducedMotion: 'reduce' });
     const tv = await c.newPage(); tv.on('pageerror', e => errs.push('content: ' + e.message));
     await tv.goto(URL + '?local=1'); await tv.waitForTimeout(500);
-    await tv.click('[data-a=gamesset]'); await tv.waitForTimeout(200); await tv.click('[data-a=content]'); await tv.waitForTimeout(250);
+    await tv.click('[data-a=settings]'); await tv.waitForTimeout(150); await tv.click('[data-mjtab="jw:games"]'); await tv.waitForTimeout(200); await tv.click('[data-a=content]'); await tv.waitForTimeout(250);
     await tv.fill('#jw-pin', '1111'); await tv.click('[data-a=pin]'); await tv.waitForTimeout(200);
     ok(/الرمز غلط/.test(await tv.textContent('body')), 'content panel is locked (wrong PIN refused)');
     await tv.fill('#jw-pin', '1234'); await tv.click('[data-a=pin]'); await tv.waitForTimeout(250);

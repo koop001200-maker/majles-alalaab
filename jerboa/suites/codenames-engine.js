@@ -2,7 +2,7 @@ const R=process.env.JROOT||'/home/user/-.';
 const {chromium}=require('playwright');let f=0;const ok=(c,m)=>{if(!c)f++;console.log(c?'ok':'FAIL',m)};
 (async()=>{const b=await chromium.launch();
 const c=await b.newContext({viewport:{width:1366,height:768},reducedMotion:'reduce'});
-await c.addInitScript(()=>{try{sessionStorage.setItem('majlis_started','1')}catch(e){}});
+await c.addInitScript(()=>{try{sessionStorage.setItem('majlis_started','1');localStorage.setItem('majlis_dev','1')}catch(e){}});
 const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/fonts|net::|Failed to load/.test(m.text()))errs.push('c:'+m.text())});
 await p.goto('file://'+R+'/codenames.html');await p.waitForTimeout(500);
 ok(await p.locator('[data-a=start]').count()===1,'home renders');

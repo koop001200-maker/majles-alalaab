@@ -389,7 +389,11 @@
   (function () {
     var pg = location.pathname.split("/").pop(), g = pg === "hurouf.html" || pg === "hurouf-lab.html" ? "hu" : pg === "seenjeem.html" ? "sj" : pg === "codenames.html" ? "cn" : pg === "suwar.html" ? "sw" : null;
     if (g === "sw" && /[?&](room|join)=/.test(location.search)) return; // جوالات اللاعبين تدخل بدون اشتراك
-    if (g && DEV_ONLY[g]) return; // (1.55) قفل واجهة بس (من الرئيسية بالرمز) — مثل باقي ألعاب المطورين، ما فيه شاشة اشتراك
+    if (g && DEV_ONLY[g]) { // (1.56) الصفحة نفسها مقفلة: بدون رمز المطورين (⚙️ بالرئيسية) ترجع للرئيسية — جوالات اللاعبين (room/join) تدخل
+      if (devOn() || /[?&](room|join)=/.test(location.search)) return;
+      try { if (window.name === "majlis-play" && window.parent !== window) { window.parent.postMessage({ majlis: "home" }, "*"); return; } } catch (e) {}
+      location.replace("index.html"); return;
+    }
     if (!g || !SUB_ONLY[g]) return;
     var gate = null;
     function home() { try { if (window.name === "majlis-play" && window.parent !== window) { window.parent.postMessage({ majlis: "home" }, "*"); return; } } catch (e) {} location.href = "index.html"; }

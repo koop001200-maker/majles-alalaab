@@ -5,7 +5,7 @@ const DEV=[['tv',{viewport:{width:1366,height:768}}],['phone',devices['iPhone 13
 (async()=>{const b=await chromium.launch();
 for(const [dn,d] of DEV){
  const c=await b.newContext({...d,reducedMotion:'reduce'});
- await c.addInitScript(()=>{try{sessionStorage.setItem('majlis_started','1')}catch(e){}});
+ await c.addInitScript(()=>{try{sessionStorage.setItem('majlis_started','1');localStorage.setItem('majlis_dev','1')}catch(e){}});
  const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.goto('file://'+R+'/codenames.html');await p.waitForTimeout(400);
  const tap=async(s)=>{const l=p.locator(s).first();(d.hasTouch?await l.tap():await l.click());await p.waitForTimeout(120)};

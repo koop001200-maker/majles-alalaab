@@ -750,7 +750,7 @@ html[data-mode="dark"] .jw-rkr.first { background-color: #4a3410 !important; }
 .jw-lobby.jw-2r { grid-template-columns: clamp(300px, 26vw, 480px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
 .jw-2r .jw-plan { grid-column: 1 / -1; flex-direction: row; align-items: stretch; }
 .jw-2r .lfoot { width: 100%; display: flex; flex-direction: row; align-items: stretch; gap: clamp(8px, 1vw, 20px); }
-.jw-2r .lfoot .row { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.jw-2r .lfoot .row { flex: 1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
 html:root body .jw-2r .lfoot .btn.mj-cta { flex: 0 0 clamp(260px, 32%, 560px); width: auto; }
 .jw-2r .jw-newroom { margin-top: 6px; }
 .jw-2r .jw-tvadd { margin-top: auto; }
@@ -783,3 +783,8 @@ html[data-mode="dark"] .jw-tvadd select { background-color: var(--dk-card) !impo
 .jw-col.best { background: var(--yellow); }
 html[data-mode="dark"] .jw-col.best { background-color: #d6a944 !important; color: #2b231b !important; }
 html[data-mode="dark"] .jw-colp { color: #7fd1a3 !important; } html[data-mode="dark"] .jw-col.best .jw-colp { color: #1f4d36 !important; }
+
+/* 1.56: ردهة أهدأ — بدون رابط ولا جمل، التنبيه فوق (ما يغطي الأزرار)، خانة اللاعب بدون جوال سطر واحد */
+.toast { bottom: auto; top: clamp(10px, 2vh, 22px); }
+.jw-2r .jw-tvadd { margin-top: auto; padding-top: 8px; }
+.jw-2r .jw-slot { border-color: #0002; opacity: .8; }

@@ -13,7 +13,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   await p.click('#go'); await p.waitForTimeout(400);
   const order = await p.$$eval('.grp-t ~ a.game', l => l.map(a => a.getAttribute('data-g')));
   ok(order.slice(-3).join() === 'wsh,br,jw', 'ترتيب ألعاب الجوالات: وش الصح ← برا السالفة ← لمّة (' + order.slice(-3).join() + ')');
-  ok(await p.locator('#fambtn').isVisible() && (await p.evaluate(() => { const q = document.getElementById('fambtn').getBoundingClientRect(); return q.width <= 4 && getComputedStyle(document.getElementById("fambtn")).opacity === "0"; })), 'زر «بطولة المجلس» السفلي ما يبان (يبقى مخفي للاختبارات)');
+  ok(await p.locator('#fambtn').isVisible() && (await p.evaluate(() => { const q = document.getElementById('fambtn').getBoundingClientRect(), a = document.getElementById('sub').getBoundingClientRect(); return q.width > 60 && Math.abs(q.top - a.top) < 4; })), 'زر «بطولة المجلس» ظاهر جنب «اشترك» (1.56)');
   ok(await p.evaluate(() => document.getElementById('honorbtn').hidden), 'بدون نتائج: زر الشيخ مخفي ('  + (await p.textContent('#honorbtn')).trim() + ')');
   // بعد نتيجة: «شيخكم …»
   await p.evaluate(() => { localStorage.setItem('majlis_honor', JSON.stringify([{ kind: 'game', game: 'sj', gname: 'سين جيم', team: true, winner: 'الصقور', date: new Date().toISOString(), rows: [{ n: 'الصقور', s: 10, r: 1 }, { n: 'النخيل', s: 5, r: 2 }] }])); });
@@ -28,7 +28,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   ok((await fr.evaluate(() => JW_HOST.state().code)) !== code0, 'الضغطة تغيّر رمز الغرفة');
   const ov = await fr.evaluate(() => { const bad = []; const box = q => document.querySelector(q).getBoundingClientRect(); const L = document.querySelector('.jw-lobby').getBoundingClientRect(); ['.jw-join', '.jw-tl', '.jw-plan', '.mj-cta', '.jw-newroom'].forEach(s => { const q = box(s); if (q.right > innerWidth + 1 || q.bottom > innerHeight + 1 || q.left < -1) bad.push(s); }); const a = box('.jw-newroom'), j = box('.jw-join'); if (a.bottom > j.bottom + 1) bad.push('newroom خارج البطاقة'); return bad; });
   ok(ov.length === 0, 'كل عناصر الردهة داخل الشاشة 1920 ' + ov.join(','));
-  await fr.click('[data-a=gamesset]'); await fr.waitForTimeout(300);
+  await fr.click('[data-a=settings]'); await fr.waitForTimeout(150); await fr.click('[data-mjtab="jw:games"]'); await fr.waitForTimeout(300);
   ok(await fr.locator('.jw-gset').isVisible(), '«🎮 الألعاب» يفتح الإعدادات على تبويب الألعاب');
   ok(await fr.locator('[data-a=content]').isVisible(), 'زر المحتوى داخل الإعدادات');
   await fr.click('[data-a=close]'); await fr.waitForTimeout(200);

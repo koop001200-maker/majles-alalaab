@@ -198,13 +198,13 @@
     var on = C.plan();
     return '<section class="lobby jw-lobby jw-3c jw-2r" data-mjhome="jw">' +
       '<div class="join jw-join"><h2 class="jw-jh">📱 ادخلوا بجوالاتكم</h2>' +
-        '<div class="qr">' + qrSvg(url) + '</div><p class="howjoin">صوّروا الرمز بكاميرا الجوال — أو افتحوا الرابط واكتبوا الأرقام</p>' +
-        '<div class="codebig">' + s.code.split("").map(function (c) { return "<i>" + c + "</i>"; }).join("") + '</div><p class="url" dir="ltr">' + esc(url) + '</p><p class="net" id="net">' + statusText() + '</p><button class="btn sm jw-newroom" data-a="newcode">🔑 غرفة جديدة</button></div>' +
+        '<div class="qr">' + qrSvg(url) + '</div>' +
+        '<div class="codebig">' + s.code.split("").map(function (c) { return "<i>" + c + "</i>"; }).join("") + '</div><p class="net" id="net">' + statusText() + '</p><button class="btn sm jw-newroom" data-a="newcode">🔑 غرفة جديدة</button></div>' +
       '<div class="plist jw-tl"><h2>' + (so ? "اللاعبين" : "الفرق") + ' <span>' + n + "</span>" + (n > 1 && !so ? '<button class="btn sm" data-a="shuffle">🔀 خلط</button>' : "") + "</h2>" + modeRow() +
         (C.names() && (!so || C.locked() || (C.outside() && C.outside().solo)) ? '<p class="jw-fam">' + (so ? "🏆 أسماء اللاعبين من المجلس" : "🏆 أسماء الفرق من المجلس") + "</p>" : "") + '<div class="jw-teams c' + Math.min(N, 3) + '">' + teams + "</div>" +
-        '<div class="jw-tvadd"><label for="jw-tvname">📺 بدون جوال؟ أضيفوا اسمه ويلعب كل الألعاب من التلفزيون</label><div class="row"><input id="jw-tvname" maxlength="16" autocomplete="off" placeholder="الاسم"><button class="btn sm" data-a="tvadd">➕ أضف</button></div></div>' +
-        (n && !so ? '<p class="tip">👑 القائد يرسل جواب فريقه بألعاب التشاور — اضغط 👑 لتغييره، و⇄ لنقل لاعب · ✏️ لاسم الفريق</p>' : n ? '<p class="tip">🙋 كل لاعب له نقاطه — اضغط ✕ لإزالة لاعب</p>' : '<p class="empty">امسحوا الرمز بالجوال وادخلوا بأسمائكم 📱</p>') + "</div>" +
-      '<div class="jw-plan"><div class="lfoot"><div class="row mj-lrow"><button class="btn mj-sec" data-a="gamesset">🎮 الألعاب <small>(' + on.length + ')</small></button><button class="btn mj-sec" data-a="settings">⚙️ الإعدادات</button>' + fsBtn("btn mj-sec") + MAJLIS_HOWTO.button("jw", "sm") + "</div>" +
+        '<div class="jw-tvadd"><div class="row"><input id="jw-tvname" maxlength="16" autocomplete="off" aria-label="لاعب بدون جوال: اكتب اسمه" placeholder="📺 لاعب بدون جوال — اكتب اسمه"><button class="btn sm" data-a="tvadd">➕ أضف</button></div></div>' +
+        (n ? "" : '<p class="empty">امسحوا الرمز بالجوال وادخلوا بأسمائكم 📱</p>') + "</div>" +
+      '<div class="jw-plan"><div class="lfoot"><div class="row mj-lrow"><button class="btn mj-sec" data-a="settings">⚙️ الإعدادات</button>' + fsBtn("btn mj-sec") + MAJLIS_HOWTO.button("jw", "sm") + "</div>" +
           '<button class="btn go big mj-cta" data-a="start"' + (!C.canStart() ? " disabled" : " data-nav-first") + ">ابدأ اللمّة 🎮</button></div></div>" +
       "</section>";
   }
@@ -617,7 +617,7 @@
       case "fdLvl": case "fdSec": case "fdLen": case "whLvl": case "whSec": case "whLen": case "whClip": case "whRad": st[a] = +v; C.save(); render(); break;
       case "whMode": case "whCont": case "whTheme": st[a] = String(v); C.save(); render(); break;
       case "yrGroup": st.yrGroup = !st.yrGroup; C.save(); render(); break;
-      case "tvadd": var tn = $("#jw-tvname"), tt = $("#jw-tvteam"), np = tn && C.addTv(tn.value, tt ? +tt.value : undefined); if (np) { C.save(); render(); C.broadcast(); toast("📺 " + np.name + " " + (window.MAJLIS_G ? MAJLIS_G.t(np.name, false, "انضاف ويلعب", "انضافت وتلعب", "انضافوا ويلعبون", "انضافن ويلعبن") : "انضاف ويلعب") + " على التلفزيون"); var t2 = $("#jw-tvname"); if (t2) t2.focus(); } else if (tn && tn.value.trim()) toast("الاسم موجود أو الخانات مليانة"); break;
+      case "tvadd": var tn = $("#jw-tvname"), tt = $("#jw-tvteam"), np = tn && C.addTv(tn.value, tt ? +tt.value : undefined); if (np) { tn.value = ""; C.save(); render(); C.broadcast(); toast("📺 " + np.name + " " + (window.MAJLIS_G ? MAJLIS_G.t(np.name, false, "انضاف ويلعب", "انضافت وتلعب", "انضافوا ويلعبون", "انضافن ويلعبن") : "انضاف ويلعب") + " على التلفزيون"); var t2 = $("#jw-tvname"); if (t2) t2.focus(); } else if (tn && tn.value.trim()) toast("الاسم موجود أو الخانات مليانة"); break;
       case "yr-step": if (s.yr) { var nv = Math.max(s.yr.lo, Math.min(s.yr.hi, (s.yr.val || 0) + (+v || 0))); yrSync(nv); } break;
       case "yr-ok": var yn = $("#jw-ynum"), yv = yn ? yn.value : s.yr && s.yr.val; if (!String(yv).trim() || !(+yv >= s.yr.lo && +yv <= s.yr.hi)) { yrSync(yv, "num"); var er0 = $("#jw-yerr"); if (er0) er0.textContent = "⚠️ اكتبوا سنة بين " + s.yr.lo + " و" + s.yr.hi; return; } C.yrOk(yv); setTimeout(function () { var rg = $("#jw-yrng"); if (rg && C.cur() === "year" && S().phase === "play") rg.focus(); }, 0); break;
       case "yr-fail": C.yrFail(v); break;

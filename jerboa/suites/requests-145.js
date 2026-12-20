@@ -35,7 +35,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   await p2.close(); await fr.evaluate(() => { const S = JW_HOST.state(); S.players = S.players.filter(p => p.name === 'فهد'); JW_HOST.core.ensureTeams(); JW_HOST.core.save(); JW_HOST.render(); });
   await fr.fill('#jw-tvname', 'جدي'); await fr.click('[data-a=tvadd]'); await fr.waitForTimeout(300);
   s = await st(); const tvT = s.teams.find(t => t[0] === 'جدي'); ok(tvT && tvT[2] && tvT[1] !== s.teams.find(t => t[0] === 'فهد')[1], 'لاعب التلفزيون «جدي» بفريق ثاني');
-  ok(/يلعب كل الألعاب/.test(await fr.textContent('.jw-tvadd')), 'نص الردهة: لاعب التلفزيون يلعب كل الألعاب');
+  ok(/بدون جوال/.test(await fr.getAttribute('#jw-tvname', 'placeholder')), 'خانة الردهة: لاعب بدون جوال (يضاف من التلفزيون)');
   await fr.click('[data-a=start]'); s = await to('year', 'play');
   ok(String(s.tk) === String(tvT[1]), 'الدور على التلفزيون لفريق جدي');
   await p1.bringToFront(); await p1.waitForSelector('#pyr'); ok(true, 'فهد يختار من جواله بنفس الوقت');
