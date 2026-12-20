@@ -345,7 +345,7 @@ body.phone .pnet .btn { margin-inline-start: .4em; }
 .jw-card { background: #fff; border: 3px solid var(--ink, #222); border-radius: 16px; box-shadow: 5px 5px 0 var(--ink, #222); padding: .55em .8em; font-weight: 800; font-size: clamp(16px, 1.7vw, 32px); text-align: center; animation: jwDeal .45s cubic-bezier(.2, 1.4, .4, 1) both; animation-delay: calc(var(--i) * 80ms); }
 @keyframes jwDeal { from { transform: translateY(-30px) rotate(-6deg); opacity: 0; } }
 .jw-ordrv { list-style: none; margin: .3em auto .5em; padding: 0; display: grid; gap: .35em; width: min(100%, 1100px); }
-.jw-ordrv li { display: flex; align-items: center; gap: .6em; background: #fff; border: 3px solid var(--ink, #222); border-radius: 14px; padding: .3em .7em; font-size: clamp(14px, 1.45vw, 28px); animation: jwDeal .5s both; animation-delay: calc(var(--i) * 260ms); }
+.jw-ordrv li { display: flex; align-items: center; gap: .6em; background: #fff; border: 3px solid var(--ink, #222); border-radius: 14px; padding: .3em .7em; font-size: clamp(12px, min(1.45vw, 2.3vh), 28px); animation: jwDeal .5s both; animation-delay: calc(var(--i) * 260ms); }
 .jw-ordrv li .n { background: #f97316; color: #fff; border-radius: 999px; min-width: 1.6em; text-align: center; font-weight: 800; }
 .jw-ordrv li .tx { font-weight: 800; }
 .jw-ordrv li small { opacity: .75; }

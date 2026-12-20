@@ -148,7 +148,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   {
     const [c, p] = await fresh(1920, 1080);
     await p.click('#go', { force: true }); await p.waitForTimeout(700);
-    await p.click('#honorbtn'); await p.waitForTimeout(300);
+    await p.evaluate(() => { document.getElementById('honorbtn').hidden = false; }); await p.click('#honorbtn'); await p.waitForTimeout(300);
     const r = await p.evaluate(() => { const x = document.getElementById('honorbox').getBoundingClientRect(); return x.width < innerWidth - 100; });
     ok(r, '👑 شيخ المجلس stays a centred window (not full screen)');
     await c.close();

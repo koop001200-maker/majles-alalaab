@@ -6,7 +6,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
 (async () => {
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 1920, height: 1080 }, reducedMotion: 'reduce' });
-  await ctx.addInitScript(() => { try { sessionStorage.setItem('majlis_started', '1'); localStorage.setItem('majlis_sub_v1', JSON.stringify({ plan: 'month', at: Date.now(), until: Date.now() + 9e11, name: '' })); } catch (e) {} });
+  await ctx.addInitScript(() => { try { sessionStorage.setItem('majlis_started', '1'); localStorage.setItem('majlis_dev','1');localStorage.setItem('majlis_sub_v1', JSON.stringify({ plan: 'month', at: Date.now(), until: Date.now() + 9e11, name: '' })); } catch (e) {} });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   let navs = 0; p.on('framenavigated', fr => { if (fr === p.mainFrame()) navs++; });
   await p.goto('file://' + R + '/hurouf.html'); await p.waitForTimeout(600);

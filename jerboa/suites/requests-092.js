@@ -6,7 +6,7 @@ const R = process.env.JROOT || '/home/user/-.';
 const fs = require('fs');
 const { chromium } = require('playwright');
 let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', m); };
-const sub = () => { try { sessionStorage.setItem('majlis_started', '1'); if (sessionStorage.getItem('__jinit')) return; sessionStorage.setItem('__jinit', '1'); localStorage.setItem('majlis_sub_v1', JSON.stringify({ plan: 'month', at: Date.now(), until: Date.now() + 9e11, name: '' })); } catch (e) {} };
+const sub = () => { try { sessionStorage.setItem('majlis_started', '1'); if (sessionStorage.getItem('__jinit')) return; sessionStorage.setItem('__jinit', '1'); localStorage.setItem('majlis_dev','1');localStorage.setItem('majlis_sub_v1', JSON.stringify({ plan: 'month', at: Date.now(), until: Date.now() + 9e11, name: '' })); } catch (e) {} };
 // [الصفحة، المفتاح، اسم اللعبة، زر البدء اللي يضغطه «يلا نلعب» (null = باللوبي وممكن يكون معطّل)]
 const GAMES = [
   ['min-akoon.html', 'mak', 'من أنا', '[data-act="homestart"]'],

@@ -335,3 +335,13 @@ body:not(.phone) .stage.vote .question.sm, body:not(.phone) .stage.reveal .quest
 .modal.tabbed > .wsh-panes, .modal.tabbed > .sw-panes { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 .modal.tabbed .mj-pane { flex: 1 1 auto; align-content: start; }
 .modal.tabbed .mj-pane > .field.wide { grid-column: 1 / -1; }
+
+/* (1.55) ردهة وش الصح؟ مثل ألعاب الجوالات الثانية: عمود باركود + عمود لاعبين، وشريط أزرار تحت (إعدادات · كيف تلعب · ابدأ) */
+.lobby.wsh-2r { grid-template-columns: clamp(300px, 28vw, 500px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+.wsh-2r .lfoot { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: clamp(8px, 1vw, 20px); flex-wrap: wrap; }
+.wsh-2r .lfoot .summary { flex: 1 1 280px; min-width: 0; text-align: center; font-weight: 700; font-size: clamp(11px, min(.9vw, 1.7vh), 18px); }
+.wsh-2r .lfoot .row { flex: 1 1 auto; justify-content: flex-end; flex-wrap: nowrap; }
+.wsh-2r .qr { width: min(100%, 34vh); }
+.wsh-2r .codebig { font-size: clamp(26px, min(2.6vw, 5vh), 60px); }
+.wsh-newroom { margin-top: 2px; }
+@media (max-width: 900px) { .lobby.wsh-2r { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr) auto; } .wsh-2r .lfoot .row { flex-wrap: wrap; justify-content: center; } }

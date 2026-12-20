@@ -26,12 +26,12 @@ const DENY = /^(kick|newcode|end|end-yes|fs|lobby|sound|close-back|reset-used|ho
   for (const dark of [1, 0]) for (const g of ['wsh', 'suwar']) {
     const tag = g + (dark ? ' dark' : ' light'), STEPS = dark ? 22 : 10, bad = new Set(), errs = [], seen = {};
     const ctx = await b.newContext({ reducedMotion: 'reduce' });
-    await ctx.addInitScript(d => { try { sessionStorage.setItem('majlis_started', '1'); localStorage.setItem('majlis_dev', '1'); localStorage.setItem('majlis_sub_v1', JSON.stringify({ plan: 'year', at: Date.now(), until: Date.now() + 9e11, name: '' })); localStorage.setItem('majlis_dark', d ? '1' : '0'); window.__SW_CD = 0; window.__SW_NEXT_MS = 0; } catch (e) {} }, dark);
+    await ctx.addInitScript(d => { try { sessionStorage.setItem('majlis_started', '1'); localStorage.setItem('majlis_dev', '1'); localStorage.setItem('majlis_dev','1');localStorage.setItem('majlis_sub_v1', JSON.stringify({ plan: 'year', at: Date.now(), until: Date.now() + 9e11, name: '' })); localStorage.setItem('majlis_dark', d ? '1' : '0'); window.__SW_CD = 0; window.__SW_NEXT_MS = 0; } catch (e) {} }, dark);
     const mk = async (w, h, url) => { const p = await ctx.newPage(); await p.setViewportSize({ width: w, height: h }); p.on('pageerror', e => errs.push(e.message)); await p.goto(url); return p; };
     const base = 'file://' + R + '/' + g + '.html';
     const tv = await mk(1366, 768, base + '?local=1'); await tv.waitForTimeout(900);
     if (g === 'suwar') { await tv.evaluate(() => { SW_HOST.state().settings.play = 'phones'; }); await tv.click('[data-a=go]'); await tv.waitForTimeout(500); }
-    const code = g === 'suwar' ? await tv.evaluate(() => SW_HOST.state().code) : await tv.evaluate(() => { const m = [...document.querySelectorAll('.url')].map(e => e.textContent).join(' ').match(/room=(\d+)/); return m && m[1]; });
+    const code = g === 'suwar' ? await tv.evaluate(() => SW_HOST.state().code) : await tv.evaluate(() => { const c = [...document.querySelectorAll('.codebig i')].map(e => e.textContent).join(''); return c || null; });
     ok(/^\d{5}$/.test(code || ''), tag + ': room code on the TV');
     const pages = [['tv', tv]];
     for (let n = 1; n <= 3; n++) { const p = await mk(390, 844, `${base}?room=${code}&local=1&p=${n}`); await p.waitForTimeout(400); await p.fill('#jn', NAMES[n - 1]); await p.click('#jf button[type=submit]'); await p.waitForTimeout(350); const t = await p.$(`[data-team="${n % 2}"]`); if (t) { await t.click(); await p.waitForTimeout(200); } pages.push(['phone' + n, p]); }

@@ -7,7 +7,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
 (async () => {
   const b = await chromium.launch(); const errs = [];
   const c = await b.newContext({ viewport: { width: 1920, height: 1080 } });
-  await c.addInitScript(() => { try { sessionStorage.setItem('majlis_started', '1'); if (sessionStorage.getItem('__jinit')) return; sessionStorage.setItem('__jinit', '1'); localStorage.setItem('majlis_sub_v1', JSON.stringify({ plan: 'month', at: Date.now(), until: Date.now() + 9e11, name: '' })); } catch (e) {} });
+  await c.addInitScript(() => { try { sessionStorage.setItem('majlis_started', '1'); if (sessionStorage.getItem('__jinit')) return; sessionStorage.setItem('__jinit', '1'); localStorage.setItem('majlis_dev','1');localStorage.setItem('majlis_sub_v1', JSON.stringify({ plan: 'month', at: Date.now(), until: Date.now() + 9e11, name: '' })); } catch (e) {} });
   const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message));
   await p.goto('file://' + R + '/seenjeem.html'); await p.waitForTimeout(600);
   await p.click('.home .stack > button:not([data-a="resume"])'); await p.waitForTimeout(400);

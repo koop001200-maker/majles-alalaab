@@ -534,6 +534,8 @@ main > h1 { margin-top: clamp(12px, 3vh, 36px); }
 @keyframes plspin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .play-loading i { animation-duration: 2.4s; } }
 .subrow { display: flex; justify-content: center; }
+.game .top-pick { position: absolute; top: clamp(-18px, -1.1vw, -9px); left: clamp(14px, 1.6vw, 28px); z-index: 3; transform: rotate(-4deg); font: 800 clamp(11px, min(.85vw, 1.7vh), 19px)/1.5 var(--body); background: var(--yellow); color: var(--ink); border: 2px solid var(--ink); border-radius: 999px; padding: 0 .8em; box-shadow: 2px 2px 0 var(--ink); }
+.subrow:has(> #honorbtn[hidden]):not(:has(> :not([hidden]))) { display: none; }
 .subbtn { font: 800 clamp(15px, min(1.4vw, 2.6vh), 30px)/1 var(--body); color: var(--ink); background: var(--yellow); border: var(--line); border-radius: 999px; padding: .5em 1.6em; box-shadow: 4px 4px 0 var(--ink); cursor: pointer; }
 .subbtn.on { background: var(--mint); }
 .subbtn.alt { background: #fff; font-size: clamp(13px, min(1.15vw, 2.1vh), 24px); padding: .45em 1.4em; }
@@ -802,6 +804,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   <form id="dvform" autocomplete="off"><input id="dvcode" type="password" inputmode="numeric" maxlength="12" placeholder="الرمز" aria-label="رمز المطورين"><button type="submit" class="done">فتح</button></form>
   <p class="dv-err" id="dverr" role="alert" hidden>الرمز غير صحيح</p>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
+    <li><b>نسخة 1.55:</b> (١) سين جيم وكود نيمز صارت للمطورين: مقفلة بالرئيسية وتنفتح برمز ⚙️ (1234 ثم 1122) — الاشتراك ما يفتحها وشارة «للمشتركين» انشالت من سين جيم، وبالرمز تدخل البطولة. (٢) وش الصح؟: شلنا أزرار «وضع العائلة» و«تحدي سريع» (والأربعة فوق)؛ بالإعدادات صار «السرعة» ⚡ سريع · ⚖️ متوسط · 🎉 ممتع (يضبط الجولات ووقت الكتابة والتصويت) و«نظام اللعب» (كل واحد لنفسه / فرق). الردهة: شلنا الرابط وجملة «امسح الرمز…»، وزر «🔑 غرفة جديدة» جنب الباركود، وتحت شريط «ابدأ · الإعدادات · كيف نخدع» مثل باقي الألعاب. (٣) شارة «⭐ الأكثر اختياراً» على خمّن وش هو؟ ولخبطة حروف. (٤) زر الشيخ تحت الرئيسية يختفي لين يكون فيه شيخ، ونص «لسا» انشال.</li>
     <li><b>نسخة 1.54:</b> لمّة — «وش سنة الصورة؟»: كل دور على التلفزيون له وقته الكامل (يبدأ جديد بعد تأكيد اللي قبله أو لما ينتهي وقته وتظهر «⌛ خلص وقته»)، والجوالات تتشارك المؤقت الأول بس وتنقفل بعده. (بوقت المباراة الكاملة ما تغيّر شي.)</li>
     <li><b>نسخة 1.53:</b> لمّة — (١) شريط المقدّم تحت صار «⏸ إيقاف» و«⏭ التالي» بس، وفوق يسار زر «⚙️ إعدادات» فيه: ✏️ تعديل النقاط، 🔁 إعادة الجولة، ✕ إنهاء اللعبة، الباركود ورمز الغرفة (لاعب جديد يمسحه ويدخل وسط اللعب)، وتعديل الفرق: ✕ إخراج لاعب، ⇄ نقله لفريق ثاني، ➕ إدخال لاعب جديد بدون جوال بالفريق اللي تختاره (آخر لاعب بالفريق ما ينشال — ضيفوا البديل أول). (٢) «من وين هالطبق؟» صارت «وين هذا الطبق؟». (٣) نقاط الجولة بسرعة البديهة وعين الصقر ورتّبها صارت جوّا رأس عمود كل فريق بدل صف مكرر تحت — «رتّبها» على شاشة ١٣٦٦×٧٦٨ كان الصف يركب على الأزرار. (٤) اسم اللاعب اللي تكتبه ما يتمسح لو تحدّثت الشاشة وقت الكتابة. ما انلمس: توقيت «وش سنة الصورة؟» (بانتظار توضيح).</li>
     <li><b>نسخة 1.52:</b> لمّة — شرح اللعبة قبل البداية صار فكرة + «مثال» متحرّك من بنك اللعبة نفسه: جملة تشرح اللعبة (مثلاً «رتّبها»: نعرض عدة أشياء من نفس الفئة وتطلبون ترتيبها) ثم مثال صغير بـ٣ خطوات (السؤال ← تجاوبون ← نكشف) كأشهر هجرية تترتب، وبيج ماك تكتبون سعره، وأهرامات الجيزة تثبّتون دبوسها، وصورة طيارة قديمة تخمّنون سنتها، وطبق كبّة تخمّنون دولته. الصور والخرائط والأسعار حقيقية من اللعبة.</li>
@@ -982,12 +985,14 @@ main { gap: clamp(8px, 1.8vh, 24px); }
       <p>أربع معلومات وتعرف الشخصية</p>
     </a>
     <a class="game g2" href="khammen.html" data-g="kh">
+      <span class="top-pick">⭐ الأكثر اختياراً</span>
       <div class="art"><span class="emo" aria-hidden="true">🐪☕🎲</span><span class="dev-tag">📺📱 أي جهاز</span></div>
       <span class="chip sets"></span><span class="live" id="resume-b" hidden>محفوظة</span>
       <h2>خمّن وش هو؟</h2>
       <p>اسأل «إيه أو لا» وخمّن الشيء</p>
     </a>
     <a class="game g3" href="huruf.html" data-g="hf">
+      <span class="top-pick">⭐ الأكثر اختياراً</span>
       <div class="art"><div class="tiles letters" aria-hidden="true"><i>ل</i><i>خ</i><i>ب</i></div><span class="dev-tag">📺 شاشة</span></div>
       <span class="chip sets"></span><span class="live" id="resume-d" hidden>جارية</span>
       <h2>لخبطة حروف</h2>
@@ -1000,9 +1005,8 @@ main { gap: clamp(8px, 1.8vh, 24px); }
       <h2>حروف وألوف</h2>
       <p>فريقان وأجراس ولوحة حروف سداسية</p>
     </a>
-    <a class="game g8" href="seenjeem.html" data-g="sj">
-      <span class="subonly" hidden>⭐ للمشتركين</span>
-      <div class="art"><span class="emo" aria-hidden="true">❓🏆⏱️</span><span class="dev-tag">📺 شاشة + جوال اختياري</span></div>
+    <a class="game g8" href="seenjeem.html" data-g="sj" data-dev>
+      <div class="art"><span class="emo" aria-hidden="true">❓🏆⏱️</span><span class="soonbadge">🔜 قريباً</span><span class="dev-tag">📺 شاشة + جوال اختياري</span></div>
       <span class="chip sets"></span>
       <h2>سين جيم</h2>
       <p>مسابقة عائلية بفئات وأسئلة وأجراس</p>
@@ -1014,9 +1018,8 @@ main { gap: clamp(8px, 1.8vh, 24px); }
       <h2>تحدي الصور</h2>
       <p>اربطوا بين الصور واحجزوا الإجابة</p>
     </a>
-    <a class="game g10" href="codenames.html" data-g="cn">
-      <span class="new">جديدة</span>
-      <div class="art"><span class="emo" aria-hidden="true">🕵️🔑💀</span><span class="dev-tag">📺 شاشة + قائد آلي أو جوال</span></div>
+    <a class="game g10" href="codenames.html" data-g="cn" data-dev>
+      <div class="art"><span class="emo" aria-hidden="true">🕵️🔑💀</span><span class="soonbadge">🔜 قريباً</span><span class="dev-tag">📺 شاشة + قائد آلي أو جوال</span></div>
       <span class="chip sets"></span>
       <h2>كود نيمز</h2>
       <p>لمّحوا بكلمة وخمّنوا الكلمات السرية</p>
@@ -1042,7 +1045,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     </a>
   </nav>
   <div class="subrow"><button class="subbtn" id="sub" type="button"></button></div>
-  <div class="subrow"><button class="fam-ghost" id="fambtn" type="button" tabindex="-1" aria-hidden="true">🏆 بطولة المجلس</button><button class="subbtn alt" id="honorbtn" type="button">👑 لسا ما فيه شيخ</button></div>
+  <div class="subrow"><button class="fam-ghost" id="fambtn" type="button" tabindex="-1" aria-hidden="true">🏆 بطولة المجلس</button><button class="subbtn alt" id="honorbtn" type="button" hidden></button></div>
 </main>
 <div class="sp-names fam" id="famdlg" hidden role="dialog" aria-label="بطولة المجلس"><div class="box" id="fambox"></div></div>
 <div class="sp-names fam" id="honordlg" hidden role="dialog" aria-label="شيخ المجلس"><div class="box" id="honorbox"></div></div>
@@ -2341,7 +2344,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
       : c.n.length > 1 ? hg(nm, kd, "متعادلين", "متعادلات", "متعادلين", "متعادلات") + " على المشيخة · <b>" + W(c.w) + "</b> " + hg(nm, kd, "لكل واحد", "لكل وحدة", "لكل واحد", "لكل وحدة") : "<b>" + W(c.w) + "</b> من " + games(c.g) + (c.cup ? " · 🏆 " + hg(nm, kd, "بطل", "بطلة", "بطل", "بطلات") + " البطولة" : "");
     return '<span class="h-scene" aria-hidden="true"><i class="h-frieze"></i><i class="h-lamp"></i><i class="h-lamp h-l2"></i></span><p class="h-kick">' + sh + " المجلس</p>" +
       '<div class="h-crow"><i class="h-win" aria-hidden="true"></i><div class="h-crown' + (c ? "" : " h-none") + '" aria-hidden="true">👑</div><i class="h-win h-w2" aria-hidden="true"></i></div>' +
-      '<div class="h-name' + (c ? " f-big" : " h-none") + '">' + (c ? fesc(c.n.join(" و ")) : "لسا ما فيه شيخ") + "</div>" +
+      '<div class="h-name' + (c ? " f-big" : " h-none") + '">' + (c ? fesc(c.n.join(" و ")) : "ما فيه شيخ بعد") + "</div>" +
       '<p class="h-sub">' + sub + "</p>" +
       (c2 ? '<p class="h-also">' + (other === "teams" ? "👥 " + hg(c2.n, other, "شيخ", "شيخة", "شيخ", "شيخات") + " الفرق" : "🙋 " + hg(c2.n, other, "شيخ", "شيخة", "شيخ", "شيخات") + " اللاعبين") + ": <b>" + fesc(c2.n.join(" و ")) + "</b></p>" : "") +
       '<footer class="h-ground"><span class="h-floor" aria-hidden="true"><i class="h-dallah"><b class="h-st"></b></i><i class="h-tea"><b class="h-st"></b><b class="h-st"></b><b class="h-st"></b></i><i class="h-bakh"><b></b><b></b></i></span>' +
@@ -2369,7 +2372,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     honorKind = null; honorView = "main"; honorPaintInner();
     var n = honorBox.querySelector(".h-name:not(.h-none)"), k = honorBox.querySelector(".h-kick");
     var w = k ? k.textContent.replace(/\s*المجلس\s*$/, "").trim() : "شيخ", pos = { "شيخ": "شيخكم", "شيخة": "شيختكم", "شيخات": "شيخاتكم" }[w] || "شيخكم";
-    b.textContent = n ? "👑 " + pos + " " + n.textContent : "👑 لسا ما فيه شيخ";
+    b.textContent = n ? "👑 " + pos + " " + n.textContent : ""; b.hidden = !n; // (1.55) بدون شيخ ما نعرض الزر
     honorKind = null; honorBox.classList.remove("h-main"); honorBox.innerHTML = "";
   }
   document.getElementById("honorbtn").addEventListener("click", function () { honorKind = null; honorView = "main"; honorBox.removeAttribute("data-arm"); honorPaint(); openDlg(honorDlg); });

@@ -15,10 +15,11 @@
   var TEAMS = [{ name: "الصقور", color: "#ef4444", icon: "🦅" }, { name: "النخيل", color: "#10b981", icon: "🌴" }, { name: "الهيل", color: "#3b82f6", icon: "☕" }, { name: "الغزلان", color: "#f59e0b", icon: "🦌" }];
   var MODES = {
     solo: { name: "كل واحد لنفسه", icon: "🙋", hint: "كل لاعب يجمع نقاطه" },
-    teams: { name: "فرق", icon: "👥", hint: "كل فريق يكتب كذبة واحدة، والنقاط للفريق" },
-    family: { name: "وضع العائلة", icon: "🏠", hint: "سعودي وعام وإسلامي وممتع" },
-    quick: { name: "تحدي سريع", icon: "⚡", hint: "جولات أقصر ووقت أقل" }
+    teams: { name: "فرق", icon: "👥", hint: "كل فريق يكتب كذبة واحدة، والنقاط للفريق" }
   };
+  /* (1.55) «وضع العائلة» و«تحدي سريع» انشالوا من فوق: بداله خيارات سرعة بالإعدادات تضبط عدد الجولات ووقت الكتابة ووقت التصويت */
+  var PACES = [{ id: "fast", name: "⚡ سريع", rounds: 5, writeSec: 45, voteSec: 20 }, { id: "mid", name: "⚖️ متوسط", rounds: 8, writeSec: 60, voteSec: 30 }, { id: "fun", name: "🎉 ممتع", rounds: 12, writeSec: 90, voteSec: 45 }];
+  function paceOf(st) { var r = PACES.filter(function (x) { return x.rounds === st.rounds && x.writeSec === st.writeSec && x.voteSec === st.voteSec; })[0]; return r ? r.id : ""; }
 
   /* ---------------- answer matching ---------------- */
   var AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
@@ -67,6 +68,7 @@
   if (typeof S.code !== "string" || !/^\d{5}$/.test(S.code)) S.code = newRoomCode();
   if (typeof S.phase !== "string") S.phase = "lobby";
   S.settings = Object.assign({}, defaults, S.settings || {});
+  if (S.settings.mode !== "teams") S.settings.mode = "solo"; // (1.55) أوضاع قديمة (عائلة/سريع) ترجع عادي
   if (S.phase === "lobby") S.settings.mode = "solo"; // كل ما تنفتح اللعبة: الافتراضي «كل واحد لنفسه» (لعبة جارية تكمل بوضعها)
   var params = new URLSearchParams(location.search);
   if (params.get("newroom") === "1") { S.code = newRoomCode(); }
@@ -86,7 +88,7 @@
   function onlinePlayers() { return S.players.filter(function (p) { return p.online; }); }
   function isLast() { return S.round >= S.rounds; }
   function mult() { return isLast() && S.rounds > 1 ? 2 : 1; }
-  function speed() { return S.settings.mode === "quick" ? 0.7 : 1; }
+  function speed() { return 1; }
 
   /* ---------------- messages from phones ---------------- */
   var lastSeen = {};
@@ -134,7 +136,7 @@
   function timeLeft() { if (!S.timer) return 0; return S.paused ? S.timer.left : Math.max(0, S.timer.endsAt - Date.now()); }
 
   function pickQuestion() {
-    var cats = S.settings.mode === "family" ? window.WSH_FAMILY_CATS : S.settings.cats;
+    var cats = S.settings.cats;
     var lv = +S.settings.level;
     var src = window.MAJLIS_PASS ? MAJLIS_PASS.scoped("wsh", BANK, S.used) : BANK;
     var pool = src.filter(function (q) { return cats.indexOf(q.cat) >= 0 && (!lv || q.lvl === lv) && S.used.indexOf(q.id) < 0; });
@@ -152,9 +154,7 @@
   function startGame() {
     if (S.players.length < 2) { toast("يلزم لاعبان على الأقل — امسحوا الرمز بالجوال"); return; }
     var st = S.settings;
-    S.rounds = st.mode === "quick" ? Math.min(st.rounds, 6) : st.rounds;
-    S.writeSec = st.mode === "quick" ? Math.min(st.writeSec, 40) : st.writeSec;
-    S.voteSec = st.mode === "quick" ? Math.min(st.voteSec, 20) : st.voteSec;
+    S.rounds = st.rounds; S.writeSec = st.writeSec; S.voteSec = st.voteSec;
     S.players.forEach(function (p) { p.score = 0; p.fooled = 0; p.truths = 0; });
     if (teamMode()) balanceTeams();
     S.round = 0; S.history = []; S.paused = false; S.gameUid = Date.now(); S.tie = null; S.tbRounds = 0;
@@ -191,7 +191,7 @@
     else S.timer = null;
     save(); render(); broadcast();
   }
-  function stepTime() { return (S.settings.mode === "quick" ? 2.2 : 3.2); }
+  function stepTime() { return 3.2; }
   function advance() {
     if (S.phase === "intro") go("write");
     else if (S.phase === "write") go("read");
@@ -422,21 +422,19 @@
         (teamMode() ? '<button class="tchip" data-a="team" data-id="' + esc(p.id) + '" style="--t:' + TEAMS[p.team].color + '" title="تغيير الفريق">' + TEAMS[p.team].icon + " " + TEAMS[p.team].name + "</button>" : "") +
         (p.online ? "" : '<small class="offl">غير متصل</small>') + '<button class="kick" data-a="kick" data-id="' + esc(p.id) + '" aria-label="إزالة ' + esc(p.name) + '">✕</button></div>';
     }).join("") : '<p class="empty">امسحوا الرمز بالجوال وادخلوا بأسمائكم 📱</p>';
-    var cats = st.mode === "family" ? "الفئات: مزيج العائلة" : st.cats.length === CATS.length ? "كل الفئات" : st.cats.length + " فئات";
+    var cats = st.cats.length === CATS.length ? "كل الفئات" : st.cats.length + " فئات";
     var tip = n > 10 && st.mode !== "teams" ? '<p class="tip">عددكم كبير 👏 جرّبوا <button class="link" data-a="mode" data-v="teams">نظام الفرق</button> حتى تبقى الإجابات واضحة.</p>' : "";
-    return '<section class="lobby" data-mjhome="wsh">' +
+    return '<section class="lobby wsh-2r" data-mjhome="wsh">' +
       '<div class="join">' +
         '<h1 class="title">وش <em>الصح؟</em></h1>' +
         '<p class="sub">اكتبوا كذبة مقنعة… واكتشفوا الحقيقة بين إجابات العائلة!</p>' +
         '<div class="qr">' + qrSvg(url) + "</div>" +
-        '<p class="howjoin">امسح الرمز بكاميرا الجوال، أو افتح الرابط واكتب الرمز</p>' +
         '<div class="codebig">' + S.code.split("").map(function (c) { return "<i>" + c + "</i>"; }).join("") + "</div>" +
-        '<p class="url" dir="ltr">' + esc(url) + '</p><p class="net" id="net">' + statusText() + "</p>" +
+        '<button class="btn sm wsh-newroom" data-a="newcode">🔑 غرفة جديدة</button><p class="net" id="net">' + statusText() + "</p>" +
       "</div>" +
       '<div class="side">' +
-        '<div class="modes">' + Object.keys(MODES).map(function (k) { return '<button class="mode' + (st.mode === k ? " on" : "") + '" data-a="mode" data-v="' + k + '"><span>' + MODES[k].icon + "</span><b>" + MODES[k].name + "</b><small>" + MODES[k].hint + "</small></button>"; }).join("") + "</div>" +
         '<div class="plist"><h2>اللاعبون <span>' + n + "</span></h2><div class=\"pgrid\">" + playersHtml + "</div>" + tip + "</div>" +
-        '<div class="lfoot"><span class="summary">' + esc(MODES[st.mode].name) + " · " + (st.mode === "quick" ? Math.min(st.rounds, 6) : st.rounds) + " جولات · " + (st.level ? LEVELS[st.level - 1].name : "صعوبة منوّعة") + " · " + cats + " · كتابة " + (st.mode === "quick" ? Math.min(st.writeSec, 40) : st.writeSec) + "ث · تصويت " + (st.mode === "quick" ? Math.min(st.voteSec, 20) : st.voteSec) + "ث" + (st.mode === "teams" ? " · " + st.teamsN + " فرق" : "") + "</span>" +
+        '<div class="lfoot"><span class="summary">' + esc(MODES[st.mode].name) + " · " + st.rounds + " جولات · " + (st.level ? LEVELS[st.level - 1].name : "صعوبة منوّعة") + " · " + cats + " · كتابة " + st.writeSec + "ث · تصويت " + st.voteSec + "ث" + (st.mode === "teams" ? " · " + st.teamsN + " فرق" : "") + "</span>" +
         '<div class="row mj-lrow"><button class="btn mj-sec" data-a="settings">⚙️ الإعدادات</button>' + MAJLIS_HOWTO.button("wsh", "sm") + '<button class="btn go big mj-cta" data-a="start"' + (n < 2 ? " disabled" : " data-nav-first") + ">ابدأ اللعب 🎮</button></div></div>" +
       "</div></section>";
   }
@@ -580,14 +578,16 @@
       var TB = MAJLIS_TABS, f = function (label, body, cls) { return '<div class="field' + (cls ? " " + cls : "") + '"><span class="label">' + label + "</span>" + body + "</div>"; };
       inner = '<h2>⚙️ إعدادات اللعبة</h2>' + TB.bar("wsh", [["cats", "<i>🗂</i> الفئات"], ["time", "<i>⏱</i> الجولات<span class=\"mj-long\"> والوقت</span>"], ["room", "<i>🔗</i> الفرق<span class=\"mj-long\"> والغرفة</span>"]]) + '<div class="wsh-panes">' +
         '<div ' + TB.pane("wsh", "cats", "sgrid") + '>' +
-        f("الفئات " + (st.mode === "family" ? '<small>(وضع العائلة يختار مزيجه بنفسه)</small>' : ""), '<div class="chips">' + CATS.map(function (c) { return chip("cat", c.id, st.cats.indexOf(c.id) >= 0, c.icon + " " + c.name); }).join("") +
+        f("الفئات", '<div class="chips">' + CATS.map(function (c) { return chip("cat", c.id, st.cats.indexOf(c.id) >= 0, c.icon + " " + c.name); }).join("") +
           '<button class="chip ghost" data-a="cats-all">الكل</button><button class="chip ghost" data-a="cats-none">لا شيء</button></div>', "wide") +
         f("الصعوبة", '<div class="chips">' + chip("level", 0, !st.level, "منوّعة") + LEVELS.map(function (l) { return chip("level", l.id, st.level === l.id, l.name); }).join("") + "</div>", "wide") + "</div>" +
         '<div ' + TB.pane("wsh", "time", "sgrid") + '>' +
+        f("السرعة", '<div class="chips">' + PACES.map(function (x) { return chip("pace", x.id, paceOf(st) === x.id, x.name); }).join("") + "</div>", "wide") +
         f("عدد الجولات", '<div class="chips">' + [3, 5, 8, 10, 12, 15].map(function (n) { return chip("rounds", n, st.rounds === n, n); }).join("") + "</div>") +
         f("وقت الكتابة", '<div class="chips">' + [30, 45, 60, 90, 120].map(function (n) { return chip("writeSec", n, st.writeSec === n, n + "ث"); }).join("") + "</div>") +
         f("وقت التصويت", '<div class="chips">' + [15, 20, 30, 45, 60].map(function (n) { return chip("voteSec", n, st.voteSec === n, n + "ث"); }).join("") + "</div>") + "</div>" +
         '<div ' + TB.pane("wsh", "room", "sgrid") + '>' +
+        f("نظام اللعب", '<div class="chips">' + Object.keys(MODES).map(function (k) { return chip("mode", k, st.mode === k, MODES[k].icon + " " + MODES[k].name); }).join("") + "</div>") +
         f("عدد الفرق (في نظام الفرق)", '<div class="chips">' + [2, 3, 4].map(function (n) { return chip("teamsN", n, st.teamsN === n, n + " فرق"); }).join("") + "</div>") +
         f("غرفة جديدة", '<div class="chips"><button class="chip ghost" data-a="newcode">🔑 رمز جديد</button></div>') +
         f('رابط الدخول للجوالات <small>(اتركه فارغاً للتلقائي)</small>', '<input id="join-base" dir="ltr" placeholder="' + esc(location.origin + location.pathname) + '" value="' + esc(st.joinBase) + '">', "wide") + "</div>" +
@@ -629,7 +629,8 @@
         if (Date.now() - resetArm < 4000) { S.used = []; resetArm = 0; save(); toast("تم التصفير — كل الأسئلة صارت جديدة"); }
         else { resetArm = Date.now(); setTimeout(function () { if (S.phase === "lobby") render(); }, 4100); }
         render(); break;
-      case "mode": st.mode = v; if (v === "teams") S.players.forEach(function (p, i) { p.team = i % st.teamsN; }); save(); render(); broadcast(); break;
+      case "pace": var pc = PACES.filter(function (x) { return x.id === v; })[0]; if (pc) { st.rounds = pc.rounds; st.writeSec = pc.writeSec; st.voteSec = pc.voteSec; save(); render(); } break;
+      case "mode": st.mode = v === "teams" ? "teams" : "solo"; if (v === "teams") S.players.forEach(function (p, i) { p.team = i % st.teamsN; }); save(); render(); broadcast(); break;
       case "settings": modal = "settings"; errMsg = ""; render(); break;
       case "howto": MAJLIS_HOWTO.open("wsh"); break;
       case "close": case "close-back":

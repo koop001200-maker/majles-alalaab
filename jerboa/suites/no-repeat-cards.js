@@ -1,6 +1,6 @@
 const R=process.env.JROOT||'/home/user/-.';
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();let f=0;const ok=(c,m)=>{console.log((c?'ok ':'FAIL ')+m);if(!c)f++};
-const ctx=async()=>{const c=await b.newContext({viewport:{width:1366,height:768}});await c.addInitScript(()=>{try{sessionStorage.setItem('majlis_started','1');localStorage.setItem('majlis_sub_v1',JSON.stringify({plan:'month',at:Date.now(),until:Date.now()+864e5*30,name:''}))}catch(e){}});return c};
+const ctx=async()=>{const c=await b.newContext({viewport:{width:1366,height:768}});await c.addInitScript(()=>{try{sessionStorage.setItem('majlis_started','1');localStorage.setItem('majlis_dev','1');localStorage.setItem('majlis_sub_v1',JSON.stringify({plan:'month',at:Date.now(),until:Date.now()+864e5*30,name:''}))}catch(e){}});return c};
 // rattebha
 {const c=await ctx();const p=await c.newPage();const e=[];p.on('pageerror',x=>e.push(x.message));await p.goto('file://'+R+'/rattebha.html');await p.waitForTimeout(300);
 await p.click('[data-ui=homestart]');await p.waitForTimeout(200);

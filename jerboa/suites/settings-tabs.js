@@ -22,7 +22,7 @@ const G = [
 ];
 const VPS = (process.env.VP || '1920x1080,960x540,390x664').split(',').map(s => s.split('x').map(Number));
 const TABS = '[role=tab]';
-const init = () => { try { sessionStorage.setItem('majlis_started', '1'); if (sessionStorage.getItem('__jinit')) return; sessionStorage.setItem('__jinit', '1'); localStorage.setItem('majlis_sub_v1', JSON.stringify({ plan: 'month', at: Date.now(), until: Date.now() + 9e11, name: '' })); } catch (e) {} };
+const init = () => { try { sessionStorage.setItem('majlis_started', '1'); if (sessionStorage.getItem('__jinit')) return; sessionStorage.setItem('__jinit', '1'); localStorage.setItem('majlis_dev','1');localStorage.setItem('majlis_sub_v1', JSON.stringify({ plan: 'month', at: Date.now(), until: Date.now() + 9e11, name: '' })); } catch (e) {} };
 // ما يكفي بالشاشة: نزول بالصفحة، صندوق يتمرر، أو تصغير أقل من 0.75
 const overflow = (p) => p.evaluate(() => {
   const H = innerHeight, W = innerWidth, se = document.scrollingElement, r = [];

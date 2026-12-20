@@ -18,7 +18,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     o = o || {};
     const c = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: o.reduce ? 'reduce' : 'no-preference' });
     if (o.dark) await c.addInitScript(() => { try { localStorage.setItem('majlis_dark', '1'); } catch (e) {} });
-    if (o.sub) await c.addInitScript(() => { try { localStorage.setItem('majlis_sub_v1', JSON.stringify({ plan: 'month', at: Date.now(), until: Date.now() + 9e11, name: '' })); } catch (e) {} }); // مشترك: «صور وألغاز» للمشتركين
+    if (o.sub) await c.addInitScript(() => { try { localStorage.setItem('majlis_dev','1');localStorage.setItem('majlis_sub_v1', JSON.stringify({ plan: 'month', at: Date.now(), until: Date.now() + 9e11, name: '' })); } catch (e) {} }); // مشترك: «صور وألغاز» للمشتركين
     if (o.mute) await c.addInitScript(() => { try { if (!sessionStorage.getItem('__m')) { sessionStorage.setItem('__m', '1'); localStorage.setItem('majlis_fam_snd', '0'); } } catch (e) {} });
     if (o.offline) await c.addInitScript(() => { const O = window.OfflineAudioContext; window.AudioContext = function () { const x = new O(2, 44100 * 12, 44100); x.resume = () => Promise.resolve(); window.__oac = x; return x; }; });
     // نسجّل كل صوت ينجدول: نوعه، قنواته، طوله، وبعد كم ثانية يشتغل

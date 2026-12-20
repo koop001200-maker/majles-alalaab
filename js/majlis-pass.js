@@ -43,10 +43,14 @@
   function subscribe(planId, name) { var p = PLANS[planId] || PLANS.month; set(SUB_KEY, { plan: p.id, at: Date.now(), until: Date.now() + p.ms, name: name ? arabicName(String(name).trim().split(/\s+/)[0]) : "" }); changed(); placeBadge(); }
   function unsubscribe() { try { localStorage.removeItem(SUB_KEY); } catch (e) {} changed(); placeBadge(); }
   function freeUsed(game) { var f = get(FREE_KEY, {}); return (f && +f[game]) || 0; }
-  var SUB_ONLY = { hu: 1, sj: 1, sw: 1 }; // للمشتركين فقط: بدون مباريات مجانية
+  var SUB_ONLY = { hu: 1, sw: 1 }; // (1.55) سين جيم وكود نيمز صارت للمطورين بس (رمز ⚙️ بالرئيسية) — الاشتراك ما يفتحها
+  var DEV_ONLY = { sj: 1, cn: 1 };
+  function devOn() { try { return localStorage.getItem("majlis_dev") === "1"; } catch (e) { return false; } }
+  function unlocked(game) { return DEV_ONLY[game] ? devOn() : isSub(); }
+  // للمشتركين فقط: بدون مباريات مجانية
   function freeRounds(game) { return SUB_ONLY[game] ? 0 : FREE_SETS * (SIZE[game] || 8); }
   function gate(game) {
-    if (isSub()) return true;
+    if (unlocked(game)) return true;
     var f = get(FREE_KEY, {}); if (!f || typeof f !== "object") f = {};
     if ((+f[game] || 0) >= freeRounds(game)) { openPaywall(game); return false; }
     f[game] = (+f[game] || 0) + 1; set(FREE_KEY, f); placeBadge();
@@ -58,7 +62,7 @@
     var d = get(SETS_KEY, {}), e = d && d[game];
     var total = e ? +e.total : DEFAULT_TOTAL[game], unplayed = e ? +e.unplayed : DEFAULT_TOTAL[game], size = SIZE[game] || 8;
     var full = Math.ceil(unplayed / size), left = full;
-    if (game !== "wsh" && !isSub()) left = Math.max(0, Math.min(full, Math.ceil((freeRounds(game) - freeUsed(game)) / size)));
+    if (game !== "wsh" && !unlocked(game)) left = Math.max(0, Math.min(full, Math.ceil((freeRounds(game) - freeUsed(game)) / size)));
     return { size: size, total: total, unplayed: unplayed, left: left, full: full, all: Math.ceil(total / size) };
   }
   var curGame = null;
@@ -147,12 +151,12 @@
       var used = {}; (m.used || []).forEach(function (id) { used[id] = 1; });
       for (k = 0; k * size < m.ids.length; k++) {
         var ids = m.ids.slice(k * size, (k + 1) * size); u = ids.filter(function (id) { return used[id]; }).length;
-        out.push({ k: k, n: ids.length, u: u, locked: game !== "wsh" && !isSub() && k >= FREE_SETS });
+        out.push({ k: k, n: ids.length, u: u, locked: game !== "wsh" && !unlocked(game) && k >= FREE_SETS });
       }
       return out;
     }
     var d = get(SETS_KEY, {}), e = d && d[game], total = e ? +e.total : DEFAULT_TOTAL[game], prog = (e && e.prog) || [];
-    for (k = 0; k * size < total; k++) { n = Math.min(size, total - k * size); out.push({ k: k, n: n, u: Math.min(n, +prog[k] || 0), locked: game !== "wsh" && !isSub() && k >= FREE_SETS }); }
+    for (k = 0; k * size < total; k++) { n = Math.min(size, total - k * size); out.push({ k: k, n: n, u: Math.min(n, +prog[k] || 0), locked: game !== "wsh" && !unlocked(game) && k >= FREE_SETS }); }
     return out;
   }
   var RESET_KEYS = { mak: "mak_used_v1", kh: "kh_used_v1", rt: "rt_used_v1", br: "br_used_v1" };
@@ -168,7 +172,7 @@
   function takeScope(game, allIds) {
     var pick = get(PICK_KEY, {}), size = SIZE[game] || 8;
     if (!pick || !pick[game] || Date.now() - pick[game].at > 30 * 60 * 1000) return null;
-    var k = pick[game].k; if (game !== "wsh" && !isSub() && k >= FREE_SETS) return null;
+    var k = pick[game].k; if (game !== "wsh" && !unlocked(game) && k >= FREE_SETS) return null;
     var ids = allIds.slice(k * size, (k + 1) * size); return ids.length ? ids : null;
   }
   function scoped(game, items, usedIds) {
@@ -383,8 +387,9 @@
   };
   /* ألعاب للمشتركين فقط: لو فتحها أحد من الرابط مباشرة نقفل الصفحة بشاشة اشتراك لين يشترك */
   (function () {
-    var pg = location.pathname.split("/").pop(), g = pg === "hurouf.html" || pg === "hurouf-lab.html" ? "hu" : pg === "seenjeem.html" ? "sj" : pg === "suwar.html" ? "sw" : null;
+    var pg = location.pathname.split("/").pop(), g = pg === "hurouf.html" || pg === "hurouf-lab.html" ? "hu" : pg === "seenjeem.html" ? "sj" : pg === "codenames.html" ? "cn" : pg === "suwar.html" ? "sw" : null;
     if (g === "sw" && /[?&](room|join)=/.test(location.search)) return; // جوالات اللاعبين تدخل بدون اشتراك
+    if (g && DEV_ONLY[g]) return; // (1.55) قفل واجهة بس (من الرئيسية بالرمز) — مثل باقي ألعاب المطورين، ما فيه شاشة اشتراك
     if (!g || !SUB_ONLY[g]) return;
     var gate = null;
     function home() { try { if (window.name === "majlis-play" && window.parent !== window) { window.parent.postMessage({ majlis: "home" }, "*"); return; } } catch (e) {} location.href = "index.html"; }

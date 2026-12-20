@@ -12,7 +12,7 @@ const clickUntil = async (p, done, sel, re, n = 12) => { for (let i = 0; i < n; 
 (async () => {
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 1920, height: 1080 }, reducedMotion: 'reduce' });
-  await ctx.addInitScript(() => { try { sessionStorage.setItem('majlis_started', '1'); localStorage.setItem('majlis_sub_v1', JSON.stringify({ plan: 'year', at: Date.now(), until: Date.now() + 9e11, name: '' })); } catch (e) {} });
+  await ctx.addInitScript(() => { try { sessionStorage.setItem('majlis_started', '1'); localStorage.setItem('majlis_dev','1');localStorage.setItem('majlis_sub_v1', JSON.stringify({ plan: 'year', at: Date.now(), until: Date.now() + 9e11, name: '' })); } catch (e) {} });
   const errs = [];
   const page = async f => { const p = await ctx.newPage(); p.on('pageerror', e => errs.push(f + ': ' + e.message)); await p.goto('file://' + R + '/' + f); await p.waitForTimeout(900); return p; };
 

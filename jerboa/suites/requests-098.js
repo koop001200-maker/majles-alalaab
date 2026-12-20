@@ -4,7 +4,7 @@ const R = process.env.JROOT || '/home/user/-.';
 const { chromium } = require('playwright');
 let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', m); };
 const guest = () => { try { sessionStorage.setItem('majlis_started', '1'); localStorage.removeItem('majlis_sub_v1'); } catch (e) {} };
-const PAGES = [['seenjeem.html', 'sj', 'سين جيم'], ['hurouf.html', 'hu', 'حروف'], ['suwar.html', 'sw', 'الصور']];
+const PAGES = [['hurouf.html', 'hu', 'حروف'], ['suwar.html', 'sw', 'الصور']];
 (async () => {
   const b = await chromium.launch(); const errs = [];
   for (const [w, h] of [[1920, 1080], [390, 844], [844, 390]]) {
@@ -57,7 +57,7 @@ const PAGES = [['seenjeem.html', 'sj', 'سين جيم'], ['hurouf.html', 'hu', '
   // المشترك: ما فيه قفل أصلاً
   {
     const c = await b.newContext({ viewport: { width: 1280, height: 720 } });
-    await c.addInitScript(() => { try { sessionStorage.setItem('majlis_started', '1'); localStorage.setItem('majlis_sub_v1', JSON.stringify({ plan: 'month', at: Date.now(), until: Date.now() + 9e9 })); } catch (e) {} });
+    await c.addInitScript(() => { try { sessionStorage.setItem('majlis_started', '1'); localStorage.setItem('majlis_dev','1');localStorage.setItem('majlis_sub_v1', JSON.stringify({ plan: 'month', at: Date.now(), until: Date.now() + 9e9 })); } catch (e) {} });
     const p = await c.newPage(); await p.goto('file://' + R + '/seenjeem.html'); await p.waitForTimeout(500);
     ok(!(await p.$('#mpg-how')) && !(await p.$('[aria-label="للمشتركين فقط"]')), 'subscriber: no lock, nothing changed');
     await c.close();

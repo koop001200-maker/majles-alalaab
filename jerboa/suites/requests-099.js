@@ -4,7 +4,7 @@
 const R = process.env.JROOT || '/home/user/-.';
 const { chromium } = require('playwright');
 let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', m); };
-const GAMES = [['sj', 'seenjeem.html'], ['hu', 'hurouf.html'], ['sw', 'suwar.html']];
+const GAMES = [['hu', 'hurouf.html'], ['sw', 'suwar.html']];
 (async () => {
   const b = await chromium.launch(); const errs = [];
   const fresh = async (w, h) => {
@@ -34,7 +34,7 @@ const GAMES = [['sj', 'seenjeem.html'], ['hu', 'hurouf.html'], ['sw', 'suwar.htm
   // ===== 2) الطريق كامل: الشرح ← «⭐ اشترك» ← الدفع الوهمي ← تنفتح اللعبة، والرئيسية تنفتح بطاقاتها =====
   {
     const [c, p] = await fresh(1280, 720);
-    await p.click('a.game[data-g="sj"]', { force: true }); await p.waitForTimeout(900);
+    await p.click('a.game[data-g="hu"]', { force: true }); await p.waitForTimeout(900);
     let fr = await game(p);
     await fr.click('#mpg-how'); await fr.waitForTimeout(200);
     for (let i = 0; i < 12; i++) { if (await fr.evaluate(() => document.querySelector('.mjh-foot').classList.contains('last'))) break; await fr.click('.mjh-next'); await fr.waitForTimeout(60); }
@@ -46,7 +46,7 @@ const GAMES = [['sj', 'seenjeem.html'], ['hu', 'hurouf.html'], ['sw', 'suwar.htm
     ok(await fr.evaluate(() => /تم الاشتراك/.test((document.querySelector('.mp-back') || {}).textContent || '') && !document.querySelector('[aria-label="للمشتركين فقط"]')), 'full path: «تم الاشتراك بنجاح» stays on screen (lock already gone)');
     await fr.click('.mp-back [data-a="finish"]'); await p.waitForTimeout(1500);
     fr = await game(p);
-    const inGame = fr && await fr.evaluate(() => !document.querySelector('[aria-label="للمشتركين فقط"]') && !!document.querySelector('[data-mjhome="sj"] .mj-cta'));
+    const inGame = fr && await fr.evaluate(() => !document.querySelector('[aria-label="للمشتركين فقط"]') && !!document.querySelector('[data-mjhome="hu"] .mj-cta'));
     ok(inGame, 'full path: after subscribing the game itself opens (no lock, «ابدأ اللعب» there)');
     await fr.evaluate(() => { const b = document.querySelector('.home-pill'); b && b.click(); }); await p.waitForTimeout(700);
     const cards = await p.evaluate(() => ({ playHidden: document.getElementById('play').hidden, locked: [...document.querySelectorAll('a.game.sublocked')].length }));

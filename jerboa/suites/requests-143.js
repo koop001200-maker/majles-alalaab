@@ -13,7 +13,7 @@ const iphone = (standalone) => {
     localStorage.setItem('majlis_fam_snd', '0');
   } catch (e) {}
 };
-const sub = () => { try { localStorage.setItem('majlis_sub_v1', JSON.stringify({ plan: 'month', at: Date.now(), until: Date.now() + 9e11, name: '' })); } catch (e) {} };
+const sub = () => { try { localStorage.setItem('majlis_dev','1');localStorage.setItem('majlis_sub_v1', JSON.stringify({ plan: 'month', at: Date.now(), until: Date.now() + 9e11, name: '' })); } catch (e) {} };
 (async () => {
   const b = await chromium.launch({ args: ['--allow-file-access-from-files'] }); const errs = [];
   const dev = devices['iPhone 13'];

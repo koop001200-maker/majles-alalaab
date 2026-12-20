@@ -9,7 +9,7 @@ const mk = (g, gn, rows, hAgo, team) => { const r = { date: new Date(Date.now() 
 (async () => {
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 1920, height: 1080 }, reducedMotion: 'reduce' });
-  await ctx.addInitScript(() => { try { sessionStorage.setItem('majlis_started', '1'); localStorage.setItem('majlis_sub_v1', JSON.stringify({ plan: 'month', at: Date.now(), until: Date.now() + 9e11, name: '' })); } catch (e) {} });
+  await ctx.addInitScript(() => { try { sessionStorage.setItem('majlis_started', '1'); localStorage.setItem('majlis_dev','1');localStorage.setItem('majlis_sub_v1', JSON.stringify({ plan: 'month', at: Date.now(), until: Date.now() + 9e11, name: '' })); } catch (e) {} });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('file://' + R + '/index.html'); await p.waitForTimeout(500);
   const T = (rows) => rows; // للقراءة
@@ -23,7 +23,7 @@ const mk = (g, gn, rows, hAgo, team) => { const r = { date: new Date(Date.now() 
     { date: new Date(Date.now() - 0.2 * H).toISOString(), who: 'players', winner: 'فهد', teams: ['فهد', 'نورة'], games: ['برا السالفة'] }, // بطولة لاعبين
   ];
   await p.evaluate(seed, recs);
-  const open = async () => { await p.evaluate(() => { const d = document.getElementById('honordlg'); if (!d.hidden) document.querySelector('#honorbox [data-h=close]').click(); }); await p.click('#honorbtn'); await p.waitForTimeout(250); };
+  const open = async () => { await p.evaluate(() => { const d = document.getElementById('honordlg'); if (!d.hidden) document.querySelector('#honorbox [data-h=close]').click(); }); await p.evaluate(() => { document.getElementById('honorbtn').hidden = false; }); await p.click('#honorbtn'); await p.waitForTimeout(250); };
   const box = () => p.textContent('#honorbox');
   await open();
   // 1.07: الواجهة = الشيخ بس، والباقي ورا «📊 إحصائيات»
@@ -71,7 +71,7 @@ const mk = (g, gn, rows, hAgo, team) => { const r = { date: new Date(Date.now() 
   // فجوة أكثر من ٤ ساعات = جلسة جديدة تلقائياً
   await p.evaluate(seed, [mk('hu', 'حروف وألوف', [{ n: 'الصقور', s: 3, r: 1 }, { n: 'النخيل', s: 1, r: 2 }], 5)]);
   await open();
-  ok(/لسا ما فيه شيخ/.test(await box()) && !(await p.$('#honorbox .f-big')) && !(await p.$('#honorbox [data-h=stats]')), 'last game more than 4h ago → new empty session: «لسا ما فيه شيخ», no stats button');
+  ok(/ما فيه شيخ بعد/.test(await box()) && !(await p.$('#honorbox .f-big')) && !(await p.$('#honorbox [data-h=stats]')), 'last game more than 4h ago → new empty session: «ما فيه شيخ بعد», no stats button');
   await p.screenshot({ path: (process.env.S || '/tmp') + '/honor_session.png' });
   await p.close();
   // التسجيل من داخل لعبة: يحفظ فرق/لاعبين

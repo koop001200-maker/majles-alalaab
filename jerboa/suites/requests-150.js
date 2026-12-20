@@ -14,7 +14,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   const order = await p.$$eval('.grp-t ~ a.game', l => l.map(a => a.getAttribute('data-g')));
   ok(order.slice(-3).join() === 'wsh,br,jw', 'ترتيب ألعاب الجوالات: وش الصح ← برا السالفة ← لمّة (' + order.slice(-3).join() + ')');
   ok(await p.locator('#fambtn').isVisible() && (await p.evaluate(() => { const q = document.getElementById('fambtn').getBoundingClientRect(); return q.width <= 4 && getComputedStyle(document.getElementById("fambtn")).opacity === "0"; })), 'زر «بطولة المجلس» السفلي ما يبان (يبقى مخفي للاختبارات)');
-  ok(/لسا ما فيه شيخ/.test(await p.textContent('#honorbtn')), 'بدون نتائج: «لسا ما فيه شيخ» (' + (await p.textContent('#honorbtn')).trim() + ')');
+  ok(await p.evaluate(() => document.getElementById('honorbtn').hidden), 'بدون نتائج: زر الشيخ مخفي ('  + (await p.textContent('#honorbtn')).trim() + ')');
   // بعد نتيجة: «شيخكم …»
   await p.evaluate(() => { localStorage.setItem('majlis_honor', JSON.stringify([{ kind: 'game', game: 'sj', gname: 'سين جيم', team: true, winner: 'الصقور', date: new Date().toISOString(), rows: [{ n: 'الصقور', s: 10, r: 1 }, { n: 'النخيل', s: 5, r: 2 }] }])); });
   await p.reload(); await p.waitForTimeout(700); if (await p.locator('#go').isVisible()) await p.click('#go'); await p.waitForTimeout(400);

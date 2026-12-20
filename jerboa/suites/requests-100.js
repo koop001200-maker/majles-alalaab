@@ -7,7 +7,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   const b = await chromium.launch(); const errs = [];
   const fresh = async (w, h) => {
     const c = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce' });
-    await c.addInitScript(() => { try { if (!localStorage.getItem('majlis_sub_v1')) localStorage.setItem('majlis_sub_v1', JSON.stringify({ plan: 'month', at: Date.now(), until: Date.now() + 9e11, name: '' })); } catch (e) {} });
+    await c.addInitScript(() => { try { if (!localStorage.getItem('majlis_sub_v1')) localStorage.setItem('majlis_dev','1');localStorage.setItem('majlis_sub_v1', JSON.stringify({ plan: 'month', at: Date.now(), until: Date.now() + 9e11, name: '' })); } catch (e) {} });
     const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message));
     await p.goto('file://' + R + '/index.html'); await p.waitForTimeout(700);
     await p.click('#go', { force: true }); await p.waitForTimeout(700);
