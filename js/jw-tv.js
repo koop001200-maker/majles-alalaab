@@ -95,10 +95,10 @@
   function vYrPlay() {
     var s = S(), y = s.yr, r = C.yrItem(); if (!r || !y) return '<section class="stage"><p class="kicker">…</p></section>';
     var e = C.yrTurnKey(), t = e != null ? ent(e) : null, v = y.val, grp = !!s.grp;
-    var chips = y.turns.map(function (k) { var x = ent(k), done = !!s.ans["y" + k], tvE = C.yrTvEnt(k); return '<span class="jw-tchip' + (done ? " ok" : "") + (k === e ? " now" : "") + '" style="--c:' + x.color + '"><b>' + TI(x) + " " + esc(x.name) + "</b><small>" + (done ? "✅ أكّد" : k === e ? "🎯 دوره على التلفزيون" : tvE ? "📺 بعدين على التلفزيون" : "📱 يختار بجواله") + "</small></span>"; }).join("");
+    var chips = y.turns.map(function (k) { var x = ent(k), done = !!s.ans["y" + k], tvE = C.yrTvEnt(k); return '<span class="jw-tchip' + (done ? " ok" : "") + (k === e ? " now" : "") + '" style="--c:' + x.color + '"><b>' + TI(x) + " " + esc(x.name) + "</b><small>" + (done ? "✅ أكّد" : k === e ? "🎯 دوره على التلفزيون" : (y.skip && y.skip[k] && !done) ? "⌛ خلص وقته" : tvE ? "📺 بعدين على التلفزيون" : "📱 يختار بجواله") + "</small></span>"; }).join("");
     return '<section class="stage jw-play jw-yr"><figure class="jw-yph">' + yrImg(r) + "</figure>" +
       '<div class="jw-ypn"><p class="kicker">🗓️ في أي سنة التُقطت هذه الصورة؟</p>' +
-        (s.timer ? '<div class="jw-yrt">' + ring("sm") + "<small>" + (s.settings.yrTimer === "match" && !s.tbRound ? "⏱ وقت المباراة" : "⏱ وقت الصورة") + "</small></div>" : "") +
+        (s.timer ? '<div class="jw-yrt">' + ring("sm") + "<small>" + (s.settings.yrTimer === "match" && !s.tbRound ? "⏱ وقت المباراة" : t && !grp ? "⏱ وقت دور " + esc(t.name) : "⏱ وقت الصورة") + "</small></div>" : "") +
         (t ? '<p class="jw-yturn" style="--c:' + t.color + '">' + (grp ? "👪 اتفقوا على سنة وحدة" : "📺 على التلفزيون: <b>" + TI(t) + " " + esc(t.name) + "</b>") + "</p>" : "") +
         (!t ? '<p class="jw-yturn jw-yall">📱 كل واحد يختار السنة من جواله الحين — بدون ما يشوف الثاني</p>' : "") +
         (t ? (

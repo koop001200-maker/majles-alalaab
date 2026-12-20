@@ -315,6 +315,9 @@
       if (sec <= 5 && sec > 0 && sec !== lastTickSec) { lastTickSec = sec; sfx.tick(); }
       var el = $("#ring"); if (el) { el.style.setProperty("--p", (left / S.timer.total).toFixed(4)); var n = $("#ring b"); if (n) n.textContent = sec; el.classList.toggle("hot", sec <= 5); }
     } else { var r2 = $("#ring"); if (r2) { r2.style.setProperty("--p", (left / S.timer.total).toFixed(4)); var b2 = $("#ring b"); if (b2) b2.textContent = sec; } }
+    if (left <= 0 && S.phase === "play" && cur() === "year" && yrPerTurn()) { // انتهى وقت دور التلفزيون: ننتقل للدور اللي بعده بوقته الكامل
+      var ck = yrTurnKey(); if (ck != null) { S.yr.skip[ck] = 1; if (yrTurnKey() != null) { setTimer(S.settings.yrSec); S.yr.val = yrMid(); save(); render(); broadcast(); return; } }
+    }
     if (left <= 0) advance();
   }
 
@@ -805,23 +808,27 @@
     if (S.tbRound || m === "img") setTimer(S.settings.yrSec);
     else if (m === "match") { if (S.yr.mLeft <= 0) S.yr.mLeft = 1000; setTimer(S.yr.mLeft / 1000); }
     else S.timer = null;
+    S.yr.skip = {}; S.yr.phEnd = yrPerTurn() && S.timer ? S.timer.endsAt : 0; // (1.54) وقت خاص لكل دور تلفزيون؛ الجوالات تتشارك المؤقت الأول بس
   }
+  function yrPerTurn() { return !!S.yr && !S.grp && (S.tbRound || S.settings.yrTimer === "img"); }
+  function yrLocked(e) { return !!S.yr && !!S.yr.phEnd && Date.now() > S.yr.phEnd + 400 && !yrTvEnt(e); }
   function yrLeavePlay() {
     if (S.settings.yrTimer === "match" && !S.tbRound && S.timer) { S.yr.mLeft = Math.max(0, Math.round(timeLeft())); if (S.yr.mLeft < 1000) S.yr.over = true; }
   }
   /* (1.45) مع بعض: كل خانة فيها جوال متصل تجاوب من الجوال بنفس الوقت؛ الخانات اللي بدون جوال (لاعبين التلفزيون) بس هي اللي بالدور على التلفزيون */
   function yrTvEnt(e) { return e === "g" || !members(+e).some(phoneOn); }
-  function yrTurnKey() { if (!S.yr) return undefined; for (var i = 0; i < S.yr.turns.length; i++) { var e = S.yr.turns[i]; if (!S.ans["y" + e] && yrTvEnt(e)) return e; } return undefined; }
+  function yrTurnKey() { if (!S.yr) return undefined; for (var i = 0; i < S.yr.turns.length; i++) { var e = S.yr.turns[i]; if (!S.ans["y" + e] && !(S.yr.skip && S.yr.skip[e]) && yrTvEnt(e)) return e; } return undefined; }
   function yrEntOf(p) { if (!S.yr || !p) return undefined; var e = S.grp ? "g" : p.team; return S.yr.turns.indexOf(e) >= 0 ? e : undefined; }
-  function yrAllIn() { return !!S.yr && S.yr.turns.length > 0 && S.yr.turns.every(function (e) { return S.ans["y" + e]; }); }
+  function yrAllIn() { return !!S.yr && S.yr.turns.length > 0 && S.yr.turns.every(function (e) { return S.ans["y" + e] || (S.yr.skip && S.yr.skip[e]); }); }
   /* التأكيد: الدور الحالي بس، ومرة وحدة (ما تنعدّل بعد التأكيد)، والسنة لازم تكون داخل مدى المكتبة */
   function yrOk(v, e) {
     if (S.phase !== "play" || cur() !== "year" || S.paused || !S.yr) return false;
-    if (e === undefined) e = yrTurnKey(); if (e == null || S.ans["y" + e]) return false;
+    if (e === undefined) e = yrTurnKey(); if (e == null || S.ans["y" + e] || yrLocked(e)) return false;
     v = Math.round(+v); if (!(v >= S.yr.lo && v <= S.yr.hi)) { toast("⚠️ اختاروا سنة بين " + S.yr.lo + " و" + S.yr.hi); return false; }
     S.ans["y" + e] = { v: v, ms: Date.now() - (S.t0 || Date.now()) };
     S.yr.turn++; S.yr.val = yrMid(); sfx.pop();
     if (yrAllIn()) { go("reveal"); return true; }
+    if (yrPerTurn() && yrTvEnt(e) && yrTurnKey() != null) setTimer(S.settings.yrSec); // الدور اللي بعده يبدأ بوقته الكامل
     save(); render(); broadcast(); return true;
   }
   /* صورة ما فتحت: تتبدّل باحتياط وما تنحسب الجولة (الإجابات تتصفّر) — ولو خلص الاحتياط نختصر المباراة */
@@ -1034,7 +1041,7 @@
     }
     if (k === "year" && ["play", "reveal"].indexOf(S.phase) >= 0) { v.p = { tv: 1 };
       if (S.phase === "play" && S.yr) { var tk = yrEntOf(p); // (1.45) كل واحد يختار من جواله بنفس الوقت
-        if (tk != null && !S.ans["y" + tk]) v.p = { yr: 1, lo: S.yr.lo, hi: S.yr.hi, val: yrMid(), grp: tk === "g" ? 1 : 0, img: yrImgSrc() };
+        if (tk != null && !S.ans["y" + tk] && !yrLocked(tk)) v.p = { yr: 1, lo: S.yr.lo, hi: S.yr.hi, val: yrMid(), grp: tk === "g" ? 1 : 0, img: yrImgSrc() };
         else v.p = { tv: 1, wait: "", yw: 1, done: tk != null ? 1 : 0, lo: S.yr.lo, hi: S.yr.hi, img: yrImgSrc() }; } if (S.phase === "reveal" && S.res) { var yr0 = S.res.t[S.grp ? "g" : p.team]; v.p.pts = yr0 ? yr0.pts : 0; v.p.line = "السنة: " + S.res.y + (yr0 && yr0.v != null ? " — اخترتوا " + yr0.v : ""); } return v; }
     if (S.phase === "play" && S.item) {
       if (k === "quick") { var stg = it.st[S.stage], mine = S.qa[S.stage][p.id]; v.p = { stage: S.stage, cond: stg.cond, cells: stg.cells, cols: stg.cols, mine: mine ? { i: mine.i, ok: mine.ok } : null, flash: S.flash ? stg.ok : null }; }
