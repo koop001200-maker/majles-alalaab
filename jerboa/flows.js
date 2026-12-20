@@ -6,13 +6,19 @@ module.exports = async function () {
     for (const sub of [true, false]) {
       const p = await open(b, vp, { sub }); const where = `${tag}/${sub ? 'sub' : 'guest'}`;
       await p.goto(url('index.html')); await p.waitForTimeout(400);
-      const hrefs = await p.$$eval('a.game', as => as.map(a => ({ h: a.getAttribute('href'), locked: a.classList.contains('locked') || a.classList.contains('sublocked'), t: (a.querySelector('h2') || {}).textContent })));
+      const hrefs = await p.$$eval('a.game', as => as.map(a => ({ h: a.getAttribute('href'), locked: a.classList.contains('locked') || a.classList.contains('sublocked'), dev: a.hasAttribute('data-dev'), t: (a.querySelector('h2') || {}).textContent })));
       if (hrefs.length < 8) err('flows', where, 'بطاقات الألعاب قليلة: ' + hrefs.length);
       for (const g of hrefs) {
         n++; p.errs.length = 0;
         await p.goto(url('index.html')); await p.waitForTimeout(250);
         const card = p.locator(`a.game[href="${g.h}"]`).first();
         await card.scrollIntoViewIfNeeded().catch(() => {});
+        if (!sub && g.dev) { // (1.57) ألعاب المطورين (سين جيم/كود نيمز) للزائر بدون الرمز: لازم ما تنفتح مهما ضغط
+          await card.click({ force: true, timeout: 1500, noWaitAfter: true }).catch(() => {}); await p.waitForTimeout(700);
+          const opened = await p.evaluate(() => { const pl = document.getElementById('play'); return !!(pl && !pl.hidden); }).catch(() => false);
+          if (opened || !p.url().endsWith('index.html')) err('flows', `${where}: ${g.t}`, 'لعبة المطورين انفتحت بدون الرمز');
+          continue;
+        }
         await card.click({ timeout: 2500, noWaitAfter: true }).catch(e => err('flows', `${where}: ${g.t}`, 'ما انضغطت البطاقة: ' + e.message.split('\n')[0]));
         await p.waitForTimeout(900);
         const st = await p.evaluate(() => { const f = document.querySelector('#play iframe'); const play = document.getElementById('play'); const open = play && !play.hidden; let doc = null; try { doc = f && f.contentDocument; } catch (e) {} const d = doc || document; const btns = [...d.querySelectorAll('button:not([disabled]), a.btn, [data-a], .tile')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4; }).length; return { open, btns, home: !!(d.querySelector('.home-pill, #hm, [data-a=home]')), text: (d.body.innerText || '').trim().length, lock: !!d.querySelector('.paywall, .pay-dlg, #paydlg:not([hidden])') }; }).catch(e => ({ fail: e.message }));

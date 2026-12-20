@@ -417,8 +417,9 @@
     listeners.push(paint);
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", paint); else paint();
   })();
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { new MutationObserver(queuePlace).observe(document.body, { childList: true, subtree: true }); queuePlace(); });
-  else new MutationObserver(queuePlace).observe(document.body, { childList: true, subtree: true });
+  function watchBody() { if (document.body) new MutationObserver(queuePlace).observe(document.body, { childList: true, subtree: true }); } // (1.57) صفحة مقفلة تتحوّل للرئيسية قد ما يكون لها body وقت التنفيذ
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { watchBody(); queuePlace(); });
+  else watchBody();
   window.addEventListener("resize", queuePlace);
   window.addEventListener("storage", function (e) { if (e.key === SUB_KEY || e.key === FREE_KEY || e.key === SETS_KEY) { queuePlace(); changed(); } });
 })();

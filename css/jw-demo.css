@@ -114,6 +114,9 @@
 @media (max-height: 700px) { .dm-sc { height: clamp(90px, 20vh, 170px); } .dm-say { font-size: clamp(15px, 3.2vh, 26px); } }
 @media (max-width: 900px) { .dm-caps { flex-direction: column; align-items: stretch; } .dm-cp { max-width: none; } }
 html[data-mode="dark"] .dm-ex, html[data-mode="dark"] .dm-cp { background: var(--dk-card, #2a2018) !important; color: #e2d4b8; }
+/* (1.57) الداكن: الشارات الفاتحة (نعناع/أصفر) كان نصها رملي فتختفي (تباين ~1.4)، وسطر «طريقة اللعب» خلفيته رملي (--ink) ونصه أبيض */
+html[data-mode="dark"] :is(.dm-key, .dm-note, .dm-yv, .dm-yv span) { color: #111827 !important; }
+html[data-mode="dark"] p.jw-mode { color: #2b231b !important; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: -1px; }
 .jw-demo[data-k="draw"] .dm-sc { height: clamp(96px, 16vh, 190px); }
 .jw-demo[data-k="quick"] .dm-sc, .jw-demo[data-k="snap"] .dm-sc, .jw-demo[data-k="order"] .dm-sc { height: clamp(100px, 20.5vh, 240px); }
