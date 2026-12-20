@@ -950,7 +950,7 @@
 
   document.addEventListener("click", function (e) {
     var el = e.target.closest("[data-act],[data-ui],[data-mode],[data-teams],[data-cat],[data-level],[data-time],[data-mem],[data-tab],[data-del-player],[data-pickname],[data-team-cycle],[data-vote],[data-edit],[data-del],[data-del-yes],[data-del-no]");
-    if (!el) return;
+    if (!el || el === document.documentElement) return; // (1.58) html[data-mode=dark] كان يلتقط كـ«نمط اللعب» فتنكسر الإعدادات بالداكن عند أي ضغطة بمساحة فاضية
     var d = el.dataset;
     if (e.detail > 1 && (d.act || (d.ui && d.ui !== "rounds-" && d.ui !== "rounds+"))) return;
     if (d.ui) return ui(d.ui, el, e);

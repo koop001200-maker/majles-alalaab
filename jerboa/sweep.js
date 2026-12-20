@@ -1,7 +1,7 @@
 /* التقلّب الشامل: كل صفحات المشروع × (زائر / مشترك / مشترك+داكن) × كل الأحجام: مشي موجّه + تقلّبات عشوائية + حالات غريبة */
 const { chromium, ROOT, arg, QUICK, SEED, rnd, pick, err, warn, pages, url, open } = require('./lib');
 const path = require('path');
-const HOPS = QUICK ? 30 : 100;
+const HOPS = +arg('hops', QUICK ? 30 : 100); // (1.58) --hops N لزيادة التغطية على صفحة/مقاس محدد
 const ONLY = arg('page', null);
 const ONLYSCR = arg('screen', null);
 const SCREENS = ONLYSCR ? [ONLYSCR.split('x').map(Number)] : QUICK ? [[1920, 1080], [390, 844]] : [[1920, 1080], [1366, 768], [1024, 768], [768, 1024], [844, 390], [390, 844], [360, 640]];
@@ -15,16 +15,16 @@ async function hop(p, page, scr, i, rec) {
   let els = [];
   try { els = await p.$$('button:not([disabled]), a[href], [data-act], [data-ui], [data-a], .tile, input, select, summary, [role=button]'); } catch (e) { return; }
   const vis = []; for (const e of els) { if (await e.isVisible().catch(() => false)) vis.push(e); }
-  rec.push(act);
+  const ri = rec.push(act) - 1; // (1.58) نسجّل تفاصيل القفزة (نص الزر/المقاس/المفتاح) عشان أي خطأ يتعاد إنتاجه
   try {
-    if (act === 'click' && vis.length) { const e = pick(vis); const href = await e.getAttribute('href'); if (href && /^(https?:|mailto:)/.test(href)) return; await e.click({ timeout: 800, noWaitAfter: true }).catch(() => {}); }
+    if (act === 'click' && vis.length) { const e = pick(vis); rec[ri] = 'click:' + ((await e.textContent().catch(() => '')) || '').trim().replace(/\s+/g, ' ').slice(0, 12); const href = await e.getAttribute('href'); if (href && /^(https?:|mailto:)/.test(href)) return; await e.click({ timeout: 800, noWaitAfter: true }).catch(() => {}); }
     else if (act === 'dbl' && vis.length) await pick(vis).dblclick({ timeout: 800, noWaitAfter: true }).catch(() => {});
     else if (act === 'spam' && vis.length) { const e = pick(vis); for (let k = 0; k < 12; k++) await e.click({ timeout: 300, noWaitAfter: true, force: true }).catch(() => {}); }
     else if (act === 'longpress' && vis.length) { const b = await pick(vis).boundingBox().catch(() => null); if (b) { await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await p.mouse.down(); await p.waitForTimeout(700); await p.mouse.up(); } }
     else if (act === 'type') { const ins = (await p.$$('input[type=text],input:not([type]),input[type=search],input[type=number],textarea')); const v = []; for (const e of ins) if (await e.isVisible().catch(() => false)) v.push(e); if (v.length) { const e = pick(v); await e.fill(pick(NASTY)).catch(() => {}); await e.press('Enter').catch(() => {}); } }
-    else if (act === 'key') await p.keyboard.press(pick(['Escape', 'Enter', 'Space', 'Tab', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Backspace', 'Delete', 'F5', 'Control+a']));
+    else if (act === 'key') { const k = pick(['Escape', 'Enter', 'Space', 'Tab', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Backspace', 'Delete', 'F5', 'Control+a']); rec[ri] = 'key:' + k; await p.keyboard.press(k); }
     else if (act === 'hover' && vis.length) await pick(vis).hover({ timeout: 500 }).catch(() => {});
-    else if (act === 'resize') { await p.setViewportSize({ width: pick([360, 390, 844, 1024, 1366, 1920]), height: pick([390, 640, 768, 844, 1080]) }); await p.waitForTimeout(500); }
+    else if (act === 'resize') { const w = pick([360, 390, 844, 1024, 1366, 1920]), h = pick([390, 640, 768, 844, 1080]); rec[ri] = 'resize:' + w + 'x' + h; await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(500); }
     else if (act === 'reload') await p.reload({ waitUntil: 'domcontentloaded' });
     else if (act === 'back') { await p.goBack({ timeout: 800 }).catch(() => {}); }
     else if (act === 'corrupt') await p.evaluate(() => { const ks = Object.keys(localStorage); if (ks.length) localStorage.setItem(ks[Math.floor(Math.random() * ks.length)], ['{', 'null', '[]', '"x"', '{"a":', '123'][Math.floor(Math.random() * 6)]); });
@@ -32,7 +32,7 @@ async function hop(p, page, scr, i, rec) {
   } catch (e) { /* hopping into a navigation is fine */ }
 }
 
-async function invariants(p, page, scr) {
+async function invariants(p, page, scr, rec) {
   const r = await p.evaluate(() => {
     const out = []; const de = document.documentElement;
     const dark = c => { const m = c.match(/\d+(\.\d+)?/g); if (!m) return false; const [r, g, b, a = 1] = m.map(Number); return a > 0.5 && (r + g + b) / 3 < 45; };
@@ -65,7 +65,12 @@ async function invariants(p, page, scr) {
     document.querySelectorAll('.btn, button, h1, h2').forEach(b => { const r = b.getBoundingClientRect(); if (r.width && (r.right < -4 || r.left > innerWidth + 4)) out.push('element outside screen: ' + (b.textContent || '').trim().slice(0, 20)); });
     return out;
   }).catch(() => []);
-  r.forEach(m => note(page, scr, 'invariant', m));
+  if (!r.length) return;
+  // (1.58) الخطأ أحياناً يصير بعد ما القفزات نقلت الصفحة (ضغطة «الرئيسية») أو غيّرت المقاس (resize) فالعنوان يخدع — نكتب الواقع
+  const at = await p.evaluate(() => location.pathname.split('/').pop().replace(/\.html$/, '') + ' ' + innerWidth + 'x' + innerHeight).catch(() => ''), [apg, asz] = at.split(' ');
+  const moved = !!at && (apg !== page || asz !== scr.split(/[\/ ]/)[0]);
+  const here = moved ? ' ‹فعلياً على ' + at + (rec && rec.length ? ' | آخر القفزات: ' + rec.slice(-4).join(',') : '') + '›' : '';
+  r.forEach(m => note(page, scr, 'invariant', m + here));
 }
 
 module.exports = async function () {
@@ -88,11 +93,11 @@ module.exports = async function () {
     for (let i = 0; i < HOPS; i++) {
       await hop(p, name, scr, i, rec).catch(() => {}); hopsDone++;
       if (!p.url().includes(file) && !p.url().includes('index')) await p.goto(url(file)).catch(() => {});
-      if (i % 4 === 3) await invariants(p, name, scr).catch(() => {});
+      if (i % 4 === 3) await invariants(p, name, scr, rec).catch(() => {});
     }
     flush();
-    await p.evaluate(() => localStorage.clear()).catch(() => {}); await p.reload({ waitUntil: 'domcontentloaded' }).catch(() => {}); await p.waitForTimeout(200); await invariants(p, name, scr);
-    await p.context().setOffline(true); await p.reload({ waitUntil: 'domcontentloaded' }).catch(() => {}); await p.waitForTimeout(200); await invariants(p, name, scr);
+    await p.evaluate(() => localStorage.clear()).catch(() => {}); await p.reload({ waitUntil: 'domcontentloaded' }).catch(() => {}); await p.waitForTimeout(200); await invariants(p, name, scr + ' بعد مسح التخزين', rec);
+    await p.context().setOffline(true); await p.reload({ waitUntil: 'domcontentloaded' }).catch(() => {}); await p.waitForTimeout(200); await invariants(p, name, scr + ' بدون إنترنت', rec);
     flush();
     await p.context().close();
   }

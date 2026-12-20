@@ -29,5 +29,6 @@ const only = arg('only', null); const mods = only && only !== true ? only.split(
   if (!E.length) console.log('\n✅ الجربوع ما لقى أخطاء.'); else { console.log(`\n❌ ${E.length} خطأ`); show(E, '❌'); }
   if (W.length) { console.log(`\n⚠️ ${W.length} تحذير`); show(W, '⚠️'); }
   console.log(`\nأعد التشغيل: node jerboa/jerboa.js${QUICK ? ' --quick' : ''} --seed ${SEED}`);
+  if (process.env.PROBLEMS_OUT) try { require('fs').writeFileSync(process.env.PROBLEMS_OUT, JSON.stringify(problems)); } catch (e) {} // (1.58) كل المشاكل بملف JSON (الطباعة تقف عند ٦٠ لكل وحدة)
   process.exit(Math.min(E.length, 99));
 })();
