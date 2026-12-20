@@ -26,7 +26,7 @@ const hs = pg => pg.evaluate(() => ({ sw: document.documentElement.scrollWidth, 
     const c = await ctx(1366, 768, '1'); const p = await c.newPage();
     await p.goto('file://' + R + '/index.html'); await p.waitForTimeout(500); await p.click('#go'); await p.waitForTimeout(700);
     const w = await p.evaluate(() => { const e = document.getElementById('freeline'); return e && !e.hidden ? Math.round(e.getBoundingClientRect().width) : 0; });
-    ok(w >= 500 && w <= 900, 'الرئيسية ١٣٦٦×٧٦٨ تكبير ١٠٠٪: سطر «مجاناً لكم» بسطر واحد بعرضه الطبيعي (' + w + ')');
+    ok(w >= 350 && w <= 900, 'الرئيسية ١٣٦٦×٧٦٨ تكبير ١٠٠٪: سطر «مجاناً لكم» بسطر واحد بعرضه الطبيعي (' + w + ')');
     await c.close();
   }
   // ── (٢) الموسوعة: شريط البحث بزر ✕

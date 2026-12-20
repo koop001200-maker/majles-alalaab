@@ -100,10 +100,10 @@ h1, h2, h3, p { margin: 0; }
 /* ---------- play (شرائح + بطاقتا فريق + لوحة بيضاء كبيرة) ---------- */
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-inline-start: clamp(150px, 11vw, 250px); }
 .topbar .grp { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.teams-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--u); direction: ltr; }
+.teams-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--u); direction: ltr; }
 .teams-row > * { direction: rtl; }
 .team { border-radius: 22px; padding: clamp(6px, 1.2vh, 14px) clamp(12px, 1.6vw, 28px); background: var(--paper); border: var(--line); border-top: 12px solid var(--c); display: flex; align-items: center; justify-content: space-between; gap: 12px; position: relative; box-shadow: var(--shadow-sm); }
-.team .nm { font-family: var(--display); font-weight: 400; font-size: clamp(22px, 3.6vh, 56px); line-height: 1.15; }
+.team { min-width: 0; } .team .nm { min-width: 0; overflow-wrap: anywhere; font-family: var(--display); font-weight: 400; font-size: clamp(22px, 3.6vh, 56px); line-height: 1.15; }
 .team .meta { font-weight: 800; font-size: .72em; color: var(--muted); }
 .team .num { font-family: var(--display); font-size: clamp(36px, 7vh, 110px); line-height: 1; color: var(--ink); }
 .team .pips { display: flex; gap: 6px; margin-top: 2px; }

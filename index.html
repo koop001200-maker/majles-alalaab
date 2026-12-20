@@ -521,7 +521,7 @@ main > h1 { margin-top: clamp(12px, 3vh, 36px); }
   #famdlg .f-big { font-size: 30px; }
   #famdlg .f-go { font-size: 1.1em !important; padding: .3em 1.4em !important; }
 }
-.fambar { position: fixed; z-index: 11; top: clamp(8px, 1.4vh, 16px); left: 50%; transform: translateX(-50%); background: var(--yellow); border: var(--line); border-radius: 999px; padding: .25em 1em; font: 800 clamp(13px, min(1.1vw, 2vh), 20px)/1.3 var(--body); box-shadow: 3px 3px 0 var(--ink); white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+.fambar { position: fixed; z-index: 11; top: clamp(8px, 1.4vh, 16px); left: 50%; transform: translateX(-50%); background: var(--yellow); border: var(--line); border-radius: 999px; padding: .25em 1em; font: 800 clamp(13px, min(1.1vw, 2vh), 20px)/1.3 var(--body); box-shadow: 3px 3px 0 var(--ink); white-space: nowrap; max-width: calc(92vw / var(--mz,1)); overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
 .fambar[hidden] { display: none; }
 #play { position: fixed; inset: 0; z-index: 10; background: var(--violet); }
 #play[hidden] { display: none; }
@@ -659,7 +659,7 @@ html.majlis-zoomed .sp-names .box:has(.who-tabs) { overflow-y: auto; } /* (1.59)
 
 /* ===== إعدادات البداية: صفوف مرتبة (العنوان يمين، الخيارات مقاطع متساوية) + خط موحّد ===== */
 button, input, select, textarea, summary { font-family: var(--body); }
-.sp-set { grid-template-columns: 1fr !important; width: min(640px, 92vw); background: #fff !important; border: var(--line) !important; border-radius: 22px !important; box-shadow: 5px 5px 0 var(--ink); padding: clamp(10px, 1.6vh, 18px) clamp(12px, 1.8vw, 24px) !important; gap: clamp(8px, 1.2vh, 14px) !important; }
+.sp-set { grid-template-columns: 1fr !important; width: min(640px, calc(92vw / var(--mz,1))); background: #fff !important; border: var(--line) !important; border-radius: 22px !important; box-shadow: 5px 5px 0 var(--ink); padding: clamp(10px, 1.6vh, 18px) clamp(12px, 1.8vw, 24px) !important; gap: clamp(8px, 1.2vh, 14px) !important; }
 .sp-set .sp-r { display: grid !important; grid-template-columns: 7.5em 1fr; align-items: center; gap: 10px; justify-content: stretch !important; }
 .sp-set .sp-r:first-child { grid-template-columns: 7.5em 1fr; }
 .sp-set .sp-r b { min-width: 0 !important; font: 900 clamp(15px, min(1.3vw, 2.4vh), 22px)/1.2 var(--body) !important; color: var(--ink); text-align: start; }
@@ -670,7 +670,7 @@ button, input, select, textarea, summary { font-family: var(--body); }
 .sp-set .sp-names-in { grid-column: 1 / -1; display: grid !important; grid-template-columns: repeat(auto-fit, minmax(8em, 1fr)); gap: 8px; }
 .sp-set .sp-names-in input { width: 100% !important; text-align: center; }
 @media (max-width: 520px) { .sp-set .sp-r, .sp-set .sp-r:first-child { grid-template-columns: 1fr; } .sp-set .sp-r b { text-align: center; } }
-@media (max-height: 520px) { .sp-set { width: min(760px, 96vw); grid-template-columns: 1fr 1fr !important; } .sp-set .sp-r:first-child { grid-column: 1 / -1; } .sp-set .sp-r { grid-template-columns: 5.5em 1fr; } }
+@media (max-height: 520px) { .sp-set { width: min(760px, calc(96vw / var(--mz,1))); grid-template-columns: 1fr 1fr !important; } .sp-set .sp-r:first-child { grid-column: 1 / -1; } .sp-set .sp-r { grid-template-columns: 5.5em 1fr; } }
 .devbox .box, .fam .box { font-family: var(--body); }
 
 /* نافذة المطورين: خط موحّد وألوان أزرار مقروءة */
@@ -800,6 +800,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   <div class="dv-body" id="dvbody">
   <div class="zoomrow" role="group" aria-label="حجم الشاشة"><b>🔍 حجم الشاشة</b><button type="button" id="zout" aria-label="تصغير">A−</button><span class="zv" id="zval" aria-live="polite">100٪</span><button type="button" id="zin" aria-label="تكبير">A+</button><button type="button" id="zreset" aria-label="الحجم الافتراضي">↺</button></div>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
+    <li><b>نسخة 1.63:</b> إصلاحات من فحص الجربوع مع تكبير الشاشة: (١) رتّب وفوز: أزرار ▼ كانت تتداخل بشاشة عريضة مع تكبير ١٣٠٪ (مقاسها بالـvh ما يتقلّص مع التكبير) — صار يقسم على نسبة التكبير ولا يتعدّى ارتفاع البطاقة. (٢) شريط الفرق بالرئيسية ونافذة إعدادات السرعة: عرضهم بالـvw صار يتبع التكبير. (٣) حروف وألوف: بطاقة الفريق الثاني بشريط النتيجة كانت تفيض على جوال ضيق طويل (٣٦٠×١٠٨٠) — العمودين صاروا minmax(0,1fr).</li>
     <li><b>نسخة 1.62:</b> (١) سين جيم وكود نيمز: الشارة صارت «🔜 قريباً» بدل «🛠️ للمطورين»، وتنفتح بمجرد ما تدخل رمز ⚙️ الإعدادات نفسه (١٢٣٤) — انشال قسم «🛠️ للمطورين» وخانة رمزه من داخل الإعدادات. (٢) جملة الرئيسية للضيف أخف: «🎁 جرّبوا أول ٣ مجموعات علينا، وإذا عجبتكم اشتركوا». (٣) لمّة: أول شاشة «ابدأ اللعب 🎮» مع ⚙️ الإعدادات و«كيف نلعب» (مثل من أنا؟)، وبعد الضغط يطلع الباركود والأسماء. الافتراضي: كل لاعب لحاله، كل الألعاب ما عدا الرسم، صعوبة متدرّجة، ٣ جولات، مجموع النقاط، بدون خصم للغلط؛ «وش سنة الصورة؟» ٣ صور (انشالت ١٠ و١٥ وفلتر السنين)؛ «سفرة حول العالم» ٤٥ ثانية. حالة لمّة المحفوظة تتحدّث للافتراضي الجديد مرة وحدة. (٤) البطاقة المحفوظة بالاشتراك الوهمي: الأسماء من عبد الله، عبد الرحمن، محمد، عبد العزيز، إبراهيم، سارة، نورة، حصة (انشال «تركي» و«دانة»).</li>
     <li><b>نسخة 1.61:</b> الشاشة الافتتاحية على جوال ضيق مع تكبير (٣٢٠×٥٦٨ بـ١١٥٪+، و٣٦٠×٦٤٠ بـ١٣٠٪): زر «⛶ شاشة كاملة» الثابت كان يغطي عنوان «مجلس الألعاب!» لأن المحتوى أطول من الشاشة. الحين مع التكبير يتحجز مكان الزر والمحتوى يتمرر (وكل الأزرار توصل). بدون تكبير ما تغيّر شي. اختبار requests-161 (بالقديم ٣ فشل).</li>
     <li><b>نسخة 1.60:</b> الرئيسية على الجوال: زرّا «⛶ شاشة كاملة» و«🏠 الرئيسية» كانا يتداخلان لما تضيق الشاشة (جوال ٣٢٠، أو تكبير ١١٥٪+ على جوال ≤٤١٢) — «الرئيسية» تغطي «شاشة كاملة» وما تنضغط. الحين الصفحة تقيس التداخل الفعلي: إذا تداخلا تصير «شاشة كاملة» أيقونة ⛶ بس (✕ وقت الشاشة الكاملة)، وإذا لسا ما كفى تصير «الرئيسية» 🏠 بس، والاسم يبقى لقارئ الشاشة. ينعاد القياس مع تغيير المقاس أو ضغط A+/A−. على الشاشات اللي يكفيها المكان (تلفزيون، لابتوب، جوال ٣٦٠+ بدون تكبير) النص كامل وما تغيّر شي. اختبار requests-160 (٧٤ فحص؛ بالكود القديم زر ⛶ ما ينضغط لأن «الرئيسية» فوقه).</li>

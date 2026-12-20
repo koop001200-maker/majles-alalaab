@@ -180,7 +180,7 @@ p { margin: 0; }
 .card .rk { font-family: var(--font-display); font-weight: 800; width: clamp(34px, min(3.6vw, 6.4vh), 64px); aspect-ratio: 1; border-radius: 12px; display: grid; place-items: center; background: var(--bg); color: var(--mint); font-size: 1.15em; }
 .card .tx { font-weight: 700; font-size: clamp(15px, min(1.75vw, 3.1vh), 36px); line-height: 1.3; overflow: hidden; }
 .card .mv { display: flex; gap: 6px; }
-.card .mv button { width: clamp(38px, min(3.6vw, 6.2vh), 60px); aspect-ratio: 1; border-radius: 12px; border: 2px solid var(--line); background: var(--bg); font-size: 1em; padding: 0; display: grid; place-items: center; }
+.card .mv button { width: clamp(38px, min(calc(3.6vw / var(--mz, 1)), calc(6.2vh / var(--mz, 1))), 60px); max-height: 100%; aspect-ratio: 1; border-radius: 12px; border: 2px solid var(--line); background: var(--bg); font-size: 1em; padding: 0; display: grid; place-items: center; }
 .card .mv button:hover:not(:disabled) { border-color: var(--mint); }
 .card .mv button:disabled { opacity: .2; }
 .card.focus { border-color: var(--sky); }
