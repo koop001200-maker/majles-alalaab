@@ -17,11 +17,12 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
       await fr.evaluate(g => { const S = JW_HOST.state(); S.settings.games = [g].concat(S.settings.games.filter(k => k !== g)); S.settings.off = {}; S.settings.games.forEach(k => { if (k !== g) S.settings.off[k] = true; }); S.settings.rounds = 1; JW_HOST.core.save(); JW_HOST.render(); }, g);
       await fr.click('[data-a=start]'); await fr.waitForSelector('.jw-demo', { timeout: 5000 }).catch(() => {}); await fr.waitForTimeout(150);
       const r = await fr.evaluate(() => { const d = document.querySelector('.jw-demo'); if (!d) return null; const bt = document.querySelector('[data-a=skip]').getBoundingClientRect(), dr = d.getBoundingClientRect();
-        return { st: d.querySelectorAll('.dm-st').length, cap: [].every.call(d.querySelectorAll('.dm-cap'), e => e.textContent.trim().length > 0), sr: (document.querySelector('.jw-intro .sr-only') || { children: [] }).children.length, inView: bt.bottom <= innerHeight && bt.top >= 0 && bt.right <= innerWidth && bt.left >= 0, noOver: dr.bottom <= bt.top + 1, wide: dr.right <= innerWidth + 1 && dr.left >= -1, op: [].map.call(d.querySelectorAll('.dm-st'), e => getComputedStyle(e).opacity) }; });
+        return { st: d.querySelectorAll('.dm-cp').length, cap: [].every.call(d.querySelectorAll('.dm-cp span'), e => e.textContent.trim().length > 0), img: [].every.call(d.querySelectorAll('img'), im => im.complete && im.naturalWidth > 0) && d.querySelectorAll('img').length === 3, sr: (document.querySelector('.jw-intro .sr-only') || { children: [] }).children.length, inView: bt.bottom <= innerHeight && bt.top >= 0 && bt.right <= innerWidth && bt.left >= 0, noOver: dr.bottom <= bt.top + 1 && bt.bottom <= ((document.querySelector('footer.hostbar') || { getBoundingClientRect: () => ({ top: 1e5 }) }).getBoundingClientRect().top) + 1, wide: dr.right <= innerWidth + 1 && dr.left >= -1, op: [].map.call(d.querySelectorAll('.dm-cp'), e => getComputedStyle(e).opacity), cl: [].every.call(d.querySelectorAll('.dm-cp'), e => e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().left >= 0 && e.getBoundingClientRect().right <= innerWidth) }; });
       if (!r) bad.push(g + ':بدون شرح'); else {
         if (r.st !== 3 || !r.cap) bad.push(g + ':خطوات ' + r.st);
-        if (!r.sr) bad.push(g + ':النص مفقود'); if (!r.inView) bad.push(g + ':الزر برا الشاشة'); if (!r.noOver) bad.push(g + ':الشرح يركب الزر'); if (!r.wide) bad.push(g + ':يطلع يمين/يسار');
-        if (rm && r.op.some(o => +o < 0.99)) bad.push(g + ':الحركة مطفية والخطوة باهتة');
+        if (!r.img) bad.push(g + ':لقطات ناقصة'); if (!r.cl) bad.push(g + ':عنوان يطلع برا');
+        if (!r.sr) bad.push(g + ':النص مفقود'); if (!r.inView) bad.push(g + ':الزر برا الشاشة أو تحت شريط المقدّم'); if (!r.noOver) bad.push(g + ':الشرح يركب الزر'); if (!r.wide) bad.push(g + ':يطلع يمين/يسار');
+        if (rm && r.op.some(o => +o < 0.99)) bad.push(g + ':الحركة مطفية والعنوان باهت');
       }
       await fr.evaluate(() => JW_HOST.act('end-yes')); await fr.waitForTimeout(250); await fr.click('[data-a=lobby]').catch(() => {}); await fr.waitForTimeout(250);
     }

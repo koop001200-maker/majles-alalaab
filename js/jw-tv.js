@@ -99,7 +99,8 @@
       '<div class="jw-ypn"><p class="kicker">🗓️ في أي سنة التُقطت هذه الصورة؟</p>' +
         (s.timer ? '<div class="jw-yrt">' + ring("sm") + "<small>" + (s.settings.yrTimer === "match" && !s.tbRound ? "⏱ وقت المباراة" : "⏱ وقت الصورة") + "</small></div>" : "") +
         (t ? '<p class="jw-yturn" style="--c:' + t.color + '">' + (grp ? "👪 اتفقوا على سنة وحدة" : "📺 على التلفزيون: <b>" + TI(t) + " " + esc(t.name) + "</b>") + "</p>" : "") +
-        (!t ? '<p class="jw-yturn jw-yall">📱 كل واحد يختار السنة من جواله الحين — بدون ما يشوف الثاني</p>' + (grp ? "" : '<div class="jw-ts">' + chips + "</div>") + "</div></section>" : "") +
+        (!t ? '<p class="jw-yturn jw-yall">📱 كل واحد يختار السنة من جواله الحين — بدون ما يشوف الثاني</p>' : "") +
+        (t ? (
         '<div class="jw-yv" dir="ltr"><button class="btn sm" data-a="yr-step" data-v="-10" aria-label="ناقص عشر سنين">−10</button><button class="btn sm" data-a="yr-step" data-v="-1" aria-label="ناقص سنة">−1</button>' +
           '<input id="jw-ynum" type="number" inputmode="numeric" min="' + y.lo + '" max="' + y.hi + '" step="1" value="' + v + '" aria-label="السنة">' +
           '<button class="btn sm" data-a="yr-step" data-v="1" aria-label="زائد سنة">+1</button><button class="btn sm" data-a="yr-step" data-v="10" aria-label="زائد عشر سنين">+10</button></div>' +
@@ -107,7 +108,8 @@
         '<p class="jw-ylim" dir="ltr"><span>' + y.lo + "</span><span>" + y.hi + "</span></p>" +
         '<p class="jw-yerr" id="jw-yerr" role="alert"></p>' +
         '<button class="btn go big" id="jw-yok" data-a="yr-ok">✔ تأكيد الإجابة</button>' +
-        '<p class="hint3">⬅️➡️ سنة · PgUp/PgDn عشر سنين · ⬇️ للتأكيد · Enter يأكد</p>' +
+        '<p class="hint3">⬅️➡️ سنة · PgUp/PgDn عشر سنين · ⬇️ للتأكيد · Enter يأكد</p>'
+        ) : "") +
         (grp ? "" : '<div class="jw-ts">' + chips + "</div>") + "</div></section>";
   }
   /* (1.27) الجواب الصح + إجابات الفرق بوضوح: لوحة خضرا كبيرة للصح، وتحتها كل فريق (إجابته كبيرة، وكم بعد عن الصح، والنقاط) مرتّبين بالأقرب */
