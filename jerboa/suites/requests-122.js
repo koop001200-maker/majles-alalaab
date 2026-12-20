@@ -58,7 +58,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   // حالة محفوظة من البطاقة القديمة (كل ألعاب لمّة مطفية ما عدا السفرة) ← ترجع كلها
   {
     const o = await open(null, () => { try { if (!localStorage.getItem('t122b')) { localStorage.setItem('t122b', '1'); const off = {}; ['quick', 'price', 'quiz', 'snap', 'num', 'draw', 'pin', 'desc', 'order', 'year'].forEach(k => off[k] = true); localStorage.setItem('jw_host_v1', JSON.stringify({ code: '12346', phase: 'lobby', players: [], teams: [], settings: { sv: 23, rounds: 2, off, fdPick: 'all' } })); } } catch (e) {} });
-    const pl3 = await o.fr.evaluate(() => JW_HOST.core.plan()); ok(pl3.length === 13 , 'الألعاب اللي طفّتها البطاقة القديمة ترجع كلها بالقائمة (' + pl3.length + ')');
+    const pl3 = await o.fr.evaluate(() => JW_HOST.core.plan()); ok(pl3.length === 12 && !pl3.includes('draw'), '(1.62) الألعاب اللي طفّتها البطاقة القديمة ترجع كلها بالقائمة ما عدا الرسم (الافتراضي الجديد) (' + pl3.length + ')');
     await o.c.close();
   }
   // الإعدادات: مستوى/وقت/طول

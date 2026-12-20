@@ -63,7 +63,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   {
     const o = await open(null, () => { try { if (!localStorage.getItem('t123')) { localStorage.setItem('t123', '1'); localStorage.setItem('jw_host_v1', JSON.stringify({ code: '12345', phase: 'lobby', players: [], teams: [], settings: { sv: 24, rounds: 2, games: ['fd2', 'quick', 'price', 'quiz', 'snap', 'num', 'draw', 'pin', 'desc', 'order', 'year', 'fd1'], off: {} } })); } } catch (e) {} });
     const q = await o.fr.evaluate(() => ({ g: JW_HOST.core.plan(), sv: JW_HOST.state().settings.sv, m: JW_HOST.state().settings.whMode }));
-    ok(q.sv >= 25 && q.g.length === 13 && q.g[q.g.length - 1] === 'fd1' && q.g[q.g.length - 2] === 'wh' && q.m === 'world', 'ترقية حالة محفوظة قديمة (sv 24): wh تنضاف قبل fd1 والوضع الافتراضي العالم');
+    ok(q.sv >= 25 && q.g.length === 12 && q.g[q.g.length - 1] === 'fd1' && q.g[q.g.length - 2] === 'wh' && q.m === 'world', 'ترقية حالة محفوظة قديمة (sv 24): wh تنضاف قبل fd1 والوضع الافتراضي العالم');
     await o.c.close();
   }
   await fr.click('[data-a=settings]'); await fr.waitForTimeout(250);

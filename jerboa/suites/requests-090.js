@@ -45,8 +45,7 @@ const sub = () => { try { sessionStorage.setItem('majlis_started', '1'); window.
     ok(!s.gate && s.body && s.zoom && s.fit, '1234 opens the settings (zoom, developer code, notes)');
     await p.click('#dvclose'); await p.click('#gear'); await p.waitForTimeout(80);
     ok(!(await st()).gate, 'stays open for the rest of the session');
-    await p.fill('#dvcode', '1122'); await p.click('#dvform button[type=submit]'); await p.waitForTimeout(100);
-    ok(await p.evaluate(() => localStorage.getItem('majlis_dev') === '1' && !document.getElementById('dvreset').hidden), 'developer code 1122 still works inside');
+    ok(await p.evaluate(() => localStorage.getItem('majlis_dev') === '1' && !document.getElementById('dvreset').hidden && !document.getElementById('dvcode')), '(1.62) رمز الإعدادات نفسه يفتح الألعاب الجديدة، وما عاد في خانة رمز مطورين داخلها');
     await p.click('#dvrelock'); await p.waitForTimeout(80);
     const closed = await p.evaluate(() => document.getElementById('devbox').hidden); await p.click('#gear'); await p.waitForTimeout(80);
     ok(closed && (await st()).gate, '«🔒 اقفلها» closes and locks it again');

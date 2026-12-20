@@ -43,7 +43,7 @@
   function subscribe(planId, name) { var p = PLANS[planId] || PLANS.month; set(SUB_KEY, { plan: p.id, at: Date.now(), until: Date.now() + p.ms, name: name ? arabicName(String(name).trim().split(/\s+/)[0]) : "" }); changed(); placeBadge(); }
   function unsubscribe() { try { localStorage.removeItem(SUB_KEY); } catch (e) {} changed(); placeBadge(); }
   function freeUsed(game) { var f = get(FREE_KEY, {}); return (f && +f[game]) || 0; }
-  var SUB_ONLY = { hu: 1, sw: 1 }; // (1.55) سين جيم وكود نيمز صارت للمطورين بس (رمز ⚙️ بالرئيسية) — الاشتراك ما يفتحها
+  var SUB_ONLY = { hu: 1, sw: 1 }; // (1.55) سين جيم وكود نيمز مقفلة بالرئيسية وتنفتح برمز ⚙️ الإعدادات (1.62) — الاشتراك ما يفتحها
   var DEV_ONLY = { sj: 1, cn: 1 };
   function devOn() { try { return localStorage.getItem("majlis_dev") === "1"; } catch (e) { return false; } }
   function unlocked(game) { return DEV_ONLY[game] ? devOn() : isSub(); }
@@ -245,7 +245,7 @@
     d.push((10 - (sum % 10)) % 10);
     return d.join("").replace(/(.{4})/g, "$1 ").trim();
   }
-  var FIRST = ["NOURA", "SARA", "REEM", "LAMA", "HESSA", "MARAM", "DANA", "LUJAIN", "RAZAN", "ABEER", "AHMED", "MOHAMMED", "KHALID", "FAHAD", "ABDULLAH", "SULTAN", "SALMAN", "TURKI", "NASSER", "FAISAL", "OMAR", "YOUSEF"], LAST = ["ABDULLAH", "MOHAMMED", "SAEED", "ABDULRAHMAN", "IBRAHIM", "SALEH", "FAHAD", "ALI"];
+  var FIRST = ["ABDULLAH", "ABDULRAHMAN", "MOHAMMED", "ABDULAZIZ", "IBRAHIM", "SARA", "NOURA", "HESSA"], LAST = ["ABDULLAH", "MOHAMMED", "SAEED", "ABDULRAHMAN", "IBRAHIM", "SALEH", "FAHAD", "ALI"];
   function randCard() {
     var yy = (new Date().getFullYear() % 100) + 1 + Math.floor(Math.random() * 4), mm = 1 + Math.floor(Math.random() * 12);
     return { num: randVisa(), name: FIRST[Math.floor(Math.random() * FIRST.length)], exp: (mm < 10 ? "0" : "") + mm + "/" + yy, cvv: String(100 + Math.floor(Math.random() * 900)) };

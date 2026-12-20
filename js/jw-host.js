@@ -59,7 +59,7 @@
 
   /* ================= الحالة ================= */
   var KEY = "jw_host_v1";
-  var DEF = { games: ORDER.slice(), off: {}, lvl: 0, rounds: 3, pace: 1, penalty: true, bonus: true, teamsN: 2, solo: false, sound: true, joinBase: "", pack: "", yrN: 3, yrTimer: "img", yrSec: 60, yrMin: 8, yrGroup: false, yrFrom: 0, whMode: "world", whLvl: 0, whSec: 60, whLen: 0, whClip: 15, whRad: 20, whCont: "", whTheme: "", tnames: [], mine: false, duel: false, fdLvl: 2, fdSec: 30, fdLen: 0 };
+  var DEF = { games: ORDER.slice(), off: { draw: true }, lvl: 0, rounds: 3, pace: 1, penalty: false, bonus: true, teamsN: 2, solo: true, sound: true, joinBase: "", pack: "", yrN: 3, yrTimer: "img", yrSec: 60, yrMin: 8, yrGroup: false, yrFrom: 0, whMode: "world", whLvl: 0, whSec: 60, whLen: 0, whClip: 15, whRad: 20, whCont: "", whTheme: "", tnames: [], mine: false, duel: false, fdLvl: 2, fdSec: 45, fdLen: 0 };
   /* (1.17) نسخة الكلام بين التلفزيون والجوال — ارفعها هنا وفي jw-phone.js مع أي تغيير بشكل الرسائل (جوال بنسخة قديمة ← يحدّث نفسه) */
   var PROTO = 23;
   var DRAW_MAX = 3; // (1.21) أقصى عدد رسّامين بنفس الجولة (طلب المستخدم) — الباقين يخمّنون
@@ -100,6 +100,9 @@
   }
   if (!(st0.sv >= 26)) { // (1.27) الافتراضي ٣ جولات بكل الألعاب (اللي غيّروه بإيدهم يبقى)
     if (+st0.rounds === 2) st0.rounds = 3; if (+st0.fdLen === 1) st0.fdLen = 0; if (+st0.whLen === 1) st0.whLen = 0; st0.sv = 26;
+  }
+  if (!(st0.sv >= 27)) { // (1.62) الافتراضيات: كل لاعب لحاله، بدون الرسم، بدون خصم، سفرة ٤٥ث، صور ٣ (اللي قبل يتحدّث مرة وحدة)
+    st0.off = Object.assign({}, st0.off && typeof st0.off === "object" ? st0.off : {}, { draw: true }); st0.penalty = false; st0.solo = true; if (+st0.fdSec === 30) st0.fdSec = 45; if (+st0.yrN > 5) st0.yrN = 3; st0.yrFrom = 0; st0.sv = 27;
   }
   if (!st0.off || typeof st0.off !== "object") st0.off = {};
   st0.teamsN = Math.max(2, Math.min(6, +st0.teamsN || 2)); st0.rounds = Math.max(1, Math.min(4, +st0.rounds || 3)); st0.lvl = Math.max(0, Math.min(3, +st0.lvl || 0)); st0.pace = [0.75, 1, 1.5].indexOf(+st0.pace) >= 0 ? +st0.pace : 1;

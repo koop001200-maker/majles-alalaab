@@ -208,6 +208,17 @@
           '<button class="btn go big mj-cta" data-a="start"' + (!C.canStart() ? " disabled" : " data-nav-first") + ">ابدأ اللمّة 🎮</button></div></div>" +
       "</section>";
   }
+  /* (1.62) «بيت اللعبة» مثل من أنا؟: ابدأ اللعب + ⚙️ الإعدادات، وبعد «ابدأ اللعب» يطلع الباركود والأسماء */
+  var atHome = null;
+  function homeNow() {
+    if (atHome === null) { try { atHome = sessionStorage.getItem("majlis_jwhome") !== "1" && !S().players.length && !C.names(); } catch (e) { atHome = false; } }
+    return atHome && S().phase === "lobby";
+  }
+  function vHome() {
+    return '<section class="home mj-home jw-home" data-mjhome="jw"><div class="emoji-row mj-emb" aria-hidden="true"><span>🎉</span><span>🧠</span><span>🌍</span></div>' +
+      '<h1 class="title mj-title">لمّة</h1><p class="subtitle mj-sub">ألعاب سريعة مختلفة، كل واحد من جواله، والأعلى نقاط يفوز.</p>' +
+      MAJLIS_HOME.acts({ key: "jw", wrap: "home-stack", start: { a: 'data-a="open"', cls: "start" }, more: [{ a: 'data-a="settings"', t: "⚙️ الإعدادات" }]  }) + "</section>";
+  }
   function whScoringLine() { var m = S().settings.whMode; return m === "country" ? "الدولة الصح ١٠٠٠ + ١٠٠ لكل صح ورا بعض (لين ١٥٠٠) · الغلط صفر" : m === "radius" ? "داخل الدائرة ١٠٠٠ + ١٠٠ لكل صح ورا بعض · برا الدائرة صفر" : m === "tour" ? "بطولة بمراحل: عالم (من ٥٠٠٠) ثم دول ثم دقة ثم مقطع ختامي +١٠٠٠" : "كل ما قرب دبوسك زادت النقاط لين ٥٠٠٠ (أقل من ١ كم ٥٠٠٠ تقريباً · ١٠٠ كم ٣٢٠٠ · ١٠٠٠ كم ١٤٠٠ · ٥٠٠٠+ كم ١٠٠) · نقاط الفريق = متوسط لاعبيه · بالجلسة المختلطة تتوازن مع باقي الألعاب"; }
   function scoringLine(k) {
     var st = S().settings, P = st.penalty, B = st.bonus;
@@ -421,10 +432,10 @@
         field("الجولات لكل لعبة", '<div class="chips">' + [1, 2, 3, 4].map(function (n) { return chip("rounds", n, st.rounds === n, n); }).join("") + "</div>") +
         field("مدة الجولة", '<div class="chips">' + [[0.75, "سريعة"], [1, "عادية"], [1.5, "مريحة"]].map(function (x) { return chip("pace", x[0], st.pace === x[0], x[1]); }).join("") + "</div>") +
         field("النقاط", '<div class="chips">' + chip("penalty", 1, st.penalty, "➖ خصم للغلط") + chip("bonus", 1, st.bonus, "⭐ مكافآت (إصابة/أفضل)") + "</div>") + field("الفوز", '<div class="chips">' + chip("duel", 0, !st.duel, "➕ مجموع النقاط") + chip("duel", 1, !!st.duel, "⚔️ مواجهة: كل لعبة نقطة") + "</div>") +
-        field("🗓️ وش سنة الصورة؟", '<div class="chips">' + [3, 5, 10, 15].map(function (n) { return chip("yrN", n, st.yrN === n, n + " صور"); }).join("") + "</div>" +
+        field("🗓️ وش سنة الصورة؟", '<div class="chips">' + [3, 5].map(function (n) { return chip("yrN", n, st.yrN === n, n + " صور"); }).join("") + "</div>" +
           '<div class="chips">' + [["none", "بدون وقت"], ["img", "وقت لكل صورة"], ["match", "وقت للمباراة"]].map(function (x) { return chip("yrTimer", x[0], st.yrTimer === x[0], x[1]); }).join("") +
           (st.yrTimer === "img" ? [30, 60, 90].map(function (n) { return chip("yrSec", n, st.yrSec === n, n + "ث"); }).join("") : st.yrTimer === "match" ? [5, 8, 12].map(function (n) { return chip("yrMin", n, st.yrMin === n, n + " د"); }).join("") : "") + "</div>" +
-          '<div class="chips">' + [[0, "كل السنين"], [1900, "من ١٩٠٠"], [1950, "من ١٩٥٠"]].map(function (x) { return chip("yrFrom", x[0], st.yrFrom === x[0], x[1]); }).join("") + chip("yrGroup", 1, st.yrGroup, "👪 الكل فريق واحد") + "</div>", "wide") +
+          '<div class="chips">' + chip("yrGroup", 1, st.yrGroup, "👪 الكل فريق واحد") + "</div>", "wide") +
         (window.FD_UI ? FD_UI.settings(st, FH()) : "") +
         (pk.length ? field("حزمة الأسئلة", '<div class="chips">' + chip("pack", "", !st.pack, "الكل") + pk.map(function (p) { return chip("pack", p, st.pack === p, esc(p)); }).join("") + "</div>", "wide") : "") + "</div>" +
       '<div ' + TB.pane("jw", "wh", "sgrid") + ">" + (window.WH_UI ? WH_UI.settings(st, FH()) : "") + "</div>" +
@@ -567,7 +578,7 @@
   function vpClose() { var w = document.getElementById("jw-vp"); if (w) w.parentNode.removeChild(w); vpId = ""; render(); }
   C.setTvSink(function (id, m) { var f = document.getElementById("jw-vpf"); if (f && id === vpId && f.contentWindow) f.contentWindow.postMessage({ jwtv: 2, to: id, m: m }, "*"); });
   function render() {
-    var s = S(), v = { lobby: vLobby, intro: vIntro, ready: vReady, play: vPlay, reveal: vReveal, board: vBoard, final: vFinal }[s.phase] || vLobby, html;
+    var s = S(), v = { lobby: homeNow() ? vHome : vLobby, intro: vIntro, ready: vReady, play: vPlay, reveal: vReveal, board: vBoard, final: vFinal }[s.phase] || vLobby, html;
     try { html = (C.newer() ? '<div class="jw-upd" role="alert">🔄 الجوالات على نسخة أحدث من التلفزيون — حدّثوا هالصفحة (اللعب محفوظ) <button class="btn sm go" data-a="reload">🔄 حدّث</button></div>' : "") + topbar() + '<main class="screen">' + v() + "</main>" + hostbar() + vModal() + (s.paused ? '<div class="paused">⏸ متوقف مؤقتاً<button class="btn go big" data-a="pause">▶ استئناف</button></div>' : ""); }
     catch (e) { console.error(e); s.phase = "lobby"; html = topbar() + '<main class="screen">' + vLobby() + "</main>"; }
     var focusId = document.activeElement && document.activeElement.id, tvn0 = $("#jw-tvname"), tvv = tvn0 ? tvn0.value : "";
@@ -596,6 +607,7 @@
     switch (a) {
       case "start": C.startSession(); break;
       case "vp": vpOpen(v); break;
+      case "open": atHome = false; render(); break;
       case "settings": modal = "settings"; errMsg = ""; render(); break;
       case "gamesset": if (window.MAJLIS_TABS) MAJLIS_TABS.set("jw", "games"); modal = "settings"; errMsg = ""; render(); break;
       case "solo": if (!C.setSolo(v === "1")) toast(C.locked() ? "🏆 الطريقة من بطولة المجلس" : "تتغير قبل البداية بس"); render(); C.broadcast(); break;
@@ -642,7 +654,7 @@
       case "end-yes": modal = null; C.go("final"); break;
       case "findet": finDet = !finDet; render(); break;
       case "again": finDet = false; C.startSession(); break;
-      case "lobby": s.phase = "lobby"; s.timer = null; C.save(); render(); C.broadcast(); break;
+      case "lobby": atHome = false; s.phase = "lobby"; s.timer = null; C.save(); render(); C.broadcast(); break;
       case "sound": st.sound = !st.sound; C.save(); render(); break;
       case "fs": try { if (isFs()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else { var fe = document.documentElement, rq = fe.requestFullscreen || fe.webkitRequestFullscreen, pr = rq && rq.call(fe); if (pr && pr.catch) pr.catch(function () { toast("المتصفح ما سمح بالشاشة الكاملة — جرّبوا F11"); }); } } catch (err) {} break;
       case "replay": snapSound(); break;

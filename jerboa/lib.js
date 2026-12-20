@@ -19,7 +19,7 @@ const url = f => 'file://' + path.join(ROOT, f);
 /* مفاتيح التخزين: كل نص يشبه مفتاح محلي يظهر بقرب localStorage/Store في الشيفرة */
 const files = (dir, ext) => { const out = []; (function walk(d) { for (const f of fs.readdirSync(d)) { if (f === 'node_modules' || f === '.git') continue; const p = path.join(d, f); const st = fs.statSync(p); if (st.isDirectory()) walk(p); else if (!ext || ext.some(e => f.endsWith(e))) out.push(p); } })(dir); return out; };
 const SUB = () => { try { localStorage.setItem('majlis_dev','1');localStorage.setItem('majlis_sub_v1', JSON.stringify({ plan: 'month', at: Date.now(), until: Date.now() + 9e11, name: '' })); } catch (e) {} };
-const BASE_INIT = () => { try { sessionStorage.setItem('majlis_started', '1'); } catch (e) {} };
+const BASE_INIT = () => { try { sessionStorage.setItem('majlis_started', '1'); sessionStorage.setItem('majlis_jwhome', '1'); } catch (e) {} };
 /* سياق جديد بحجم وخيارات (اشتراك/داكن) */
 async function open(browser, [w, h], o = {}) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce', hasTouch: w < 800, ...(o.ctx || {}) });

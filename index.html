@@ -799,11 +799,8 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   </div>
   <div class="dv-body" id="dvbody">
   <div class="zoomrow" role="group" aria-label="حجم الشاشة"><b>🔍 حجم الشاشة</b><button type="button" id="zout" aria-label="تصغير">A−</button><span class="zv" id="zval" aria-live="polite">100٪</span><button type="button" id="zin" aria-label="تكبير">A+</button><button type="button" id="zreset" aria-label="الحجم الافتراضي">↺</button></div>
-  <h3 class="dv-h">🛠️ للمطورين</h3>
-  <p class="dv-note" id="dvnote">الألعاب الجديدة (برا السالفة) مقفلة حالياً. اكتب الرمز لفتحها.</p>
-  <form id="dvform" autocomplete="off"><input id="dvcode" type="password" inputmode="numeric" maxlength="12" placeholder="الرمز" aria-label="رمز المطورين"><button type="submit" class="done">فتح</button></form>
-  <p class="dv-err" id="dverr" role="alert" hidden>الرمز غير صحيح</p>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
+    <li><b>نسخة 1.62:</b> (١) سين جيم وكود نيمز: الشارة صارت «🔜 قريباً» بدل «🛠️ للمطورين»، وتنفتح بمجرد ما تدخل رمز ⚙️ الإعدادات نفسه (١٢٣٤) — انشال قسم «🛠️ للمطورين» وخانة رمزه من داخل الإعدادات. (٢) جملة الرئيسية للضيف أخف: «🎁 جرّبوا أول ٣ مجموعات علينا، وإذا عجبتكم اشتركوا». (٣) لمّة: أول شاشة «ابدأ اللعب 🎮» مع ⚙️ الإعدادات و«كيف نلعب» (مثل من أنا؟)، وبعد الضغط يطلع الباركود والأسماء. الافتراضي: كل لاعب لحاله، كل الألعاب ما عدا الرسم، صعوبة متدرّجة، ٣ جولات، مجموع النقاط، بدون خصم للغلط؛ «وش سنة الصورة؟» ٣ صور (انشالت ١٠ و١٥ وفلتر السنين)؛ «سفرة حول العالم» ٤٥ ثانية. حالة لمّة المحفوظة تتحدّث للافتراضي الجديد مرة وحدة. (٤) البطاقة المحفوظة بالاشتراك الوهمي: الأسماء من عبد الله، عبد الرحمن، محمد، عبد العزيز، إبراهيم، سارة، نورة، حصة (انشال «تركي» و«دانة»).</li>
     <li><b>نسخة 1.61:</b> الشاشة الافتتاحية على جوال ضيق مع تكبير (٣٢٠×٥٦٨ بـ١١٥٪+، و٣٦٠×٦٤٠ بـ١٣٠٪): زر «⛶ شاشة كاملة» الثابت كان يغطي عنوان «مجلس الألعاب!» لأن المحتوى أطول من الشاشة. الحين مع التكبير يتحجز مكان الزر والمحتوى يتمرر (وكل الأزرار توصل). بدون تكبير ما تغيّر شي. اختبار requests-161 (بالقديم ٣ فشل).</li>
     <li><b>نسخة 1.60:</b> الرئيسية على الجوال: زرّا «⛶ شاشة كاملة» و«🏠 الرئيسية» كانا يتداخلان لما تضيق الشاشة (جوال ٣٢٠، أو تكبير ١١٥٪+ على جوال ≤٤١٢) — «الرئيسية» تغطي «شاشة كاملة» وما تنضغط. الحين الصفحة تقيس التداخل الفعلي: إذا تداخلا تصير «شاشة كاملة» أيقونة ⛶ بس (✕ وقت الشاشة الكاملة)، وإذا لسا ما كفى تصير «الرئيسية» 🏠 بس، والاسم يبقى لقارئ الشاشة. ينعاد القياس مع تغيير المقاس أو ضغط A+/A−. على الشاشات اللي يكفيها المكان (تلفزيون، لابتوب، جوال ٣٦٠+ بدون تكبير) النص كامل وما تغيّر شي. اختبار requests-160 (٧٤ فحص؛ بالكود القديم زر ⛶ ما ينضغط لأن «الرئيسية» فوقه).</li>
     <li><b>نسخة 1.59:</b> إصلاحات من فحص الجربوع الكامل — مع تكبير الشاشة (A+ ١٣٠٪) على الجوال والتابلت: (١) حوار «✍️ سجّلوا أسماءكم»: الصندوق كان <code>max-height: 92vh</code> و<code>width: 94vw</code>، والـvh/vw ما تتقلّص مع تكبير الصفحة (٩٢vh × ١٫٣ = ١٢٠٪ من الشاشة)، فعلى جوال ٣٦٠×٦٤٠ و٣٩٠×٨٤٤ زر «يلا ✔» يطلع تحت الشاشة وما يتضغط، وعلى ١٠٢٤×٧٦٨ الصندوق مقصوص ٢٤٨px من اليسار. الحين الصندوق داخل الشاشة ويتمرر لو المحتوى ما كفى، ونفس العلاج لحوار «شيخ المجلس» (كان مقصوص على الجوال). (٢) الرئيسية للضيف: سطر «🎁 مجاناً لكم…» كان <code>94vw</code> فتنزاح الصفحة أفقياً على الجوال. (٣) موسوعة الأسئلة: عرض حقل البحث الطبيعي كان يصير الحد الأدنى لشريط البحث، فتفيض الصفحة بمجرد ظهور زر ✕. على شاشة التلفزيون واللابتوب بدون تكبير ما تغيّر شي (قيس قبل وبعد). والجربوع: مفتّش التقلّب يكتب العنصر المسبّب للتمرير الأفقي، وما يحسب «تداخل/خارج الشاشة» لأزرار شفافة (شاشة البداية وهي تطلع) ولا لشرائح داخل شريط تمرير (إيجابيات كاذبة)، وله اختبار (sweep-invariants) واختبار requests-159 (١٤٠ فحص، يفشل ٣٣ منها بالكود القديم).</li>
@@ -875,7 +872,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     <li><b>نسخة 0.93:</b> 🎮 <b>سين جيم بالريموت</b> (من التجربة الحيّة): وقت السؤال كان OK على أي زر (×2 دبل النقاط، ② جاوب جوابين، ⏸ وقف…) <b>يكشف الإجابة</b> بدل ما يضغط الزر، وعلى اللوحة OK على «✕ إنهاء» كان يفتح آخر خانة. الحين الزر اللي عليه التركيز هو اللي ينضغط، وOK بدون زر يكشف الإجابة مثل قبل.</li>
     <li><b>نسخة 0.92:</b> 🧹 <b>«تجربة سريعة» انشالت من كل الألعاب</b> (الزر والكود). 🎬 <b>«طريقة اللعب» صارت شرح مصوّر لكل لعبة</b>: زر بلون اللعبة وأيقوناتها وسؤال خاص فيها (مثل «كيف نخمّن؟»، «كيف نفك الشفرة؟»، «كيف نربط اللوحة؟»)، يفتح نافذة لقطات (٤–٦) فيها رسمة متحركة لكل خطوة + كلام قصير + نصيحة. تتنقل بالأسهم ◀ ▶ أو السحب أو النقاط، وتقفل بـ Escape/رجوع، وآخر لقطة «فهمت! يلا نلعب 🎮» تبدأ اللعبة. كل لقطة تكفي بالشاشة (تلفزيون · لابتوب · جوال · داكن)، والرسمة تصغر قبل الكلام. الصفحات القديمة لطريقة اللعب انشالت (رابط لخبطة حروف القديم <code>#howto</code> يفتح الشرح الجديد). 🌙 إصلاح: أرقام لوحة رمز ⚙️ كانت شبه مختفية بالوضع الداكن (فاتح على أبيض).</li>
     <li><b>نسخة 0.91:</b> 👑 <b>«بطل المجلس» صار اسمه «شيخ المجلس»</b>: الزر بالرئيسية وعنوان النافذة، ورسالة «انحسبت النتيجة في «شيخ المجلس»» آخر كل لعبة وبطولة، واللي يتصدّر الجلسة (فريق أو لاعب) مكتوب تحته «شيخ الجلسة». السجل نفسه ما تغيّر — كل النتائج المحفوظة باقية.</li>
-    <li><b>نسخة 0.90:</b> ❌ <b>خمّن وش هو: زر «تخمين غلط» سريع</b> — ضغطة وحدة تنقص محاولة بدون ما تفتح نافذة التخمين (ينقفل وقت الإيقاف)، وأزرار اللعب على الجوال والشاشات الصغيرة صارت صفّين مرتبة. 🔒 <b>نافذة ⚙️ الإعدادات بالرئيسية مقفلة برمز 1234</b>: تنكتب بالكيبورد أو بلوحة أرقام تشتغل بالريموت، وتنفتح لين يتسكّر المتصفح، وفيها زر «🔒 اقفلها»؛ رمز المطورين 1122 داخلها مثل ما هو. 🔤 <b>لخبطة حروف</b>: الإعدادات صارت تبويبين بس (المتسابقون · الإعدادات) — شلنا «الجولة» و«الكلمات» لأن الكلمات جاهزة بالمجموعات، وشلنا «شاشة عرض منفصلة»؛ وانضاف «🏁 إنهاء» بشاشة اللعب بدل زر الإنهاء اللي كان بالجولة. الكلمات الجاهزة اللي انحذفت قبل ترجع مرة وحدة والمضافة تبقى. 👥 <b>الأسماء</b>: «عبدالرحمن» انضاف لكل قوائم الأسماء (محمد موجود من قبل)، و«فريق الحوامة» و«فريق الجكر» انشالوا. اختبار جديد: <code>requests-090</code>.</li>
+    <li><b>نسخة 0.90:</b> ❌ <b>خمّن وش هو: زر «تخمين غلط» سريع</b> — ضغطة وحدة تنقص محاولة بدون ما تفتح نافذة التخمين (ينقفل وقت الإيقاف)، وأزرار اللعب على الجوال والشاشات الصغيرة صارت صفّين مرتبة. 🔒 <b>نافذة ⚙️ الإعدادات بالرئيسية مقفلة برمز 1234</b>: تنكتب بالكيبورد أو بلوحة أرقام تشتغل بالريموت، وتنفتح لين يتسكّر المتصفح، وفيها زر «🔒 اقفلها»؛ وبعد الرمز تنفتح سين جيم وكود نيمز (majlis_dev) — 1.62. 🔤 <b>لخبطة حروف</b>: الإعدادات صارت تبويبين بس (المتسابقون · الإعدادات) — شلنا «الجولة» و«الكلمات» لأن الكلمات جاهزة بالمجموعات، وشلنا «شاشة عرض منفصلة»؛ وانضاف «🏁 إنهاء» بشاشة اللعب بدل زر الإنهاء اللي كان بالجولة. الكلمات الجاهزة اللي انحذفت قبل ترجع مرة وحدة والمضافة تبقى. 👥 <b>الأسماء</b>: «عبدالرحمن» انضاف لكل قوائم الأسماء (محمد موجود من قبل)، و«فريق الحوامة» و«فريق الجكر» انشالوا. اختبار جديد: <code>requests-090</code>.</li>
     <li><b>نسخة 0.89:</b> ⚙️ <b>إعدادات كل لعبة صارت تبويبات فوق</b> (مثل «من أنا؟») وكل تبويب يكفي بشاشة وحدة بدون نزول: من أنا؟ (الفرق · الجولات · الأسئلة · الأوضاع)، خمّن (اللاعبين · الأشياء · الجولات · الإضافات)، رتّبها (الفرق · الأسئلة والوقت · الإدارة)، حروف وألوف وثلاث جهات ومستعمرات (الفرق · اللوحة · الأسئلة · الطريقة)، سين جيم (الفرق · الوقت · الفئات · الترتيب)، لخبطة حروف (الجولة · المتسابقون · الإعدادات · الكلمات)، صور وألغاز، وش السالفة، الكلمات المشفّرة (اللاعبون · الفريقان · الأسلوب + نافذة التحكم والوقت)، وبرا السالفة (اللاعبون · الجولات والوقت). بالريموت: السهم على التبويب يفتحه، ◀▶ تمشي بين التبويبات بس، و▲ من الإعدادات يرجعك للتبويب المفتوح. بالماوس الضغط على تبويب داخل نافذة ما يسكّرها. على الجوال الرموز تختفي من التبويبات وأزرار «ابدأ» صارت جنب بعض. اختبار جديد: <code>settings-tabs</code> (١٤ شاشة إعدادات × ٣ مقاسات).</li>
     <li><b>نسخة 0.88:</b> 🔤 <b>حروف وألوف — تبديل «وضع اللعب» صار سلس</b>: «⬡ ثلاث جهات» و«🧫 مستعمرات» كانت تنقل لصفحة ثانية (تحميل كامل = الشاشة توقف وتعيد ترتيب نفسها)، والرجوع لـ«👥 فريقان» يطلّعك لبداية اللعبة بدل الإعدادات. الحين التبديل بنفس الصفحة وبنفس شاشة الإعدادات (تتغيّر الأجزاء المختلفة بس، ~0.1 ثانية حتى مع معالج أبطأ ٤ مرات)، والتحديد بالريموت يبقى على الوضع اللي اخترته، والأسماء والمستوى والوقت والتصنيفات تنتقل بين الوضعين. «→ رجوع» من الوضعين يرجع لبداية حروف وألوف. اختبار جديد (hurouf-mode-switch).</li>
     <li><b>نسخة 0.87:</b> 👑 <b>بطل المجلس صار للجلسة</b> (شلنا «هذا الأسبوع» و«هذا الشهر» و«كل الوقت») ومقسوم تبويبين: <b>👥 الفرق</b> و<b>🙋 اللاعبين</b> — كل لعبة تسجّل نتيجتها فرق ولا لاعبين (من أنا؟ ورتّبها وخمّن حسب الوضع)، وبطولة المجلس حسب «مين بيلعب» فيها. الجلسة = الألعاب المتتالية اللي ما بينها أكثر من ٤ ساعات، وزر «🆕 جلسة جديدة» (ضغطتين) يبدأ من الصفر؛ السجل القديم يبقى محفوظ بس ما ينعرض. يفتح على نوع آخر لعبة، وفوق مكتوب من أي ساعة بدأت الجلسة وكم لعبة. التبويب المختار صار واضح بالداكن. وإصلاح: قيمة اشتراك غريبة بالتخزين كانت توقف الرئيسية كلها. اختبار جديد (honor-session).</li>
@@ -981,7 +978,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
 </div>
 <main>
   <h1>مجلس<span>الألعاب!</span></h1>
-  <p class="free-line" id="freeline" hidden>🎁 مجاناً لكم: أول 3 مجموعات أسئلة في الألعاب، واشتركوا وتنفتح كلها</p>
+  <p class="free-line" id="freeline" hidden>🎁 جرّبوا أول ٣ مجموعات علينا، وإذا عجبتكم اشتركوا</p>
   <nav class="games" aria-label="الألعاب">
     <h3 class="grp-t">📺 على شاشة وحدة</h3>
     <a class="game g1" href="min-akoon.html" data-g="mak" data-nav-first>
@@ -1220,7 +1217,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   });
 
   /* الألعاب الجديدة: مقفلة («قريباً») حتى يُدخل المطوّر الرمز من زر ⚙ أعلى اليمين. هذا قفل واجهة فقط وليس حماية حقيقية. */
-  var DEV_CODE = "1122", devBox = document.getElementById("devbox");
+  var devBox = document.getElementById("devbox");
   function devOn() { try { return localStorage.getItem("majlis_dev") === "1"; } catch (e) { return false; } }
   function paintDev() {
     var on = devOn();
@@ -1228,20 +1225,18 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     [].forEach.call(document.querySelectorAll("a.game[data-dev]"), function (a) {
       a.classList.toggle("locked", !on);
       if (on) a.removeAttribute("aria-disabled"); else a.setAttribute("aria-disabled", "true");
-      var b = a.querySelector(".soonbadge"); if (b) b.textContent = on ? "🛠️ للمطورين" : "🔜 قريباً";
+      var b = a.querySelector(".soonbadge"); if (b) b.textContent = "🔜 قريباً";
     });
     document.getElementById("dvreset").hidden = !on; document.getElementById("dvreset").textContent = "🧹 تصفير الجلسة بالكامل";
-    document.getElementById("dvnote").textContent = on ? "الألعاب الجديدة مفتوحة للمطورين على هذا الجهاز." : "كل الألعاب مفتوحة. الرمز لأدوات المطورين فقط.";
-    document.getElementById("dvform").hidden = on;
   }
   function closeDev() { devBox.hidden = true; syncInert(); var g = document.getElementById("gear"); if (g) g.focus(); }
-  /* قفل نافذة الإعدادات (نسخة 0.90): الرمز 1234 مرة وحدة لكل جلسة (لين يتسكّر المتصفح/التبويب). رمز المطورين 1122 داخلها مثل ما هو */
+  /* قفل نافذة الإعدادات (نسخة 0.90): الرمز 1234 مرة وحدة لكل جلسة (لين يتسكّر المتصفح/التبويب). وبعد الرمز تنفتح سين جيم وكود نيمز (majlis_dev) — 1.62 */
   var SET_CODE = "1234", SET_OK = "majlis_set_ok";
   function setOk() { try { return sessionStorage.getItem(SET_OK) === "1"; } catch (e) { return false; } }
   function gatePaint() { var ok = setOk(); document.getElementById("dvgate").hidden = ok; document.getElementById("dvbody").hidden = !ok; }
   function gateTry(final) {
     var inp = document.getElementById("dvgcode"), v = inp.value.replace(/\D/g, ""), err = document.getElementById("dvgerr");
-    if (v === SET_CODE) { try { sessionStorage.setItem(SET_OK, "1"); } catch (e) {} err.hidden = true; inp.value = ""; gatePaint(); paintDev(); setTimeout(function () { var el = document.getElementById(devOn() ? "dvclose" : "dvcode"); if (el) el.focus(); }, 30); return; }
+    if (v === SET_CODE) { try { sessionStorage.setItem(SET_OK, "1"); localStorage.setItem("majlis_dev", "1"); } catch (e) {} refreshPass(); err.hidden = true; inp.value = ""; gatePaint(); paintDev(); setTimeout(function () { var el = document.getElementById("dvclose"); if (el) el.focus(); }, 30); return; }
     if (final || v.length >= SET_CODE.length) { err.hidden = false; inp.value = ""; }
   }
   document.getElementById("dvgform").addEventListener("submit", function (e) { e.preventDefault(); gateTry(true); var inp = document.getElementById("dvgcode"); if (!document.getElementById("dvgate").hidden) inp.focus(); });
@@ -1257,15 +1252,10 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   (function () { var o = document.getElementById("zout"), i = document.getElementById("zin"), r = document.getElementById("zreset"), v = document.getElementById("zval"); if (!o || !i || !window.MAJLIS_ZOOM) return; var paint = function () { var z = MAJLIS_ZOOM.get(); o.disabled = z <= MAJLIS_ZOOM.min + 0.001; i.disabled = z >= MAJLIS_ZOOM.max - 0.001; r.disabled = Math.abs(z - 1) < 0.001; v.textContent = Math.round(z * 100) + "٪"; }; paint(); o.addEventListener("click", function () { MAJLIS_ZOOM.step(-1); paint(); }); i.addEventListener("click", function () { MAJLIS_ZOOM.step(1); paint(); }); r.addEventListener("click", function () { MAJLIS_ZOOM.set(1); paint(); }); window.addEventListener("storage", paint); })();
   (function () { var b = document.getElementById("darkbtn"); if (!b || !window.MAJLIS_DARK) return; var paint = function () { var on = MAJLIS_DARK.on(); b.textContent = on ? "☀️" : "🌙"; b.title = on ? "الوضع الفاتح" : "الوضع الداكن"; b.setAttribute("aria-pressed", on); }; paint(); b.addEventListener("click", function () { MAJLIS_DARK.toggle(); paint(); }); })();
   document.getElementById("gear").addEventListener("click", function () {
-    document.getElementById("dverr").hidden = true; document.getElementById("dvcode").value = ""; document.getElementById("dvgerr").hidden = true; document.getElementById("dvgcode").value = ""; gatePaint(); paintDev(); devBox.hidden = false; syncInert();
-    setTimeout(function () { var el = document.getElementById(!setOk() ? "dvgcode" : devOn() ? "dvclose" : "dvcode"); if (el) el.focus(); }, 30);
+    document.getElementById("dvgerr").hidden = true; document.getElementById("dvgcode").value = ""; gatePaint(); paintDev(); devBox.hidden = false; syncInert();
+    setTimeout(function () { var el = document.getElementById(!setOk() ? "dvgcode" : "dvclose"); if (el) el.focus(); }, 30);
   });
   document.getElementById("dvclose").addEventListener("click", closeDev);
-  document.getElementById("dvform").addEventListener("submit", function (e) {
-    e.preventDefault(); var v = document.getElementById("dvcode").value.trim();
-    if (v === DEV_CODE) { try { localStorage.setItem("majlis_dev", "1"); } catch (er) {} paintDev(); refreshPass(); document.getElementById("dverr").hidden = true; var dc = document.getElementById("dvclose"); if (dc) dc.focus(); }
-    else { var er2 = document.getElementById("dverr"); er2.hidden = false; document.getElementById("dvcode").value = ""; document.getElementById("dvcode").focus(); }
-  });
   /* للمطورين: يمسح كل بيانات المجلس والألعاب (كأنه أول دخول) مع إبقاء الألعاب الجديدة مفتوحة؛ ضغطتين للتأكيد */
   var resetArm = 0;
   document.getElementById("dvreset").addEventListener("click", function () {
