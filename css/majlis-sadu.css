@@ -35,6 +35,8 @@ html[data-theme="sadu"] .btn.go, html[data-theme="sadu"] .sp-go, html[data-theme
 html[data-theme="sadu"] .btn.gold, html[data-theme="sadu"] .subbtn.fambtn, html[data-theme="sadu"] .subbtn:not(.alt) { background: var(--sd-gold) !important; color: var(--sd-ink) !important; }
 html[data-theme="sadu"] .btn.bad { background: var(--sd-red) !important; color: var(--sd-cream) !important; }
 html[data-theme="sadu"] .splash { background: var(--sd-sand) !important; }
+/* (1.66) الشاشة الافتتاحية (بطولة المجلس / لعب حر): نفس زخرفة الرئيسية */
+html[data-theme="sadu"][data-pat="ula"] .splash { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='66' viewBox='0 0 90 66'%3E%3Cg opacity='0.09'%3E%3Cg transform='scale(1.5)'%3E%3Cpath d='M0 44 V34 H10 V24 H20 V14 H30 V24 H40 V34 H50 V44 Z' fill='none' stroke='%232a1d14' stroke-width='2'/%3E%3Cpath d='M10 34 H50 M20 24 H40' stroke='%23d4a22a' stroke-width='2'/%3E%3Ccircle cx='30' cy='8' r='3' fill='%23a8281f'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") !important; background-size: 90px 66px !important; background-repeat: repeat !important; }
 html[data-theme="sadu"] .sp-float { opacity: .5; filter: sepia(.5); }
 /* صور الألعاب في الرئيسية تبقى بألوانها الأصلية */
 html[data-theme="sadu"] .game .art { --ink: #111827; --violet: #6366f1; --violet-2: #818cf8; --green: #047857; --mint: #6ee7b7; --yellow: #fbbf24; --purple: #8b5cf6; --blue: #3b82f6; --peri: #a5b4fc; --paper: #fff; --soft: #eef0ff; --soft2: #e0e7ff; --red: #ef4444; --pink: #ec4899; }

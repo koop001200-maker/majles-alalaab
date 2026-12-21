@@ -18,6 +18,8 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   ok(t[47] === 'q0..q11:12' && t[49] === 'q24..q35:12', 'آخر ٣ مجموعات = أول ٣ بالأصل (' + t[47] + ' / ' + t[49] + ')');
   const pi = await c.newPage(); await pi.goto('file://' + R + '/index.html'); await pi.waitForTimeout(600);
   ok(await pi.evaluate(() => document.documentElement.getAttribute('data-pat') === 'ula' && /width='90' height='66'/.test(getComputedStyle(document.body).backgroundImage)), 'خلفية الرئيسية = خلفية برا السالفة');
+  { const c2 = await b.newContext({ viewport: { width: 1366, height: 768 } }); const q = await c2.newPage(); await q.goto('file://' + R + '/index.html'); await q.waitForTimeout(600);
+    ok(await q.evaluate(() => { const s = document.getElementById('splash'); return !!s && !s.hidden && /width='90' height='66'/.test(getComputedStyle(s).backgroundImage); }), '(1.66) الشاشة الافتتاحية (بطولة/لعب حر) بنفس زخرفة الرئيسية'); await c2.close(); }
   ok(errs.length === 0, 'بدون أخطاء ' + errs.join('|'));
   await b.close(); console.log(f ? 'FAILS ' + f : 'ALL OK'); process.exit(f ? 1 : 0);
 })();
