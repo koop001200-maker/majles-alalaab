@@ -1,4 +1,4 @@
-// 1.62: رمز الإعدادات (1234) نفسه يفتح سين جيم وكود نيمز (بدل رمز مطورين منفصل)، والشارة «🔜 قريباً»؛ سطر «الجرّبوا» ألطف؛ أسماء البطاقة المحفوظة.
+// 1.62: رمز الإعدادات (1234) نفسه يفتح سين جيم وكود نيمز (بدل رمز مطورين منفصل)، والشارة «قريباً»؛ سطر «الجرّبوا» ألطف؛ أسماء البطاقة المحفوظة.
 const R = process.env.JROOT || '/home/user/-.';
 const { chromium } = require('playwright');
 let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', m); };
@@ -9,7 +9,8 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   await p.goto('file://' + R + '/index.html'); await p.waitForTimeout(500);
   await p.evaluate(() => { try { sessionStorage.setItem('majlis_started', '1'); } catch (e) {} }); await p.reload(); await p.waitForTimeout(500);
   const st = () => p.evaluate(() => ['sj', 'cn'].map(g => { const a = document.querySelector('a.game[data-g=' + g + ']'); return a.classList.contains('locked') + ':' + (a.querySelector('.soonbadge') || {}).textContent; }).join(' '));
-  ok(await st() === 'true:🔜 قريباً true:🔜 قريباً', 'قبل الرمز: مقفلتين بشارة «🔜 قريباً» (' + await st() + ')');
+  ok(await st() === 'true:قريباً true:قريباً', 'قبل الرمز: مقفلتين بشارة «قريباً» (' + await st() + ')');
+  ok(await p.evaluate(() => ['sj', 'cn'].every(g => { const a = document.querySelector('a.game[data-g=' + g + ']'); return /blur/.test(getComputedStyle(a.querySelector('h2')).filter) && !/🔜/.test(a.textContent) && getComputedStyle(a.querySelector('.soonbadge')).filter === 'none'; })), '(1.67) سين جيم وكود نيمز مغبّشتين بدون إيموجي والشارة «قريباً» واضحة');
   const fl = await p.evaluate(() => { const e = document.getElementById('freeline'); return e && !e.hidden ? e.textContent : null; });
   ok(fl && !/مجاناً لكم/.test(fl) && fl.length < 60, 'سطر الجملة المجانية ألطف وأقصر: ' + fl);
   await p.click('#gear'); await p.waitForTimeout(100);
@@ -17,10 +18,10 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   for (const k of ['1', '2', '3', '4']) await p.click('[data-k="' + k + '"]'); await p.waitForTimeout(150);
   ok(await p.evaluate(() => !document.getElementById('dvbody').hidden && !document.getElementById('dvreset').hidden), 'رمز الإعدادات يفتح النافذة وزر التصفير');
   await p.click('#dvclose'); await p.waitForTimeout(100);
-  ok(await st() === 'false:🔜 قريباً false:🔜 قريباً', 'بعد الرمز: السين جيم والكود نيمز مفتوحتين وشارتهم «🔜 قريباً» (' + await st() + ')');
+  ok(await st() === 'false:قريباً false:قريباً', 'بعد الرمز: السين جيم والكود نيمز مفتوحتين وشارتهم «قريباً» (' + await st() + ')');
   // (1.64) «اقفل الإعدادات والألعاب» يرجّع القفل بالضبط، وفتح قديم محفوظ ينمسح مرة وحدة
   await p.click('#gear'); await p.waitForTimeout(100); await p.click('#dvrelock'); await p.waitForTimeout(150);
-  ok(await st() === 'true:🔜 قريباً true:🔜 قريباً' && await p.evaluate(() => localStorage.getItem('majlis_dev') === null), 'زر القفل يقفل سين جيم وكود نيمز');
+  ok(await st() === 'true:قريباً true:قريباً' && await p.evaluate(() => localStorage.getItem('majlis_dev') === null), 'زر القفل يقفل سين جيم وكود نيمز');
   await p.click('#gear'); await p.waitForTimeout(100); for (const k of ['1', '2', '3', '4']) await p.click('[data-k="' + k + '"]'); await p.waitForTimeout(150); await p.click('#dvclose'); await p.waitForTimeout(100);
   {
     const c3 = await b.newContext({ viewport: { width: 1366, height: 768 } }); await c3.addInitScript('try{if(!sessionStorage.getItem("seeded")){sessionStorage.setItem("seeded","1");sessionStorage.setItem("majlis_started","1");localStorage.removeItem("majlis_dev_mig");localStorage.setItem("majlis_dev","1")}}catch(e){}');

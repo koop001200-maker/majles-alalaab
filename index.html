@@ -136,6 +136,10 @@ html.majlis-zoomed body { overflow-y: auto; } html.majlis-zoomed main { justify-
 .game.locked > .soonbadge { filter: none; opacity: 1; }
 .game.locked:hover, .game.locked:focus-visible { transform: none; box-shadow: clamp(5px, .5vw, 10px) clamp(5px, .5vw, 10px) 0 var(--ink); }
 .game.locked .chip { display: none; }
+/* (1.67) سين جيم وكود نيمز: «قريباً» فعلاً — مغبّشة وخافتة تقول إنها مو جاهزة (تنفتح بالرمز بس بدون ما تبان قابلة للضغط) */
+html .game[data-dev] .art, html .game[data-dev] h2, html .game[data-dev] p { filter: blur(3px) grayscale(.7) !important; opacity: .6 !important; }
+html .game[data-dev] > .soonbadge { filter: none !important; opacity: 1 !important; }
+html .game[data-dev]:not(.locked) { cursor: default; }
 .game .chip.sets { display: none; } /* عدّاد المجموعات انشال من البطاقات */
 .free-line { margin: clamp(8px, 1.6vh, 20px) auto 0; text-align: center; font-weight: 800; font-size: clamp(13px, min(1.4vw, 2.3vh), 24px); background: rgba(255,255,255,.85); border: 3px solid var(--ink); border-radius: 999px; padding: .15em 1em; width: max-content; max-width: 94%; /* (1.59) % مو vw: الـvw ما يتقلّص مع zoom الصفحة (٩٤vw×١٫٣ = ١٢٢٪) فتنزاح الرئيسية أفقياً على الهاتف */ }
 .art { position: relative; }
@@ -800,6 +804,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   <div class="dv-body" id="dvbody">
   <div class="zoomrow" role="group" aria-label="حجم الشاشة"><b>🔍 حجم الشاشة</b><button type="button" id="zout" aria-label="تصغير">A−</button><span class="zv" id="zval" aria-live="polite">100٪</span><button type="button" id="zin" aria-label="تكبير">A+</button><button type="button" id="zreset" aria-label="الحجم الافتراضي">↺</button></div>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
+    <li><b>نسخة 1.67:</b> سين جيم وكود نيمز بالرئيسية: انشال إيموجي 🔜 من الشارة وصارت «قريباً» بس، والبطاقة مغبّشة وخافتة (الشارة واضحة) عشان تبان «قريباً» فعلاً وما تبان قابلة للضغط — وتبقى تنفتح برمز الإعدادات.</li>
     <li><b>نسخة 1.66:</b> الشاشة الافتتاحية (بطولة المجلس / لعب حر / سجّلوا أسماءكم) كانت سادة بدون خلفية — الحين عليها نفس زخرفة مجلس الألعاب (مربعات العلا).</li>
     <li><b>نسخة 1.65:</b> لمّة: (١) انشالت شاشة الشرح قبل اللعبة (الجملة «كل واحد يجاوب من جواله» والمثال والخطوات الثلاث ووقت التعليم) — كل لعبة تبدأ مباشرة بـ«استعدوا» ثم الجولة. (٢) انشال سطر مفاتيح السنة (⬅️➡️ PgUp/PgDn…) من «وش سنة الصورة؟»، وانشالت جملة «📍 ثبّتوا دبوسكم على الخريطة — أقرب واحد يكسب». (٣) الخرائط أصفى: خطوط الشبكة أنعم وأخف وحواف اليابسة مدوّرة وتصيير دقيق.</li>
     <li><b>نسخة 1.64:</b> (١) سين جيم وكود نيمز: كانت تنفتح وهي مكتوب عليها «قريباً» لأن الفتح القديم ينحفظ للأبد على الجهاز — الحين يتصفّر مرة وحدة وترجع مقفلة، وزر الإعدادات «🔒 اقفل الإعدادات والألعاب» يقفل الإعدادات والألعاب مع بعض بالضبط. (٢) لمّة: شلنا الفرق من الردهة (كل واحد لحاله بس؛ الفرق تبقى لو جات من بطولة المجلس)، وتحت صار زر «ابدأ اللمّة» بس — انشال «شاشة كاملة» (فوق بس) و«كيف نلعب» و«الإعدادات» (على أول شاشة، وأيقونة ⚙️ صغيرة فوق بالردهة)، وبطاقات اللاعبين صفّ واحد بحواف مرتبة بدون فراغ. (٣) أول ٣ مجموعات بكل لعبة تنتقل لآخر القائمة: المجموعة الرابعة تصير الأولى (والأخيرة ٣ تصير آخر ٣). اللعب العشوائي بدون اختيار مجموعة ما تغيّر. (٤) خلفية الرئيسية صارت خلفية «برا السالفة» (العلا) بدل النجدية.</li>
@@ -1020,14 +1025,14 @@ main { gap: clamp(8px, 1.8vh, 24px); }
       <p>اربطوا بين الصور واحجزوا الإجابة</p>
     </a>
     <a class="game g8" href="seenjeem.html" data-g="sj" data-dev>
-      <span class="soonbadge">🔜 قريباً</span>
+      <span class="soonbadge">قريباً</span>
       <div class="art"><span class="emo" aria-hidden="true">❓🏆⏱️</span><span class="dev-tag">📺 شاشة + جوال اختياري</span></div>
       <span class="chip sets"></span>
       <h2>سين جيم</h2>
       <p>مسابقة عائلية بفئات وأسئلة وأجراس</p>
     </a>
     <a class="game g10" href="codenames.html" data-g="cn" data-dev>
-      <span class="soonbadge">🔜 قريباً</span>
+      <span class="soonbadge">قريباً</span>
       <div class="art"><span class="emo" aria-hidden="true">🕵️🔑💀</span><span class="dev-tag">📺 شاشة + قائد آلي أو جوال</span></div>
       <span class="chip sets"></span>
       <h2>كود نيمز</h2>
@@ -1231,7 +1236,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     [].forEach.call(document.querySelectorAll("a.game[data-dev]"), function (a) {
       a.classList.toggle("locked", !on);
       if (on) a.removeAttribute("aria-disabled"); else a.setAttribute("aria-disabled", "true");
-      var b = a.querySelector(".soonbadge"); if (b) b.textContent = "🔜 قريباً";
+      var b = a.querySelector(".soonbadge"); if (b) b.textContent = "قريباً";
     });
     document.getElementById("dvreset").hidden = !on; document.getElementById("dvreset").textContent = "🧹 تصفير الجلسة بالكامل";
   }
