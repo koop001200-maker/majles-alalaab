@@ -17,16 +17,14 @@ const hs = pg => pg.evaluate(() => ({ sw: document.documentElement.scrollWidth, 
     await p.goto('file://' + R + '/index.html'); await p.waitForTimeout(500); await p.click('#go'); await p.waitForTimeout(700);
     const m = await hs(p); ok(m.sw <= m.iw + 1, tag + ': ما فيه تمرير أفقي (' + m.sw + ' / ' + m.iw + ')');
     const r = await p.evaluate(() => { const e = document.getElementById('freeline'); if (!e || e.hidden) return null; const q = e.getBoundingClientRect(); return { l: Math.round(q.left), r: Math.round(q.right), iw: innerWidth }; });
-    ok(!!r, tag + ': سطر «مجاناً لكم» ظاهر للضيف');
-    if (r) ok(r.l >= 0 && r.r <= r.iw, tag + ': السطر داخل الشاشة (' + r.l + '..' + r.r + ')');
+    ok(!r, tag + ': (1.68) ما في سطر «مجاناً لكم» بالرئيسية');
     ok(errs.length === 0, tag + ': بدون أخطاء كونسول' + (errs.length ? ' — ' + errs[0].slice(0, 80) : ''));
     await c.close();
   }
   { // شاشة التلفزيون العادية: السطر يبقى بعرضه الطبيعي (ما تغيّر شي)
     const c = await ctx(1366, 768, '1'); const p = await c.newPage();
     await p.goto('file://' + R + '/index.html'); await p.waitForTimeout(500); await p.click('#go'); await p.waitForTimeout(700);
-    const w = await p.evaluate(() => { const e = document.getElementById('freeline'); return e && !e.hidden ? Math.round(e.getBoundingClientRect().width) : 0; });
-    ok(w >= 350 && w <= 900, 'الرئيسية ١٣٦٦×٧٦٨ تكبير ١٠٠٪: سطر «مجاناً لكم» بسطر واحد بعرضه الطبيعي (' + w + ')');
+    ok(await p.evaluate(() => !document.getElementById('freeline')), '(1.68) السطر مشال بالتلفزيون العادي');
     await c.close();
   }
   // ── (٢) الموسوعة: شريط البحث بزر ✕

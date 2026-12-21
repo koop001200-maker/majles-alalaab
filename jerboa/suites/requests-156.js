@@ -11,14 +11,14 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     await p.goto('file://' + R + '/index.html'); await p.waitForTimeout(600); await p.click('#go'); await p.waitForTimeout(400);
     // ---- الرئيسية
     const h = await p.evaluate(() => {
-      const r = id => { const e = document.getElementById(id); const q = e.getBoundingClientRect(); return { hid: e.hidden || !q.width, l: q.left, r: q.right, t: q.top, b: q.bottom }; };
+      const r = id => { const e = document.getElementById(id); if (!e) return { hid: true, l: 0, r: 0, t: 0, b: 0 }; const q = e.getBoundingClientRect(); return { hid: e.hidden || !q.width, l: q.left, r: q.right, t: q.top, b: q.bottom }; };
       const sub = r('sub'), fam = r('fambtn'), fl = r('freeline'), h1 = document.querySelector('main h1').getBoundingClientRect();
       const order = [].map.call(document.querySelectorAll('a.game'), a => a.dataset.g);
       const bad = s => { const a = document.querySelector('a.game[data-g=' + s + ']'), bd = a.querySelector('.soonbadge'), ar = a.getBoundingClientRect(), br = bd.getBoundingClientRect(); return { inCard: bd.parentElement === a, left: br.left - ar.left, top: br.top - ar.top, txt: bd.textContent }; };
       return { sub, fam, fl, h1b: h1.bottom, order, sj: bad('sj'), cn: bad('cn'), over: document.documentElement.scrollHeight > innerHeight + 2, famTxt: document.getElementById('fambtn').textContent };
     });
     ok(!h.fam.hid && !h.sub.hid && Math.abs(h.fam.t - h.sub.t) < 4 && Math.abs(h.fam.l - h.sub.r) < 60 || Math.abs(h.sub.l - h.fam.r) < 60, tag + 'زر البطولة ظاهر جنب «اشترك»');
-    ok(h.fl.t - h.h1b >= 10, tag + 'جملة «مجاناً» تحت العنوان بفاصل (' + Math.round(h.fl.t - h.h1b) + 'px)');
+    ok(h.fl.hid, tag + '(1.68) جملة «مجاناً» مشالة');
     const o = h.order, iS = o.indexOf('sj'), iC = o.indexOf('cn'), lastOne = Math.max(o.indexOf('mak'), o.indexOf('kh'), o.indexOf('hf'), o.indexOf('hu'), o.indexOf('sw'));
     ok(iS === lastOne + 1 && iC === iS + 1 && iC < o.indexOf('wsh'), tag + 'سين جيم وكود نيمز آخر ألعاب «شاشة وحدة» (' + o.join() + ')');
     ok(h.sj.inCard && h.cn.inCard && h.sj.left < 20 && h.sj.top < 20 && h.cn.left < 20 && h.cn.top < 20, tag + 'شارة المطورين فوق يسار البطاقة مثل «جديدة»');

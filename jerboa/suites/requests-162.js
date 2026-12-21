@@ -11,8 +11,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   const st = () => p.evaluate(() => ['sj', 'cn'].map(g => { const a = document.querySelector('a.game[data-g=' + g + ']'); return a.classList.contains('locked') + ':' + (a.querySelector('.soonbadge') || {}).textContent; }).join(' '));
   ok(await st() === 'true:قريباً true:قريباً', 'قبل الرمز: مقفلتين بشارة «قريباً» (' + await st() + ')');
   ok(await p.evaluate(() => ['sj', 'cn'].every(g => { const a = document.querySelector('a.game[data-g=' + g + ']'); return /blur/.test(getComputedStyle(a.querySelector('h2')).filter) && !/🔜/.test(a.textContent) && getComputedStyle(a.querySelector('.soonbadge')).filter === 'none'; })), '(1.67) سين جيم وكود نيمز مغبّشتين بدون إيموجي والشارة «قريباً» واضحة');
-  const fl = await p.evaluate(() => { const e = document.getElementById('freeline'); return e && !e.hidden ? e.textContent : null; });
-  ok(fl && !/مجاناً لكم/.test(fl) && fl.length < 60, 'سطر الجملة المجانية ألطف وأقصر: ' + fl);
+  ok(await p.evaluate(() => !document.getElementById('freeline') && !/جرّبوا أول/.test(document.body.innerText)), '(1.68) جملة الأول ٣ مجموعات مشالة من الرئيسية');
   await p.click('#gear'); await p.waitForTimeout(100);
   ok(await p.evaluate(() => !document.getElementById('dvcode') && !document.getElementById('dvform') && !/للمطورين/.test(document.getElementById('devbox').innerText)), 'ما في قسم «🛠️ للمطورين» ولا خانة رمز ثانية');
   for (const k of ['1', '2', '3', '4']) await p.click('[data-k="' + k + '"]'); await p.waitForTimeout(150);

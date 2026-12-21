@@ -804,6 +804,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   <div class="dv-body" id="dvbody">
   <div class="zoomrow" role="group" aria-label="حجم الشاشة"><b>🔍 حجم الشاشة</b><button type="button" id="zout" aria-label="تصغير">A−</button><span class="zv" id="zval" aria-live="polite">100٪</span><button type="button" id="zin" aria-label="تكبير">A+</button><button type="button" id="zreset" aria-label="الحجم الافتراضي">↺</button></div>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
+    <li><b>نسخة 1.68:</b> انشالت جملة «🎁 جرّبوا أول ٣ مجموعات علينا، وإذا عجبتكم اشتركوا» من الرئيسية.</li>
     <li><b>نسخة 1.67:</b> سين جيم وكود نيمز بالرئيسية: انشال إيموجي 🔜 من الشارة وصارت «قريباً» بس، والبطاقة مغبّشة وخافتة (الشارة واضحة) عشان تبان «قريباً» فعلاً وما تبان قابلة للضغط — وتبقى تنفتح برمز الإعدادات.</li>
     <li><b>نسخة 1.66:</b> الشاشة الافتتاحية (بطولة المجلس / لعب حر / سجّلوا أسماءكم) كانت سادة بدون خلفية — الحين عليها نفس زخرفة مجلس الألعاب (مربعات العلا).</li>
     <li><b>نسخة 1.65:</b> لمّة: (١) انشالت شاشة الشرح قبل اللعبة (الجملة «كل واحد يجاوب من جواله» والمثال والخطوات الثلاث ووقت التعليم) — كل لعبة تبدأ مباشرة بـ«استعدوا» ثم الجولة. (٢) انشال سطر مفاتيح السنة (⬅️➡️ PgUp/PgDn…) من «وش سنة الصورة؟»، وانشالت جملة «📍 ثبّتوا دبوسكم على الخريطة — أقرب واحد يكسب». (٣) الخرائط أصفى: خطوط الشبكة أنعم وأخف وحواف اليابسة مدوّرة وتصيير دقيق.</li>
@@ -987,7 +988,6 @@ main { gap: clamp(8px, 1.8vh, 24px); }
 </div>
 <main>
   <h1>مجلس<span>الألعاب!</span></h1>
-  <p class="free-line" id="freeline" hidden>🎁 جرّبوا أول ٣ مجموعات علينا، وإذا عجبتكم اشتركوا</p>
   <nav class="games" aria-label="الألعاب">
     <h3 class="grp-t">📺 على شاشة وحدة</h3>
     <a class="game g1" href="min-akoon.html" data-g="mak" data-nav-first>
@@ -1088,7 +1088,6 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   function refreshPass() {
     var P = window.MAJLIS_PASS; if (!P) return;
     var b = document.getElementById("sub"), sb = P.sub();
-    document.getElementById("freeline").hidden = !!sb; // قبل الاشتراك فقط
     [].forEach.call(document.querySelectorAll("a.game[data-g]"), function (a) { if (P.SUB_ONLY && P.SUB_ONLY[a.getAttribute("data-g")]) { a.classList.toggle("locked", !sb); a.classList.toggle("sublocked", !sb); } });
     [].forEach.call(document.querySelectorAll(".subonly"), function (el) { el.hidden = !!sb; });
     b.classList.toggle("on", !!sb);
