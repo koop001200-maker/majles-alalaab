@@ -54,9 +54,7 @@ const pts = d => { d = Math.abs(d); for (let i = 1; i < CURVE.length; i++) { con
     ok(s.players.length === 2 && s.players.every(x => x.tv && x.online) && s.players[0].team !== s.players[1].team, 'two TV names land in two teams, marked TV & present');
     await fr.click('[data-a=start]'); await fr.waitForTimeout(300);
     s = await st(fr);
-    ok(s.phase === 'intro' && s.plan.join() === 'year' && !s.grp, 'start → intro of «وش سنة الصورة؟» (teams mode, not group)');
-    ok(/على التلفزيون/.test(await fr.evaluate(() => document.body.innerText)), 'intro says it is played on the TV');
-    await act(fr, 'skip'); await fr.waitForTimeout(200);
+    ok(s.phase === 'ready' && s.plan.join() === 'year' && !s.grp, 'start → ready (no intro, 1.65) of «وش سنة الصورة؟» (teams mode, not group)');
     ok(/استعدوا للصورة القادمة/.test(await fr.evaluate(() => document.body.innerText)), 'ready screen: «استعدوا للصورة القادمة»');
     await noLeak(fr, 'ready');
     await act(fr, 'skip'); await fr.waitForTimeout(400);

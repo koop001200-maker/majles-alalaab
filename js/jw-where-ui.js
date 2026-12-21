@@ -11,7 +11,7 @@
     var k = it.kind; if (k === "radius") return "🎯 لازم تكون داخل " + it.R + " كم من المكان الحقيقي";
     if (k === "country") return "🏳️ اختاروا الدولة اللي صُوّر فيها المقطع"; if (k === "final") return "🏁 المقطع الأصعب — +١٠٠٠ لو قربتوا ٥٠ كم";
     if (it.lim) return "⏱ المقطع يوقف بعد " + it.lim + " ث — تذكّروا اللي شفتوه"; if (it.nomove) return "🚫 المقطع مرة وحدة وبدون تلميحات";
-    return "📍 ثبّتوا دبوسكم على الخريطة — أقرب واحد يكسب";
+    return "";
   }
   function who(s, h) { return '<div class="who">' + s.players.map(function (p) { return '<span class="fd-w">' + h.avatar(p, s.ans[p.id] ? " done" : "") + "</span>"; }).join("") + "</div>"; }
   /* عنصر الفيديو يبقى حي بين إعادة الرسم (render يستبدل innerHTML) — ينقل لـ#whv بعد كل رسم */
@@ -45,7 +45,7 @@
     var head = '<div class="fd-top"><p class="kicker">' + g.icon + " " + e(g.name) + " · الجولة " + (s.ri + 1) + " من " + h.C.roundsOf(k) + " · " + e(KIND[it.kind] || "") + "</p>" + (s.timer ? h.ring("sm") : "") + "</div>";
     if (it.empty) return '<section class="stage jw-play wh" style="--g:' + g.color + '">' + head + '<p class="fd-q">ما فيه مقاطع تناسب اختياركم — غيّروا الفلتر من الإعدادات</p></section>';
     return '<section class="stage jw-play wh" style="--g:' + g.color + '">' + head + vbox(it, s, "play") +
-      '<p class="wh-q">' + e(kindLine(it)) + "</p>" + (it.nomove ? "" : (window.WH_THEMES || {})[it.type] ? '<p class="wh-hint">تلميح: ' + e(window.WH_THEMES[it.type]) + "</p>" : "") + who(s, h) + "</section>";
+      (kindLine(it) ? '<p class="wh-q">' + e(kindLine(it)) + "</p>" : "") + (it.nomove ? "" : (window.WH_THEMES || {})[it.type] ? '<p class="wh-hint">تلميح: ' + e(window.WH_THEMES[it.type]) + "</p>" : "") + who(s, h) + "</section>";
   }
   function circlePath(lat, lon, km) {
     var R = 6371, d = km / R, la = lat * Math.PI / 180, lo = lon * Math.PI / 180, out = "", px0 = null;

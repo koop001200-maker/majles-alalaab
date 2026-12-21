@@ -89,7 +89,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     const teamsOf = {}; s.pl.forEach(p => { teamsOf[p.t] = (teamsOf[p.t] || 0) + 1; });
     ok(Object.keys(teamsOf).length === 5, '10 players in 5 teams (' + JSON.stringify(teamsOf) + ')');
     await fr.click('[data-a=start]');
-    s = await skipTo(fr, 'intro');
+    s = await skipTo(fr, 'ready');
     ok(s.rN === 3, '5 teams, rounds=3 → 3 draw rounds (' + s.rN + ')');
     const dr1 = Object.keys(s.drawers).map(Number);
     ok(dr1.length === 3, 'round 1: only 3 drawers (' + dr1 + ')');
@@ -204,7 +204,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     const h0 = await tv.evaluate(() => JSON.parse(localStorage.getItem('majlis_honor') || '[]').filter(x => x.game === 'jw').length);
     await rb.click(); await fr.waitForTimeout(300);
     s = await st(fr);
-    ok(s.ph === 'intro' && s.g === 'quiz' && s.rev && s.rN === 1, 'revenge = one round of «أسئلة السرعة»');
+    ok(s.ph === 'ready' && s.g === 'quiz' && s.rev && s.rN === 1, 'revenge = one round of «أسئلة السرعة»');
     await fr.click('[data-a=skip]'); // المقدمة ← الاستعداد، والاستعداد يبدأ لحاله (لا نضغط تخطي عليه ونطوف السؤال)
     await fr.waitForFunction(() => JW_HOST.state().phase === 'play', null, { timeout: 15000 }).catch(() => {});
     s = await st(fr);

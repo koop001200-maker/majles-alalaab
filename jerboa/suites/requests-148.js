@@ -55,7 +55,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
 
   // 4) ٨ ثواني بين الألعاب وتبدأ تلقائي (بدون أي ضغطة)
   await reset(['quiz', 'num']); await addTv(['أ', 'ب']); await tv.click('[data-a=start]');
-  const t0 = await ev(() => JW_HOST.state().timer.total); ok(t0 === 12000, 'أول مقدمة ١٢ ث (' + t0 + ')');
+  const t0 = await ev(() => JW_HOST.state().timer.total); ok(t0 === 3000 || t0 === 6000, '(1.65) بدون مقدمة: أول لعبة تبدأ بـ«استعدوا» (' + t0 + ')');
   await ev(() => JW_HOST.act('skip')); // ready
   await ev(() => { const S = JW_HOST.state(); S.gi = 0; JW_HOST.core.go('board'); });
   ok(await ev(() => JW_HOST.state().timer.total) === 8000, 'شاشة الترتيب ٨ ثواني');

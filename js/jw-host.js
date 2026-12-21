@@ -268,7 +268,7 @@
     S.teams.forEach(function (t) { t.score = 0; });
     intro();
   }
-  function intro() { S.ri = 0; if (cur() === "draw") autoDrawers(); if (cur() === "year") yrInit(); go("intro"); }
+  function intro() { S.ri = 0; if (cur() === "draw") autoDrawers(); if (cur() === "year") yrInit(); go("ready"); } /* (1.65) بدون شاشة شرح قبل اللعبة: مباشرة «استعدوا» ثم الجولة */
   function go(ph) {
     S.phase = ph; S.paused = false; lastTickSec = -1;
     var k = cur();

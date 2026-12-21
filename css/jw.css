@@ -800,3 +800,8 @@ html[data-mode="dark"] .jw-colp { color: #7fd1a3 !important; } html[data-mode="d
 html:root body .jw-solo .lfoot .btn.mj-cta { flex: 1 1 100%; width: 100%; max-width: none; }
 .jw-solo .jw-pc { padding: 5px 8px 8px; }
 .jw-solo .jw-pc .jw-m { font-size: clamp(15px, min(1.3vw, 2.4vh), 28px); padding: 4px 8px; }
+
+/* (1.65) خريطة صافية: خطوط الشبكة أنعم وأخف، وحواف اليابسة مدوّرة */
+.jw-map { shape-rendering: geometricPrecision; text-rendering: geometricPrecision; }
+.jw-map .jw-grid { stroke: rgba(255, 255, 255, .26); stroke-width: .75; stroke-linecap: round; shape-rendering: geometricPrecision; }
+.jw-land, .jw-land2 { stroke-linejoin: round; stroke-linecap: round; shape-rendering: geometricPrecision; }

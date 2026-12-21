@@ -108,8 +108,7 @@
         '<input id="jw-yrng" class="jw-yrng" type="range" dir="ltr" min="' + y.lo + '" max="' + y.hi + '" step="1" value="' + v + '" aria-label="اختيار السنة" data-nav-first>' +
         '<p class="jw-ylim" dir="ltr"><span>' + y.lo + "</span><span>" + y.hi + "</span></p>" +
         '<p class="jw-yerr" id="jw-yerr" role="alert"></p>' +
-        '<button class="btn go big" id="jw-yok" data-a="yr-ok">✔ تأكيد الإجابة</button>' +
-        '<p class="hint3">⬅️➡️ سنة · PgUp/PgDn عشر سنين · ⬇️ للتأكيد · Enter يأكد</p>'
+        '<button class="btn go big" id="jw-yok" data-a="yr-ok">✔ تأكيد الإجابة</button>'
         ) : "") +
         (grp ? "" : '<div class="jw-ts">' + chips + "</div>") + "</div></section>";
   }

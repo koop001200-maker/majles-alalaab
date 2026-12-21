@@ -41,7 +41,7 @@ const PROBE = sel => [].map.call(document.querySelectorAll(sel), e => {
     await p.waitForTimeout(800);
     for (const g of ['year', 'quick', 'price']) {
       await fr.evaluate(g => { const S = JW_HOST.state(); S.settings.games = [g].concat(S.settings.games.filter(k => k !== g)); S.settings.off = {}; S.settings.games.forEach(k => { if (k !== g) S.settings.off[k] = true; }); S.settings.rounds = 1; JW_HOST.core.save(); JW_HOST.render(); }, g);
-      await fr.click('[data-a=start]'); await fr.waitForSelector('.jw-demo', { timeout: 5000 }).catch(() => {});
+      await fr.click('[data-a=start]'); await fr.evaluate(() => JW_HOST.core.go('intro')); await fr.waitForSelector('.jw-demo', { timeout: 5000 }).catch(() => {});
       await fr.evaluate(() => { document.querySelectorAll('.jw-demo, .jw-demo *').forEach(e => e.getAnimations && e.getAnimations().forEach(a => { a.pause(); a.currentTime = 5600; })); }); await p.waitForTimeout(80);
       const r = await fr.evaluate(PROBE, 'p.jw-mode, .dm-key, .dm-note, .dm-yv span');
       ok(r.some(x => x.cls === 'jw-mode'), g + ' داكن: سطر طريقة اللعب ظاهر');

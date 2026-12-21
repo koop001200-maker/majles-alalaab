@@ -51,9 +51,9 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   // 4) ٦ ثواني بين لعبتين
   await fr.evaluate(() => JW_HOST.act('end-yes')); await fr.waitForTimeout(500); await fr.click('[data-a=lobby]'); await fr.waitForTimeout(400);
   await only(['quiz', 'num']); await fr.click('[data-a=start]'); await fr.waitForTimeout(300);
-  s = await st(); ok(s.ph === 'intro' && s.gi === 0, 'أول لعبة: مقدمة'); const t1 = s.t;
-  for (let i = 0; i < 40; i++) { s = await st(); if (s.gi === 1 && s.ph === 'intro') break; await fr.evaluate(() => JW_HOST.act('skip')); await fr.waitForTimeout(150); }
-  ok(s.gi === 1 && s.ph === 'intro' && s.t === 8000, 'بين لعبة ولعبة: مقدمة ٨ ثواني (' + s.t + ') وتبدأ تلقائي · أول لعبة ' + t1);
+  s = await st(); ok(s.ph === 'ready' && s.gi === 0, 'أول لعبة: استعدوا (بدون مقدمة، 1.65)'); const t1 = s.t;
+  for (let i = 0; i < 40; i++) { s = await st(); if (s.gi === 1 && s.ph === 'ready') break; await fr.evaluate(() => JW_HOST.act('skip')); await fr.waitForTimeout(150); }
+  ok(s.gi === 1 && s.ph === 'ready' && (s.t === 3000 || s.t === 6000), 'بين لعبة ولعبة: استعدوا بدون مقدمة (' + s.t + ') وتبدأ تلقائي · أول لعبة ' + t1);
 
   // 5) خريطة الدول: أكثر من ضغطة
   await fr.evaluate(() => JW_HOST.act('end-yes')); await fr.waitForTimeout(500); await fr.click('[data-a=lobby]'); await fr.waitForTimeout(400);
