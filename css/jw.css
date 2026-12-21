@@ -788,3 +788,15 @@ html[data-mode="dark"] .jw-colp { color: #7fd1a3 !important; } html[data-mode="d
 .toast { bottom: auto; top: clamp(10px, 2vh, 22px); }
 .jw-2r .jw-tvadd { margin-top: auto; padding-top: 8px; }
 .jw-2r .jw-slot { border-color: #0002; opacity: .8; }
+
+/* (1.64) ردهة لمّة بدون فرق — كل واحد لحاله: حواف مرتبة من كل الجهات، بدون فراغ، وزر ابدأ بس تحت */
+.jw-lobby.jw-solo { padding: clamp(14px, 2.6vh, 30px) clamp(16px, 2.2vw, 44px) clamp(18px, 3.2vh, 38px); box-sizing: border-box; gap: clamp(12px, 1.8vh, 24px) clamp(14px, 1.8vw, 32px); }
+.jw-solo .jw-join { justify-content: center; }
+.jw-solo .plist { display: flex; flex-direction: column; min-height: 0; }
+.jw-solo .plist .jw-teams { flex: 1 1 auto; align-content: start; grid-template-columns: repeat(auto-fill, minmax(clamp(150px, 15vw, 240px), 1fr)); }
+.jw-solo .plist .empty { margin: auto; text-align: center; font-weight: 800; font-size: clamp(18px, min(2vw, 3.4vh), 40px); line-height: 1.6; max-width: 14em; }
+.jw-solo .jw-tvadd { margin-top: auto; }
+.jw-solo .lfoot { width: 100%; }
+html:root body .jw-solo .lfoot .btn.mj-cta { flex: 1 1 100%; width: 100%; max-width: none; }
+.jw-solo .jw-pc { padding: 5px 8px 8px; }
+.jw-solo .jw-pc .jw-m { font-size: clamp(15px, min(1.3vw, 2.4vh), 28px); padding: 4px 8px; }

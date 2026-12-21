@@ -145,18 +145,24 @@
   var pq = false;
   function queuePlace() { if (!pq) { pq = true; requestAnimationFrame(function () { pq = false; placeBadge(); placeHome(); }); } }
 
+  /* (1.64) أول ٣ مجموعات تنقل لآخر القائمة: المجموعة الرابعة بالبنك تصير الأولى (والأخيرة ٣ تصير ٢٨ ٢٩ ٣٠) */
+  var ROT = 3;
+  function rot(arr, size) { var c = ROT * size; return arr.length > c ? arr.slice(c).concat(arr.slice(0, c)) : arr; }
   function setList(game) {
     var m = meta[game], size = SIZE[game] || 8, out = [], k, n, u;
     if (m && m.ids) {
       var used = {}; (m.used || []).forEach(function (id) { used[id] = 1; });
-      for (k = 0; k * size < m.ids.length; k++) {
-        var ids = m.ids.slice(k * size, (k + 1) * size); u = ids.filter(function (id) { return used[id]; }).length;
+      var rids = rot(m.ids, size);
+      for (k = 0; k * size < rids.length; k++) {
+        var ids = rids.slice(k * size, (k + 1) * size); u = ids.filter(function (id) { return used[id]; }).length;
         out.push({ k: k, n: ids.length, u: u, locked: game !== "wsh" && !unlocked(game) && k >= FREE_SETS });
       }
       return out;
     }
     var d = get(SETS_KEY, {}), e = d && d[game], total = e ? +e.total : DEFAULT_TOTAL[game], prog = (e && e.prog) || [];
-    for (k = 0; k * size < total; k++) { n = Math.min(size, total - k * size); out.push({ k: k, n: n, u: Math.min(n, +prog[k] || 0), locked: game !== "wsh" && !unlocked(game) && k >= FREE_SETS }); }
+    var szs = []; for (k = 0; k * size < total; k++) szs.push(Math.min(size, total - k * size));
+    if (szs.length > ROT) szs = szs.slice(ROT).concat(szs.slice(0, ROT));
+    for (k = 0; k < szs.length; k++) { n = szs[k]; out.push({ k: k, n: n, u: Math.min(n, +prog[k] || 0), locked: game !== "wsh" && !unlocked(game) && k >= FREE_SETS }); }
     return out;
   }
   var RESET_KEYS = { mak: "mak_used_v1", kh: "kh_used_v1", rt: "rt_used_v1", br: "br_used_v1" };
@@ -173,7 +179,7 @@
     var pick = get(PICK_KEY, {}), size = SIZE[game] || 8;
     if (!pick || !pick[game] || Date.now() - pick[game].at > 30 * 60 * 1000) return null;
     var k = pick[game].k; if (game !== "wsh" && !unlocked(game) && k >= FREE_SETS) return null;
-    var ids = allIds.slice(k * size, (k + 1) * size); return ids.length ? ids : null;
+    var ids = rot(allIds, size).slice(k * size, (k + 1) * size); return ids.length ? ids : null;
   }
   function scoped(game, items, usedIds) {
     var sc = takeScope(game, items.map(function (x) { return x.id; })); if (!sc) return items;

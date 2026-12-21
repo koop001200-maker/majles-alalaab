@@ -135,7 +135,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   const best = await fr.evaluate(() => JW_HOST.core.whBest()); ok(best.length === 1 && best[0].pts > 0 && best[0].m === 'world', 'أفضل نتيجة تنحفظ بالجهاز');
 
   // ===== ٣) تحدي الدول (سلسلة) =====
-  await fr.click('[data-a=lobby]').catch(() => {}); await fr.waitForTimeout(500);
+  await fr.click('[data-a=lobby]').catch(() => {}); await fr.waitForTimeout(500); await fr.click('[data-a=open]', { timeout: 1500 }).catch(() => {}); await fr.waitForTimeout(300);
   await onlyWh(fr, { whMode: 'country', whLen: 0, whSec: 45, rounds: 2 });
   await fr.click('[data-a=start]'); await fr.waitForTimeout(300);
   s = await toPlay(fr);
@@ -161,7 +161,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   let fin2 = await fr.textContent('.jw-final'); if (await fr.locator('[data-a=findet]').count()) { await fr.click('[data-a=findet]'); await fr.waitForTimeout(300); fin2 += await fr.textContent('.jw-final'); } ok(/أطول سلسلة/.test(fin2) && /3 صح|٣ صح/.test(fin2.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))), 'النهاية: جائزة أطول سلسلة (٣ صح ورا بعض)');
 
   // ===== ٤) تحدي الدقة =====
-  await fr.click('[data-a=lobby]').catch(() => {}); await fr.waitForTimeout(500);
+  await fr.click('[data-a=lobby]').catch(() => {}); await fr.waitForTimeout(500); await fr.click('[data-a=open]', { timeout: 1500 }).catch(() => {}); await fr.waitForTimeout(300);
   await onlyWh(fr, { whMode: 'radius', whLen: 0, whRad: 20, whSec: 45 }); await fr.click('[data-a=start]'); await fr.waitForTimeout(300);
   s = await toPlay(fr); ok(s.item.kind === 'radius' && s.item.R === 20 && /20/.test(await ph[0].locator('.pq').first().textContent()), 'تحدي الدقة: نصف الدائرة ٢٠ كم يظهر على الجوال');
   await pin(ph[0], s.item.lat + 0.1, s.item.lon); await pin(ph[1], s.item.lat + 0.4, s.item.lon); await pin(ph[2], s.item.lat + 3, s.item.lon);
@@ -174,7 +174,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   for (let i = 0; i < 8; i++) { const q = await st(fr); if (q.ph === 'final') break; await fr.click('[data-a=skip]').catch(() => {}); await fr.waitForTimeout(300); }
 
   // ===== ٥) بدون تحرك + وقت محدود =====
-  await fr.click('[data-a=lobby]').catch(() => {}); await fr.waitForTimeout(500);
+  await fr.click('[data-a=lobby]').catch(() => {}); await fr.waitForTimeout(500); await fr.click('[data-a=open]', { timeout: 1500 }).catch(() => {}); await fr.waitForTimeout(300);
   await onlyWh(fr, { whMode: 'nomove', whLen: 0, whSec: 45 }); await fr.click('[data-a=start]'); await fr.waitForTimeout(300);
   s = await toPlay(fr); await tv.waitForTimeout(800);
   const nm = await fr.evaluate(() => { const v = document.querySelector('#whv video'); return v && { loop: v.loop, ctl: v.controls, paused: v.paused }; });
@@ -184,7 +184,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   ok(await fr.evaluate(() => { const v = document.querySelector('#whv video'); return v.ended || v.paused; }), 'بدون تحرك: ما يعيد نفسه بعد النهاية');
   for (let i = 0; i < 3; i++) await pin(ph[i], 0, 0); await toPhase(fr, 'reveal');
   for (let i = 0; i < 12; i++) { const q = await st(fr); if (q.ph === 'final') break; await fr.click('[data-a=skip]').catch(() => {}); await fr.waitForTimeout(300); }
-  await fr.click('[data-a=lobby]').catch(() => {}); await fr.waitForTimeout(500);
+  await fr.click('[data-a=lobby]').catch(() => {}); await fr.waitForTimeout(500); await fr.click('[data-a=open]', { timeout: 1500 }).catch(() => {}); await fr.waitForTimeout(300);
   await onlyWh(fr, { whMode: 'limit', whClip: 10, whLen: 0, whSec: 45 }); await fr.click('[data-a=start]'); await fr.waitForTimeout(300);
   s = await toPlay(fr); await tv.waitForTimeout(500);
   ok(s.item.lim === 10 && !(await fr.evaluate(() => document.querySelector('#whv').classList.contains('over'))), 'وقت محدود: المقطع شغّال والغطاء مخفي بالبداية');
@@ -196,7 +196,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   for (let i = 0; i < 12; i++) { const q = await st(fr); if (q.ph === 'final') break; await fr.click('[data-a=skip]').catch(() => {}); await fr.waitForTimeout(300); }
 
   // ===== ٦) بطولة لَمّة الشاملة =====
-  await fr.click('[data-a=lobby]').catch(() => {}); await fr.waitForTimeout(500);
+  await fr.click('[data-a=lobby]').catch(() => {}); await fr.waitForTimeout(500); await fr.click('[data-a=open]', { timeout: 1500 }).catch(() => {}); await fr.waitForTimeout(300);
   await onlyWh(fr, { whMode: 'tour', whLen: 0, whRad: 100, whSec: 45 });
   const tk = await fr.evaluate(() => JW_HOST.core.whKinds()); ok(tk.join() === 'world,world,country,radius,final', 'الشاملة (قصيرة): مراحل عالم · دول · دقة · ختامي (' + tk.join() + ')');
   await onlyWh(fr, { whLen: 2 }); const tk2 = await fr.evaluate(() => JW_HOST.core.whKinds());
@@ -213,7 +213,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   s = await st(fr); ok(s.ph === 'final' && new Set(Object.values(s.whRes).map(x => x.id)).size === 5, 'الشاملة خلصت وكل مقطع مرة وحدة');
 
   // ===== ٧) فرق + الجلسة المختلطة (موازنة) =====
-  await fr.click('[data-a=lobby]').catch(() => {}); await fr.waitForTimeout(500);
+  await fr.click('[data-a=lobby]').catch(() => {}); await fr.waitForTimeout(500); await fr.click('[data-a=open]', { timeout: 1500 }).catch(() => {}); await fr.waitForTimeout(300);
   await fr.evaluate(() => { const S = JW_HOST.state(); S.settings.off = {}; S.settings.games = ['wh', 'quiz'].concat(S.settings.games.filter(k => k !== 'wh' && k !== 'quiz')); S.settings.games.forEach(k => { if (k !== 'wh' && k !== 'quiz') S.settings.off[k] = true; }); Object.assign(S.settings, { whMode: 'world', whLen: 0, rounds: 2, whSec: 45, whCont: '', whTheme: '' }); JW_HOST.core.save(); });
   await fr.click('[data-a=solo][data-v="0"]').catch(() => {}); await fr.waitForTimeout(300);
   await fr.click('[data-a=start]'); await fr.waitForTimeout(300); s = await toPlay(fr);

@@ -113,7 +113,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     const code = await fr.evaluate(() => JW_HOST.state().code);
     for (let i = 0; i < 5; i++) await join(c, code, 'لاعب' + (i + 1), i + 1);
     ok((await st(fr)).teams === 5, '5 players solo = 5 slots');
-    await fr.click('.jw-mode [data-a=solo][data-v="0"]'); await fr.waitForTimeout(250);
+    await fr.evaluate(() => { JW_HOST.core.setSolo(false); JW_VIEW.render(); JW_HOST.core.broadcast(); }); await fr.waitForTimeout(250);
     const s = await st(fr), cnt = [0, 0]; s.pl.forEach(p => cnt[p.t]++);
     ok(!s.solo && s.teams === 2 && cnt[0] === 3 && cnt[1] === 2, 'back to teams: spread 3–2 ' + JSON.stringify(cnt));
     await fr.click('[data-a=settings]'); await fr.waitForTimeout(200); await fr.click('[data-mjtab="jw:room"]'); await fr.waitForTimeout(150);

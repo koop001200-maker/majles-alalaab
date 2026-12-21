@@ -23,7 +23,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   ok(await fr.evaluate(() => JW_HOST.core.plan().indexOf('draw') < 0), 'كل واحد لحاله: لعبة الرسم ما تدخل الخطة');
   await fr.evaluate(() => { document.querySelector('[data-a=settings]') && 0; });
   // 4) فرق: الرسم بالخطة وتلقائي (ما فيه اختيار رسّام للقائد)
-  await fr.click('[data-a=solo][data-v="0"]'); await fr.waitForTimeout(300);
+  await fr.evaluate(() => { JW_HOST.core.setSolo(false); JW_VIEW.render(); JW_HOST.core.broadcast(); }); await fr.waitForTimeout(300);
   ok(await fr.evaluate(() => JW_HOST.core.plan().indexOf('draw') >= 0), 'بالفرق: الرسم بالخطة');
   await fr.evaluate(() => { const S = JW_HOST.state(); S.settings.games = ['draw'].concat(S.settings.games.filter(k => k !== 'draw')); S.settings.off = {}; S.settings.games.forEach(k => { if (k !== 'draw') S.settings.off[k] = true; }); JW_HOST.core.save(); });
   await fr.click('[data-a=start]'); await fr.waitForTimeout(500);

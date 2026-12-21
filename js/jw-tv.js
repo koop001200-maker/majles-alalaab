@@ -22,7 +22,7 @@
       (play ? '<span class="pill jw-gp" style="--g:' + g.color + '">' + g.icon + " " + g.name + " <small>" + (s.tbRound ? "⚔️ حسم" : (s.gi + 1) + "/" + s.plan.length) + "</small></span>" : "") +
       (play && s.phase !== "intro" && !s.tbRound ? '<span class="pill">الجولة <b>' + (s.ri + 1) + "</b> من " + C.roundsOf(k) + "</span>" : "") +
       '</div><div class="bar-l"><span class="pill code" title="رمز الغرفة">🔑 ' + s.code + "</span>" +
-      (s.phase !== "lobby" && s.phase !== "final" ? '<button class="btn sm jw-gear" data-a="gmenu" aria-label="إعدادات اللعبة">⚙️ إعدادات</button>' : "") +
+      (s.phase !== "lobby" && s.phase !== "final" ? '<button class="btn sm jw-gear" data-a="gmenu" aria-label="إعدادات اللعبة">⚙️ إعدادات</button>' : "") + (s.phase === "lobby" && C.solo() && !homeNow() ? '<button class="btn sm jw-gear" data-a="settings" aria-label="الإعدادات">⚙️</button>' : "") +
       '<button class="btn sm" data-a="sound" aria-label="الصوت" aria-pressed="' + (s.settings.sound ? "true" : "false") + '">' + (s.settings.sound ? "🔊" : "🔇") + '</button>' + fsBtn("btn sm jw-fs") + '</div></header>';
   }
   function hostbar() {
@@ -173,7 +173,7 @@
   ["fullscreenchange", "webkitfullscreenchange"].forEach(function (ev) { document.addEventListener(ev, function () { [].forEach.call(document.querySelectorAll("[data-a=fs]"), function (b) { var on = isFs(); b.setAttribute("aria-pressed", on); b.setAttribute("aria-label", on ? "خروج من الشاشة الكاملة" : "شاشة كاملة"); b.textContent = on ? "✕ خروج" : "⛶ شاشة كاملة"; }); }); });
   /* (1.17) «👥 فرق» أو «🙋 كل واحد لحاله» + أسماء الفرق — مقفلة لو الأسماء من بطولة المجلس */
   function modeRow() {
-    if (C.locked()) return "";
+    if (C.locked() || C.solo()) return ""; // (1.64) لا فرق: كل واحد لحاله بس (الفرق تبقى لو جات من بطولة المجلس)
     var so = C.solo();
     return '<div class="chips jw-mode" role="group" aria-label="طريقة اللعب">' + chip("solo", 0, !so, "👥 فرق") + chip("solo", 1, so, "🙋 كل واحد لحاله") + (so ? "" : '<button class="chip ghost" data-a="tnames">✏️ أسماء الفرق</button>') + "</div>";
   }
@@ -187,6 +187,7 @@
     var s = S(), st = s.settings, n = s.players.length, url = joinUrl(), N = C.nT(), so = C.solo(), canName = !so && !C.locked();
     var teams = ""; for (var i = 0; i < N; i++) {
       var t = C.tInfo(i), ms = C.members(i);
+      if (so) { var sp = ms[0]; if (sp) teams += '<div class="jw-team jw-pc" style="--c:' + t.color + '"><div class="jw-m' + (sp.online ? "" : " off") + '"><span class="pav">' + AV(sp.av) + "</span><b>" + esc(sp.name) + '</b><button class="jw-ib kick" data-a="kick" data-id="' + esc(sp.id) + '" aria-label="إزالة ' + esc(sp.name) + '">✕</button></div></div>'; continue; }
       teams += '<div class="jw-team" style="--c:' + t.color + '"><h3><span>' + TI(t) + " " + esc(t.name) + "</span>" + (canName ? '<button class="jw-ib" data-a="tnames" aria-label="غيّر اسم ' + esc(t.name) + '">✏️</button>' : "") + "<small>" + ms.length + "</small></h3>" +
         '<div class="jw-ml">' + (ms.length ? ms.map(function (p) {
           var L = C.isLead(p);
@@ -196,7 +197,7 @@
         }).join("") : "") + (so && ms.length ? "" : '<p class="jw-empty jw-slot">📱 ' + (ms.length ? "مكان للاعب جديد…" : "ينتظر لاعبين…") + "</p>") + "</div></div>";
     }
     var on = C.plan();
-    return '<section class="lobby jw-lobby jw-3c jw-2r" data-mjhome="jw">' +
+    return '<section class="lobby jw-lobby jw-3c jw-2r' + (so ? " jw-solo" : "") + '" data-mjhome="jw">' +
       '<div class="join jw-join"><h2 class="jw-jh">📱 ادخلوا بجوالاتكم</h2>' +
         '<div class="qr">' + qrSvg(url) + '</div>' +
         '<div class="codebig">' + s.code.split("").map(function (c) { return "<i>" + c + "</i>"; }).join("") + '</div><p class="net" id="net">' + statusText() + '</p><button class="btn sm jw-newroom" data-a="newcode">🔑 غرفة جديدة</button></div>' +
@@ -204,7 +205,7 @@
         (C.names() && (!so || C.locked() || (C.outside() && C.outside().solo)) ? '<p class="jw-fam">' + (so ? "🏆 أسماء اللاعبين من المجلس" : "🏆 أسماء الفرق من المجلس") + "</p>" : "") + '<div class="jw-teams c' + Math.min(N, 3) + '">' + teams + "</div>" +
         '<div class="jw-tvadd"><div class="row"><input id="jw-tvname" maxlength="16" autocomplete="off" aria-label="لاعب بدون جوال: اكتب اسمه" placeholder="📺 لاعب بدون جوال — اكتب اسمه"><button class="btn sm" data-a="tvadd">➕ أضف</button></div></div>' +
         (n ? "" : '<p class="empty">امسحوا الرمز بالجوال وادخلوا بأسمائكم 📱</p>') + "</div>" +
-      '<div class="jw-plan"><div class="lfoot"><div class="row mj-lrow"><button class="btn mj-sec" data-a="settings">⚙️ الإعدادات</button>' + fsBtn("btn mj-sec") + MAJLIS_HOWTO.button("jw", "sm") + "</div>" +
+      '<div class="jw-plan"><div class="lfoot">' + (so ? "" : '<div class="row mj-lrow"><button class="btn mj-sec" data-a="settings">⚙️ الإعدادات</button>' + MAJLIS_HOWTO.button("jw", "sm") + "</div>") +
           '<button class="btn go big mj-cta" data-a="start"' + (!C.canStart() ? " disabled" : " data-nav-first") + ">ابدأ اللمّة 🎮</button></div></div>" +
       "</section>";
   }
@@ -654,7 +655,7 @@
       case "end-yes": modal = null; C.go("final"); break;
       case "findet": finDet = !finDet; render(); break;
       case "again": finDet = false; C.startSession(); break;
-      case "lobby": atHome = false; s.phase = "lobby"; s.timer = null; C.save(); render(); C.broadcast(); break;
+      case "lobby": atHome = C.solo(); s.phase = "lobby"; s.timer = null; C.save(); render(); C.broadcast(); break;
       case "sound": st.sound = !st.sound; C.save(); render(); break;
       case "fs": try { if (isFs()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else { var fe = document.documentElement, rq = fe.requestFullscreen || fe.webkitRequestFullscreen, pr = rq && rq.call(fe); if (pr && pr.catch) pr.catch(function () { toast("المتصفح ما سمح بالشاشة الكاملة — جرّبوا F11"); }); } } catch (err) {} break;
       case "replay": snapSound(); break;

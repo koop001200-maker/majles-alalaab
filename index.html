@@ -800,6 +800,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   <div class="dv-body" id="dvbody">
   <div class="zoomrow" role="group" aria-label="حجم الشاشة"><b>🔍 حجم الشاشة</b><button type="button" id="zout" aria-label="تصغير">A−</button><span class="zv" id="zval" aria-live="polite">100٪</span><button type="button" id="zin" aria-label="تكبير">A+</button><button type="button" id="zreset" aria-label="الحجم الافتراضي">↺</button></div>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
+    <li><b>نسخة 1.64:</b> (١) سين جيم وكود نيمز: كانت تنفتح وهي مكتوب عليها «قريباً» لأن الفتح القديم ينحفظ للأبد على الجهاز — الحين يتصفّر مرة وحدة وترجع مقفلة، وزر الإعدادات «🔒 اقفل الإعدادات والألعاب» يقفل الإعدادات والألعاب مع بعض بالضبط. (٢) لمّة: شلنا الفرق من الردهة (كل واحد لحاله بس؛ الفرق تبقى لو جات من بطولة المجلس)، وتحت صار زر «ابدأ اللمّة» بس — انشال «شاشة كاملة» (فوق بس) و«كيف نلعب» و«الإعدادات» (على أول شاشة، وأيقونة ⚙️ صغيرة فوق بالردهة)، وبطاقات اللاعبين صفّ واحد بحواف مرتبة بدون فراغ. (٣) أول ٣ مجموعات بكل لعبة تنتقل لآخر القائمة: المجموعة الرابعة تصير الأولى (والأخيرة ٣ تصير آخر ٣). اللعب العشوائي بدون اختيار مجموعة ما تغيّر. (٤) خلفية الرئيسية صارت خلفية «برا السالفة» (العلا) بدل النجدية.</li>
     <li><b>نسخة 1.63:</b> إصلاحات من فحص الجربوع مع تكبير الشاشة: (١) رتّب وفوز: أزرار ▼ كانت تتداخل بشاشة عريضة مع تكبير ١٣٠٪ (مقاسها بالـvh ما يتقلّص مع التكبير) — صار يقسم على نسبة التكبير ولا يتعدّى ارتفاع البطاقة. (٢) شريط الفرق بالرئيسية ونافذة إعدادات السرعة: عرضهم بالـvw صار يتبع التكبير. (٣) حروف وألوف: بطاقة الفريق الثاني بشريط النتيجة كانت تفيض على جوال ضيق طويل (٣٦٠×١٠٨٠) — العمودين صاروا minmax(0,1fr).</li>
     <li><b>نسخة 1.62:</b> (١) سين جيم وكود نيمز: الشارة صارت «🔜 قريباً» بدل «🛠️ للمطورين»، وتنفتح بمجرد ما تدخل رمز ⚙️ الإعدادات نفسه (١٢٣٤) — انشال قسم «🛠️ للمطورين» وخانة رمزه من داخل الإعدادات. (٢) جملة الرئيسية للضيف أخف: «🎁 جرّبوا أول ٣ مجموعات علينا، وإذا عجبتكم اشتركوا». (٣) لمّة: أول شاشة «ابدأ اللعب 🎮» مع ⚙️ الإعدادات و«كيف نلعب» (مثل من أنا؟)، وبعد الضغط يطلع الباركود والأسماء. الافتراضي: كل لاعب لحاله، كل الألعاب ما عدا الرسم، صعوبة متدرّجة، ٣ جولات، مجموع النقاط، بدون خصم للغلط؛ «وش سنة الصورة؟» ٣ صور (انشالت ١٠ و١٥ وفلتر السنين)؛ «سفرة حول العالم» ٤٥ ثانية. حالة لمّة المحفوظة تتحدّث للافتراضي الجديد مرة وحدة. (٤) البطاقة المحفوظة بالاشتراك الوهمي: الأسماء من عبد الله، عبد الرحمن، محمد، عبد العزيز، إبراهيم، سارة، نورة، حصة (انشال «تركي» و«دانة»).</li>
     <li><b>نسخة 1.61:</b> الشاشة الافتتاحية على جوال ضيق مع تكبير (٣٢٠×٥٦٨ بـ١١٥٪+، و٣٦٠×٦٤٠ بـ١٣٠٪): زر «⛶ شاشة كاملة» الثابت كان يغطي عنوان «مجلس الألعاب!» لأن المحتوى أطول من الشاشة. الحين مع التكبير يتحجز مكان الزر والمحتوى يتمرر (وكل الأزرار توصل). بدون تكبير ما تغيّر شي. اختبار requests-161 (بالقديم ٣ فشل).</li>
@@ -960,7 +961,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     <li><b>نسخة 0.2:</b> «ابدأ» يفتح الفرق أولاً · سعر الاشتراك الشهري باليوم · برا السالفة: 8 خيارات للتخمين.</li>
     <li><b>نسخة 0.1:</b> زر الرئيسية · اختيار طريقة اللعب · سجل الأسماء ينعكس على الألعاب.</li>
   </ul></details>
-  <div class="dv-row"><button type="button" class="dv-lock dv-reset" id="dvreset" hidden>🧹 تصفير الجلسة بالكامل</button><button type="button" class="dv-lock" id="dvrelock" title="ترجع تطلب الرمز">🔒 اقفلها</button><button type="button" class="done" id="dvclose">إغلاق</button></div>
+  <div class="dv-row"><button type="button" class="dv-lock dv-reset" id="dvreset" hidden>🧹 تصفير الجلسة بالكامل</button><button type="button" class="dv-lock" id="dvrelock" title="يقفل الإعدادات وسين جيم وكود نيمز ويرجع يطلب الرمز">🔒 اقفل الإعدادات والألعاب</button><button type="button" class="done" id="dvclose">إغلاق</button></div>
   </div>
 </div></div>
 <div class="splash" id="splash" role="dialog" aria-label="ابدأ">
@@ -1219,6 +1220,8 @@ main { gap: clamp(8px, 1.8vh, 24px); }
 
   /* الألعاب الجديدة: مقفلة («قريباً») حتى يُدخل المطوّر الرمز من زر ⚙ أعلى اليمين. هذا قفل واجهة فقط وليس حماية حقيقية. */
   var devBox = document.getElementById("devbox");
+  /* (1.64) الفتح القديم كان يبقى للأبد على الجهاز — مرة وحدة نرجّع القفل (يتفتح برمز الإعدادات) */
+  try { if (!localStorage.getItem("majlis_dev_mig")) { localStorage.removeItem("majlis_dev"); localStorage.setItem("majlis_dev_mig", "1"); } } catch (e) {}
   function devOn() { try { return localStorage.getItem("majlis_dev") === "1"; } catch (e) { return false; } }
   function paintDev() {
     var on = devOn();
@@ -1249,7 +1252,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     gateTry(false);
   });
   document.getElementById("dvgclose").addEventListener("click", closeDev);
-  document.getElementById("dvrelock").addEventListener("click", function () { try { sessionStorage.removeItem(SET_OK); } catch (e) {} gatePaint(); closeDev(); });
+  document.getElementById("dvrelock").addEventListener("click", function () { try { sessionStorage.removeItem(SET_OK); localStorage.removeItem("majlis_dev"); } catch (e) {} gatePaint(); paintDev(); refreshPass(); closeDev(); });
   (function () { var o = document.getElementById("zout"), i = document.getElementById("zin"), r = document.getElementById("zreset"), v = document.getElementById("zval"); if (!o || !i || !window.MAJLIS_ZOOM) return; var paint = function () { var z = MAJLIS_ZOOM.get(); o.disabled = z <= MAJLIS_ZOOM.min + 0.001; i.disabled = z >= MAJLIS_ZOOM.max - 0.001; r.disabled = Math.abs(z - 1) < 0.001; v.textContent = Math.round(z * 100) + "٪"; }; paint(); o.addEventListener("click", function () { MAJLIS_ZOOM.step(-1); paint(); }); i.addEventListener("click", function () { MAJLIS_ZOOM.step(1); paint(); }); r.addEventListener("click", function () { MAJLIS_ZOOM.set(1); paint(); }); window.addEventListener("storage", paint); })();
   (function () { var b = document.getElementById("darkbtn"); if (!b || !window.MAJLIS_DARK) return; var paint = function () { var on = MAJLIS_DARK.on(); b.textContent = on ? "☀️" : "🌙"; b.title = on ? "الوضع الفاتح" : "الوضع الداكن"; b.setAttribute("aria-pressed", on); }; paint(); b.addEventListener("click", function () { MAJLIS_DARK.toggle(); paint(); }); })();
   document.getElementById("gear").addEventListener("click", function () {
@@ -1262,7 +1265,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   document.getElementById("dvreset").addEventListener("click", function () {
     var b = document.getElementById("dvreset");
     if (Date.now() - resetArm > 4000) { resetArm = Date.now(); b.textContent = "⚠️ اضغط مرة ثانية: يمسح كل شي"; setTimeout(function () { if (Date.now() - resetArm >= 4000) b.textContent = "🧹 تصفير الجلسة بالكامل"; }, 4100); return; }
-    try { localStorage.clear(); localStorage.setItem("majlis_dev", "1"); } catch (e) {}
+    try { localStorage.clear(); localStorage.setItem("majlis_dev", "1"); localStorage.setItem("majlis_dev_mig", "1"); } catch (e) {}
     try { sessionStorage.clear(); } catch (e) {}
     try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
     location.reload();
