@@ -76,10 +76,10 @@ const GAMES = [['min-akoon.html', 'mak'], ['khammen.html', 'kh'], ['huruf.html',
   // ===== 4) سين جيم: الصفحة الأولى بالجوال الأفقي =====
   for (const who of [false, true]) {
     const [c, p] = await ctx(1366, 768, who ? `(() => { try { if (!localStorage.getItem('majlis_who')) localStorage.setItem('majlis_who', JSON.stringify({ kind: 'teams', names: ['الصقور', 'النمور'] })); } catch (e) {} })()` : null);
-    await p.goto('file://' + R + '/seenjeem.html'); await p.waitForTimeout(500);
+    await p.goto('file://' + R + '/seenjeem.html?sj=old'); await p.waitForTimeout(500);
     await sjStart(p);
     for (const [W, H] of [[844, 390], [812, 375], [740, 360], [667, 375], [640, 360], [390, 844], [360, 640]]) {
-      await p.setViewportSize({ width: W, height: H }); await p.goto('file://' + R + '/seenjeem.html'); await p.waitForSelector('[data-a="resume"]', { timeout: 4000 }).catch(() => {}); await p.waitForTimeout(250); // (0.96) انتظار الرسم بدل وقت ثابت: مرة بالتشغيل الكامل ما لحق
+      await p.setViewportSize({ width: W, height: H }); await p.goto('file://' + R + '/seenjeem.html?sj=old'); await p.waitForSelector('[data-a="resume"]', { timeout: 4000 }).catch(() => {}); await p.waitForTimeout(250); // (0.96) انتظار الرسم بدل وقت ثابت: مرة بالتشغيل الكامل ما لحق
       const r = await p.evaluate(() => ({ resume: !!document.querySelector('[data-a="resume"]'), off: [...document.querySelectorAll('.home button')].filter(b => b.offsetParent).filter(b => { const r = b.getBoundingClientRect(); return r.bottom > innerHeight + 2 || r.top < -2 || r.right > innerWidth + 2 || r.left < -2; }).map(b => b.textContent.trim().slice(0, 14)) }));
       ok(r.resume && r.off.length === 0, `sj home ${W}x${H} saved match${who ? ' + majlis names' : ''}: every button on screen ${JSON.stringify(r.off)}`);
     }
@@ -120,10 +120,10 @@ const GAMES = [['min-akoon.html', 'mak'], ['khammen.html', 'kh'], ['huruf.html',
   // ===== 7) «يلا نلعب» وفيه مباراة محفوظة: يضغط «كمّل» =====
   {
     const [c, p] = await ctx(1920, 1080);
-    await p.goto('file://' + R + '/seenjeem.html'); await p.waitForTimeout(400);
+    await p.goto('file://' + R + '/seenjeem.html?sj=old'); await p.waitForTimeout(400);
     await sjStart(p);
     const before = await p.evaluate(() => Object.keys(localStorage).filter(k => /sj|seen/i.test(k)).map(k => k + '=' + localStorage.getItem(k).length).join(','));
-    await p.goto('file://' + R + '/seenjeem.html'); await p.waitForTimeout(400);
+    await p.goto('file://' + R + '/seenjeem.html?sj=old'); await p.waitForTimeout(400);
     await p.evaluate(() => { window.__hit = ''; document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.home button'); if (b) window.__hit = b.getAttribute('data-a'); }, true); });
     await p.click('[data-mjhow="sj"]'); await p.waitForTimeout(150);
     const n = await p.evaluate(() => document.querySelectorAll('.mjh-dots button').length);

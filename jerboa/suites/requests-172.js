@@ -18,7 +18,7 @@ async function one(b, W, H, g, name, tick) {
     const hub = g !== 'rattebha'; let fr; // «رتّب وفوز» ما لها بطاقة بالرئيسية: من رابطها
     if (hub) { await p.goto('file://' + R + '/index.html?local=1'); await p.click('#go'); await w(900); await p.locator('a.game[href="' + g + '.html"]').click(); for (let i = 0; i < 60 && !fr; i++) { fr = p.frames().find(x => x.url().includes('/' + g + '.html')); await w(100); } }
     else { await p.goto('file://' + R + '/' + g + '.html?local=1'); fr = p.mainFrame(); } await fr.waitForSelector('[data-mjhome]'); await w(500);
-    const S = () => fr.evaluate(state), back = async () => { await fr.locator('.mj-back:visible').click(); await w(350); }, cl = async s => { await fr.locator(s).first().click(); await w(250); };
+    const S = () => fr.evaluate(state), back = async () => { await fr.locator('.mj-back:visible').click(); await w(350); if (await fr.locator('[data-a=leave]').count()) { await fr.locator('[data-a=leave]').click(); await w(400); } }, cl = async s => { await fr.locator(s).first().click(); await w(250); };
     let s = await S(); ok(s.nav === '🎮 مجلس الألعاب' && s.home && s.hit && s.right < 30, tag + ': صفحة البداية فيها «🎮 مجلس الألعاب» فوق يمين وبدون رجوع (' + s.nav + ')');
     ok(/ابدأ|كمّل/.test(s.btns) && /كيف/.test(s.btns) && /الإعدادات/.test(s.btns), tag + ': وفيها ابدأ وكيف نلعب والإعدادات');
     // الإعدادات (بعض الألعاب نافذة فوق الصفحة: زر الرجوع ما ينطبق عليها)
@@ -29,7 +29,7 @@ async function one(b, W, H, g, name, tick) {
     // نبدأ
     if (g === 'huruf') { await cl('#h-setup'); for (const n of ['فهد', 'سارة', 'نورة']) await fr.locator('#view-control button:text-is("' + n + '")').first().click(); await cl('#view-control button:has-text("ابدأ")'); }
     else {
-      await cl('[data-mjhome] .mj-cta');
+      await w(200); await cl('[data-mjhome] .mj-cta'); if (g === 'seenjeem') { await w(200); await cl('[data-a=tocats]'); await w(200); await cl('[data-a=fill]'); }
       if (g === 'jawlat') { s = await S(); ok(/رجوع/.test(s.nav) && !s.over.length, tag + ': صفحة الدخول فيها رجوع'); for (const n of ['فهد', 'سارة', 'نورة']) { await fr.fill('#jw-tvname', n); await fr.click('[data-a=tvadd]'); await w(120); } }
       for (let k = 0; k < 3; k++) { const n = fr.locator('.setup-foot .btn.go:visible, .setup-foot .btn.primary:visible, .br-go .btn.go:visible, #c-here:visible, [data-a=start]:visible:enabled').first(); if (!(await n.count())) break; await n.click({ timeout: 1500 }).catch(() => {}); await w(400); }
     }
@@ -37,17 +37,17 @@ async function one(b, W, H, g, name, tick) {
     let k = null;
     if (tick) {
       if (g === 'khammen') { await cl('button:has-text("وريني"):visible'); await fr.locator('button:has-text("يلا نبدأ"):visible').click({ timeout: 20000 }); }
-      if (g === 'rattebha') await cl('[data-n]:visible, .tile:visible'); if (g === 'seenjeem') await cl('[data-a=pick]'); if (g === 'hurouf') await fr.locator('.hx.free').nth(12).click({ position: { x: 20, y: 20 } });
+      if (g === 'rattebha') await cl('[data-n]:visible, .tile:visible'); if (g === 'seenjeem') await cl('.s2-b'); if (g === 'hurouf') await fr.locator('.hx.free').nth(12).click({ position: { x: 20, y: 20 } });
       if (g === 'bara') for (let i = 0; i < 14 && !(await fr.evaluate(() => /\d:\d\d/.test(document.body.textContent) || !!document.querySelector('.ring'))); i++) await cl('#app .btn.go:visible, #app .btn.primary:visible');
       if (g === 'codenames') await cl('button:has-text("ابدأوا الجولة")');
       if (g !== 'codenames') { let a, z; for (let t = 0; t < 16 && !k; t++) { a = await fr.evaluate(nums); await w(1150); z = await fr.evaluate(nums); k = Object.keys(a).find(x => z[x] > (g === 'hurouf' ? 3 : 5) && (a[x] - z[x] === 1 || a[x] - z[x] === 2)); } ok(!!k, tag + ': فيه وقت يمشي'); }
     }
     const v0 = k ? (await fr.evaluate(nums))[k] : 0; await back(); s = await S();
-    ok(s.home && !/رجوع/.test(s.nav) && /كمّل/.test(s.btns) && /كيف/.test(s.btns) && /الإعدادات/.test(s.btns), tag + ': رجوع من نص اللعب → صفحة البداية وفيها «كمّل» (' + s.btns.slice(0, 60) + ')');
+    ok(s.home && !/رجوع/.test(s.nav) && /كمّل|نكمل/.test(s.btns) && /كيف/.test(s.btns) && /الإعدادات/.test(s.btns), tag + ': رجوع من نص اللعب → صفحة البداية وفيها «كمّل» (' + s.btns.slice(0, 60) + ')');
     if (k) await w(g === 'hurouf' ? 2500 : 4000); await fr.locator('.mj-resume:visible, [data-a=resume]:visible').first().click(); await w(400); s = await S(); ok(!s.home && /رجوع/.test(s.nav), tag + ': «كمّل» يرجّع لنفس اللعبة');
     if (k) { let v1; for (let t = 0; t < 14 && v1 == null; t++) { v1 = (await fr.evaluate(nums))[k]; if (v1 == null) await w(300); } await w(2200); const v2 = (await fr.evaluate(nums))[k]; ok(v0 - v1 >= 0 && v0 - v1 <= 2 && v2 < v1, tag + ': الوقت وقف وهو بصفحة البداية وكمّل من مكانه (' + v0 + ' ← ' + v1 + ' ← ' + v2 + ')'); }
     // 🎮 مجلس الألعاب ← 🏠 الرئيسية
-    await fr.locator('.mj-topnav a.home-pill').click(); await w(hub ? 600 : 1200);
+    await fr.locator('.mj-topnav a.home-pill').click(); if (g === 'seenjeem') { await w(400); await fr.locator('[data-a=leave]').click(); } await w(hub ? 600 : 1200);
     let t = await p.evaluate(() => ({ play: document.getElementById('play').hidden, sp: document.getElementById('splash').hidden, grid: document.querySelector('a.game').getClientRects().length > 0, hm: document.getElementById('hm').textContent.trim() }));
     ok(t.play && t.sp && t.grid && t.hm === '🏠 الرئيسية', tag + ': «مجلس الألعاب» → صفحة الألعاب وزرها «🏠 الرئيسية»');
     await p.click('#hm'); await w(300); t = await p.evaluate(() => ({ sp: !document.getElementById('splash').hidden, a: document.getElementById('spfam').textContent, b: document.getElementById('go').textContent }));

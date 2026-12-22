@@ -44,7 +44,7 @@ const overflow = (p) => p.evaluate(() => {
     await ctx.addInitScript(init);
     for (const [name, file, steps, mode] of G) {
       const p = await ctx.newPage(); p.on('pageerror', e => errs.push(name + ' ' + w + 'x' + h + ': ' + e.message));
-      await p.goto('file://' + R + '/' + file + '.html'); await p.waitForTimeout(500);
+      await p.goto('file://' + R + '/' + file + '.html' + (file === 'seenjeem' ? '?sj=old' : '')); await p.waitForTimeout(500);
       const tag = name + ' ' + w + 'x' + h;
       try { for (const s of steps) { if (s[0] === '+') await p.waitForTimeout(300); await p.click(s.replace(/^\+/, ''), { timeout: 3000 }); } }
       catch (e) { ok(false, tag + ': could not open settings (' + e.message.split('\n')[0] + ')'); await p.close(); continue; }

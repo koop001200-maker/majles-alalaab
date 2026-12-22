@@ -110,7 +110,7 @@
 
   /* ---------- السؤال والإجابة (نفس البطاقة، فالسؤال يبقى فوق الإجابة) ---------- */
   function secs() { return Math.max(0, Math.ceil(T.left / 1000)); }
-  function ring() { return !G.S.time || G.S.phase !== "q" ? "" : '<button type="button" class="s2-time' + (T.left <= 0 ? " out" : T.run ? "" : " hold") + '" id="s2-time" data-a="pause" style="--p:' + (T.left / (G.S.time * 1000)).toFixed(3) + '" aria-label="' + (T.run ? "وقّف الوقت" : "كمّل الوقت") + '"><b>' + secs() + "</b></button>"; }
+  function ring() { return !G.S.time || G.S.phase !== "q" ? "" : '<button type="button" class="s2-time' + (T.left <= 0 ? " out" : T.run ? "" : " hold") + '" id="s2-time" data-a="pause" style="--p:' + (T.left / (G.S.time * 1000)).toFixed(3) + '" aria-label="' + (T.run ? "وقّف الوقت" : "كمّل الوقت") + '"><b class="s2-tk">' + secs() + "</b></button>"; }
   function paintQ() {
     var S = G.S, tie = S.phase === "tie", q = tie ? S.tie : G.cell(), rv = tie ? S.tie.rev : S.phase === "a", c = cat(q.c), a = ART(q.c, c.icon), cur = S.cur, t = S.turn, foot;
     var who = tie ? '<span class="s2-who tie">أول فريق يجاوب صح يفوز</span>' : '<span class="s2-who" style="' + col(t) + '">يجاوب: <b>' + esc(team(t).name) + "</b></span>";
@@ -159,7 +159,7 @@
   function paintHome() {
     var m = saved(), S = m && m.S;
     $("home").innerHTML = '<section class="mj-home" data-mjhome="sj"><h1 class="mj-title">سين جيم<small>' + (S ? S.teams.map(function (t) { return esc(t.name) + " " + t.score; }).join(" · ") + " · باقي " + S.cells.filter(function (c) { return !c.st; }).length : "6 فئات، وكل ما صعب السؤال زادت نقاطه") + "</small></h1>" +
-      MAJLIS_HOME.acts({ key: "sj", wrap: "stack", resume: m ? { a: 'data-a="resume"', t: "نكمل اللعبة؟" } : null, start: { a: 'data-a="setup"' }, more: [{ a: 'data-a="editor"', t: "✏️ إدارة الأسئلة" }] }) + "</section>";
+      MAJLIS_HOME.acts({ key: "sj", wrap: "stack", resume: m ? { a: 'data-a="resume"', t: "نكمل اللعبة؟" } : null, start: { a: 'data-a="setup"' }, more: [{ a: 'data-a="settings"', t: "⚙️ الإعدادات" }] }) + "</section>";
   }
   function chips(list, cur, a) { return '<div class="s2-chips">' + list.map(function (x) { return '<button type="button" class="s2-chip" data-a="' + a + '" data-v="' + x[0] + '" aria-pressed="' + (String(cur) === String(x[0])) + '">' + x[1] + "</button>"; }).join("") + "</div>"; }
   function paintSetup() {
@@ -168,7 +168,7 @@
       return '<div class="s2-te" style="' + lcol(i) + '"><button type="button" class="s2-look" data-a="look" data-v="' + i + '" aria-label="وجه ولون ' + esc(nm) + '">' + pic(set.looks[i].face) + "<small>غيّر</small></button>" + (W ? "<b>" + esc(nm) + "</b>" : '<input type="text" id="tn' + i + '" maxlength="18" value="' + esc(nm) + '" aria-label="اسم الفريق ' + (i + 1) + '" autocomplete="off">') + "</div>";
     }).join("") + "</div>" + (W ? MAJLIS_WHO_NOTE(set.names) : '<div class="s2-more"><button type="button" class="s2-s" data-a="tadd"' + (n >= 4 ? " disabled" : "") + '>＋ زيدوا فريق</button><button type="button" class="s2-s" data-a="tdel"' + (n <= 2 ? " disabled" : "") + ">− نقّصوا فريق</button></div>") +
       '<div class="s2-opts"><div class="big"><h3>طول اللعبة</h3>' + chips([[18, "<b>سريعة</b><small>18 سؤال</small>"], [36, "<b>كاملة</b><small>36 سؤال</small>"]], set.len, "len") + (n === 4 && set.len === 18 ? "<p>مع 4 فرق الكاملة أعدل: بالسريعة فريقين ياخذون سؤال زيادة.</p>" : "") + "</div><div><h3>وقت السؤال</h3>" + chips(TIMES.map(function (t) { return [t, t + " ث"]; }), set.time, "time") + "</div><div><h3>الأسئلة</h3>" + chips(DIFFS, set.diff, "diff") + "</div></div>" +
-      '<footer><button type="button" class="s2-cta" data-a="tocats">اختاروا الفئات</button><button type="button" class="s2-s" data-a="qr">📱 جوال المقدم</button></footer></div>';
+      '<footer><button type="button" class="s2-cta" data-a="tocats">اختاروا الفئات</button><button type="button" class="s2-s" data-a="qr">📱 جوال المقدم</button><button type="button" class="s2-s" data-a="editor">✏️ إدارة الأسئلة</button></footer></div>';
   }
   function names() { if (who()) return; set.names = set.names.map(function (n, i) { var el = document.getElementById("tn" + i); return el ? el.value.trim().slice(0, 18) || NAMES[i] : n; }); }
 
@@ -267,7 +267,7 @@
   function unhonor(uid) { var k = (window.MAJLIS_HONOR && MAJLIS_HONOR.KEY) || "majlis_honor", h = get(k, []); if (Array.isArray(h)) put(k, h.filter(function (e) { return !(e && e.uid === uid); })); }
   /* الخروج من نص اللعبة يطلب تأكيد (زر رجوع، مجلس الألعاب، ورجوع المتصفح/الريموت) */
   function live() { return view === "play" && G.S.phase !== "end"; }
-  function back() { if (modal) { modal = ""; drawModal(); focus(); return; } if (live()) { leave = "home"; modal = "exit"; drawModal(); focus(); } else if (view === "cats") go("setup"); else if (view === "setup") { names(); go("home"); } else goHome(); }
+  function back() { if (modal) { modal = ""; drawModal(); focus(); return; } if (live()) { leave = "home"; modal = "exit"; drawModal(); focus(); } else if (view === "cats" || view === "editor") go("setup"); else if (view === "setup") { names(); go("home"); } else goHome(); }
   function out() {
     if (leave === "home") { goHome(); return; } modal = ""; T.run = false; save(); drawModal(); try { sessionStorage.setItem("sj2_view", ""); } catch (e) {} tell(false);
     var a = document.querySelector(".mj-topnav a.home-pill"); bypass = true; if (a) a.click(); bypass = false;
@@ -290,8 +290,8 @@
       case "resume": resume(); break;
       case "home": back(); break;
       case "leave": out(); break;
-      case "setup": go("setup"); break;
-      case "editor": go("editor"); break;
+      case "setup": case "settings": go("setup"); break;
+      case "editor": names(); go("editor"); break;
       case "again": set.own = []; if (G) { set.names = G.S.teams.map(function (t) { return t.name; }); put(K.match, null); } go("cats"); break;
       case "tadd": names(); if (set.names.length < 4) { set.names.push(NAMES[set.names.length]); set.own = []; } saveSet(); paint(); break;
       case "tdel": names(); if (set.names.length > 2) { set.names.pop(); set.own = []; } saveSet(); paint(); break;

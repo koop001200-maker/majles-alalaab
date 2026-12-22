@@ -14,7 +14,7 @@ const GAMES = [
   ['huruf.html', 'hf', 'لخبطة حروف', '#h-start'],
   ['rattebha.html', 'rt', 'رتّب', '[data-ui="homestart"]'],
   ['hurouf.html', 'hu', 'حروف وألوف', '.home [data-a="start"]'],
-  ['seenjeem.html', 'sj', 'سين جيم', '.home .stack > button:not([data-a="resume"])'],
+  ['seenjeem.html', 'sj', 'سين جيم', '#s2-home [data-a="setup"]'],
   ['suwar.html', 'sw', 'تحدي الصور', null],
   ['codenames.html', 'cn', 'كود نيمز', '.home [data-a="start"]'],
   ['wsh.html', 'wsh', 'وش الصح', null],

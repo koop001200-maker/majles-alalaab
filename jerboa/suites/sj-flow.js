@@ -9,8 +9,8 @@ let f = 0, n = 0; const ok = (c, m) => { n++; if (!c) { f++; console.log('FAIL',
   const want = k => !part || part === k;
 
   if (want('a')) { // 1) المفتاح: مطفي = القديمة، ?sj=new، ?sj=old
-    const p = await mk(1366, 768); await p.goto(U); await p.waitForTimeout(300);
-    ok(await p.evaluate(() => !document.getElementById('sj2') && !!window.SJ_TV && !!document.querySelector('.home .stack')), 'المفتاح مطفي → القديمة');
+    const p = await mk(1366, 768); await p.goto(U); await p.waitForTimeout(300); ok(await p.evaluate(() => !!document.getElementById('sj2') && !window.SJ_TV), 'بدون أي مفتاح → الجديدة للكل'); await p.goto(U + '?sj=old'); await p.waitForTimeout(300);
+    ok(await p.evaluate(() => !document.getElementById('sj2') && !!window.SJ_TV && !!document.querySelector('.home .stack')), '?sj=old → القديمة');
     await p.evaluate(() => SJ_TV.startNew()); ok(await p.locator('.board .cell').count() === 36, 'القديمة تلعب عادي'); const oldSave = await p.evaluate(() => localStorage.getItem('sj_match_v1'));
     await p.goto(U + '?sj=new'); await p.waitForTimeout(300); ok(await p.evaluate(() => !!document.getElementById('sj2') && !window.SJ_TV), '?sj=new → الجديدة'); await p.goto(U); ok(await p.evaluate(() => !!document.getElementById('sj2')), 'ينحفظ على الجهاز');
     await begin(p); await p.click('.s2-b.g20'); const id = await S(p, () => SJ2.G.cell().id);
