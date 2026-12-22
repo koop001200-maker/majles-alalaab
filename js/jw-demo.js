@@ -83,6 +83,11 @@
         sc: '<div class="dm-split"><div class="dm-ph"><img src="' + esc(d.img || "img/fd/kibbeh.jpg") + '" alt=""><b class="dm-nm dm-in3">' + esc(d.ar || "كبة") + '</b></div><div class="dm-opts">' + op.map(function (c, i) { return '<div class="dm-op' + (i === 0 ? " dm-win" : "") + '"><span class="dm-fl">' + g(c) + "</span>" + esc((cn[c] || {}).n || c) + (i === 0 ? '<i class="dm-ck">✅</i>' : "") + "</div>"; }).join("") + F + "</div></div>",
         cap: ["صورة طبق حقيقي", "تختارون الدولة من جوالكم", "نكشف بلد الطبق"] };
     },
+    hl: function () {
+      return { say: "الأولى رقمها قدامكم — والثانية فوق ولا تحت؟", ex: "أحمد عنده ٣ أقلام — سارة عندها أكثر ولا أقل؟",
+        sc: '<div class="dm-opts">' + ["⬆️ أكثر", "⬇️ أقل"].map(function (o, i) { return '<div class="dm-op' + (i === 0 ? " dm-win" : "") + '">' + o + (i === 0 ? '<i class="dm-ck">✅</i>' : "") + "</div>"; }).join("") + F + '</div><p class="dm-note dm-in3">✏️ سارة عندها ٥ أقلام</p>',
+        cap: ["بطاقة معروفة وبطاقة مخفية", "تختارون من جوالكم", "ينكشف الرقم وتكمل السلسلة"] };
+    },
     fd2: function () {
       var fd = window.FD_DISHES || [], cn = window.FD_COUNTRIES || {}, g = (window.FD_GEO || {}).flag || function () { return ""; };
       var pick = function (c, re) { var a = fd.filter(function (x) { return x.c === c; }); return (re && a.filter(function (x) { return re.test(x.id); })[0]) || a[0] || {}; };

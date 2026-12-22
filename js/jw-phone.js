@@ -30,7 +30,7 @@
   var draft = { v: "", d: "", stars: {} }, strokesL = [], drawDirty = false, mv = null, myPin = null;
 
   /* (1.17) نفس الرقم بـjw-host.js — لو التلفزيون أحدث نحدّث الجوال مرة وحدة، ولو أقدم ننبّه يحدّثون التلفزيون */
-  var PROTO = 23, verBad = 0;
+  var PROTO = 24, verBad = 0;
   var canFs = !tvp && !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen) && !(window.navigator.standalone); // آيفون سفاري ما يدعمها — الزر ما يطلع
   function hello() { if (me.name && joined) net.send({ t: "hello", name: me.name, av: me.av || AVATARS[0], ver: PROTO }); }
   function verCheck(v) {
@@ -52,7 +52,7 @@
       if (!lastKey || lastKey.split(".").slice(0, 2).join(".") !== gameRound) { draft = { v: "", d: "", stars: {} }; strokesL = []; myPin = null; mv = null; }
       if (m.phase !== "play") { mv = null; }
       lastKey = newKey; t0 = performance.now(); buzz();
-      if (m.phase === "play") beep("start"); else if (m.phase === "reveal") beep(m.p && m.p.pts > 0 ? "win" : m.p && m.p.pts < 0 ? "lose" : "tick"); else if (m.phase === "board") beep("board"); else if (m.phase === "final") beep("win");
+      if (m.g === "hl" && m.phase === "play" && m.p && m.p.f) beep(m.p.f.me && m.p.f.me.pts > 0 ? "win" : m.p.f.me && m.p.f.me.pts < 0 ? "lose" : "tick"); else if (m.phase === "play") beep("start"); else if (m.phase === "reveal") beep(m.p && m.p.pts > 0 ? "win" : m.p && m.p.pts < 0 ? "lose" : "tick"); else if (m.phase === "board") beep("board"); else if (m.phase === "final") beep("win");
     }
     V = m; endsAt = m.paused ? 0 : Date.now() + (m.left || 0); status = "online";
     paint();
@@ -86,7 +86,7 @@
       seq.forEach(function (n) { var o = actx.createOscillator(), g = actx.createGain(); o.type = "sine"; o.frequency.value = n[0]; g.gain.setValueAtTime(0.0001, t + n[1]); g.gain.exponentialRampToValueAtTime(0.18, t + n[1] + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + n[1] + n[2]); o.connect(g); g.connect(actx.destination); o.start(t + n[1]); o.stop(t + n[1] + n[2] + 0.02); });
     } catch (e) {}
   }
-  var SEND_A = { yrok: 1, ordsend: 1, whsend: 1, send: 1, sug: 1, guess: 1, desc: 1, rate: 1, done: 1, fdc: 1 };
+  var SEND_A = { yrok: 1, ordsend: 1, whsend: 1, send: 1, sug: 1, guess: 1, desc: 1, rate: 1, done: 1, fdc: 1, hlgo: 1, hlsend: 1 };
   function buzz() { try { navigator.vibrate && navigator.vibrate(50); } catch (e) {} }
   function send(o) { if (net) net.send(o); }
 
@@ -180,6 +180,7 @@
     if (p.tv || V.gmode === "tv") return '<div class="msg big">📺 شوفوا التلفزيون<br><small>' + esc(V.gname || "") + " تنلعب بالدور على الشاشة بالريموت</small></div>";
     if (window.FD_UI && FD_UI.sync) FD_UI.sync(V.key);
     if (window.WH_UI && WH_UI.K[g]) return WH_UI.phone(V, p, { esc: esc, pin: !!myPin, pinAt: myPin, q: draft.fdq || "", m: draft.fdm || "list" });
+    if (window.HL_UI && HL_UI.K[g]) return HL_UI.phone(V, p, { esc: esc });
     if (window.FD_UI && FD_UI.K[g]) return FD_UI.phone(V, p, { esc: esc, fmt: U.fmtNum, q: draft.fdq || "", m: draft.fdm || "list" });
     if (g === "quick") {
       var fl = p.flash != null, mine = p.mine;
@@ -258,15 +259,19 @@
     if ($("#pcv")) setupCanvas();
     if ($("#pmap")) setupMap();
     if ($("#fdmap") && window.FD_UI) FD_UI.mapSetup(V.p, esc, U);
+    if (window.HL_UI) HL_UI.count();
   }
   var tickSec = 0;
   function tickTimer() {
+    if (window.HL_UI) HL_UI.tick(V);
     var el = $("#pt"); if (!el || !V || !V.total) return;
     var left = V.paused ? V.left : Math.max(0, endsAt - Date.now());
     var sp = el.querySelector("span"), b = el.querySelector("b"); if (sp) sp.style.width = Math.min(100, left / V.total * 100).toFixed(1) + "%"; if (b) b.textContent = Math.ceil(left / 1000); el.classList.toggle("hot", left < 6000);
     var sec = Math.ceil(left / 1000); if (!V.paused && V.phase === "play" && sec <= 3 && sec > 0 && sec !== tickSec) { tickSec = sec; beep("tick"); } else if (sec > 3) tickSec = 0;
   }
   setInterval(tickTimer, 250);
+  function hlc() { return { V: V, send: send, buzz: buzz, paint: function () { lastSig = ""; paint(true); } }; }
+  setInterval(function () { if (window.HL_UI && V && status === "online") HL_UI.retry(hlc()); }, 1500);
 
   /* ---------------- الرسم بالإصبع ---------------- */
   function setupCanvas() {
@@ -359,6 +364,7 @@
     if (a === "ordsend") { if ((draft.ord || []).length !== ((V.p || {}).cards || []).length) return; send({ t: "ans", v: draft.ord, ms: ms }); b.disabled = true; buzz(); return; }
     if (a === "whsend") { if (!myPin) return; send({ t: "ans", v: myPin, ms: ms }); b.disabled = true; buzz(); return; }
     if (a === "fdc") { send({ t: "ans", v: b.getAttribute("data-c"), ms: ms }); [].forEach.call(document.querySelectorAll(".fd-c"), function (x) { x.disabled = true; }); buzz(); return; }
+    if (a.slice(0, 2) === "hl") { HL_UI.tap(a, b, hlc()); return; }
     if (a === "cell") { send({ t: "ans", v: +b.getAttribute("data-i"), ms: ms }); b.classList.add("sent"); [].forEach.call(document.querySelectorAll(".pcell"), function (x) { x.disabled = true; }); buzz(); }
     else if (a === "opt") { send({ t: "ans", v: +b.getAttribute("data-i"), ms: ms }); [].forEach.call(document.querySelectorAll(".popt"), function (x) { x.disabled = true; x.setAttribute("aria-pressed", x === b); }); buzz(); }
     else if (a === "send" || a === "sug") {
@@ -386,10 +392,11 @@
     if (e.target.id === "pv") { draft.v = e.target.value; var f = $("#pvf"); if (f) f.textContent = draft.v && isFinite(U.parseNum(draft.v)) ? "= " + U.fmtNum(U.parseNum(draft.v)) + (V && V.g === "price" ? " ريال" : "") : ""; var bt = document.querySelector('[data-p="send"],[data-p="sug"]'); if (bt) bt.disabled = !draft.v.trim(); }
     if (e.target.id === "pyr") { draft.yr = +e.target.value; var pn = $("#pyn"), pb = document.querySelector('[data-p="yrok"]'); if (pn) pn.textContent = draft.yr; if (pb) pb.textContent = "✅ أكّد " + draft.yr; }
     if (e.target.id === "pg") draft.g = e.target.value;
+    if (e.target.id === "hlv") HL_UI.type(e.target.value, V);
     if (e.target.id === "fdq") { draft.fdq = e.target.value; var fl0 = $("#fdl"), tr0 = ((V && V.p && V.p.tries) || []).map(function (t) { return t.c; }); if (fl0 && window.FD_UI && window.FD_GEO) fl0.innerHTML = FD_UI.listFor(draft.fdq, tr0, esc); }
     if (e.target.id === "pd") { draft.d = e.target.value; if (Date.now() - draftT > 2500) { draftT = Date.now(); send({ t: "draft", v: draft.d }); } }
   });
-  document.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.id === "pg") { e.preventDefault(); var gb = document.querySelector('[data-p="guess"]'); if (gb) gb.click(); return; } if (e.key === "Enter" && e.target.id === "pv") { e.preventDefault(); var bt = document.querySelector('[data-p="send"],[data-p="sug"]'); if (bt && !bt.disabled) bt.click(); } });
+  document.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.id === "hlv") { e.preventDefault(); var hb = document.querySelector('[data-p="hlsend"]'); if (hb && !hb.disabled) hb.click(); return; } if (e.key === "Enter" && e.target.id === "pg") { e.preventDefault(); var gb = document.querySelector('[data-p="guess"]'); if (gb) gb.click(); return; } if (e.key === "Enter" && e.target.id === "pv") { e.preventDefault(); var bt = document.querySelector('[data-p="send"],[data-p="sug"]'); if (bt && !bt.disabled) bt.click(); } });
   document.addEventListener("submit", function (e) {
     if (e.target.id !== "jf") return; e.preventDefault();
     var n = ($("#jn").value || "").replace(/\s+/g, " ").trim(); if (!n) return;

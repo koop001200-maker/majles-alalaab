@@ -10,8 +10,8 @@
   var MODE1 = { all: "🙋 كل واحد يجاوب من جواله", lead: "🙋 كل واحد يرسل جوابه بنفسه", rep: "🎨 واحد يرسم بالدور والباقي يخمّنون", tv: "📺 كل واحد بدوره على التلفزيون — بدون جوالات" };
   function modeOf(g) { return (C.solo() ? MODE1 : MODE)[g.mode]; }
   function howOf(g) { return C.solo() && g.howSolo || g.how; }
-  var TL = { quiz: "<i>❓</i> أسئلة", num: "<i>🎯</i> أرقام", price: "<i>🏷️</i> أسعار", snap: "<i>🔍</i> لقطات", pin: "<i>📍</i> أماكن", draw: "<i>🎨</i> رسم" };
-  var modal = null, errMsg = "", cmEdit = null, cmQ = "", cmDup = null, cmErr = "";
+  var TL = { quiz: "<i>❓</i> أسئلة", num: "<i>🎯</i> أرقام", price: "<i>🏷️</i> أسعار", snap: "<i>🔍</i> لقطات", pin: "<i>📍</i> أماكن", draw: "<i>🎨</i> رسم", hl: "<i>↕️</i> فوق وتحت" };
+  var hlBad = null, modal = null, errMsg = "", cmEdit = null, cmQ = "", cmDup = null, cmErr = "";
   var G = function (name, m, f, mp, fp) { try { return window.MAJLIS_G ? MAJLIS_G.t(name, !C.solo(), m, f, mp, fp) : mp; } catch (e) { return mp; } };
 
   /* ================= أجزاء مشتركة ================= */
@@ -231,6 +231,7 @@
   function scoringLine(k) {
     var st = S().settings, P = st.penalty, B = st.bonus;
     return {
+      hl: "الصح ١٠ · السلسلة: +٥ من الثالثة و+١٠ من السادسة · 💪 واثق: الصح يتدبّل والغلط −١٠ · 🎯 قرّبها: الأقرب ٣٠ ثم ٢٠ ثم ١٠ · السرعة ما تزيد شي" + (C.solo() ? "" : " · نقاط الفريق = متوسط لاعبيه"),
       quick: "٣ مراحل تصعب · الصح الأسرع لين ٣٣ نقطة بالمرحلة" + (P ? " · الضغطة الغلط −١٠" : "") + " · نقاط الفريق = متوسط لاعبيه",
       price: "قرب التقدير لين ٧٠ · الأقرب +٣٠" + (B ? " · بفرق ٢٪ أو أقل +٢٠" : ""),
       wh: whScoringLine(),
@@ -270,6 +271,7 @@
     if (k === "year") return vYrPlay();
     if (window.WH_UI && WH_UI.K[k]) return WH_UI.tvPlay(k, s, FH());
     if (window.FD_UI && FD_UI.K[k]) return FD_UI.tvPlay(k, s, FH());
+    if (window.HL_UI && HL_UI.K[k]) return HL_UI.tvPlay(k, s, FH());
     if (k === "quick") {
       var stg = it.st[s.stage], fl = s.flash;
       return '<section class="stage jw-play jw-quick"><div class="jw-qh"><span class="jw-stg">المرحلة ' + (s.stage + 1) + ' من ٣</span><h2 class="question sm jw-cond">' + esc(stg.cond) + "</h2>" + (fl ? "" : ring()) + "</div>" +
@@ -329,6 +331,7 @@
     }
     else if (window.WH_UI && WH_UI.K[k]) body = WH_UI.tvReveal(k, s, FH());
     else if (window.FD_UI && FD_UI.K[k]) body = FD_UI.tvReveal(k, s, FH());
+    else if (window.HL_UI && HL_UI.K[k]) body = HL_UI.tvReveal(k, s, FH());
     else if (k === "quiz") {
       body = '<h2 class="question sm">' + esc(it.q) + '</h2><div class="opts c2" style="--rows:2">' + it.opts.map(function (o, i) {
         var who = s.players.filter(function (p) { return s.ans[p.id] && s.ans[p.id].i === i; });
@@ -366,7 +369,7 @@
     } else if (k === "desc") {
       body = '<div class="jw-dr">' + sceneHtml(it, "sm") + '<ol class="jw-eyea">' + (it.st || []).map(function (q) { return "<li><span>" + esc(q.q) + "</span><b>" + (q.e[q.ok] ? q.e[q.ok] + " " : "") + esc(q.o[q.ok]) + "</b></li>"; }).join("") + "</ol></div>" + cols(function (p) { var n = R.ok && R.ok[p.id]; return n != null ? '<i class="jw-okn">' + n + "/" + (it.st || []).length + "</i>" : ""; });
     }
-    return '<section class="stage jw-rev">' + body + (inCols ? "" : roundPts()) + "</section>"; /* (1.53) لو فيه أعمدة فرق، نقاط الجولة جوّا رأس كل عمود (ما نكررها تحت ونزحم الشاشة) */
+    return '<section class="stage jw-rev">' + body + (inCols || (k === "hl" && C.solo()) ? "" : roundPts()) + "</section>"; /* (1.53) لو فيه أعمدة فرق، نقاط الجولة جوّا رأس كل عمود (ما نكررها تحت ونزحم الشاشة) */
   }
   /* (1.28) شاشة الترتيب: كم كسب كل واحد بهالجولة (أو باللعبة كلها لو خلصت) — قبل كانت أرقام بس بدون ما تعرف مين كسب */
   function gainHtml(i, whole) {
@@ -408,6 +411,7 @@
     var cl = s.aw && s.aw.close && Object.keys(s.aw.close).sort(function (a, b) { return s.aw.close[b] - s.aw.close[a]; })[0]; if (cl != null) aw.push(["🎯", "أدق تقدير", C.tInfo(+cl).name, "الأقرب " + U.times(s.aw.close[cl])]);
     var ar = C.topTeam(s.aw && s.aw.art); if (ar) { var aa = C.artAward(ar); aw.push([aa.icon, aa.title, aa.who, aa.note]); }
     var fdA = window.FD_UI ? FD_UI.finalAw(FH()) : { aw: [], tbl: "" }; fdA.aw.forEach(function (x) { aw.push(x); });
+    C.hlTitles().forEach(function (x) { aw.push(x); });
     var whA = window.WH_UI ? WH_UI.finalAw(FH()) : { aw: [], tbl: "" }; whA.aw.forEach(function (x) { aw.push(x); });
     var yx = C.topTeam(s.aw && s.aw.yx); if (yx) aw.push(["🗓️", "عين الزمن", C.tInfo(yx.i).name, "السنة بالضبط " + U.times(yx.v)]);
     var awH = function (list) { return list.length ? '<div class="awards">' + list.map(function (a) { return '<div class="award"><span>' + a[0] + "</span><div><small>" + a[1] + "</small><b>" + esc(a[2]) + "</b><em>" + esc(a[3]) + "</em></div></div>"; }).join("") + "</div>" : ""; };
@@ -444,7 +448,7 @@
           '<div class="chips">' + [["none", "بدون وقت"], ["img", "وقت لكل صورة"], ["match", "وقت للمباراة"]].map(function (x) { return chip("yrTimer", x[0], st.yrTimer === x[0], x[1]); }).join("") +
           (st.yrTimer === "img" ? [30, 60, 90].map(function (n) { return chip("yrSec", n, st.yrSec === n, n + "ث"); }).join("") : st.yrTimer === "match" ? [5, 8, 12].map(function (n) { return chip("yrMin", n, st.yrMin === n, n + " د"); }).join("") : "") + "</div>" +
           '<div class="chips">' + chip("yrGroup", 1, st.yrGroup, "👪 الكل فريق واحد") + "</div>", "wide") +
-        (window.FD_UI ? FD_UI.settings(st, FH()) : "") +
+        (window.HL_UI ? HL_UI.settings(st, FH()) : "") + (window.FD_UI ? FD_UI.settings(st, FH()) : "") +
         (pk.length ? field("حزمة الأسئلة", '<div class="chips">' + chip("pack", "", !st.pack, "الكل") + pk.map(function (p) { return chip("pack", p, st.pack === p, esc(p)); }).join("") + "</div>", "wide") : "") + "</div>" +
       '<div ' + TB.pane("jw", "wh", "sgrid") + ">" + (window.WH_UI ? WH_UI.settings(st, FH()) : "") + "</div>" +
       '<div ' + TB.pane("jw", "room", "sgrid") + ">" +
@@ -461,15 +465,17 @@
     price: [["n", "المنتج"], ["spec", "المواصفات"], ["ic", "رمز (إيموجي)"], ["p", "السعر بالريال", "num"], ["src", "المصدر"], ["url", "رابط المصدر", "url"], ["ck", "تاريخ التحقق", "date"], ["l", "المستوى", "lvl"], ["tags", "الحزمة (اختياري)"]],
     snap: [["k", "النوع", "sel", function () { return { zoom: "تقريب", blur: "تغبيش", shadow: "ظل", img: "صورة مرفوعة" }; }], ["e", "الإيموجي"], ["file", "أو ارفع صورة", "file"], ["a", "الجواب"], ["alts", "إجابات مقبولة ثانية (افصل بـ |)"], ["l", "المستوى", "lvl"], ["tags", "الحزمة (اختياري)"]],
     pin: [["q", "السؤال"], ["lat", "خط العرض", "num"], ["lon", "خط الطول", "num"], ["v", "نافذة الخريطة", "sel", function () { return { sa: "السعودية", me: "الشرق الأوسط", eu: "أوروبا", af: "أفريقيا", as: "آسيا", am: "الأمريكتين", w: "العالم" }; }], ["sc", "المسافة المقبولة (كم)", "num"], ["l", "المستوى", "lvl"], ["tags", "الحزمة (اختياري)"]],
-    draw: [["w", "الكلمة"], ["e", "رمز مرجعي"], ["l", "المستوى", "lvl"]]
+    draw: [["w", "الكلمة"], ["e", "رمز مرجعي"], ["l", "المستوى", "lvl"]],
+    hl: [["mt", "القياس", "sel", function () { return HL_UI.metrics(); }], ["n", "الاسم"], ["v", "الرقم (أو ٣٫٥ مليون)", "num"], ["e", "رمز (إيموجي)"], ["s", "رابط المصدر", "url"], ["d", "تاريخ الرقم (مثل 2024)"]]
   };
   function itemText(t, x) {
     if (t === "quiz" || t === "num" || t === "pin") return x.q;
+    if (t === "hl") return HL_UI.text(x);
     if (t === "price") return (x.ic || "") + " " + x.n + " — " + U.fmtNum(x.p) + " ريال";
     if (t === "snap") return (x.k === "img" ? "🖼️" : x.k === "photo" ? "📷" : x.k === "sound" ? "🔊" : x.e) + " " + x.a;
     return (x.e || "") + " " + x.w;
   }
-  function dupKey(t, x) { return U.normSp(t === "price" ? x.n + " " + (x.spec || "") : t === "snap" ? x.a : t === "draw" ? x.w : x.q).replace(/ /g, ""); }
+  function dupKey(t, x) { return U.normSp(t === "hl" ? x.mt + " " + x.n : t === "price" ? x.n + " " + (x.spec || "") : t === "snap" ? x.a : t === "draw" ? x.w : x.q).replace(/ /g, ""); }
   function unlocked() { try { return sessionStorage.getItem("majlis_set_ok") === "1"; } catch (e) { return false; } }
   function vContent() {
     if (!unlocked()) return '<h2>🗂 لوحة المحتوى</h2><p>اكتبوا رمز الإعدادات (نفس رمز ⚙️ بالمجلس)</p><div class="row"><input id="jw-pin" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="الرمز" dir="ltr"><button class="btn go" data-a="pin">فتح 🔓</button><button class="btn" data-a="close">إلغاء</button></div>' + (cmErr ? '<p class="error">' + esc(cmErr) + "</p>" : "");
@@ -479,8 +485,10 @@
       (cmDup ? '<div class="jw-dup"><b>🧹 ' + (cmDup.length ? cmDup.length + " تكرار محتمل:" : "ما فيه تكرار ✅") + "</b>" + cmDup.slice(0, 6).map(function (d) { return '<span>' + esc(itemText(d.t, d.b)) + ' <button class="chip" data-a="chide" data-v="' + d.t + '" data-id="' + esc(d.b.id) + '">🙈 أخفِ المكرر</button></span>'; }).join("") + '<button class="chip ghost" data-a="cdupx">إغلاق</button></div>' : "") +
       '<div class="wsh-panes">' + C.TYPES.map(function (t) {
         var all = C.bank(t), q = U.normSp(cmQ), list = q ? all.filter(function (x) { return U.normSp(itemText(t, x)).indexOf(q) >= 0; }) : all;
+        if (list.length > 160) list = list.filter(function (x) { return x._st !== "pub"; }).concat(list.filter(function (x) { return x._st === "pub"; })); /* (1.73) المسودات أول: القائمة تعرض ١٦٠ بس والجديد كان يضيع تحت */
         var pub = all.filter(function (x) { return x._st === "pub" && !x._hid && !(t === "price" && C.stale(x)); }).length;
-        return '<div ' + TB.pane("jwc", t, "jw-cpane") + '><div class="jw-ctool"><input id="jwc-q-' + t + '" class="jwc-q" placeholder="🔎 بحث" value="' + esc(cmQ) + '" aria-label="بحث"><button class="chip" data-a="cnew" data-v="' + t + '">➕ جديد</button><span>' + all.length + " عنصر · " + pub + " باللعب</span></div>" +
+        return '<div ' + TB.pane("jwc", t, "jw-cpane") + '><div class="jw-ctool"><input id="jwc-q-' + t + '" class="jwc-q" placeholder="🔎 بحث" value="' + esc(cmQ) + '" aria-label="بحث"><button class="chip" data-a="cnew" data-v="' + t + '">➕ جديد</button><span>' + all.length + " عنصر · " + pub + " باللعب</span>" + (t === "hl" && all.some(function (x) { return x._st !== "pub"; }) ? '<button class="chip" data-a="cpuball" data-v="hl">✅ انشر كل المسودات</button>' : "") + "</div>" +
+          (t === "hl" ? HL_UI.reps(FH()) + (hlBad ? '<div class="jw-dup"><b>⬆ الاستيراد: انقبل ' + hlBad.ok + " وانرفض " + hlBad.bad.length + "</b>" + hlBad.bad.slice(0, 8).map(function (b) { return "<span>سطر " + b.i + (b.n ? " «" + esc(b.n) + "»" : "") + ": " + esc(b.why) + "</span>"; }).join("") + '<button class="chip ghost" data-a="hlbadx">إغلاق</button></div>' : "") + '<p class="hint3">كل رقم لازم له رابط مصدر وتاريخ. استيراد CSV بهالأعمدة: القياس، الاسم، الرقم، التاريخ، المصدر، إيموجي</p>' : "") +
           '<div class="jw-clist">' + list.slice(0, 160).map(function (x) {
             var badge = x._hid ? ["hid", "مخفي"] : x._st !== "pub" ? ["draft", "مسودة"] : t === "price" && C.stale(x) ? ["old", "⚠️ سعر قديم — حدّثوه"] : x._ed ? ["ed", "معدّل"] : x._b ? ["pub", "أصلي"] : ["pub", "منشور"];
             return '<div class="jw-crow' + (x._hid ? " hid" : "") + '"><span class="jw-badge b-' + badge[0] + '">' + badge[1] + '</span><span class="jw-ctx">' + esc(itemText(t, x)) + '</span><span class="jw-clv">' + (C.LV[x.l] || "") + "</span>" +
@@ -490,7 +498,7 @@
               (x._b ? (x._ed ? '<button class="chip" data-a="crev" data-v="' + t + '" data-id="' + esc(x.id) + '" aria-label="رجّع الأصل">↩️</button>' : "") : '<button class="chip" data-a="cdel" data-v="' + t + '" data-id="' + esc(x.id) + '" aria-label="حذف">🗑</button>') + "</div>";
           }).join("") + (list.length > 160 ? '<p class="hint3">اكتبوا بالبحث عشان تشوفون الباقي</p>' : "") + "</div></div>";
       }).join("") + "</div>" +
-      '<div class="row"><button class="btn sm" data-a="cdup">🧹 فحص التكرار</button><button class="btn sm" data-a="cexp">⬇ تصدير</button><button class="btn sm" data-a="cimp">⬆ استيراد</button><input type="file" id="jwc-file" accept="application/json,.json" hidden><button class="btn go" data-a="close">تم ✓</button></div>';
+      '<div class="row"><button class="btn sm" data-a="cdup">🧹 فحص التكرار</button><button class="btn sm" data-a="cexp">⬇ تصدير</button><button class="btn sm" data-a="cimp">⬆ استيراد</button><input type="file" id="jwc-file" accept="application/json,.json,text/csv,.csv" hidden><button class="btn go" data-a="close">تم ✓</button></div>';
   }
   function vEdit() {
     var t = cmEdit.t, x = cmEdit.x || {}, F = FIELDS[t];
@@ -514,7 +522,7 @@
     if (t === "snap") { x.alts = x.alts ? x.alts.split("|").map(function (s) { return s.trim(); }).filter(Boolean) : []; if (x.k === "img") { x.e = cmEdit.img || (cmEdit.x && cmEdit.x.k === "img" ? cmEdit.x.e : ""); if (!x.e) return "ارفعوا صورة"; } else if (!x.e) return "اكتبوا إيموجي أو ارفعوا صورة"; if (!x.a) return "الجواب مطلوب"; }
     if (t === "pin") { x.lat = U.parseNum(x.lat); x.lon = U.parseNum(x.lon); x.sc = U.parseNum(x.sc) || 300; if (!x.q || !(x.lat >= -90 && x.lat <= 90) || !(x.lon >= -180 && x.lon <= 180)) return "اكتبوا السؤال وإحداثيات صحيحة"; }
     if (t === "draw" && !x.w) return "الكلمة مطلوبة";
-    x.l = +x.l || 2;
+    if (t === "hl") { x.v = JW_HL.parse(x.v); var hw = JW_HL.check(x, (window.HL_DATA || {}).m || {}); if (hw) return hw; } else x.l = +x.l || 2;
     var key = dupKey(t, x), dup = C.bank(t).filter(function (y) { return y.id !== cmEdit.id && dupKey(t, y) === key; })[0];
     if (dup) return "موجود من قبل: «" + itemText(t, dup) + "»";
     return x;
@@ -597,7 +605,7 @@
     if (tvv) { var tvn1 = $("#jw-tvname"); if (tvn1) tvn1.value = tvv; }
     if (focusId) { var f = document.getElementById(focusId); if (f) f.focus(); }
     if (s.phase === "play" && C.cur() === "year" && !modal && (!document.activeElement || document.activeElement === document.body)) { var yr0 = $("#jw-yrng"); if (yr0) yr0.focus(); }
-    countUp();
+    countUp(); if (window.HL_UI) HL_UI.count();
   }
   function countUp() {
     if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -643,6 +651,11 @@
       case "yrN": case "yrSec": case "yrMin": case "yrFrom": st[a] = +v; C.save(); render(); break;
       case "yrTimer": st.yrTimer = v; C.save(); render(); break;
       case "fdLvl": case "fdSec": case "fdLen": case "whLvl": case "whSec": case "whLen": case "whClip": case "whRad": st[a] = +v; C.save(); render(); break;
+      case "hlCat": var hc = st.hlCats.indexOf(v); if (hc >= 0) st.hlCats.splice(hc, 1); else st.hlCats.push(v); if (st.hlCats.length === ((window.HL_DATA || {}).cats || []).length) st.hlCats = []; C.save(); render(); break;
+      case "hlClose": case "hlSure": st[a] = !st[a]; C.save(); render(); break;
+      case "hlrep": C.hlReport(id); break;
+      case "hlrepx": C.hlRepDone(id); render(); break;
+      case "hlbadx": hlBad = null; render(); break;
       case "whMode": case "whCont": case "whTheme": st[a] = String(v); C.save(); render(); break;
       case "yrGroup": st.yrGroup = !st.yrGroup; C.save(); render(); break;
       case "tvadd": var tn = $("#jw-tvname"), tt = $("#jw-tvteam"), np = tn && C.addTv(tn.value, tt ? +tt.value : undefined); if (np) { tn.value = ""; C.save(); render(); C.broadcast(); toast("📺 " + np.name + " " + (window.MAJLIS_G ? MAJLIS_G.t(np.name, false, "انضاف ويلعب", "انضافت وتلعب", "انضافوا ويلعبون", "انضافن ويلعبن") : "انضاف ويلعب") + " على التلفزيون"); var t2 = $("#jw-tvname"); if (t2) t2.focus(); } else if (tn && tn.value.trim()) toast("الاسم موجود أو الخانات مليانة"); break;
@@ -691,12 +704,14 @@
         cmEdit.raw = {}; FIELDS[cmEdit.t].forEach(function (f) { var e = f[2] === "file" ? null : document.getElementById("jwf-" + f[0]); if (e) cmEdit.raw[f[0]] = e.value; }); // لو طلع خطأ ما تنمسح الكتابة
         var x = readForm(); if (typeof x === "string") { cmErr = x; render(); return; }
         var c = C.custom(), t = cmEdit.t;
+        if (cmEdit.id && t === "hl") C.hlRepDone(cmEdit.id); // انعدّل الرقم: البلاغ خلص
         if (cmEdit.id && cmEdit.b) { c.edit[cmEdit.id] = x; }
         else if (cmEdit.id) { c.add[t] = c.add[t].map(function (y) { return y.id === cmEdit.id ? Object.assign({ id: y.id, st: y.st }, x) : y; }); }
         else { x.id = "c" + t.charAt(0) + Date.now().toString(36); x.st = v === "pub" ? "pub" : "draft"; c.add[t].push(x); }
         C.saveCustom(c); toast(cmEdit.id ? "💾 انحفظ" : x.st === "pub" ? "✅ انضاف وصار باللعب" : "💾 انحفظ مسودة — انشروه لما تراجعونه"); cmEdit = null; cmErr = ""; render();
       })(); break;
       case "cpub": var c1 = C.custom(); c1.add[v] = c1.add[v].map(function (y) { if (y.id === id) y.st = "pub"; return y; }); C.saveCustom(c1); render(); break;
+      case "cpuball": var c5 = C.custom(); c5.add[v].forEach(function (y) { y.st = "pub"; }); C.saveCustom(c5); render(); toast("✅ انتشرت كل المسودات"); break;
       case "chide": var c2 = C.custom(); if (c2.hide[id]) delete c2.hide[id]; else c2.hide[id] = 1; C.saveCustom(c2); if (cmDup) cmDup = cmDup.filter(function (d) { return d.b.id !== id; }); render(); break;
       case "cdel": var c3 = C.custom(); c3.add[v] = c3.add[v].filter(function (y) { return y.id !== id; }); delete c3.hide[id]; C.saveCustom(c3); render(); break;
       case "crev": var c4 = C.custom(); delete c4.edit[id]; C.saveCustom(c4); render(); break;
@@ -721,6 +736,11 @@
     if (e.target.id === "jwf-file" && e.target.files && e.target.files[0]) shrink(e.target.files[0], function (url) { if (!cmEdit) return; cmEdit.img = url; var k = $("#jwf-k"); if (k) k.value = "img"; toast(url ? "🖼️ الصورة جاهزة — احفظوا" : "ما قدرنا نقرا الصورة"); });
     if (e.target.id === "jwc-file" && e.target.files && e.target.files[0]) {
       var fr = new FileReader(); fr.onload = function () {
+        if (!/^\s*[{[]/.test(fr.result)) { // (1.73) CSV لأرقام «فوق ولا تحت؟»: اللي ناقصه مصدر أو تاريخ ينرفض، والمقبول يدخل مسودة
+          var hr = JW_HL.fromCsv(fr.result, (window.HL_DATA || {}).m || {}), hc1 = C.custom(), hk = {}, hn = 0; C.bank("hl").forEach(function (x) { hk[dupKey("hl", x)] = 1; });
+          hr.ok.forEach(function (x, i) { var dk = dupKey("hl", x); if (hk[dk]) { hr.bad.push({ i: "—", n: x.n, why: "موجود من قبل" }); return; } hk[dk] = 1; x.id = "ch" + Date.now().toString(36) + i; x.st = "draft"; hc1.add.hl.push(x); hn++; });
+          C.saveCustom(hc1); hlBad = { ok: hn, bad: hr.bad }; if (window.MAJLIS_TABS) MAJLIS_TABS.set("jwc", "hl"); render(); toast("⬆ انضاف " + hn + " مسودة" + (hr.bad.length ? " وانرفض " + hr.bad.length : "")); return;
+        }
         try {
           var d = JSON.parse(fr.result), c = C.custom(), n = 0; if (!d || typeof d !== "object") throw 0;
           C.TYPES.forEach(function (t) { (d.add && Array.isArray(d.add[t]) ? d.add[t] : []).forEach(function (x) { if (!x || typeof x !== "object" || typeof x.id !== "string") return; c.add[t] = c.add[t].filter(function (y) { return y.id !== x.id; }); x.st = x.st === "pub" ? "pub" : "draft"; c.add[t].push(x); n++; }); });
@@ -812,7 +832,7 @@
           art: h.r(h.tv(h.e("🔳", "", 0) + "<b>48213</b>") + h.ph(h.e("🙋‍♀️", "sm") + "<b>نورة</b>", "", 0.8) + h.ph(h.e("🧔", "sm") + "<b>فهد</b>", "", 1.2), "nw") },
         { t: "فريقين وقائد 👑", p: "اللعبة توزّعكم على فريقين (أو أكثر) وتختار <b>قائد</b> لكل فريق، والمقدّم يقدر يغيّره أو ينقل أي لاعب.",
           art: h.r(h.c("🦅 الصقور<small>👑 فهد · سارة · عبدالله</small>", "rd pop", 0) + h.c("🌴 النخيل<small>👑 نورة · ريم</small>", "g pop", 0.5), "nw") },
-        { t: "١٣ لعبة 🎪", p: "تختارون كلها أو بعضها وترتّبونها من الإعدادات، وقبل كل لعبة شرح قصير على الشاشة.",
+        { t: "١٤ لعبة 🎪", p: "تختارون كلها أو بعضها وترتّبونها من الإعدادات، وقبل كل لعبة شرح قصير على الشاشة.",
           art: h.g(4, window.JW_GAMES.map(function (g, i) { return [g.icon + "<small>" + g.name + "</small>", "", i * 0.15]; })) },
         { t: "مين يجاوب؟ 🤔", p: "بعض الألعاب <b>الكل يجاوب</b> من جواله (ونقاط الفريق = متوسط لاعبيه عشان الفريق الصغير ما يظلم)، وبعضها <b>الفريق يتشاور والقائد يرسل</b> — والباقين يرسلون له اقتراحات.",
           art: h.r(h.c("👥 الكل يجاوب<small>⚡ ❓ 👁️</small>", "bl", 0) + h.c("👑 القائد يرسل<small>🏷️ 🔍 🎯 📍</small>", "y", 0.4) + h.c("🎨 رسّام<small>من كل فريق</small>", "a", 0.8)) },

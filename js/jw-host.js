@@ -18,7 +18,13 @@
   var LV = ["متدرّجة", "سهلة", "متوسطة", "صعبة"];
 
   /* ================= المحتوى: الأصل (jw-data.js) + تعديلات المقدّم (jw_custom_v1) ================= */
-  var CKEY = "jw_custom_v1", TYPES = ["quiz", "num", "price", "snap", "pin", "draw"];
+  /* (1.73) أرقام «فوق ولا تحت؟» تتحمّل بجهاز المضيف بس — صفحة الجوال ما تطلبها أبداً */
+  (function () {
+    var sc = document.createElement("script"); sc.src = "js/jw-hl-data.js"; sc.async = false;
+    sc.onload = function () { if (window.JW_BANK && window.JW_HL && window.HL_DATA) { window.JW_BANK.hl = JW_HL.bankOf(HL_DATA); render(); } };
+    document.head.appendChild(sc);
+  })();
+  var CKEY = "jw_custom_v1", TYPES = ["quiz", "num", "price", "snap", "pin", "draw", "hl"];
   function custom() {
     var c = Store.get(CKEY, null); if (!c || typeof c !== "object" || Array.isArray(c)) c = {};
     if (!c.add || typeof c.add !== "object") c.add = {}; if (!c.edit || typeof c.edit !== "object") c.edit = {}; if (!c.hide || typeof c.hide !== "object") c.hide = {};
@@ -59,9 +65,9 @@
 
   /* ================= الحالة ================= */
   var KEY = "jw_host_v1";
-  var DEF = { games: ORDER.slice(), off: { draw: true }, lvl: 0, rounds: 3, pace: 1, penalty: false, bonus: true, teamsN: 2, solo: true, sound: true, joinBase: "", pack: "", yrN: 3, yrTimer: "img", yrSec: 60, yrMin: 8, yrGroup: false, yrFrom: 0, whMode: "world", whLvl: 0, whSec: 60, whLen: 0, whClip: 15, whRad: 20, whCont: "", whTheme: "", tnames: [], mine: false, duel: false, fdLvl: 2, fdSec: 45, fdLen: 0 };
+  var DEF = { games: ORDER.slice(), off: { draw: true }, lvl: 0, rounds: 3, pace: 1, penalty: false, bonus: true, teamsN: 2, solo: true, sound: true, joinBase: "", pack: "", yrN: 3, yrTimer: "img", yrSec: 60, yrMin: 8, yrGroup: false, yrFrom: 0, whMode: "world", whLvl: 0, whSec: 60, whLen: 0, whClip: 15, whRad: 20, whCont: "", whTheme: "", tnames: [], mine: false, duel: false, fdLvl: 2, fdSec: 45, fdLen: 0, hlCats: [], hlClose: true, hlSure: true };
   /* (1.17) نسخة الكلام بين التلفزيون والجوال — ارفعها هنا وفي jw-phone.js مع أي تغيير بشكل الرسائل (جوال بنسخة قديمة ← يحدّث نفسه) */
-  var PROTO = 23;
+  var PROTO = 24;
   var DRAW_MAX = 3; // (1.21) أقصى عدد رسّامين بنفس الجولة (طلب المستخدم) — الباقين يخمّنون
   var BASE = { order: 40, quick: 9, price: 40, quiz: 18, snap: 14, num: 35, draw: 70, pin: 40, desc: 10 }; // desc = وقت كل سؤال بـ«عين الصقر» (والصورة لها وقتها)
   var SOLO_MAX = 12;
@@ -91,7 +97,7 @@
     delete st0.fdPick; st0.sv = 23;
   }
   if (!(st0.sv >= 24)) { // (1.22) بطاقات الردهة القديمة كانت تطفّي كل الألعاب غير السفرة — لو كلها مطفية نرجّعها
-    var others = ORDER.filter(function (k) { return k !== "fd1" && k !== "fd2" && k !== "wh"; });
+    var others = ORDER.filter(function (k) { return k !== "fd1" && k !== "fd2" && k !== "wh" && k !== "hl"; }); // الألعاب اللي كانت موجودة وقتها بس
     if (st0.off && others.length && others.every(function (k) { return st0.off[k]; })) others.forEach(function (k) { delete st0.off[k]; });
     st0.sv = 24;
   }
@@ -104,7 +110,11 @@
   if (!(st0.sv >= 27)) { // (1.62) الافتراضيات: كل لاعب لحاله، بدون الرسم، بدون خصم، سفرة ٤٥ث، صور ٣ (اللي قبل يتحدّث مرة وحدة)
     st0.off = Object.assign({}, st0.off && typeof st0.off === "object" ? st0.off : {}, { draw: true }); st0.penalty = false; st0.solo = true; if (+st0.fdSec === 30) st0.fdSec = 45; if (+st0.yrN > 5) st0.yrN = 3; st0.yrFrom = 0; st0.sv = 27;
   }
+  if (!(st0.sv >= 28)) { // (1.73) «فوق ولا تحت؟» بعد «سرعة البديهة» (بدل آخر القائمة)
+    var g28 = st0.games.filter(function (k) { return k !== "hl"; }), i28 = g28.indexOf("quick"); if (GM.hl) g28.splice(i28 < 0 ? Math.min(2, g28.length) : i28 + 1, 0, "hl"); st0.games = g28; st0.sv = 28;
+  }
   if (!st0.off || typeof st0.off !== "object") st0.off = {};
+  st0.hlCats = (Array.isArray(st0.hlCats) ? st0.hlCats : []).filter(function (c) { return /^(world|ksa|ball|show|wild)$/.test(c); }); st0.hlClose = st0.hlClose !== false; st0.hlSure = st0.hlSure !== false;
   st0.teamsN = Math.max(2, Math.min(6, +st0.teamsN || 2)); st0.rounds = Math.max(1, Math.min(4, +st0.rounds || 3)); st0.lvl = Math.max(0, Math.min(3, +st0.lvl || 0)); st0.pace = [0.75, 1, 1.5].indexOf(+st0.pace) >= 0 ? +st0.pace : 1;
   st0.yrN = [3, 5, 10, 15].indexOf(+st0.yrN) >= 0 ? +st0.yrN : 3; st0.yrTimer = ["none", "img", "match"].indexOf(st0.yrTimer) >= 0 ? st0.yrTimer : "img"; st0.yrSec = [30, 60, 90].indexOf(+st0.yrSec) >= 0 ? +st0.yrSec : 60; st0.yrMin = [5, 8, 12].indexOf(+st0.yrMin) >= 0 ? +st0.yrMin : 8; st0.yrGroup = !!st0.yrGroup; st0.yrFrom = [0, 1900, 1950].indexOf(+st0.yrFrom) >= 0 ? +st0.yrFrom : 0;
   if (qs0.get("newroom") === "1") S.code = newRoomCode();
@@ -211,9 +221,10 @@
     else if (m.t === "sug") suggest(p, m.v);
     else if (m.t === "strokes") strokes(p, m);
     else if (m.t === "guess") guess(p, m.v);
+    else if (m.t === "rep") { if (cur() === "hl" && S.phase === "play" && S.flash && m.q === hlKey()) hlReport(S.item.st[S.stage].b.id, p.name); sendTo(p); }
     else if (m.t === "drawer") chooseDrawer(p, m.id);
   }
-  function onLeave(pid) { var p = player(pid); if (p) { p.online = false; render(); } }
+  function onLeave(pid) { var p = player(pid); if (p) { p.online = false; render(); hlDone(); } }
   setInterval(function () {
     var now = Date.now(), changed = false;
     S.players.forEach(function (p) { if (p.online && !p.tv && now - (lastSeen[p.id] || 0) > 15000) { p.online = false; changed = true; } });
@@ -222,11 +233,11 @@
       var lp = player(t.lead); if (lp && lp.online) return; var on = onlineIn(i)[0]; if (!on) return;
       t.lead = on.id; changed = true; toast("👑 " + on.name + " صار قائد " + tInfo(i).name);
     });
-    if (changed) { save(); render(); broadcast(); }
+    if (changed) { save(); render(); broadcast(); hlDone(); }
   }, 5000);
 
   /* ================= مجرى الجلسة ================= */
-  function plan() { return S.settings.games.filter(function (k) { return !S.settings.off[k] && !(k === "draw" && solo()); }); } // (1.27) بدون فرق (كل واحد لحاله) ما فيه لعبة رسم
+  function plan() { return S.settings.games.filter(function (k) { return !S.settings.off[k] && !(k === "draw" && solo()) && !(k === "hl" && !(window.JW_BANK || {}).hl); }); } // (1.27) بدون فرق (كل واحد لحاله) ما فيه لعبة رسم
   function roundsOf(k) {
     if (k === "year") return (S.yr && S.yr.n) || S.settings.yrN;
     if (S.revRound) return 1;
@@ -264,7 +275,7 @@
     if (!grp && liveTeams().length < 2) { toast(solo() ? "يلزم لاعبين على الأقل — امسحوا الرمز بالجوال" : "يلزم فريقين فيهم لاعبين على الأقل — امسحوا الرمز بالجوال"); return; }
     if (!pl.length) { toast("ما فيه جوالات متصلة — شغّلوا «وش سنة الصورة؟» أو امسحوا الرمز بالجوال"); return; }
     S.grp = grp ? { score: 0 } : null; S.yr = null; S.whSess = [];
-    S.plan = pl; S.gi = 0; S.ri = 0; S.hist = []; S.log = []; S.tie = null; S.result = null; S.gameUid = Date.now(); S.aw = {}; S.lastDrawer = {}; S.recorded = 0; S.planN = 0; S.tbN = 0; S.rwin = {}; S.tbRound = false; S.revRound = false; S.rev = null; S.drawCnt = {}; S.fdRes = {}; S.fdCnt = { c: {}, k: {} };
+    S.plan = pl; S.gi = 0; S.ri = 0; S.hist = []; S.log = []; S.tie = null; S.result = null; S.gameUid = Date.now(); S.aw = {}; S.lastDrawer = {}; S.recorded = 0; S.planN = 0; S.tbN = 0; S.rwin = {}; S.tbRound = false; S.revRound = false; S.rev = null; S.drawCnt = {}; S.fdRes = {}; S.fdCnt = { c: {}, k: {} }; S.hlRes = {}; S.hlU = null;
     S.teams.forEach(function (t) { t.score = 0; });
     intro();
   }
@@ -275,7 +286,7 @@
     if (ph === "intro") setTimer(Math.round((S.gi > 0 ? 8 : 12) * pace())); // (1.48) ٨ ثواني بين كل لعبة ولعبة وتبدأ تلقائي
     else if (ph === "ready") { setupRound(); setTimer(k === "draw" ? 6 : 3); sfx.ready(); }
     else if (ph === "play") startPlay();
-    else if (ph === "reveal") { if (k === "year") yrLeavePlay(); scoreRound(); setTimer(Math.round((k === "year" || FD_LEN[k] ? 22 : k === "wh" ? 30 : 15) * pace())); }
+    else if (ph === "reveal") { if (k === "year") yrLeavePlay(); scoreRound(); setTimer(Math.round((k === "year" || FD_LEN[k] ? 22 : k === "wh" ? 30 : k === "hl" ? 12 : 15) * pace())); }
     else if (ph === "board") { setTimer(8); sfx.board(); }
     else if (ph === "final") { S.timer = null; finish(); }
     else S.timer = null;
@@ -290,6 +301,7 @@
       if (k === "order" && S.hide) { S.hide = false; S.t0 = Date.now(); setTimer(dur("order")); sfx.stage(); save(); render(); broadcast(); } // انكشف وش الترتيب
       else if (k === "desc" && S.look) { S.look = false; S.t0 = Date.now(); setTimer(dur("desc")); sfx.stage(); save(); render(); broadcast(); } // الصورة تختفي ← السؤال الأول
       else if (k === "quick" || k === "desc") { if (!S.flash) endStage(); else if (S.stage < 2 && S.stage + 1 < S.item.st.length) { S.stage++; S.flash = null; S.t0 = Date.now(); setTimer(dur(k)); save(); render(); broadcast(); } else { S.flash = null; go("reveal"); } }
+      else if (k === "hl" && S.item) { if (!S.flash) hlEnd(); else if (S.stage + 1 < S.item.st.length) { S.stage++; hlStart(); sfx.stage(); save(); render(); broadcast(); } else { S.flash = null; go("reveal"); } }
       else if (k === "snap" && S.stage < 2 && !snapAllIn()) { S.stage++; setTimer(dur("snap")); sfx.stage(); save(); render(); broadcast(); snapSound(); }
       else go("reveal");
     }
@@ -330,6 +342,7 @@
     if (left <= 0 && S.phase === "play" && cur() === "year" && yrPerTurn()) { // انتهى وقت دور التلفزيون: ننتقل للدور اللي بعده بوقته الكامل
       var ck = yrTurnKey(); if (ck != null) { S.yr.skip[ck] = 1; if (yrTurnKey() != null) { setTimer(S.settings.yrSec); S.yr.val = yrMid(); save(); render(); broadcast(); return; } }
     }
+    if (left <= 0 && cur() === "hl" && S.phase === "play" && !S.flash && Date.now() < S.timer.endsAt + HL_GRACE) return; // نص ثانية سماح للجواب اللي بالطريق
     if (left <= 0) advance();
   }
 
@@ -349,6 +362,7 @@
     }
     else if (FD_LEN[k]) S.item = fdSetup(k);
     else if (k === "wh") S.item = whSetup();
+    else if (k === "hl") { S.item = hlSetup(); S.hlFrom = {}; if (S.item) S.qa = S.item.st.map(function () { return {}; }); }
     else if (k === "year") yrSetup();
     else if (k === "order") {
       var oq = pickItem("order", level()) || { id: "x", t: "؟", r: "", top: "", bot: "", it: [["أ", ""], ["ب", ""], ["ج", ""], ["د", ""]], l: 1 };
@@ -363,6 +377,7 @@
     S.players.forEach(function (p) { if (playOn(p)) S.part[p.id] = 1; });
     if (k === "year") { yrStartPlay(); sfx.start(); return; }
     if (k === "wh") { if (S.settings.whSec) setTimer(S.settings.whSec); else S.timer = null; sfx.start(); return; }
+    if (k === "hl") { if (S.item) hlStart(); else setTimer(0.5); sfx.start(); return; }
     if (FD_LEN[k]) { if (S.settings.fdSec) setTimer(k === "fd1" ? Math.max(60, S.settings.fdSec) : S.settings.fdSec); else S.timer = null; sfx.start(); return; }
     if (k === "desc") { S.look = true; setTimer(lookDur()); }
     else if (k === "order" && S.item && S.item.unk) { S.hide = true; setTimer(Math.round(UNK_SEC * pace())); }
@@ -635,6 +650,80 @@
     if (add) { L.push(add); L.sort(function (a, b) { return b.pts - a.pts; }); L = L.slice(0, 5); Store.set(FD_BEST_KEY, L); }
     return L;
   }
+  /* ---------- ↕️ فوق ولا تحت؟ (1.73): الجولة = ٤ مقارنات بنفس القياس + «قرّبها»؛ المحرّك js/jw-hl.js والأرقام js/jw-hl-data.js ----------
+   * S.item = {uid, m, c, mt, lvl, st: [{t: cmp/close, a, b, dir, q}]} · S.qa[مرحلة][لاعب] = {v: 1/-1, sure} أو {x} · S.hlFrom[لاعب] = أول مرحلة دخلها
+   * الرقم المخفي والاتجاه والصعوبة والسؤال الجاي ما يطلعون من هالجهاز إلا بعد ما ينقفل السؤال (hlEnd) */
+  var HL = window.JW_HL, HL_SEEN = "jw_hl_seen_v1", HL_REP = "jw_hl_rep_v1", HL_T = { cmp: 12, close: 25, fcmp: 4, fclose: 6 }, HL_SURE = 3, HL_GRACE = 500;
+  function hlKey() { return S.item ? S.item.uid + "." + S.stage : ""; }
+  function hlIn(id) { return !!S.hlFrom && S.hlFrom[id] <= S.stage; } // اللي دخل وسط السؤال يبدأ من اللي بعده
+  function hlSetup() {
+    var D = window.HL_DATA; if (!HL || !D) return null;
+    var st = S.settings, L = playable("hl"), u = S.hlU || (S.hlU = { id: {}, m: {}, c: {} }), seen = Store.get(HL_SEEN, null), r = null;
+    if (!seen || typeof seen !== "object" || Array.isArray(seen)) seen = {};
+    [[st.hlCats, u.id], [[], u.id], [[], {}]].some(function (t) { return (r = HL.build({ items: L, m: D.m, cats: t[0], used: t[1], seen: seen, lvl: level(), n: st.hlClose ? 4 : 5, close: st.hlClose ? 1 : 0, pastM: u.m, pastC: u.c })); }); // فئات قليلة وخلصت؟ من كل الفئات
+    if (!r) return null;
+    u.m[r.m] = (u.m[r.m] || 0) + 1; u.c[r.c] = (u.c[r.c] || 0) + 1;
+    var mt = D.m[r.m], ct = D.cats.filter(function (c) { return c[0] === r.c; })[0] || ["", "", ""], slim = function (x) { u.id[x.id] = 1; return { id: x.id, n: x.n, e: x.e || ct[2], v: x.v, d: x.d, s: x.s, sn: x.sn }; };
+    return { uid: rnd(1e9).toString(36), m: r.m, c: r.c, cn: ct[2] + " " + ct[1], mt: { n: mt.n, h: mt.h, l: mt.l, u: mt.u, y: mt.y ? 1 : 0 }, lvl: r.lvl, st: r.st.map(function (s) {
+      var b = slim(s.b), a = s.a ? slim(s.a) : null, q = (a ? mt.q : mt.p).split("{b}").join(b.n).split("{a}").join(a ? a.n : ""); return { t: s.t, a: a, b: b, dir: s.dir || 0, q: q }; }) };
+  }
+  function hlStart() {
+    var s = S.item.st[S.stage], seen = Store.get(HL_SEEN, null), n = 0; S.flash = null; S.t0 = Date.now(); setTimer(Math.round(HL_T[s.t] * pace()));
+    S.players.forEach(function (p) { if (S.hlFrom[p.id] == null) S.hlFrom[p.id] = S.stage; });
+    if (!seen || typeof seen !== "object" || Array.isArray(seen)) seen = {}; Object.keys(seen).forEach(function (k) { n = Math.max(n, +seen[k] || 0); });
+    if (s.a) seen[s.a.id] = n + 1; seen[s.b.id] = n + 1; Store.set(HL_SEEN, seen);
+  }
+  function hlPrev(id) { var o = { run: 0, tot: 0 }, r; for (var i = 0; i < S.ri; i++) { r = (S.hlRes || {})[S.gi + "." + i]; r = r && r.p[id]; o.run = r ? r.run : 0; if (r) o.tot = r.total; } return o; }
+  function hlSureLeft(id) { var n = 0; for (var i = 0; i < S.ri; i++) { var r = (S.hlRes || {})[S.gi + "." + i]; if (r && r.p[id]) n += r.p[id].sure; } S.qa.forEach(function (q) { if (q[id] && q[id].sure) n++; }); return Math.max(0, HL_SURE - n); }
+  function hlCount() { var on = S.players.filter(function (p) { return hlIn(p.id) && (p.online || S.qa[S.stage][p.id]); }); return [on.filter(function (p) { return S.qa[S.stage][p.id]; }).length, on.length]; }
+  /* نتيجة كل لاعب لين المرحلة upto (تنحسب من الصفر كل مرة: ما فيه جمع مرتين) */
+  function hlTally(upto) {
+    var st = S.item.st, cr = {}, out = {};
+    st.forEach(function (s, i) { if (s.t !== "close" || i > upto) return; var q = S.qa[i], v = {}; Object.keys(q).forEach(function (id) { v[id] = q[id].x; }); cr = HL.closeRank(v, s.b.v, S.players.filter(function (p) { return p.online || q[p.id]; }).length); });
+    S.players.forEach(function (p) { var f = S.hlFrom[p.id]; if (!(f <= upto)) return; var pr = hlPrev(p.id), t = HL.tally(st.slice(f), S.qa.slice(f).map(function (q) { return q[p.id]; }), pr.run, cr[p.id], upto - f, pr.tot); t.from = f; out[p.id] = t; });
+    return out;
+  }
+  function hlEnd() {
+    var s = S.item.st[S.stage], T = hlTally(S.stage), P = {}, n = 0;
+    Object.keys(T).forEach(function (id) { var r = T[id].st[S.stage - T[id].from]; r.tot = T[id].total; P[id] = r; if (r.pts > 0) n++; });
+    S.flash = { hl: 1, at: Date.now(), p: P }; setTimer(HL_T["f" + s.t]); sfx[n ? "good" : "bad"](); save(); render(); broadcast();
+  }
+  function hlAns(p, m) {
+    var s = S.item.st[S.stage], q = S.qa[S.stage], a = q[p.id];
+    if (m.q !== hlKey() || !hlIn(p.id)) { sendTo(p); return; } // جواب لسؤال راح، أو دخل وسط السؤال
+    if (s.t === "close") { if (typeof m.x !== "number" || !(m.x >= 0 && m.x <= 1e15)) { sendTo(p); return; } q[p.id] = { x: m.x }; }
+    else { if (m.v !== 1 && m.v !== -1) { sendTo(p); return; } if (a) a.v = m.v; else q[p.id] = { v: m.v, sure: m.sure && S.settings.hlSure && hlSureLeft(p.id) > 0 ? 1 : 0 }; } // يغيّر اتجاهه لين ينتهي الوقت، و«واثق» تنحسم مع أول ضغطة
+    S.part[p.id] = 1; if (!a) sfx.pop(); save(); render(); sendTo(p); hlPush(); hlDone();
+  }
+  var hlPT = null; // عدّاد «جاوب ٥ من ٧» يوصل الجوالات كل نص ثانية بالكثير
+  function hlPush() { if (hlPT) return; hlPT = setTimeout(function () { hlPT = null; if (cur() === "hl" && S.phase === "play") broadcast(); }, 500); }
+  function hlDone() { var ky = hlKey(), ok = function () { return S.phase === "play" && cur() === "hl" && !!S.item && !S.flash && hlKey() === ky && allIn(); }; if (ok()) soon(ok, 900); }
+  function hlScore(res, T, setT) {
+    var it = S.item, R = it && it.st ? hlTally(it.st.length - 1) : {};
+    S.players.forEach(function (p) { if (R[p.id] && (p.online || S.qa.some(function (q) { return q[p.id]; }))) res.p[p.id] = R[p.id].add; });
+    (S.hlRes = S.hlRes || {})[S.gi + "." + S.ri] = { m: it && it.m, p: R, st: ((it && it.st) || []).map(function (s, i) { var q = S.qa[i], ks = Object.keys(q); return { t: s.t, q: s.q, n: ks.length, ok: s.t === "cmp" ? ks.filter(function (id) { return q[id].v === s.dir; }).length : 0 }; }) };
+    T.forEach(function (i) { setT(i, teamAvg(i, function (p) { return res.p[p.id] != null ? res.p[p.id] : null; })); });
+  }
+  function hlView(p) {
+    var it = S.item, s = it.st[S.stage], mt = it.mt, fl = S.flash, a = S.qa[S.stage][p.id], r = fl && fl.p[p.id];
+    var v = { k: hlKey(), i: S.stage, n: it.st.length, t: s.t, c: it.cn, mn: mt.n, q: s.q, u: mt.u, y: mt.y, b: { n: s.b.n, e: s.b.e }, wait: hlIn(p.id) ? 0 : 1 };
+    if (s.t === "cmp") { v.a = { n: s.a.n, e: s.a.e, x: HL.fmt(s.a.v, mt) }; v.h = mt.h; v.l = mt.l; v.mine = a ? a.v : 0; v.sure = a ? a.sure : 0; v.sl = S.settings.hlSure ? hlSureLeft(p.id) : -1; }
+    else v.mine = a ? a.x : null;
+    if (fl) v.f = { v: s.b.v, d: s.b.d, dir: s.dir, me: r ? { ok: r.ok, pts: r.pts, add: r.add, run: r.run, rk: r.rk, tot: r.tot } : null };
+    return v;
+  }
+  function hlLine(p) {
+    var r = ((S.hlRes || {})[S.gi + "." + S.ri] || { p: {} }).p[p.id]; if (!r) return "تدخل من السؤال الجاي 👋";
+    var c = r.st.filter(function (x) { return x.rk; })[0]; return "جاوبت صح " + r.ok + " من " + r.n + (r.run >= 3 ? " · 🔥 سلسلة " + r.run : "") + (c && c.pts ? " · 🎯 قرّبها +" + c.pts : "");
+  }
+  function hlTitles() { return HL && S.hlRes ? HL.titles(Object.keys(S.hlRes).map(function (k) { return S.hlRes[k]; }), function (id) { var p = player(id); return p ? p.name : ""; }) : []; }
+  /* «الرقم غلط؟»: البلاغ يوصل لوحة المحتوى بهالجهاز */
+  function hlReps() { var L = Store.get(HL_REP, []); return Array.isArray(L) ? L.filter(function (x) { return x && typeof x.id === "string"; }) : []; }
+  function hlReport(id, by) {
+    var L = hlReps(), x = bank("hl").filter(function (y) { return y.id === id; })[0]; if (!x) return false; by = String(by || "التلفزيون").slice(0, 16);
+    if (!L.some(function (y) { return y.id === id && y.by === by; })) { L.push({ id: id, by: by, v: x.v, at: Date.now() }); Store.set(HL_REP, L.slice(-60)); } toast("🚩 وصل البلاغ عن «" + x.n + "» — تلقونه بلوحة المحتوى"); return true;
+  }
+  function hlRepDone(id) { Store.set(HL_REP, hlReps().filter(function (x) { return x.id !== id; })); }
   /* ---------- إجابات الجوالات ---------- */
   function msFor(m) { var host = Date.now() - (S.t0 || Date.now()), ph = +m.ms; if (!(ph >= 0)) ph = host; return Math.round(Math.min(host, Math.max(ph, host - 2500))); }
   function answer(p, m) {
@@ -656,6 +745,7 @@
       if (!Array.isArray(vv) || vv.length !== sh0.length) return;
       var seen0 = {}, o0 = []; for (var q0 = 0; q0 < vv.length; q0++) { var d0 = +vv[q0]; if (!(d0 >= 0 && d0 < sh0.length) || seen0[d0]) return; seen0[d0] = 1; o0.push(sh0[d0]); }
       S.ans[p.id] = { o: o0, d: vv.map(Number), ms: msFor(m) }; S.part[p.id] = 1; sfx.pop(); save(); render(); sendTo(p);
+    } else if (k === "hl") { hlAns(p, m); return;
     } else if (k === "wh") { whGuess(p, m);
     } else if (k === "fd1") { fdGuess(p, m);
     } else if (k === "fd2") {
@@ -686,6 +776,7 @@
     var on = S.players.filter(playOn); if (!on.length) return false;
     if (k === "fd1") return on.every(function (p) { return S.ans[p.id] && S.ans[p.id].done; });
     if (k === "order" && S.hide) return false;
+    if (k === "hl") { on = on.filter(function (p) { return hlIn(p.id); }); return on.length > 0 && on.every(function (p) { return S.qa[S.stage][p.id]; }); }
     if (k === "quick" || k === "desc") { if (S.look) return false; var a = S.qa[S.stage]; return on.every(function (p) { return a[p.id]; }); }
     return on.every(function (p) { return S.ans[p.id]; });
   }
@@ -883,6 +974,7 @@
       S.players.forEach(function (p) { var x = S.ans[p.id]; if (!x) return; var ok = x.i === it.ok; res.p[p.id] = ok ? 40 + Math.round(60 * Math.max(0, 1 - x.ms / qms)) : P ? -15 : 0; if (ok) bestFast(p, x.ms); });
       T.forEach(function (i) { setT(i, teamAvg(i, function (p) { return res.p[p.id] != null ? res.p[p.id] : null; })); });
     } else if (k === "wh") { whScore(it, res, T, setT);
+    } else if (k === "hl") { hlScore(res, T, setT);
     } else if (FD_LEN[k]) { fdScore(k, it, res, T, setT);
     } else if (k === "order") {
       var oms = dur("order") * 1000, on2 = (it.it || []).length, mx = on2 * (on2 - 1) / 2; res.inv = {}; res.hit = (it.it || []).map(function () { return 0; }); res.n = 0;
@@ -1029,6 +1121,7 @@
     var cl = topTeam(S.aw && S.aw.close); if (cl) aw.push({ icon: "🎯", title: "أدق تقدير", who: tInfo(cl.i).name, note: "الأقرب " + U.times(cl.v) });
     var ar = topTeam(S.aw && S.aw.art); if (ar) aw.push(artAward(ar));
     var yx = topTeam(S.aw && S.aw.yx); if (yx) aw.push({ icon: "🗓️", title: "عين الزمن", who: tInfo(yx.i).name, note: "السنة بالضبط " + U.times(yx.v) });
+    hlTitles().slice(0, 4).forEach(function (x) { if (x[1] !== "أصعب سؤال") aw.push({ icon: x[0], title: x[1], who: x[2], note: x[3] }); });
     MAJLIS_HONOR.record({ game: "jw", uid: "jw" + S.gameUid, team: !solo(), winner: S.tie && S.tie.winnerName, standings: S.result, awards: aw });
     S.recorded = S.gameUid;
   }
@@ -1060,6 +1153,7 @@
       else if (k === "order") { var ma = S.ans[p.id]; v.p = { t: it.t, r: S.hide ? "" : it.r, top: S.hide ? "" : it.top, bot: S.hide ? "" : it.bot, hide: S.hide ? 1 : 0, unk: it.unk ? 1 : 0, cards: it.sh.map(function (ci) { return it.it[ci][0]; }), mine: ma ? ma.d : null }; }
       else if (FD_LEN[k]) v.p = fdView(k, it, p);
       else if (k === "wh") v.p = whView(it, p);
+      else if (k === "hl") { v.p = hlView(p); var hc = hlCount(); v.got = hc[0]; v.of = hc[1]; }
       else if (k === "quiz") v.p = { q: it.q, opts: it.opts, cat: (window.JW_QCATS || {})[it.c] || "", mine: S.ans[p.id] ? S.ans[p.id].i : null };
       else if (k === "desc") {
         if (S.look) v.p = { look: 1, scene: it.n };
@@ -1103,6 +1197,7 @@
     if (k === "quiz") return "الصح: " + (it.opts ? it.opts[it.ok] : "");
     if (FD_LEN[k]) return fdLine(k, it, p);
     if (k === "wh") return whLine(it, p);
+    if (k === "hl") return hlLine(p);
     if (k === "quick") return "مجموعك بالمراحل الثلاث";
     if (k === "draw") {
       var bd = it.boards || {}, sec = function (ms) { return (Math.round(ms / 100) / 10) + " ث"; };
@@ -1142,6 +1237,7 @@
     cur: cur, plan: plan, dur: dur, timeLeft: timeLeft, setTimer: setTimer, ranked: ranked, leaders: leaders, duel: duel, gameWins: gameWins, revPick: revPick, revenge: revenge, standings: standings, finish: finish, record: record,
     snapHint: snapHint, inv: inv, ordBest: ordBest, UNK_SEC: UNK_SEC, broadcast: broadcast, solo: solo, eyeQs: eyeQs, canGuess: canGuess, boardFor: boardFor, drawerOf: drawerOf, drawDur: drawDur, lookDur: lookDur, artAward: artAward, topTeam: topTeam, emo: emo, sendTo: sendTo, startNet: startNet, newRoomCode: newRoomCode, netStatus: function () { return netStatus; },
     whPts: whPts, whCD: whCD, whPool: whPool, whKinds: whKinds, whStats: whStats, whBest: whBest, WH_MODES: WH_MODES, WH_ANCH: WH_ANCH, fdBest: fdBest, fdStats: fdStats, fdLvlName: FD_LV, fdBuckets: FD_BUCKETS, fdHint: fdHint, fdSetup: fdSetup,
+    hlTitles: hlTitles, viewFor: viewFor, hlReport: hlReport, hlReps: hlReps, hlRepDone: hlRepDone, hlCount: hlCount, hlSureLeft: hlSureLeft, hlIn: hlIn, HL_T: HL_T,
     yrF: yrF, yrPts: yrPts, yrOk: yrOk, yrFail: yrFail, yrItem: yrItem, yrRec: yrRec, yrEnts: yrEnts, yrTurnKey: yrTurnKey, yrTvEnt: yrTvEnt, playOn: playOn, setTvSink: function (f) { tvSink = f; }, yrLib: yrLib, addTv: addTv, canStart: canStart, roundsOf: roundsOf, phoneOn: phoneOn, YR_CURVE: YR_CURVE,
     names: function () { return NAMES_IN; }, setSolo: setSolo, setTName: setTName, locked: function () { return !!(OUT && OUT.fam); }, newer: function () { return newer; }, PROTO: PROTO, outside: function () { return OUT; }, nT: nT, LV: LV, GM: GM, ORDER: ORDER, net: function () { return net; }
   };

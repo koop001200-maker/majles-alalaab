@@ -805,3 +805,5 @@ html:root body .jw-solo .lfoot .btn.mj-cta { flex: 1 1 100%; width: 100%; max-wi
 .jw-map { shape-rendering: geometricPrecision; text-rendering: geometricPrecision; }
 .jw-map .jw-grid { stroke: rgba(255, 255, 255, .26); stroke-width: .75; stroke-linecap: round; shape-rendering: geometricPrecision; }
 .jw-land, .jw-land2 { stroke-linejoin: round; stroke-linecap: round; shape-rendering: geometricPrecision; }
+/* (1.73) الداكن: سطر الفئة فوق السؤال وتلميحات الجوال كانت غامقة على غامق (majlis-dark.css يعتبر .kicker شارة صفرا) */
+html[data-mode="dark"] .nc-pts:not(.z) { color: #8fdcb1 !important; } html[data-mode="dark"] #app .kicker { color: #e2d4b8 !important; } html[data-mode="dark"] body.phone .hint2 { color: #cdb894 !important; }

@@ -11,7 +11,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     await p.locator('a.game[href="jawlat.html"]').click(); await p.waitForTimeout(1400); const fr = p.frame({ name: 'majlis-play' });
     for (const n of ['فهد', 'نورة', 'جدي']) { await fr.fill('#jw-tvname', n); await fr.click('[data-a=tvadd]'); await fr.waitForTimeout(100); }
     const games = await fr.evaluate(() => JW_HOST.state().settings.games.slice());
-    ok(games.length === 13, W + '×' + H + ': ١٣ لعبة (' + games.length + ')');
+    ok(games.length === 14, W + '×' + H + ': ١٤ لعبة (' + games.length + ')');
     const bad = [];
     for (const g of games) {
       await fr.evaluate(g => { const S = JW_HOST.state(); S.settings.games = [g].concat(S.settings.games.filter(k => k !== g)); S.settings.off = {}; S.settings.games.forEach(k => { if (k !== g) S.settings.off[k] = true; }); S.settings.rounds = 1; JW_HOST.core.save(); JW_HOST.render(); }, g);
