@@ -4,6 +4,7 @@
   "use strict";
   var qs = new URLSearchParams(location.search);
   if (qs.has("room")) return; // هذه الصفحة جوال المتحكم → seenjeem-phone.js
+  if (window.SJ_NEW && SJ_NEW.on) return; // النسخة الجديدة شغّالة (js/sj-flag.js) → sj-ui.js
   var D = window.SJ_DATA, E = window.SJ_ENGINE, A = window.SJ_AUDIO, Net = window.WshNet;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
