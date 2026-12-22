@@ -21,6 +21,14 @@ sec('الأدوار الإضافية بالإعدادات');
 { const S = E.create(0); for (let i = 0; i < 9; i++) E.join(S, 'ل' + i, '', 0); ok(E.act(S, 'p1', { a: 'set', k: 'extra', v: FO }, 0), 'المزوّر من ٩'); E.act(S, 'p1', { a: 'kick', id: 'p9' }, 0); E.start(S, 0); ok(!S.players.some(p => p.role === FO), 'نقص العدد: المزوّر يسقط'); }
 { const S = E.create(0); for (let i = 0; i < 9; i++) E.join(S, 'ل' + i, '', 0); E.act(S, 'p1', { a: 'set', k: 'extra', v: FO }, 0); E.start(S, 0); const r = S.players.map(p => p.role); ok(r.filter(x => x === M).length === 1 && r.filter(x => x === FO).length === 1, 'المزوّر بدل قاتل'); }
 
+sec('الوقفة (1.72)');
+{ now = 0; const S = mk([M, D, H, C, C]); to(S, 'NIGHT'); const e = S.ends, t0 = now; now += 5000; const act = (id, a, x) => E.act(S, id, Object.assign({ a, pn: S.pn }, x), now), h = E.pub(S, now).host || 'p1', o = h === 'p2' ? 'p3' : 'p2';
+  ok(!act(o, 'pause') && !S.paused, 'لاعب عادي ما يوقف'); ok(act('@tv', 'pause') && S.paused === now, 'الشاشة توقف'); const l = E.pub(S, now).left; ok(!act('@tv', 'pause'), 'ما توقف مرتين');
+  now += 9e5; E.tick(S, now); ok(S.phase === 'NIGHT' && E.pub(S, now).left === l && E.pub(S, now).paused === 1, 'ربع ساعة واقفة: الوقت مكانه'); ok(!pick(S, 1, 4) && !Object.keys(S.picks).length, 'ولا اختيار ينحسب'); ok(!act(o, 'resume'), 'لاعب عادي ما يكمّل');
+  const vs = S.players.map(p => { const v = E.view(S, p.id, now); return JSON.stringify([v.phase, v.paused, v.left]); }); ok(vs.every(x => x === vs[0]), 'الكل يشوف نفس الشي');
+  ok(act(h, 'resume') && !S.paused && S.ends === e + 9e5 && E.pub(S, now).left === l, 'المضيف يكمّل من نفس الثانية'); ok(pick(S, 1, 4) && S.picks.p1 === 'p4', 'والاختيار يرجع يشتغل'); act('@tv', 'pause'); ok(act('@tv', 'abort') && S.phase !== 'NIGHT', 'الإنهاء يشتغل وهي واقفة'); now = 0; }
+{ const S = E.create(0); ok(!E.act(S, '@tv', { a: 'pause' }, 0) && !S.paused, 'بالغرفة ما فيه وقفة'); E.useSet(S, { killers: 99, night: 'x', talk: -5, extras: ['nope', SN, SN, MY, J], role: 1 }); ok(S.set.extras.join() === [SN, MY].join() && typeof S.set.night === 'number' && S.set.talk > 0 && !('role' in S.set), 'إعدادات محفوظة خربانة ما تدخل'); }
+
 sec('الليل');
 { const S = mk([M, D, H, C, C]); to(S, 'NIGHT'); pick(S, 1, 4); pick(S, 2, 5); pick(S, 3, 1); fin(S); ok(S.phase === 'DAWN' && !al(S, 4) && S.dawn.out.join() === 'p4', 'قتل'); ok(S.players[2].res[0].maf === true, 'الشايب عرف'); }
 { const S = mk([M, D, H, C, C]); to(S, 'NIGHT'); pick(S, 1, 4); pick(S, 2, 4); fin(S); ok(al(S, 4) && !S.dawn.out.length, 'الدكتور أنقذه'); const v = JSON.stringify(E.pub(S, now)); ok(!/killSaved|protect/.test(v), 'ما ينذكر سبب النجاة'); to(S, 'NIGHT'); ok(pick(S, 2, 4) && !S.picks.p2 && S.notes.p2, 'ما يحمي نفس الشخص ليلتين'); pick(S, 2, 2); fin(S); to(S, 'NIGHT'); ok(pick(S, 2, 4) && S.picks.p2 === 'p4', 'بعد ليلة يقدر'); }

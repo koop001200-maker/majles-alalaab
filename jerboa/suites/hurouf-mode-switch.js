@@ -36,7 +36,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   ok(await geo() === g0, 'two-team settings look exactly the same after the round trip (lab style fully off)');
   // «→ رجوع» من المختبر = بداية حروف وألوف
   await p.click('[data-a="hu-lab"][data-v="tri"]'); await p.waitForTimeout(200);
-  await p.click('[data-a="hu-back"]'); await p.waitForTimeout(250);
+  await p.click('.mj-back'); await p.waitForTimeout(250);
   ok(await p.$('[data-a=setup]') && !(await st()).lab && navs === 0, '«→ رجوع» from the lab goes to the start screen in place');
   // مباراة ثلاث جهات بنفس الصفحة، وأزرار الفريقين ما تتدخل
   await p.click('[data-a=setup]'); await p.waitForTimeout(200);

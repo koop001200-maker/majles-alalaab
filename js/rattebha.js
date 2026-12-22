@@ -558,7 +558,7 @@
       '<div class="field"><span class="label">إضافات</span><div class="toggles">' +
       [["specials", "🎁 الجولات الخاصة", "سرعة، تحدي، الكل يشارك، المجهول، الحسم — تظهر عشوائياً"], ["speedBonus", "⚡ نقاط السرعة", "+3 أو +1 للترتيب الكامل السريع"], ["music", "🎵 موسيقى خلفية", "خفيفة ويمكن إيقافها"], ["sound", "🔊 المؤثرات", "أصوات الكشف والتحريك والعد"]]
         .map(function (t) { return '<label class="toggle"><input type="checkbox" id="opt-' + t[0] + '" data-opt="' + t[0] + '"' + (s[t[0]] ? " checked" : "") + "><span><b>" + t[1] + "</b><small>" + t[2] + "</small></span></label>"; }).join("") + "</div></div></div>";
-    return '<section class="screen"><div class="page-head"><h2>إعداد المباراة</h2><button class="btn ghost" data-ui="home">الصفحة الأولى</button></div>' +
+    return '<section class="screen"><div class="page-head"><h2>إعداد المباراة</h2></div>' +
       bar +
       '<div class="setup-body">' + c1 + c2 + c3 + "</div>" + (setupErr ? '<p class="error">' + esc(setupErr) + "</p>" : "") +
       '<div class="setup-foot"><span class="summary">' + esc(summary()) + '</span><button class="btn go huge" data-ui="start">ابدأ المباراة ▶</button></div></section>';
@@ -615,14 +615,14 @@
     }
   }
   function renderInner() {
-    var app = document.getElementById("app"), html;
+    var app = document.getElementById("app"), html, af = document.activeElement, bar = af && af.closest ? af.closest(".topbar") : null, bu = bar && !af.closest(".mj-topnav") && af.getAttribute("data-ui"); // (1.72) واقف بالشريط فوق: يبقى فيه (كان العدّاد يرجّع التركيز للأرقام كل ثانية)
     if (view === "game" && game) {
       html = { pick: vPick, intro: vIntro, cover: vCover, play: vPlay, reveal: vReveal, scores: vScores, over: vOver }[game.phase]();
     } else if (view === "setup") html = vSetup();
     else html = vHome();
     (window.MAJLIS_PAINT || function (r, h) { r.innerHTML = h; })(app, html + vModal(), view === "setup" ? "setup" : ""); // الإعدادات: تحديث جزئي (أخف على التلفزيون والتحديد يبقى)
     if (view === "game" && game) {
-      if (game.phase === "pick") { var tl = document.getElementById("tile-" + focusTile); if (tl && !modal) tl.focus({ preventScroll: true }); }
+      if (game.phase === "pick") { var tl = document.getElementById("tile-" + focusTile); if (bar && !modal) { if (bu) { var bb = document.querySelector('.topbar [data-ui="' + bu + '"]'); if (bb) bb.focus({ preventScroll: true }); } } else if (tl && !modal) tl.focus({ preventScroll: true }); }
       if (game.phase === "over" || confettiBurst) { confetti(game.phase === "over" ? 9000 : 2600); confettiBurst = false; }
     }
   }
@@ -708,7 +708,7 @@
 
   function ui(a, el, ev) {
     switch (a) {
-      case "home": go("home"); break;
+      case "home": stopAll(); if (musicTimer) { clearInterval(musicTimer); musicTimer = null; } go("home"); break; // العدّاد والموسيقى يوقفون، و«كمّل» يرجّعهم
       case "home-clear": game = null; saveGame(); stopAll(); go("home"); break;
       case "setup": go("setup"); break;
       case "howto": MAJLIS_HOWTO.open("rt"); break;
@@ -789,7 +789,7 @@
     if (ph === "pick") {
       // زر مركّز بالشريط العلوي (± النقاط، الموسيقى، إنهاء…): Enter والأسهم له هو — كان Enter عليه يفتح رقم من اللوحة
       var onTile = e.target.closest && e.target.closest("[data-tile]");
-      if (!onTile && e.target.tagName === "BUTTON") return;
+      if (!onTile && e.target.closest && e.target.closest("button, a[href]")) return;
       if (onTile) focusTile = +onTile.dataset.tile; // وصلوا لرقم بـTab: Enter يفتح نفس الرقم المركّز عليه
       var n = game.tiles.length, cols = Math.min(n, Math.max(3, Math.ceil(Math.sqrt(n * 1.9)))), d = 0;
       if (k === "ArrowLeft") d = 1; else if (k === "ArrowRight") d = -1; else if (k === "ArrowDown") d = cols; else if (k === "ArrowUp") d = -cols;
@@ -805,7 +805,7 @@
       var last = c.order.length - 1;
       if (e.target.id === "submit-btn" && k === "ArrowUp") { e.preventDefault(); grabbed = false; focusCard = last; SFX.tick(); render(); focusCardEl(); return; }
       if (k === "ArrowDown" && e.target.closest && e.target.closest(".topbar")) { e.preventDefault(); SFX.tick(); focusCardEl(); return; }
-      if (e.target.id === "submit-btn" || (e.target.tagName === "BUTTON" && !e.target.closest(".card"))) return;
+      if (e.target.id === "submit-btn" || (e.target.closest && e.target.closest("button, a[href]") && !e.target.closest(".card"))) return;
       if (k === "ArrowUp" || k === "ArrowDown") {
         e.preventDefault(); var dir = k === "ArrowUp" ? -1 : 1;
         // ماسك بطاقة ووصلت الطرف: نفلتها ونكمّل التنقل (كان السهم ما يسوي شي ويحسب الريموت علّق)

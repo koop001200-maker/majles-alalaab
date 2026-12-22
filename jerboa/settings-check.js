@@ -13,9 +13,9 @@ const tag=pg+(entry?' '+entry:'');
 const open=async()=>{await p.goto('file://'+R+'/'+pg+'.html');await p.waitForTimeout(500);if(entry){await p.locator(entry).first().click();await p.waitForTimeout(500);}
  // فاحص: بعد كل تحديث جزئي نقارن الشاشة بنفس الـHTML لو انرسم كامل (الخصائص مرتّبة، بدون تصغير التركيب)
  await p.evaluate(()=>{const ser=(n)=>{if(n.nodeType===3)return n.nodeValue;if(n.nodeType!==1)return '';const at=[...n.attributes].filter(a=>!/^data-(mj|majlis)/.test(a.name)).map(a=>{let v=a.value;if(a.name==='style'){v=v.replace(/(^|;)\s*zoom\s*:[^;]*;?/gi,'$1').replace(/\s+/g,'');if(!v)return null;}return a.name+'="'+v+'"'}).filter(Boolean).sort();
-   let s='<'+n.tagName+' '+at.join(' ')+'>';for(const k of n.childNodes)s+=ser(k);if(/^(INPUT)$/.test(n.tagName)&&n!==document.activeElement)s+='{'+n.value+'|'+n.checked+'}';return s+'</'+n.tagName+'>'};
+   let s='<'+n.tagName+' '+at.join(' ')+'>';for(const k of n.childNodes)if(!k.__mjx)s+=ser(k);if(/^(INPUT)$/.test(n.tagName)&&n!==document.activeElement)s+='{'+n.value+'|'+n.checked+'}';return s+'</'+n.tagName+'>'};
   window.__mc={n:0,bad:[]};const orig=window.MAJLIS_MORPH;window.MAJLIS_MORPH=function(root,html){orig(root,html);window.__mc.n++;const t=document.createElement(root.tagName);t.innerHTML=html;
-   t.querySelectorAll('input').forEach(i=>{i.__fresh=1});const A=[...root.childNodes].map(ser).join(''),B=[...t.childNodes].map(n=>{if(n.nodeType!==1)return ser(n);return ser(n)}).join('').replace(/\{[^}]*\}/g,'');
+   t.querySelectorAll('input').forEach(i=>{i.__fresh=1});const A=[...root.childNodes].filter(k=>!k.__mjx).map(ser).join(''),B=[...t.childNodes].map(n=>{if(n.nodeType!==1)return ser(n);return ser(n)}).join('').replace(/\{[^}]*\}/g,'');
    const A2=A.replace(/\{[^}]*\}/g,'');if(A2!==B&&window.__mc.bad.length<3){const i=[...A2].findIndex((ch,k)=>ch!==B[k]);window.__mc.bad.push('…'+A2.slice(Math.max(0,i-50),i)+' ⟦'+A2.slice(i,i+70)+'⟧ ≠ ⟦'+B.slice(i,i+70)+'⟧')}
    // الحقول (غير المركّز عليها) قيمتها = قيمة الرسم الكامل
    const fi=[...t.querySelectorAll('input')],li=[...root.querySelectorAll('input')];li.forEach((x,k)=>{if(x===document.activeElement||!fi[k]||window.__mc.bad.length>=3)return;if(x.type==='checkbox'||x.type==='radio'){if(x.checked!==fi[k].hasAttribute('checked'))window.__mc.bad.push('checkbox '+(x.id||k)+' checked='+x.checked)}else if(x.value!==(fi[k].getAttribute('value')||''))window.__mc.bad.push('input value '+x.value+' vs '+fi[k].getAttribute('value'))});};});};
@@ -42,7 +42,7 @@ for(const [sc,s] of picks.map((s,i)=>[[['Enter','ArrowDown'],['Enter','Enter','A
  for(const fast of [false,true]){await p.evaluate(()=>{try{const k=localStorage.getItem('majlis_sub_v1');localStorage.clear();localStorage.setItem('majlis_sub_v1',k)}catch(e){}});await open(); // نفس البداية للحركتينif(!(await p.locator(s).count())){r.push('-');continue;}await showTab(s);await p.focus(s);await p.keyboard.press('ArrowLeft');await p.focus(s);await p.waitForTimeout(120);
   if(!(await p.evaluate(s=>document.activeElement&&document.activeElement.matches(s),s))){r.push('nofocus');continue;} // ما قدرنا نوقف عليه (مخفي بهالمقاس)
   if(fast)await cdp.send('Emulation.setCPUThrottlingRate',{rate:8});for(const k of sc){await p.keyboard.press(k);if(!fast)await p.waitForTimeout(500);}await p.waitForTimeout(450);r.push(await where());await cdp.send('Emulation.setCPUThrottlingRate',{rate:1});}
- const backish=x=>x==='lost'||x==='LEFT'||/رجوع|الرئيسية|الصفحة الأولى/.test(x);
+ const backish=x=>x==='lost'||x==='LEFT'||/رجوع|الرئيسية|مجلس الألعاب|الصفحة الأولى/.test(x);
  if(r[0]!==r[1]&&backish(r[1])&&!backish(r[0]))bad.push(sc.join('+')+'@'+s+': slow→'+r[0]+' fast→'+r[1]);}
 if(mode==='remote')ok(bad.length===0,tag+': fast remote presses never lose focus, jump to «رجوع» or leave settings'+(bad.length?' — '+bad.join(' | '):''));
 ok(errs.length===0,tag+': no page errors '+errs.slice(0,2).join(' | '));

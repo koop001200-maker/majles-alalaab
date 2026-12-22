@@ -84,7 +84,7 @@ body.mf-phone #app { gap: 8px; }
 body.mf-phone .ptimer span { background: #e2b04a !important; } /* رقم الوقت يبان فوقه */
 body.mf-phone.has-sec #app { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
 .mf-me { border-inline-start-width: 3px; padding: 0 12px; height: 46px; line-height: 1; overflow: hidden; margin: 8px 0 0; } /* ارتفاع ثابت: التاج والرموز ما تحرّك اللي تحتها */
-body.mf-phone .home-pill { display: none !important; } /* صفحات الجوال بدون زر رئيسية مثل باقي الألعاب */
+.mf-nav { flex: none; min-height: 38px; } .mf-nav .home-pill { font-size: 14px !important; min-height: 38px !important; padding: .1em .9em !important; } /* جوال المضيف بس، وبالنهار بس: الليل نفسه على كل الجوالات */
 .mf-code { font-weight: 800; letter-spacing: .1em; font-size: 15px; }
 .mf-body { justify-content: flex-start; overflow-y: auto; }
 .mf-body > * { flex: none; }
@@ -107,6 +107,7 @@ body[data-ph="ROLE_REVEAL"] .mf-body, body[data-ph="DAWN"] .mf-body { justify-co
 body.phone .mf-tools .btn, body.phone .mf-foot .btn, body.phone .mf-qr .btn { min-height: 48px; font-size: 16px; }
 .mf-foot { margin-top: auto; display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
 body.phone .mf-foot .btn.big { font-size: 22px; }
+body.phone .mf-foot > .btn.big { position: sticky; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 3; } /* «ابدأ» يبقى ظاهر لو كثروا اللاعبين */
 .mf-qr { display: flex; align-items: center; justify-content: center; gap: 14px; text-align: center; }
 .mf-qr .qr { width: min(46vw, 210px); padding: 4px; box-shadow: none; } .mf-qr > div:last-child { display: grid; gap: 8px; justify-items: center; }
 .mf-qr .codebig { font-size: 26px; }
@@ -151,3 +152,10 @@ html[data-mode="dark"] :is(.mf-bl.hit, .mf-pick[aria-pressed="true"], .mf-door.h
 html[data-mode="dark"] .mf-door { box-shadow: 4px 4px 0 #1b150f; }
 html[data-mode="dark"] body.mf-phone .ptimer span { background: #8a5a2b !important; } html[data-mode="dark"] body.mf-phone .ptimer b { color: #fff !important; }
 .mf-lobby .kick { min-width: 48px; min-height: 48px; margin-block: -8px; }
+/* (1.72) جوال بالعرض: الشريط جنب الاسم بنفس السطر، والأبواب جنب بعض */
+@media (max-height: 520px) and (min-width: 600px) {
+  body.mf-phone #app { position: relative; }
+  .mf-nav:not(:empty) + .mf-me { margin-inline-start: calc(var(--mj-navw, 250px) + 14px); }
+  .mf-nav:has(+ .mf-me) { position: absolute; inset-inline-start: 12px; }
+  .mf-doors { flex-flow: row nowrap; justify-content: center; } .mf-door { width: auto; min-width: 0; max-width: 250px; flex: 1 1 0; }
+}

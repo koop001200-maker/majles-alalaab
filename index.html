@@ -828,6 +828,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   <div class="dv-body" id="dvbody">
   <div class="zoomrow" role="group" aria-label="حجم الشاشة"><b>🔍 حجم الشاشة</b><button type="button" id="zout" aria-label="تصغير">A−</button><span class="zv" id="zval" aria-live="polite">100٪</span><button type="button" id="zin" aria-label="تكبير">A+</button><button type="button" id="zreset" aria-label="الحجم الافتراضي">↺</button></div>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
+    <li><b>نسخة 1.72:</b> 🎮 <b>زر «رجوع» بكل لعبة</b> (بطلب المستخدم): فوق يمين داخل أي لعبة صار «🎮 مجلس الألعاب» (يودّي لصفحة الألعاب)، وجنبه «→ رجوع» لصفحة بداية اللعبة نفسها (ابدأ اللعب، كيف نلعب، الإعدادات) — من الإعدادات ومن نص اللعب، بكل الألعاب ومعها لمّة والمافيا. و«🏠 الرئيسية» تبقى بصفحة الألعاب بس، وترجّع لبطولة المجلس ولعب حر. الرجوع من نص اللعب ما يضيّع شي: الوقت يوقف و«▶ كمّل» يرجّعكم من نفس الثانية (كان الوقت يمشي أو يبدأ من جديد في من أنا ولخبطة حروف وسين جيم وحروف وألوف). المافيا: الرجوع يوقف اللعبة على كل الجوالات بنفس الشاشة للكل، وإعداداتها تنفتح من صفحة البداية وتنحفظ. الريموت: ▲ يوصل الشريط فوق بكل الألعاب (ما كان يوصله في سين جيم)، و◀ على زر في وش الصح ما عاد ينطّ للجولة اللي بعدها.</li>
     <li><b>نسخة 1.71:</b> 🎩 <b>لعبة جديدة: «المافيا»</b> (بطلب المستخدم) ضمن «📱 بالجوالات»، ومقفلة «قريباً» مثل سين جيم — تنفتح برمز الإعدادات. من ٥ إلى ١٦ لاعب، كل واحد بجواله: على الشاشة أو جوالات بس. الأدوار سرية وما تطلع إلا بالضغط المطوّل، وشاشة الليل نفسها عند الكل عشان ما ينكشف أحد، وكل رسالة مشفّرة لصاحبها. الأدوار: المافيا والدكتور والشايب والمواطن، وزيادة القنّاص والمزوّر والعمدة والمهبول. ما تدخل بطولة المجلس.</li>
     <li><b>نسخة 1.70:</b> 🏆 <b>بطولة المجلس ما تخليكم تختارون لعبة ما تناسب عددكم</b> (لاحظها المستخدم: شخصين وبرا السالفة): اللعبة تطلع مقفلة ومكتوب عليها السبب — برا السالفة «من 3 وفوق»، وحروف وألوف وتحدي الصور «لفريقين بس». ونفس القاعدة على «اختاروا لنا» واللعبة الفاصلة وبطولة الثأر، ولو غيّرتوا العدد تنشال اللي ما تناسب.</li>
     <li><b>نسخة 1.69:</b> 🏆 <b>تجهيز بطولة المجلس صار نافذة ورا نافذة</b> (بطلب المستخدم): ١ مين يلعب؟ ← ٢ وش تلعبون؟ ← ٣ قوانين إضافية؟ ← يلا نبدأ. كل نافذة سؤال واحد وكلام قليل، و«رجوع» ما يضيّع شي. انشال سؤال «كم لعبة؟» (اضغطوا اللي تبون بالترتيب، من ٢ إلى ٥)، وانشالت الشروحات الطويلة، وطريقة الحساب صارت سطر قبل أول لعبة.</li>
@@ -1787,7 +1788,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     famBox.innerHTML = '<header class="f-top"><p class="f-brand"><span aria-hidden="true">🏆</span> ' + T_NAME + (o.sub ? " <small>" + o.sub + "</small>" : "") + "</p>" + (o.prog || "") +
       '<span class="f-tools"><button type="button" class="f-snd" data-f="snd" aria-pressed="' + famSndOn() + '" title="أصوات الاحتفال (طبل وتصفيق)">' + (famSndOn() ? "🔊" : "🔇") + "</button>" +
       (famEndOk(o.view) ? '<button type="button" class="f-end" data-f="endask" title="تتوّجون بالترتيب الحالي أو تلغون البطولة">🏁 إنهاء البطولة</button>' : "") +
-      '<button type="button" class="f-home" data-f="hide" title="البطولة تبقى محفوظة وترجعون لها من زر «بطولة المجلس»">🏠 الرئيسية</button></span></header>' +
+      '<button type="button" class="f-home" data-f="hide" title="البطولة تبقى محفوظة وترجعون لها من زر «بطولة المجلس»">🎮 مجلس الألعاب</button></span></header>' +
       '<div class="f-body' + (o.side ? "" : " f-solo") + '"><section class="f-main' + (o.mcls ? " " + o.mcls : "") + '">' + o.main + "</section>" +
       (o.side ? '<aside class="f-side' + (o.scls ? " " + o.scls : "") + '">' + o.side + "</aside>" : "") + "</div>" +
       (o.foot ? '<footer class="f-foot">' + o.foot + "</footer>" : "");
@@ -2279,7 +2280,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
       case "prevstep": famReadTeams(); famStepTo(Math.max(1, famDraft.step - 1)); break;
       case "addteam": famReadTeams(); famDraft.teams.push(famDraft.kind === "players" ? "" : (funTeams(1, famDraft.teams)[0] || "فريق " + (famDraft.teams.length + 1))); famDraft.err = ""; famSetup(); if (famDraft.kind === "players") { var ni = famBox.querySelector('[data-ft="' + (famDraft.teams.length - 1) + '"]'); if (ni) ni.focus(); } break;
       case "delteam": famReadTeams(); famDraft.teams.pop(); famDraft.err = ""; famSetup(); break;
-      case "close": case "hide": closeDlg(famDlg); break; // 🏠 الرئيسية: البطولة تبقى محفوظة
+      case "close": case "hide": closeDlg(famDlg); break; // 🎮 مجلس الألعاب: صفحة الألعاب، والبطولة تبقى محفوظة
       case "start":
         famReadTeams();
         var bad = famStepErr(1) ? 1 : famStepErr(2) ? 2 : 0, names = famNames();

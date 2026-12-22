@@ -261,12 +261,12 @@
 
   /* ---------- timer ---------- */
   function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
-  function startTimer() {
+  function startTimer(left) { // left: «كمّل» يرجّع الوقت من مكانه
     stopTimer();
     var secs = timerSeconds();
     var r = game.round;
     if (!secs || !r || r.done) { if (r) r.timeLeft = null; return; }
-    r.timeLeft = secs; r.timedOut = false;
+    r.timeLeft = left > 0 ? Math.min(left, secs) : secs; r.timedOut = false;
     timerId = setInterval(function () {
       if (!game || !game.round || game.round.done) { stopTimer(); return; }
       game.round.timeLeft--;
@@ -527,7 +527,7 @@
       }).join("") +
       "</div></div></div>";
     return '<section class="screen">' +
-      '<div class="page-head"><h2>إعداد اللعبة</h2><button class="btn ghost" data-act="home">الصفحة الأولى</button></div>' +
+      '<div class="page-head"><h2>إعداد اللعبة</h2></div>' +
       bar + '<div class="setup-body">' + colTeams + colRounds + colQs + colModes + "</div>" +
       (err ? '<p class="error">' + esc(err) + "</p>" : "") +
       '<div class="setup-foot"><span class="summary">' + esc(settingsSummary()) + '</span><button class="btn primary big" data-act="start">ابدأ التحدي</button></div>' +
@@ -694,7 +694,7 @@
         '<div class="acts"><button class="btn small" data-edit="' + esc(q.id) + '">تعديل</button>' + del + "</div></div>";
     }).join("");
     return '<section class="screen">' +
-      '<div class="page-head"><h2>بنك الأسئلة</h2><div class="head-actions"><button class="btn primary" data-act="q-new">إضافة سؤال</button><button class="btn ghost" data-act="home">الصفحة الأولى</button></div></div>' +
+      '<div class="page-head"><h2>بنك الأسئلة</h2><div class="head-actions"><button class="btn primary" data-act="q-new">إضافة سؤال</button></div></div>' +
       '<div class="warn-note">هذه الشاشة تعرض الإجابات — افتحها بعيداً عن اللاعبين. عند إضافة سؤال اذكر مصدره (السورة ورقم الآية، أو مصدر الحديث ودرجته).</div>' +
       '<div class="bank-tools">' +
       '<select id="f-cat" data-filter="cat" aria-label="القسم"><option value="">كل الأقسام</option>' + CATS.map(function (c) { return '<option value="' + c.id + '"' + (bankFilter.cat === c.id ? " selected" : "") + ">" + c.name + "</option>"; }).join("") + "</select>" +
@@ -845,7 +845,7 @@
 
   function handleAct(act, el) {
     switch (act) {
-      case "home": go("home"); break;
+      case "home": stopTimer(); go("home"); break; // الوقت يوقف، و«كمّل» يرجّعه من مكانه
       case "home-clear": game = null; saveGame(); go("home"); break;
       case "setup": stopTimer(); go("setup"); break;
       case "howto": MAJLIS_HOWTO.open("mak"); break;
@@ -857,7 +857,7 @@
         else { resetArm = Date.now(); setTimeout(function () { if (view === "home") render(); }, 4100); }
         render(); break;
       case "bank": go("bank"); break;
-      case "resume": view = "game"; if (game.round && !game.round.done && game.round.revealed > 0 && game.round.timeLeft != null) startTimer(); render(); break;
+      case "resume": view = "game"; if (game.round && !game.round.done && game.round.revealed > 0 && game.round.timeLeft > 0) startTimer(game.round.timeLeft); render(); break;
       case "start": startGame(); break;
       case "homestart": if (window.MAJLIS_WHO && MAJLIS_WHO()) { startGame(); break; } MAJLIS_TABS.set("mak", "teams"); go("setup"); break; // الأسماء من المجلس → على طول
       case "quick": startGame(); break;

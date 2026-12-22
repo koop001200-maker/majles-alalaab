@@ -87,7 +87,7 @@ html[data-theme="sadu"] .chip[aria-pressed="true"] small, html[data-theme="sadu"
 html[data-theme="sadu"] :focus-visible { outline: 4px solid var(--sd-ink) !important; outline-offset: 3px; }
 /* 7) شريط السدو يقص صف الأزرار العلوي في الجوال الأفقي */
 @media (max-height: 520px) { html[data-theme="sadu"]::before { height: 6px; background-size: 36px 6px; } }
-html[data-theme="sadu"] .home-pill.fixed { top: max(16px, clamp(8px, 1.6vh, 18px)); }
+html[data-theme="sadu"] .mj-topnav.fixed { top: max(16px, clamp(8px, 1.6vh, 18px)); }
 /* 8) نقطة بنفسجية/زرقاء في ألوان الفرق (نصوص فقط) */
 html[data-theme="sadu"] .tchip b, html[data-theme="sadu"] #turnline b { color: color-mix(in srgb, var(--c, var(--sd-green)) 55%, var(--sd-ink)); }
 /* 9) رتّب وفوز: الرقم 2 البرتقالي */
@@ -117,8 +117,8 @@ html[data-theme="sadu"] #mpg-back { background: var(--sd-cream) !important; bord
 html[data-theme="sadu"] .mp .b.link { background: none; box-shadow: none; border: 0; }
 
 /* ===== نزّل الأزرار العلوية تحت شريط السدو ===== */
-html[data-theme="sadu"] .fs, html[data-theme="sadu"] .home-pill.fixed, html[data-theme="sadu"] .sets-pill.fixed, html[data-theme="sadu"] .pnet { top: 22px !important; }
-@media (max-height: 520px) { html[data-theme="sadu"] .fs, html[data-theme="sadu"] .home-pill.fixed, html[data-theme="sadu"] .sets-pill.fixed, html[data-theme="sadu"] .pnet { top: 14px !important; } }
+html[data-theme="sadu"] .fs, html[data-theme="sadu"] .mj-topnav.fixed, html[data-theme="sadu"] .sets-pill.fixed, html[data-theme="sadu"] .pnet { top: 22px !important; }
+@media (max-height: 520px) { html[data-theme="sadu"] .fs, html[data-theme="sadu"] .mj-topnav.fixed, html[data-theme="sadu"] .sets-pill.fixed, html[data-theme="sadu"] .pnet { top: 14px !important; } }
 html[data-theme="sadu"] #app { padding-top: clamp(24px, 3vh, 36px) !important; }
 /* لخبطة حروف: شاشاتها بطول الشاشة بالضبط، فالمسافة العلوية تنحط داخلها بدل ما تزيد طول الصفحة ٢٤ بكسل */
 html[data-theme="sadu"][data-pat="asir"] #app { padding-top: 0 !important; }

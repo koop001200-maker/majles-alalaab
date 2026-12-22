@@ -47,7 +47,8 @@ async function play({ n, mode = 'tv', extras = [], win = 'town', again = false, 
       else if (s.phase === 'VOTING' || s.phase === 'RUNOFF') {
         if (s.phase === 'RUNOFF' && !seen.RUNOFF) await reload(2, 'جولة الإعادة');
         const tgt = win === 'mafia' ? t1[0] : win === 'jester' ? al.find(p => p.role === 'jester') : m1[0], tie = !seen.tie && s.phase === 'VOTING' && al.length > 4;
-        const two = tie ? al.slice(0, 2) : null; if (tie) seen.tie = 1;
+        const two = tie ? al.filter(p => p.role !== 'mayor').slice(0, 2) : null; // العمدة صوته باثنين: ما يصير تعادل معه
+        if (tie) seen.tie = 1;
         for (let i = 0; i < n; i++) { const me = al.find(p => p.id === who[i]); if (!me) continue; const x = al.indexOf(me); let to; if (tie) to = me === two[0] ? two[1].id : me === two[1] ? two[0].id : 'none2'; else if (s.phase === 'RUNOFF') to = 'none'; else to = me === tgt ? al.find(p => p !== tgt).id : tgt.id; if (to === 'none2') continue; await tap(ph[i], '[data-vote="' + to + '"]'); }
         if (!seen.VOTING) await reload(4, 'التصويت');
       } else if (s.phase === 'VOTE_RESULT') { await shot(main, 'result'); if (!seen.VOTE_RESULT) await reload(2, 'نتيجة التصويت'); }

@@ -387,18 +387,19 @@
   window.MAJLIS_PAINT = function (root, html, key) { if (key && root.__mjKey === key) window.MAJLIS_MORPH(root, html); else root.innerHTML = html; root.__mjKey = key || null; };
   window.MAJLIS_MORPH = function (root, html) {
     var t = document.createElement(root.tagName); t.innerHTML = html; kids(root, t);
+    function own(n) { while (n && n.__mjx) n = n.nextSibling; return n; } // (1.72) عناصر من برا اللعبة (شريط «مجلس الألعاب / رجوع») تبقى مكانها
     function kids(a, b) {
-      var ac = a.firstChild, bc = b.firstChild, nb, na;
+      var ac = own(a.firstChild), bc = b.firstChild, nb, na;
       while (bc) {
         nb = bc.nextSibling;
         if (!ac) a.appendChild(bc);
         else if (ac.nodeType === bc.nodeType && (ac.nodeType !== 1 || ac.tagName === bc.tagName)) {
           if (ac.nodeType === 1) { attrs(ac, bc); kids(ac, bc); } else if (ac.nodeValue !== bc.nodeValue) ac.nodeValue = bc.nodeValue;
-          ac = ac.nextSibling;
-        } else { na = ac.nextSibling; a.replaceChild(bc, ac); ac = na; }
+          ac = own(ac.nextSibling);
+        } else { na = own(ac.nextSibling); a.replaceChild(bc, ac); ac = na; }
         bc = nb;
       }
-      while (ac) { na = ac.nextSibling; a.removeChild(ac); ac = na; }
+      while (ac) { na = own(ac.nextSibling); a.removeChild(ac); ac = na; }
     }
     function attrs(a, b) {
       var i, n, v, z;
@@ -1012,8 +1013,6 @@
     ".mj-home .mj-sub{margin:0!important;max-width:min(36em,92vw);font-size:clamp(15px,min(1.35vw,2.5vh),28px)!important;font-weight:700;line-height:1.55;color:var(--sd-brown,#6b4a2f)!important}",
     "html[data-mode='dark'] .mj-home .mj-sub{color:#cdbb98!important}",
     ".mj-home .sadu{display:none!important}",
-    /* زر «🏠 الرئيسية» فوق: نفس المقاس بكل الألعاب وهي بصفحتها الأولى */
-    "html.mj-at-home .home-pill{font-size:clamp(14px,min(1.15vw,2.1vh),24px)!important;min-height:clamp(36px,4.6vh,54px)!important;padding:.2em 1em!important}",
     "body .mj-acts{display:flex!important;flex-direction:column!important;align-items:center;gap:clamp(8px,1.5vh,18px)!important;margin:clamp(4px,1vh,14px) 0 0!important;width:auto!important;max-width:none!important}",
     /* الزر الكبير: لون اللعبة وحافة سدو منسوجة */
     "html:root body [data-mjhome] .btn.mj-cta{--b:var(--gc,#2f5d46);position:relative;overflow:hidden;min-width:min(9.5em,86vw);min-height:2.35em;padding:.32em 1.5em .42em!important;font-size:clamp(22px,min(2.5vw,4.4vh),50px)!important;font-weight:800;line-height:1.2;border:3px solid var(--sd-ink,#2a1d14)!important;border-radius:20px!important;background:var(--b)!important;color:#fff8ec!important;box-shadow:5px 5px 0 var(--dk-shadow,var(--sd-ink,#2a1d14))!important;text-shadow:0 2px 0 rgba(0,0,0,.25)}",

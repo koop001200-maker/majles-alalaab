@@ -59,7 +59,10 @@
     };
   }
   function saveMatch() { if (!M) return; saveUsed(); Store.set(K.match, { state: M.state, settings: ctxSettings(), teams: settings.teams, mode: settings.mode, judge: settings.judge, room: room }); }
+  var away = null; // (1.72) «رجوع» من نص المباراة: «كمّل» يرجّعها من نفس الثانية (السؤال والوقت)
   function startMatch(resume) {
+    if (resume && away && away === M) { away = null; var sm = Store.get(K.match, null); if (sm && sm.teams) settings.teams = sm.teams; view = "play"; modal = null; if (window.HULAB && HULAB.drop) HULAB.drop(); render(); broadcast(); return; }
+    away = null;
     if (!resume && window.MAJLIS_PASS && !MAJLIS_PASS.gate("hu")) return; // أول ٣ مباريات مجاناً، وبعدها للمشتركين
     var saved = resume ? Store.get(K.match, null) : null;
     var data = D;
@@ -68,6 +71,7 @@
     if (left < 140) used = {};
     var s = ctxSettings();
     if (saved && saved.state && saved.settings) { s = saved.settings; if (saved.teams) settings.teams = saved.teams; settings.mode = saved.mode || settings.mode; settings.judge = saved.judge || settings.judge; }
+    if (window.HULAB && HULAB.drop) HULAB.drop();
     M = G.Match(s, data, hooks(), { state: saved && saved.state ? saved.state : null, used: used });
     view = "play"; selCell = -1; modal = null;
     if (!resume) { A.play("intro"); saveMatch(); }
@@ -177,7 +181,7 @@
     return '<section class="screen home mj-home" data-mjhome="hu"><div class="emoji-row mj-emb" aria-hidden="true"><span>🔔</span><span>🏆</span></div>' +
       '<h1 class="logo mj-title">حروف وألوف<small>مسابقة العائلة على التلفزيون</small></h1>' +
       '<p class="sub mj-sub">فريقان، لوحة من الحروف، وأجراس! أجيبوا بسرعة واربطوا جانبي اللوحة قبل المنافس.</p>' +
-      MAJLIS_HOME.acts({ key: "hu", wrap: "stack", resume: can ? { a: 'data-a="resume"', t: "كمّل المباراة (الجولة " + saved.state.round + ")" } : null,
+      MAJLIS_HOME.acts({ key: "hu", wrap: "stack", resume: window.HULAB && HULAB.held ? { a: 'data-a="hu-labgo"', t: "كمّل «" + HULAB.held + "»" } : can ? { a: 'data-a="resume"', t: "كمّل المباراة (الجولة " + saved.state.round + ")" } : null,
         start: { a: 'data-a="start"' }, more: [{ a: 'data-a="setup"', t: "⚙️ الإعدادات" }] }) +
       (lr ? '<p class="sub mj-last">آخر مباراة: <b>' + esc(lr.a) + "</b> " + lr.sa + " – " + lr.sb + " <b>" + esc(lr.b) + "</b></p>" : "") + "</section>";
   }
@@ -198,7 +202,7 @@
     }).join("");
     var cats = '<button class="chip" data-a="cat-all" aria-pressed="' + (s.cats.length === 0) + '">كل التصنيفات</button>' + Object.keys(CATS).map(function (c) { return '<button class="chip" data-a="cat" data-v="' + c + '" aria-pressed="' + (s.cats.indexOf(c) >= 0) + '">' + esc(CATS[c]) + "</button>"; }).join("");
     var TB = MAJLIS_TABS, bar = TB.bar("hu", HU_TABS);
-    return '<section class="screen ts"><div class="head"><h2>إعداد المباراة</h2><button class="btn" data-a="home">→ رجوع</button></div>' + bar +
+    return '<section class="screen ts"><div class="head"><h2>إعداد المباراة</h2></div>' + bar +
       '<div class="setup tabbed"><div ' + TB.pane("hu", "teams", "col") + '><div class="panel field"><span class="sec-t">الفريقان</span>' + (whoHU() ? MAJLIS_WHO_NOTE() : "") + '<div class="tcards">' + teams + "</div></div></div>" +
       '<div ' + TB.pane("hu", "board", "col") + '><div class="panel field"><span class="sec-t">اللوحة</span><span class="lbl">وضع اللعب</span><div class="chips"><button class="chip" data-a="hu-two" aria-pressed="true">👥 فريقان</button><button class="chip" data-a="hu-lab" data-v="tri" aria-pressed="false">⬡ ثلاث جهات (٣ فرق)</button><button class="chip" data-a="hu-lab" data-v="colony" aria-pressed="false">🧫 مستعمرات (٣–٦ فرق)</button></div><span class="lbl">حجم اللوحة</span>' + chips([[4, "4×4"], [5, "5×5"], [6, "6×6"]], s.n, "n") +
       '<span class="lbl">الفوز بالمباراة بـ</span>' + chips([[1, "جولة واحدة"], [2, "جولتين"], [3, "3 جولات"]], s.target, "target") + "</div></div>" +
@@ -218,7 +222,7 @@
       var l = rosterList(i);
       return '<div class="rcol" style="' + cs(T[i].color) + '"><h3>' + esc(T[i].name) + '</h3>' + (l.length ? l.map(function (p) { return '<div class="who' + (p.online ? "" : " off") + '">' + esc(p.name) + "</div>"; }).join("") : '<p class="empty">بانتظار اللاعبين…</p>') + "</div>";
     }).join("");
-    return '<section class="screen"><div class="head"><h2>ربط الجوالات</h2><button class="btn" data-a="setup">→ رجوع</button></div>' +
+    return '<section class="screen"><div class="head"><h2>ربط الجوالات</h2><button class="btn" data-a="setup">→ رجوع للإعدادات</button></div>' +
       '<div class="lobby"><div class="panel join"><div class="qr">' + qrSvg(url) + '</div><p class="lbl">امسحوا الرمز بالجوال واختاروا فريقكم</p><div class="code" aria-label="رمز الغرفة">' + room.split("").map(function (c) { return "<i>" + c + "</i>"; }).join("") + '</div><p class="url">' + esc(url) + '</p><p id="net" class="lbl">' + netText() + "</p>" +
       (settings.judge === "host" ? '<p class="lbl">🎤 المقدم: ' + (pr ? esc(pr.name) + ' ✓ <button class="btn sm" data-a="kickhost">تغيير</button>' : "يدخل من نفس الرابط ويختار «أنا المقدم» (مقدم واحد فقط)") + "</p>" : "") + "</div>" +
       '<div class="roster">' + cols + "</div></div>" +
@@ -312,14 +316,14 @@
     var how = s.winPath ? "ربطوا جانبي اللوحة بمسار متصل!" : "حُسمت الجولة بالأقرب للفوز";
     var c0 = s.board.filter(function (c) { return c.o === 0; }).length, c1 = s.board.filter(function (c) { return c.o === 1; }).length;
     return '<div class="win-back"><div class="win" style="' + cs(color) + '"><div class="trophy">' + (match ? "🏆" : "🎉") + '</div><div class="txt"><h2>' + (match ? "الفائز بالمباراة: " : "فاز بالجولة: ") + "<b>" + esc(T[t].name) + '</b></h2><p class="smallnote">' + how + " · الخلايا: " + esc(T[0].name) + " " + c0 + " — " + esc(T[1].name) + " " + c1 + '</p>' + (aw.length ? MAJLIS_HONOR.awardsHTML(aw) : "") + '</div><div class="btns"><div class="score"><span style="--c:' + T[0].color + '">' + s.wins[0] + "</span><b>:</b><span style=\"--c:" + T[1].color + '">' + s.wins[1] + "</span></div>" +
-      (match ? '<button class="btn go huge" data-a="rematch">🔁 إعادة المباراة (لوحة جديدة)</button><button class="btn big" data-a="setup">الإعدادات</button><button class="btn big ghost" data-a="home">الرئيسية</button>' : '<button class="btn go huge" data-a="next">الجولة التالية ▶</button>') + "</div></div></div>";
+      (match ? '<button class="btn go huge" data-a="rematch">🔁 إعادة المباراة (لوحة جديدة)</button><button class="btn big" data-a="setup">الإعدادات</button><button class="btn big ghost" data-a="home">الصفحة الأولى</button>' : '<button class="btn go huge" data-a="next">الجولة التالية ▶</button>') + "</div></div></div>";
   }
   function vPlay() {
     var s = M.state, T = settings.teams, turnTeam = T[s.turn], winning = s.phase === "roundwin" || s.phase === "matchwin";
     var status = s.phase === "board" ? '<span class="turntext" style="' + cs(turnTeam.color) + '">الدور على <b>' + esc(turnTeam.name) + "</b> — اختاروا حرفاً من اللوحة" + (s.decider ? " 🔥 (حسم — أسئلة أصعب)" : "") + "</span>" : '<span class="turntext">&nbsp;</span>';
     var qOn = !!s.cur && ["ready", "open", "answering", "judge", "result"].indexOf(s.phase) >= 0;
     var join = settings.mode === "phones" ? '<button class="btn sm" data-a="qr">📱 رمز الانضمام</button>' : "";
-    return '<section class="screen' + (qOn ? " q-on" : "") + '"><div class="topbar"><div class="grp"><button class="btn sm" data-a="back">→ رجوع</button><span class="badge">الجولة ' + s.round + (s.decider ? '</span><span class="badge hot">الحسم 🔥</span>' : "</span>") + '<span class="badge">' + M.settings.n + "×" + M.settings.n + '</span></div>' +
+    return '<section class="screen' + (qOn ? " q-on" : "") + '"><div class="topbar"><div class="grp"><span class="badge">الجولة ' + s.round + (s.decider ? '</span><span class="badge hot">الحسم 🔥</span>' : "</span>") + '<span class="badge">' + M.settings.n + "×" + M.settings.n + '</span></div>' +
       '<div class="grp">' + (M.canUndo() ? '<button class="btn sm gold" data-a="undo">↩ تراجع عن الفائز</button>' : "") + join + '<button class="btn sm" data-a="sound">' + (settings.sound ? "🔊 الصوت" : "🔇 الصوت") + '</button><button class="btn sm" data-a="fs">⛶ ملء الشاشة</button><button class="btn sm" data-a="end">✕ إنهاء</button></div></div>' +
       '<div class="teams-row">' + teamCard(0, s) + teamCard(1, s) + "</div>" +
       '<div class="stage' + (winning ? " winning" : "") + '">' + boardHtml(s) + (winning ? winHtml(s) : "") + "</div>" +
@@ -393,11 +397,12 @@
   function act(a, el) {
     A.unlock(); if (a !== "bell") A.play("tap");
     switch (a) {
-      case "home": case "back": view = "home"; render(); break;
+      case "home": case "back": if (view === "play") away = M; view = "home"; render(); break;
       case "howto": MAJLIS_HOWTO.open("hu"); break;
       case "setup": view = "setup"; setupErr = ""; render(); break;
       // وضع اللعب «ثلاث جهات/مستعمرات»: بنفس الصفحة بدون تحميل (كان ينتقل لـhurouf-lab.html والشاشة توقف)
       case "hu-lab": saveSettings(); /* الأسماء والمستوى الحاليين يروحون معه */ if (window.HULAB && HULAB.enter) HULAB.enter(el.getAttribute("data-v")); else location.href = "hurouf-lab.html?mode=" + encodeURIComponent(el.getAttribute("data-v")); break;
+      case "hu-labgo": if (window.HULAB && HULAB.back) HULAB.back(); break; // (1.72) كمّل لعبة «ثلاث جهات/مستعمرات» بعد «رجوع»
       case "hu-two": break;
       case "start": act("play"); break;
       case "resume": var sv = Store.get(K.match, null); if (sv) { settings.mode = sv.mode || settings.mode; settings.judge = sv.judge || settings.judge; startNet(); startMatch(true); } break;

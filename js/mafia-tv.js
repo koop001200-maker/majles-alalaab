@@ -2,8 +2,7 @@
 (function () {
   "use strict";
   var U = window.MAFIA_UI, E = window.MAFIA, N = window.MAFIA_NET, RM = window.MAFIA_ROOM, esc = U.esc, $ = function (s) { return document.querySelector(s); };
-  if (U.params.has("room")) return; // جوال
-  var room = null, R = null, sheet = "", armed = "", busy = false, cerr = "";
+  var room = null, R = null, sheet = "", armed = "", busy = false, cerr = "", atHome = false, draft = RM.fresh();
 
   MAJLIS_HOWTO.add("maf", {
     name: "المافيا", icon: "🎩", color: "#6b3f2a", btn: "كيف نلعب المافيا؟", peek: ["🎩", "🌙", "🗳️"], start: '[data-a="start"],[data-a="tv"]',
@@ -19,14 +18,25 @@
     }
   });
 
+  if (U.params.has("room")) return; // جوال
+
   function status() { return { online: "🟢 الغرفة جاهزة", connecting: "🟡 نجهّز الغرفة… (تأكدوا من الإنترنت)", offline: "🔴 ما فيه إنترنت", local: "🟢 تجربة على هذا الجهاز" }[room ? room.status() : ""] || ""; }
   function open(rec) {
     R = rec; var last = R.S.phase;
-    room = RM.make(R, { onStatus: function () { var el = $("#net"); if (el) el.textContent = status(); }, onChange: function () { var p = R.S.phase; if (p !== last) { U.sfx(p); last = p; armed = ""; if (p !== "LOBBY") sheet = ""; } render(); } });
+    room = RM.make(R, { onStatus: function () { var el = $("#net"); if (el) el.textContent = status(); }, onChange: function () { if (!R) return; var p = R.S.phase; if (atHome && playing() && !R.S.paused) atHome = false; if (p !== last) { U.sfx(p); last = p; armed = ""; if (p !== "LOBBY") sheet = ""; } render(); } });
     window.MAFIA_TV.room = room; U.wake(); render();
   }
+  function playing() { return !!R && R.S.phase !== "LOBBY" && R.S.phase !== "GAME_OVER"; }
+  /* (1.72) «رجوع»: الصفحة الأولى، والغرفة تبقى شغالة (اللاعبين ما يطلعون). من نص اللعبة: توقف عند الكل لين «كمّل» */
+  function toHome() {
+    sheet = ""; armed = ""; atHome = true;
+    if (R && R.S.phase === "GAME_OVER") room.act({ a: "lobby" }); else if (playing()) room.act({ a: "pause" });
+    render();
+  }
+  function goOn() { atHome = false; if (R.S.paused) room.act({ a: "resume" }); render(); }
+  function leave() { room.close(true); room = null; R = null; atHome = false; }
   function create(mode) {
-    if (busy) return; busy = true;
+    if (busy) return; busy = true; if (room) leave();
     RM.create(mode).then(function (rec) {
       busy = false;
       if (mode === "tv") { open(rec); return; }
@@ -36,12 +46,13 @@
 
   /* ---------------- الشاشات ---------------- */
   function vHome() {
-    var old = RM.load(), ph = old && old.mode === "phone" ? old : null;
+    var old = room ? null : RM.load(), ph = room ? R : old && old.mode === "phone" ? old : null, n = room ? R.S.players.length : 0, sure = function (k, t) { return armed === k ? "متأكد؟ غرفتك الحالية تنقفل" : t; };
+    if (sheet === "set") return '<div class="mf-sheet tv"><h2>الإعدادات</h2><div class="sgrid">' + U.settings(room ? room.pub() : E.pub(draft, Date.now())) + '</div><button class="btn go big" data-a="close">تمام</button></div>';
     return '<section class="home mj-home mf-home" data-mjhome="maf"><div class="mf-lamps mj-emb" aria-hidden="true">' + U.LANTERN + '</div><h1 class="title mj-title">الما<em>فيا</em></h1><p class="sub mj-sub">واحد بينكم يتخفّى… اكشفوه قبل ما تنام الديرة</p>' +
-      (N.ok ? '<div class="mf-doors">' + (ph ? '<button class="mf-door hot" data-a="resume" data-nav-first><i>▶</i><b>كمّل غرفتك</b><small>غرفة ' + esc(ph.code) + "</small></button>" : "") +
-        '<button class="mf-door" data-a="tv"' + (ph ? "" : " data-nav-first") + '><i>📺</i><b>على الشاشة</b><small>الباركود والمؤقت هنا، وكل واحد بجواله</small></button>' +
-        '<button class="mf-door" data-a="phone"><i>📱</i><b>جوالات بس</b><small>بدون شاشة. جوالك يصير المضيف وتلعب معهم</small></button></div>' : '<p class="msg">🔒 المتصفح هذا ما يدعم التشفير. افتحوا الموقع برابط https</p>') +
-      '<div class="row">' + MAJLIS_HOWTO.button("maf", "sm") + '</div><form id="cf" class="mf-cf"><label for="cc">عندك رمز غرفة؟</label><input id="cc" maxlength="4" dir="ltr" autocapitalize="characters" autocomplete="off" placeholder="K7WD"><button class="btn sm">دخول</button></form>' + (cerr ? '<p class="perr">' + cerr + "</p>" : "") + "</section>";
+      (N.ok ? '<div class="mf-doors">' + (ph ? '<button class="mf-door hot" data-a="resume" data-nav-first><i>▶</i><b>' + (playing() ? "كمّل اللعبة" : "كمّل غرفتك") + "</b><small>غرفة " + esc(ph.code) + (n ? " · " + n + (n > 10 ? " لاعب" : n === 1 ? " لاعب واحد" : " لاعبين") : "") + "</small></button>" : "") +
+        '<button class="mf-door" data-a="tv"' + (ph ? "" : " data-nav-first") + '><i>📺</i><b>على الشاشة</b><small>' + sure("tv", "الباركود والمؤقت هنا، وكل واحد بجواله") + '</small></button>' +
+        '<button class="mf-door" data-a="phone"><i>📱</i><b>جوالات بس</b><small>' + sure("phone", "بدون شاشة. جوالك يصير المضيف وتلعب معهم") + '</small></button></div>' : '<p class="msg">🔒 المتصفح هذا ما يدعم التشفير. افتحوا الموقع برابط https</p>') +
+      '<div class="row">' + MAJLIS_HOWTO.button("maf", "sm") + '<button class="btn mj-sec" data-a="set">⚙️ الإعدادات</button></div><form id="cf" class="mf-cf"><label for="cc">عندك رمز غرفة؟</label><input id="cc" maxlength="4" dir="ltr" autocapitalize="characters" autocomplete="off" placeholder="K7WD"><button class="btn sm">دخول</button></form>' + (cerr ? '<p class="perr">' + cerr + "</p>" : "") + "</section>";
   }
   function bar(v) {
     return '<header class="bar"><div class="bar-r"><span class="logo-s">المافيا</span>' + (v.night ? '<span class="pill">' + (v.phase === "NIGHT" ? "🌙 ليلة " : "☀️ يوم ") + v.night + "</span>" : "") + (v.phase !== "LOBBY" && v.phase !== "GAME_OVER" ? '<span class="pill">باقي ' + v.players.filter(function (p) { return p.alive; }).length + " من " + v.players.length + "</span>" : "") +
@@ -50,7 +61,7 @@
   function vLobby(v) {
     var n = v.players.length, need = E.MIN - n;
     if (sheet === "set") return '<div class="mf-sheet tv"><h2>الإعدادات</h2><div class="sgrid">' + U.settings(v) + '</div><button class="btn go big" data-a="close">تمام</button></div>';
-    return '<section class="lobby wsh-2r mf-lobby" data-mjhome="maf"><div class="join"><h1 class="title">الما<em>فيا</em></h1><div class="qr">' + (room.print() ? U.qr(U.joinUrl(R.code, room.print())) : "") + '</div><div class="codebig">' + R.code.split("").map(function (c) { return "<i>" + c + "</i>"; }).join("") + '</div><p class="net" id="net">' + status() + "</p></div>" +
+    return '<section class="lobby wsh-2r mf-lobby" data-mjhome="maf" data-mjback><div class="join"><h1 class="title">الما<em>فيا</em></h1><div class="qr">' + (room.print() ? U.qr(U.joinUrl(R.code, room.print())) : "") + '</div><div class="codebig">' + R.code.split("").map(function (c) { return "<i>" + c + "</i>"; }).join("") + '</div><p class="net" id="net">' + status() + "</p></div>" +
       '<div class="side"><div class="plist"><h2>اللاعبون <span>' + n + '</span></h2><div class="pgrid">' + (n ? v.players.map(function (p) { return '<div class="pcard"><span class="pav">' + p.av + "</span><b>" + esc(p.name) + "</b>" + (p.id === v.host ? '<span class="mf-crown" role="img" aria-label="المضيف">👑</span>' : "") + (p.off ? '<small class="offl">غير متصل</small>' : "") + '<button class="kick" data-kick="' + p.id + '" aria-label="حذف ' + esc(p.name) + '">✕</button></div>'; }).join("") : '<p class="empty">امسحوا الباركود بكاميرا الجوال وادخلوا بأسمائكم 📱</p>') + "</div></div>" + U.cards("tv") + "</div>" +
       '<div class="lfoot"><span class="summary">' + v.set.k + " مافيا · نقاش " + v.set.talk / 60 + " د · " + (v.set.quiet ? "الليلة الأولى هادية" : "بدون ليلة هادية") + (v.set.extras.length ? " · " + v.set.extras.filter(function (x) { return !v.set.why[x]; }).map(function (x) { return E.ROLES[x].name; }).join("، ") : "") + '</span><div class="row mj-lrow"><button class="btn mj-sec" data-a="newroom">' + (armed === "newroom" ? "متأكد؟" : "🔑 غرفة جديدة") + '</button><button class="btn mj-sec" data-a="set">⚙️ الإعدادات</button>' + MAJLIS_HOWTO.button("maf", "sm") +
       '<button class="btn go big mj-cta" data-a="start"' + (need > 0 ? " disabled" : " data-nav-first") + ">" + (need > 0 ? "باقي " + need + (need === 1 ? " لاعب" : " لاعبين") : "ابدأ اللعب 🎮") + "</button></div></div></section>";
@@ -82,8 +93,8 @@
     return '<footer class="hostbar">' + (v.phase === "DISCUSSION" ? '<button class="btn sm" data-a="extend">+ دقيقة</button><button class="btn sm go" data-a="endtalk" data-nav-first>خلّصنا، نصوّت</button>' : "") + '<button class="btn sm" data-a="abort">' + (armed === "abort" ? "متأكد؟ ننهي اللعبة" : "✕ إنهاء") + "</button></footer>";
   }
   function render() {
-    var v = room ? room.pub() : null; document.body.classList.toggle("mf-night", !!v && v.phase === "NIGHT"); document.body.setAttribute("data-ph", v ? v.phase : "home");
-    window.MAJLIS_PAINT($("#app"), v ? bar(v) + '<div class="screen">' + screen(v) + "</div>" + foot(v) : vHome(), v ? v.phase + ":" + sheet : "home");
+    var v = room && !atHome && !R.S.paused ? room.pub() : null; document.body.classList.toggle("mf-night", !!v && v.phase === "NIGHT"); document.body.setAttribute("data-ph", v ? v.phase : "home");
+    window.MAJLIS_PAINT($("#app"), v ? bar(v) + '<div class="screen">' + screen(v) + "</div>" + foot(v) : vHome(), v ? v.phase + ":" + sheet : "home:" + sheet);
     tickRing(); if (window.MAJLIS) MAJLIS.refit();
   }
   function tickRing() { var r = $("#ring"); if (!r || !R) return; var l = Math.max(0, R.S.ends - Date.now()); r.style.setProperty("--p", R.S.total ? Math.min(1, l / R.S.total).toFixed(3) : 0); r.querySelector("b").textContent = U.clock(l); }
@@ -92,17 +103,17 @@
 
   document.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return; var d = b.dataset;
-    if (d.set) { room.act(U.setMsg(b)); return; }
+    if (d.set) { if (room) room.act(U.setMsg(b)); else { E.act(draft, "@tv", U.setMsg(b), Date.now()); RM.keepSet(draft); render(); } return; }
     if (d.kick) { room.act({ a: "kick", id: d.kick }); return; }
     if (d.ev) { arm(d.ev, function () { room.act({ a: "evict", id: d.ev }); }); return; }
     switch (d.a) {
-      case "tv": create("tv"); break;
-      case "phone": create("phone"); break;
-      case "resume": location.href = location.pathname + "?room=" + RM.load().code + "&host=1" + U.keep(); break;
-      case "set": sheet = "set"; render(); var c = $(".mf-sheet .chip"); if (c) c.focus(); break;
+      case "tv": case "phone": if (room) arm(d.a, function () { create(d.a); }); else create(d.a); break;
+      case "tohome": toHome(); break;
+      case "resume": if (room) { goOn(); break; } location.href = location.pathname + "?room=" + RM.load().code + "&host=1" + U.keep(); break;
+      case "set": if (playing()) { U.toast("الإعدادات تتغير إذا خلصت اللعبة"); break; } sheet = "set"; render(); var c = $(".mf-sheet .chip"); if (c) c.focus(); break;
       case "close": sheet = ""; render(); break;
       case "mute": U.setMute(!U.muted()); render(); break;
-      case "newroom": arm("newroom", function () { room.close(true); room = null; R = null; }); break;
+      case "newroom": arm("newroom", leave); break;
       case "abort": arm("abort", function () { room.act({ a: "abort" }); }); break;
       case "start": case "again": case "lobby": case "extend": room.act({ a: d.a }); break;
       case "endtalk": room.act({ a: "endtalk", pn: R.S.pn }); break;
@@ -114,5 +125,5 @@
   });
   window.MAFIA_TV = { room: null };
   render();
-  var old = N.ok && RM.load(); if (old && old.mode === "tv" && Date.now() - old.at < 6 * 36e5) open(RM.resume(old)); // تحديث الصفحة: نرجع لنفس الغرفة
+  var old = N.ok && RM.load(); if (old && old.mode === "tv" && Date.now() - old.at < 6 * 36e5) { atHome = !!old.S.paused; open(RM.resume(old)); } // تحديث الصفحة: نرجع لنفس الغرفة
 })();

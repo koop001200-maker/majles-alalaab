@@ -17,16 +17,16 @@
   /* ================= أجزاء مشتركة ================= */
   function ring(cls) { var s = S(), left = C.timeLeft(), t = s.timer ? s.timer.total : 1; return '<div class="ring' + (cls ? " " + cls : "") + '" id="ring" style="--p:' + (left / t).toFixed(4) + '"><b>' + Math.ceil(left / 1000) + "</b></div>"; }
   function topbar() {
-    var s = S(), k = C.cur(), g = GM[k], play = s.phase !== "lobby" && s.phase !== "final" && g;
+    var s = S(), k = C.cur(), g = GM[k], hm = homeNow(), play = s.phase !== "lobby" && s.phase !== "final" && g && !hm;
     return '<header class="bar"><div class="bar-r"><span class="logo-s">لمّة</span>' +
       (play ? '<span class="pill jw-gp" style="--g:' + g.color + '">' + g.icon + " " + g.name + " <small>" + (s.tbRound ? "⚔️ حسم" : (s.gi + 1) + "/" + s.plan.length) + "</small></span>" : "") +
       (play && s.phase !== "intro" && !s.tbRound ? '<span class="pill">الجولة <b>' + (s.ri + 1) + "</b> من " + C.roundsOf(k) + "</span>" : "") +
       '</div><div class="bar-l"><span class="pill code" title="رمز الغرفة">🔑 ' + s.code + "</span>" +
-      (s.phase !== "lobby" && s.phase !== "final" ? '<button class="btn sm jw-gear" data-a="gmenu" aria-label="إعدادات اللعبة">⚙️ إعدادات</button>' : "") + (s.phase === "lobby" && C.solo() && !homeNow() ? '<button class="btn sm jw-gear" data-a="settings" aria-label="الإعدادات">⚙️</button>' : "") +
+      (s.phase !== "lobby" && s.phase !== "final" && !hm ? '<button class="btn sm jw-gear" data-a="gmenu" aria-label="إعدادات اللعبة">⚙️ إعدادات</button>' : "") + (s.phase === "lobby" && C.solo() && !hm ? '<button class="btn sm jw-gear" data-a="settings" aria-label="الإعدادات">⚙️</button>' : "") +
       '<button class="btn sm" data-a="sound" aria-label="الصوت" aria-pressed="' + (s.settings.sound ? "true" : "false") + '">' + (s.settings.sound ? "🔊" : "🔇") + '</button>' + fsBtn("btn sm jw-fs") + '</div></header>';
   }
   function hostbar() {
-    var s = S(); if (s.phase === "lobby" || s.phase === "final") return "";
+    var s = S(); if (s.phase === "lobby" || s.phase === "final" || homeNow()) return "";
     /* (1.53) تحت: الإيقاف والتالي بس — باقي أدوات المقدّم (النقاط، إعادة الجولة، إنهاء، الباركود، الفرق) بزر ⚙️ فوق يسار */
     return '<footer class="hostbar">' + vpDock() + '<button class="btn sm" data-a="pause">' + (s.paused ? "▶ استئناف" : "⏸ إيقاف") + '</button><button class="btn sm" data-a="skip">⏭ التالي</button></footer>';
   }
@@ -196,7 +196,7 @@
         }).join("") : "") + (so && ms.length ? "" : '<p class="jw-empty jw-slot">📱 ' + (ms.length ? "مكان للاعب جديد…" : "ينتظر لاعبين…") + "</p>") + "</div></div>";
     }
     var on = C.plan();
-    return '<section class="lobby jw-lobby jw-3c jw-2r' + (so ? " jw-solo" : "") + '" data-mjhome="jw">' +
+    return '<section class="lobby jw-lobby jw-3c jw-2r' + (so ? " jw-solo" : "") + '" data-mjhome="jw" data-mjback>' +
       '<div class="join jw-join"><h2 class="jw-jh">📱 ادخلوا بجوالاتكم</h2>' +
         '<div class="qr">' + qrSvg(url) + '</div>' +
         '<div class="codebig">' + s.code.split("").map(function (c) { return "<i>" + c + "</i>"; }).join("") + '</div><p class="net" id="net">' + statusText() + '</p><button class="btn sm jw-newroom" data-a="newcode">🔑 غرفة جديدة</button></div>' +
@@ -212,12 +212,20 @@
   var atHome = null;
   function homeNow() {
     if (atHome === null) { try { atHome = sessionStorage.getItem("majlis_jwhome") !== "1" && !S().players.length && !C.names(); } catch (e) { atHome = false; } }
-    return atHome && S().phase === "lobby";
+    return S().phase === "lobby" ? atHome : held && !!S().paused;
+  }
+  /* (1.72) «رجوع»: من أي شاشة للصفحة الأولى. من نص اللعبة: توقف وتنتظر «كمّل اللمّة» */
+  var held = false, sureNew = 0;
+  function toHome() {
+    var s = S(); modal = null; cmEdit = null; if (vpId) vpClose();
+    if (s.phase === "final") { s.phase = "lobby"; s.timer = null; C.save(); C.broadcast(); }
+    if (s.phase === "lobby") { atHome = true; render(); return; }
+    held = true; C.hold(true); if (s.paused) render();
   }
   function vHome() {
     return '<section class="home mj-home jw-home" data-mjhome="jw"><div class="emoji-row mj-emb" aria-hidden="true"><span>🎉</span><span>🧠</span><span>🌍</span></div>' +
       '<h1 class="title mj-title">لمّة</h1><p class="subtitle mj-sub">ألعاب سريعة مختلفة، كل واحد من جواله، والأعلى نقاط يفوز.</p>' +
-      MAJLIS_HOME.acts({ key: "jw", wrap: "home-stack", start: { a: 'data-a="open"', cls: "start" }, more: [{ a: 'data-a="settings"', t: "⚙️ الإعدادات" }]  }) + "</section>";
+      MAJLIS_HOME.acts({ key: "jw", wrap: "home-stack", resume: held ? { a: 'data-a="resume"', t: "كمّل اللمّة" } : null, start: { a: 'data-a="open"', cls: "start" }, more: [{ a: held ? 'data-a="gmenu"' : 'data-a="settings"', t: "⚙️ الإعدادات" }] }) + "</section>";
   }
   function whScoringLine() { var m = S().settings.whMode; return m === "country" ? "الدولة الصح ١٠٠٠ + ١٠٠ لكل صح ورا بعض (لين ١٥٠٠) · الغلط صفر" : m === "radius" ? "داخل الدائرة ١٠٠٠ + ١٠٠ لكل صح ورا بعض · برا الدائرة صفر" : m === "tour" ? "بطولة بمراحل: عالم (من ٥٠٠٠) ثم دول ثم دقة ثم مقطع ختامي +١٠٠٠" : "كل ما قرب دبوسك زادت النقاط لين ٥٠٠٠ (أقل من ١ كم ٥٠٠٠ تقريباً · ١٠٠ كم ٣٢٠٠ · ١٠٠٠ كم ١٤٠٠ · ٥٠٠٠+ كم ١٠٠) · نقاط الفريق = متوسط لاعبيه · بالجلسة المختلطة تتوازن مع باقي الألعاب"; }
   function scoringLine(k) {
@@ -578,11 +586,12 @@
   function vpClose() { var w = document.getElementById("jw-vp"); if (w) w.parentNode.removeChild(w); vpId = ""; render(); }
   C.setTvSink(function (id, m) { var f = document.getElementById("jw-vpf"); if (f && id === vpId && f.contentWindow) f.contentWindow.postMessage({ jwtv: 2, to: id, m: m }, "*"); });
   function render() {
-    var s = S(), v = { lobby: homeNow() ? vHome : vLobby, intro: vIntro, ready: vReady, play: vPlay, reveal: vReveal, board: vBoard, final: vFinal }[s.phase] || vLobby, html;
-    try { html = (C.newer() ? '<div class="jw-upd" role="alert">🔄 الجوالات على نسخة أحدث من التلفزيون — حدّثوا هالصفحة (اللعب محفوظ) <button class="btn sm go" data-a="reload">🔄 حدّث</button></div>' : "") + topbar() + '<main class="screen">' + v() + "</main>" + hostbar() + vModal() + (s.paused ? '<div class="paused">⏸ متوقف مؤقتاً<button class="btn go big" data-a="pause">▶ استئناف</button></div>' : ""); }
+    if (!S().paused) held = false;
+    var s = S(), hm = homeNow(), v = hm ? vHome : { lobby: vLobby, intro: vIntro, ready: vReady, play: vPlay, reveal: vReveal, board: vBoard, final: vFinal }[s.phase] || vLobby, html;
+    try { html = (C.newer() ? '<div class="jw-upd" role="alert">🔄 الجوالات على نسخة أحدث من التلفزيون — حدّثوا هالصفحة (اللعب محفوظ) <button class="btn sm go" data-a="reload">🔄 حدّث</button></div>' : "") + topbar() + '<main class="screen">' + v() + "</main>" + hostbar() + vModal() + (s.paused && !hm ? '<div class="paused">⏸ متوقف مؤقتاً<button class="btn go big" data-a="pause">▶ استئناف</button></div>' : ""); }
     catch (e) { console.error(e); s.phase = "lobby"; html = topbar() + '<main class="screen">' + vLobby() + "</main>"; }
     var focusId = document.activeElement && document.activeElement.id, tvn0 = $("#jw-tvname"), tvv = tvn0 ? tvn0.value : "";
-    document.body.setAttribute("data-jw", s.phase + (C.cur() && s.phase !== "lobby" ? " " + C.cur() : ""));
+    document.body.setAttribute("data-jw", hm ? "lobby" : s.phase + (C.cur() && s.phase !== "lobby" ? " " + C.cur() : ""));
     (window.MAJLIS_PAINT || function (r, h) { r.innerHTML = h; })($("#app"), html, s.phase === "lobby" && modal ? modal : "");
     if (window.WH_UI) WH_UI.mount();
     if (tvv) { var tvn1 = $("#jw-tvname"); if (tvn1) tvn1.value = tvv; }
@@ -607,7 +616,14 @@
     switch (a) {
       case "start": C.startSession(); break;
       case "vp": vpOpen(v); break;
-      case "open": atHome = false; render(); break;
+      case "open":
+        if (homeNow() && s.phase !== "lobby") { // «لعبة جديدة» وفيه لعبة موقّفة: ضغطة ثانية تأكد
+          if (Date.now() - sureNew > 4000) { sureNew = Date.now(); toast("اضغطوا مرة ثانية: اللعبة الموقّفة تنتهي وتبدأ جديدة"); break; }
+          sureNew = 0; held = false; s.paused = false; s.phase = "lobby"; s.timer = null; C.save(); C.broadcast();
+        }
+        atHome = false; render(); break;
+      case "tohome": toHome(); break;
+      case "resume": held = false; C.hold(false); break;
       case "settings": modal = "settings"; errMsg = ""; render(); break;
       case "gamesset": if (window.MAJLIS_TABS) MAJLIS_TABS.set("jw", "games"); modal = "settings"; errMsg = ""; render(); break;
       case "solo": if (!C.setSolo(v === "1")) toast(C.locked() ? "🏆 الطريقة من بطولة المجلس" : "تتغير قبل البداية بس"); render(); C.broadcast(); break;
@@ -643,8 +659,8 @@
       case "kick": var kp = C.player(id); if (kp && s.phase !== "lobby" && ((!C.solo() && C.members(kp.team).length < 2) || (C.solo() && s.players.length < 3))) { toast(C.solo() ? "لازم يبقى لاعبين اثنين على الأقل" : "آخر لاعب بالفريق — ضيفوا البديل أول ثم أخرجوا الثاني"); break; } if (kp) { s.players = s.players.filter(function (x) { return x.id !== id; }); s.kicked.push(id); C.ensureTeams(); var n = C.net(); if (n) n.send(id, { t: "kicked" }); C.save(); render(); C.broadcast(); } break;
       case "team": var tp = C.player(id); if (tp) { tp.team = (tp.team + 1) % st.teamsN; C.ensureTeams(); if (!s.teams[tp.team].lead) s.teams[tp.team].lead = tp.id; C.save(); render(); C.broadcast(); } break;
       case "lead": var lp = C.player(id); if (lp) { s.teams[lp.team].lead = lp.id; C.save(); render(); C.broadcast(); toast("👑 " + lp.name + " قائد " + C.tInfo(lp.team).name); } break;
-      case "pause": if (!s.timer) return; if (s.paused) { s.paused = false; s.timer.endsAt = Date.now() + s.timer.left; } else { s.timer.left = Math.max(0, s.timer.endsAt - Date.now()); s.paused = true; } C.save(); render(); C.broadcast(); break;
-      case "skip": if (s.paused) { s.paused = false; if (s.timer) s.timer.endsAt = Date.now() + s.timer.left; } C.advance(); break;
+      case "pause": if (!s.timer && !s.paused) return; C.hold(!s.paused); break;
+      case "skip": if (s.paused) C.hold(false); C.advance(); break;
       case "gmenu": modal = "game"; render(); break;
       case "redo": modal = "redo"; render(); break;
       case "redo-yes": modal = null; C.redoRound(); break;
@@ -736,6 +752,7 @@
     }
     if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
     if (e.key === "Escape" && vpId) { vpClose(); return; }
+    if (homeNow() && e.key !== "Escape") return;
     if (e.key === "Escape" && modal) { modal = null; cmEdit = null; render(); }
     else if (e.key === " " && s.phase !== "lobby" && s.phase !== "final" && !modal) { e.preventDefault(); act("pause"); }
     else if ((e.key === "n" || e.key === "N") && s.phase !== "lobby" && s.phase !== "final" && !modal) { e.preventDefault(); act("skip"); }

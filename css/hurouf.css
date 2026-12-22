@@ -54,7 +54,7 @@ h1, h2, h3, p { margin: 0; }
 .row { display: flex; flex-wrap: wrap; gap: clamp(8px, 1.2vw, 20px); justify-content: center; align-items: center; }
 
 /* ---------- panels / setup (ثلاثة أعمدة بيضاء) ---------- */
-.head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-inline-start: clamp(150px, 11vw, 250px); }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-inline-start: calc(var(--mj-navw, 280px) + 26px); }
 .head h2 { font-family: var(--display); font-weight: 400; font-size: clamp(30px, 5vh, 70px); }
 .panel { background: var(--paper); border: var(--line); border-radius: 24px; padding: clamp(10px, 1.8vh, 26px); box-shadow: var(--shadow); }
 .setup { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 1.6); overflow-y: auto; overflow-x: hidden; align-content: start; }
@@ -98,7 +98,7 @@ h1, h2, h3, p { margin: 0; }
 .url { direction: ltr; color: #1f2937; font-size: .7em; word-break: break-all; font-weight: 700; }
 
 /* ---------- play (شرائح + بطاقتا فريق + لوحة بيضاء كبيرة) ---------- */
-.topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-inline-start: clamp(150px, 11vw, 250px); }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-inline-start: calc(var(--mj-navw, 280px) + 26px); }
 .topbar .grp { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .teams-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--u); direction: ltr; }
 .teams-row > * { direction: rtl; }

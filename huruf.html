@@ -352,7 +352,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
 <script src="js/majlis.js"></script><script src="js/majlis-nav.js"></script>
 <script src="js/majlis-pass.js"></script>
 </head>
-<body class="g-hf" data-home-label="الرئيسية">
+<body class="g-hf" data-home-label="مجلس الألعاب" data-back="go:home">
 <div class="app" id="app">
   <!-- ========== الرئيسية (نفس ترتيب «رتّب وفوز») ========== -->
   <!-- «بيت اللعبة» الموحّد (نسخة 0.96 — MAJLIS_HOME في majlis.js) -->
@@ -407,7 +407,6 @@ textarea{width:100%;min-height:90px;resize:vertical}
       </div>
       <span class="status" id="c-status">لم تبدأ</span>
       <button class="btn good" id="c-here" type="button">ابدأ ▶</button>
-      <button class="btn ghost" type="button" data-go="home">الصفحة الأولى</button>
     </header>
 
     <div class="c-tabs" role="tablist" aria-label="أقسام لوحة المنظّم">
@@ -934,7 +933,11 @@ textarea{width:100%;min-height:90px;resize:vertical}
     const h = location.hash.slice(1);
     // رابط قديم #howto: الرئيسية + نافذة طريقة اللعب
     if (h === 'howto') { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => MAJLIS_HOWTO.open('hf'), 0); }
+    const was = view, g = G(), stop = () => g.status === 'paused' || (INTER.includes(g.status) && g.hold);
     view = VIEWS.includes(h) ? h : 'home';
+    // (1.72) «رجوع» من نص الجولة: الوقت يوقف، و«كمّل» يرجّعه من نفس الثانية (لو المقدّم موقّفها بنفسه تبقى موقّفة)
+    if (was === 'display' && view === 'home' && (live(g.status) || (INTER.includes(g.status) && g.nextAt)) && !stop()) { A.pause(); g.nav = true; persist(); }
+    else if (view === 'display' && g.nav) { g.nav = false; if (stop()) A.pause(); else persist(); }
     VIEWS.forEach((v) => { $('#view-' + v).hidden = view !== v; });
     stageKey = ''; firstPaint = true; fxKey = '';
     document.title = view === 'control' ? 'لخبطة حروف · المنظّم' : 'لخبطة حروف';

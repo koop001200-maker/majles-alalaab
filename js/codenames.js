@@ -81,7 +81,7 @@
   }
   if (!validGame(S)) S = null;
   var ui = "home";   // home | setup | settings | how | game
-  var ov = null;     // warn | map | link | quit
+  var ov = null;     // warn | map | link
   var sel = {};      // بطاقات معلَّمة بانتظار التأكيد (أكثر من وحدة)
   var pendingToast = "", tick = null, mapTimer = null, mapLeft = 0, toast = "", aiBusy = false;
 
@@ -367,7 +367,7 @@
     });
     // تبويبات فوق (نسخة 0.89 — MAJLIS_TABS): كل تبويب يركب بالشاشة بدون نزول
     var TB = MAJLIS_TABS, bar = TB.bar("cn", [["players", "<i>🙋</i> اللاعبون (" + n + ")"], ["teams", "<i>🟥🟦</i> الفريقان"], ["style", "<i>🎮</i> الأسلوب"]]);
-    return '<section class="screen ts"><div class="head"><h2>إعداد الجولة</h2><button class="btn" data-a="home">→ رجوع</button></div>' + bar +
+    return '<section class="screen ts"><div class="head"><h2>إعداد الجولة</h2></div>' + bar +
       '<div class="setup tabbed"><div ' + TB.pane("cn", "players", "col") + '><div class="panel field"><span class="sec-t">اللاعبون (' + n + ')</span><span class="lbl">عدد اللاعبين</span>' +
       '<div class="chips">' + [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (k) { return '<button class="chip" data-a="n" data-v="' + k + '" aria-pressed="' + (n === k) + '">' + k + "</button>"; }).join("") + "</div>" +
       (ai ? '<p class="note">لاعبين إلى ٣: وضع مصغّر — أنتم فريق واحد والحاسب يلعب الفريق المنافس.</p>' : '<div class="chips"><button class="chip" data-a="shuf">🎲 وزّعوا الفرق عشوائياً</button></div><p class="note">اضغط الدائرة جنب الاسم لتبديل فريق اللاعب.</p>') +
@@ -383,7 +383,7 @@
   function vSettings() {
     var tg = function (a, title, note, on) { return '<button class="toggle" data-a="' + a + '" aria-pressed="' + on + '"><i>' + (on ? "✓" : "") + "</i><span><b>" + title + "</b><small>" + note + "</small></span></button>"; };
     var TB = MAJLIS_TABS, bar = TB.bar("cnset", [["ctl", "<i>🎛</i> التحكم"], ["time", "<i>⏱</i> الوقت"]]); // تبويبات فوق (نسخة 0.89)
-    return '<section class="screen ts"><div class="head"><h2>إعدادات اللعبة</h2><button class="btn" data-a="home">→ رجوع</button></div>' + bar + '<div class="setup tabbed">' +
+    return '<section class="screen ts"><div class="head"><h2>إعدادات اللعبة</h2></div>' + bar + '<div class="setup tabbed">' +
       '<div ' + TB.pane("cnset", "ctl", "col") + '><div class="panel field"><span class="sec-t">التحكم</span><div class="toggles">' +
       tg("t-sure", "ضغطة قبل التأكيد", "الضغطة الأولى تعلّم الكلمة (وتقدرون تعلّمون عدة كلمات) والثانية تكشفها (اختياري — الافتراضي ضغطة وحدة تكشف اللون)", st.sure) +
       tg("t-write", "كتابة التلميح", "القائد يكتب التلميح والنظام يرفض المطابق لكلمات اللوحة. لو مطفية: القائد يقول التلميح بصوته ويختار العدد بس", st.write) +
@@ -470,7 +470,7 @@
     if (S.phase === "clue" && toast) foot = '<span class="cn-toast" role="status">' + esc(toast) + "</span>" + foot;
     // الخريطة وشاشة القادة بس لو فيه قائد بشري: مع القائد الآلي (أو ضد الحاسب) زرّها يكشف الحل للاعبين أنفسهم
     var spyTools = humanSpy() ? '<button class="btn sm" data-a="map" aria-label="خريطة القادة">🕵️<span class="tx"> خريطة القادة</span></button>' : "";
-    var tools = '<div class="cn-tools">' + spyTools + '<button class="btn sm" data-a="log" aria-label="سجل التلميحات">📜<span class="tx"> سجل التلميحات</span></button>' + (humanSpy() ? '<button class="btn sm" data-a="link" aria-label="شاشة القادة">📱<span class="tx"> شاشة القادة</span></button>' : "") + '<button class="btn sm" data-a="mute" aria-label="الصوت" aria-pressed="' + st.sound + '">' + (st.sound ? "🔊" : "🔇") + '</button><button class="btn sm cn-back" data-a="quit" aria-label="رجوع">→<span class="tx"> رجوع</span></button></div>';
+    var tools = '<div class="cn-tools">' + spyTools + '<button class="btn sm" data-a="log" aria-label="سجل التلميحات">📜<span class="tx"> سجل التلميحات</span></button>' + (humanSpy() ? '<button class="btn sm" data-a="link" aria-label="شاشة القادة">📱<span class="tx"> شاشة القادة</span></button>' : "") + '<button class="btn sm" data-a="mute" aria-label="الصوت" aria-pressed="' + st.sound + '">' + (st.sound ? "🔊" : "🔇") + '</button></div>';
     return '<section class="screen cn-game" data-free-scroll data-phase="' + S.phase + '">' + '<div class="cn-top">' + teamPanel("r") + midPanel() + teamPanel("b") + '</div>' +
       '<div class="cn-board' + (S.phase === "guess" && !S.lock ? " live" : "") + (S.lock ? " locked" : "") + '" role="grid" aria-label="لوحة الكلمات">' + cards + "</div>" + (over ? "" : tools) + '<div class="cn-foot">' + foot + "</div>" + vOverlay() + "</section>";
   }
@@ -500,7 +500,6 @@
       var url = spyUrl();
       return '<div class="cn-ov" data-free-scroll role="dialog" aria-label="شاشة القادة"><div class="cn-box"><h2>📱 شاشة القادة (جهاز ثاني)</h2><p>افتح هذا الرابط على جوال القائد ليشوف الخريطة بدون ما تظهر على التلفزيون. لكل جولة جديدة رابط جديد.</p><div class="cn-qr" aria-label="رمز QR">' + qrSvg(url) + '</div><div class="row"><button class="btn gold" data-a="copy">نسخ الرابط</button><button class="btn" data-a="ov-close">تم</button></div><p class="note" id="cn-copied" role="status"></p></div></div>';
     }
-    if (ov === "quit") return '<div class="cn-ov" data-free-scroll role="dialog" aria-label="خروج"><div class="cn-box"><h2>تبون ترجعون للقائمة؟</h2><p>الجولة تنحفظ وتقدرون تكملونها من القائمة.</p><div class="row"><button class="btn bad big" data-a="quit-yes">اطلعوا للقائمة</button><button class="btn go big" data-a="ov-close">كملوا اللعب</button></div></div></div>';
     return "";
   }
 
@@ -547,9 +546,10 @@
     var b = e.target.closest && e.target.closest("[data-a]"); if (!b || b.disabled) return;
     ctx(); act(b.getAttribute("data-a"), b.getAttribute("data-v"), b.getAttribute("data-t"));
   });
+  document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".mj-back")) { ctx(); act("home"); } }); // (1.72) زر «رجوع» فوق برا #app
   function act(a, v, t) {
     switch (a) {
-      case "home": if (S && ui === "game") { clearLater(); holdTime(); } clearInterval(mapTimer); mapTimer = null; ui = "home"; ov = null; render(); break;
+      case "home": if (S && ui === "game") { clearLater(); holdTime(); save(); } clearInterval(mapTimer); mapTimer = null; ui = "home"; ov = null; render(); break;
       case "start": ui = "setup"; render(); break;
       case "settings": ui = "settings"; render(); break;
       case "how": MAJLIS_HOWTO.open("cn"); break;
@@ -576,8 +576,6 @@
       case "link": if (humanSpy()) { ov = "link"; render(); } break;
       case "log": ov = "log"; render(); break;
       case "copy": copyLink(); break;
-      case "quit": ov = "quit"; render(); break;
-      case "quit-yes": clearLater(); holdTime(); clearInterval(mapTimer); mapTimer = null; ov = null; ui = "home"; save(); render(); break;
       case "mute": st.sound = !st.sound; saveSet(); render(); break;
       case "cn": clueN = +v; render(); break;
       case "end": if (S.phase === "guess" && S.made >= 1) { SFX.turn(); endTurn(); } break;

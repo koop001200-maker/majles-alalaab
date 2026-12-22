@@ -81,7 +81,9 @@
     try { if (localStorage.getItem("majlis_mode") === "phones") { startNet(); modal = "qr"; } } catch (e) {}
     render();
   }
+  var away = null; // (1.72) «رجوع» من نص سؤال: «كمّل» يرجّع الوقت (والاتصال) من نفس الثانية
   function resume() {
+    if (away && away.g === G && saved()) { T = away.t; away = null; view = "play"; lastSec = -1; if (fi < 0) fi = firstOpen(); render(); return; }
     var m = saved(); if (!m) return;
     G = E.Game(m.state); T = { left: +m.left || G.state.time * 1000, running: false, call: false, callLeft: 0 }; view = "play"; fi = firstOpen(); render();
   }
@@ -163,7 +165,7 @@
     var ord = sel.map(function (id, i) { var c = catOf(id); return '<div class="it"><b>' + (i + 1) + "</b><span>" + c.icon + " " + esc(c.name) + '</span><button class="btn sm" data-a="up" data-v="' + i + '"' + (i === 0 ? " disabled" : "") + ' aria-label="للأعلى">▲</button><button class="btn sm" data-a="down" data-v="' + i + '"' + (i === sel.length - 1 ? " disabled" : "") + ' aria-label="للأسفل">▼</button></div>'; }).join("") || '<p class="hint">لم تُختر فئات بعد.</p>';
     // تبويبات فوق (نسخة 0.89 — MAJLIS_TABS): كل تبويب يركب بالشاشة بدون نزول
     var TB = MAJLIS_TABS, bar = TB.bar("sj", [["teams", "<i>👥</i> الفرق"], ["rules", "<i>⏱</i> الوقت<span class=\"mj-long\"> والصعوبة</span>"], ["cats", "<i>🗂</i> الفئات<span class=\"mj-long\"> " + sel.length + "/6</span>"], ["order", "<i>↕️</i> الترتيب"], ["more", "<i>🔊</i> الصوت<span class=\"mj-long\"> والأسئلة</span>"]]);
-    return '<section class="screen ts"><div class="head"><h2>إعدادات<span class="mj-long"> سين جيم</span></h2><button class="btn ghost" data-a="home">الصفحة الأولى</button></div>' + bar +
+    return '<section class="screen ts"><div class="head"><h2>إعدادات<span class="mj-long"> سين جيم</span></h2></div>' + bar +
       '<div class="setup tabbed"><div ' + TB.pane("sj", "teams", "col panel") + '><span class="sec-t">الفرق</span><div class="field"><span class="lbl">أسماء الفرق (من 2 إلى 4)</span><div class="tnames">' + teams + "</div></div></div>" +
       '<div ' + TB.pane("sj", "rules", "col panel") + '><span class="sec-t">الوقت والصعوبة</span><div class="field"><span class="lbl">مدة الإجابة</span>' + chipsOf(TIMES, s.time, "time") + '</div>' +
       '<div class="field"><span class="lbl">مستوى صعوبة الأسئلة</span>' + chipsOf(DIFFS, s.diff, "diff") + '<span class="hint">يؤثر على اختيار الأسئلة داخل كل مستوى (200 / 400 / 600).</span></div></div>' +
@@ -278,7 +280,7 @@
     return '<div class="win"><div class="trophy" aria-hidden="true">' + (w < 0 ? (tied && !TR ? "⚔️" : "🤝") : "🏆") + '</div><div class="txt"><h2 style="' + (w >= 0 ? "color:" + TCOL[w] + ";text-shadow:2px 2px 0 var(--ink)" : "") + '">' + title + "</h2>" + tieHtml +
       '<div class="stat"><span class="h">الفريق</span><span class="h">النقاط</span><span class="h">إجابات صحيحة</span>' + ids.map(function (t) { return "<span>" + tn(t) + "</span><b>" + st.scores[t] + "</b><b>" + st.correct[t] + "</b>"; }).join("") + "</div>" +
       '<p style="font-weight:800">أسئلة لم يُجب عنها أحد: ' + st.unanswered + ' من 36</p><div class="hl"><b>أبرز لحظات المباراة</b>' + hl.map(function (x) { return "<span>" + x + "</span>"; }).join("") + "</div>" + (H ? H.awardsHTML(aw) : "") +
-      '<div class="btns"><button class="btn huge go" data-a="rematch">إعادة المباراة بأسئلة جديدة</button><button class="btn big" data-a="home">القائمة الرئيسية</button></div></div></div>';
+      '<div class="btns"><button class="btn huge go" data-a="rematch">إعادة المباراة بأسئلة جديدة</button><button class="btn big" data-a="home">الصفحة الأولى</button></div></div></div>';
   }
   /* سؤال الحسم: سؤال ما انسأل، للفرق المتعادلة بس — أول فريق يجاوب صح يفوز */
   function tbPick() {
@@ -300,7 +302,7 @@
   }
   function vPlay() {
     var S = G.state, end = S.phase === "end";
-    var top = '<div class="topbar"><div class="grp"><button class="btn sm" data-a="home">→ رجوع</button>' + (S.log.length && S.phase !== "q" ? '<button class="btn sm gold" data-a="undo">↩ تراجع عن الفائز</button>' : "") + '</div><div class="grp">' +
+    var top = '<div class="topbar"><div class="grp">' + (S.log.length && S.phase !== "q" ? '<button class="btn sm gold" data-a="undo">↩ تراجع عن الفائز</button>' : "") + '</div><div class="grp">' +
       '<button class="btn sm" data-a="sfx2" aria-pressed="' + settings.sound + '">' + (settings.sound ? "🔊" : "🔇") + '</button><button class="btn sm" data-a="mus2" aria-pressed="' + settings.music + '">' + (settings.music ? "🎵" : "🎶") + '</button>' +
       '<button class="btn sm" data-a="fs">⛶</button>' + (Net ? '<button class="btn sm" data-a="qr">📱 تحكم بالجوال</button>' : "") + (end ? "" : '<button class="btn sm bad" data-a="quit">✕ إنهاء</button>') + "</div></div>";
     return '<section class="screen play">' + top + '<div class="teams" style="grid-template-columns:repeat(' + S.teams.length + ',1fr)">' + S.teams.map(function (x, t) { return teamCard(t); }).join("") + '</div><div class="stage">' + (end ? vEnd() : vBoard() + (S.phase === "q" ? vQuestion() : "")) + "</div></section>";
@@ -406,7 +408,7 @@
   function act(a, el) {
     var v = el && el.getAttribute("data-v");
     switch (a) {
-      case "home": view = "home"; armed = ""; render(); break;
+      case "home": away = view === "play" && G ? { g: G, t: T } : null; view = "home"; armed = ""; render(); break;
       case "tadd": collectTeams(); if (settings.names.length < 4) settings.names.push(TNAMES[settings.names.length]); saveSettings(); render(); break;
       case "tdel": collectTeams(); if (settings.names.length > 2) settings.names.pop(); saveSettings(); render(); break;
       case "kickphone": Object.keys(roster).forEach(function (k) { blocked[k] = 1; try { net.send(k, { t: "taken", kicked: true }); } catch (e) {} delete roster[k]; }); render(); break;
@@ -502,6 +504,11 @@
     // OK على زر (دبل/جوابين/وقف/رجوع…) ينضغط الزر نفسه — كان يكشف الإجابة أو يفتح آخر خانة بداله (نسخة 0.93)
     var onBtn = e.target.closest && e.target.closest("button, a[href], summary, [role=button]");
     if (S.phase === "board") {
+      // (1.72) الريموت: ▲ من أول صف يطلع للشريط فوق (رجوع، الصوت، إنهاء)، والأسهم هناك للتنقل العادي، و▼ يرجّع للّوحة
+      var bar = e.target.closest && e.target.closest(".topbar, .mj-topnav"), up = k === "ArrowUp" && !bar && Math.max(fi, 0) % 6 === 0 && document.querySelector(".mj-back");
+      if (up) { e.preventDefault(); up.focus({ preventScroll: true }); return; }
+      if (bar && k === "ArrowDown") { e.preventDefault(); var cs = document.querySelector(".cell.sel"); if (cs) cs.focus({ preventScroll: true }); return; }
+      if (bar && /^Arrow/.test(k)) return;
       var ci = Math.floor(Math.max(fi, 0) / 6), r = Math.max(fi, 0) % 6, ni = fi;
       // الاتجاه عكسي في RTL: السهم الأيمن = الفئة السابقة
       if (k === "ArrowRight") ci = (ci + 5) % 6; else if (k === "ArrowLeft") ci = (ci + 1) % 6; else if (k === "ArrowUp") r = (r + 5) % 6; else if (k === "ArrowDown") r = (r + 1) % 6;

@@ -59,6 +59,7 @@
       if (start) { if (pid) sendTo(pid, { t: "err", m: "تحتاجون " + E.MIN + " لاعبين على الأقل" }); return false; }
       if (!E.act(S, who, m, Date.now())) { if (pid) push(pid); return false; }
       if (victim && !E.anyBy(S, m.id)) { sendTo(victim, { t: "kicked" }); delete R.seats[victim]; delete seen[victim]; }
+      if (m.a === "set") keepSet(S);
       changed(prev); return true;
     }
 
@@ -113,7 +114,11 @@
     };
   }
 
-  function create(mode) { return N.newKeys().then(function (k) { return { v: 1, code: newCode(), gen: 1, mode: mode, keys: k, seats: {}, local: null, S: E.create(Date.now()), at: Date.now() }; }); }
+  /* الإعدادات تنحفظ: غرفة جديدة تبدأ بآخر إعدادات */
+  var SET = "maf_set_v1";
+  function fresh() { var S = E.create(Date.now()); try { E.useSet(S, JSON.parse(localStorage.getItem(SET) || "null")); } catch (e) {} return S; }
+  function keepSet(S) { try { localStorage.setItem(SET, JSON.stringify(S.set)); } catch (e) {} }
+  function create(mode) { return N.newKeys().then(function (k) { return { v: 1, code: newCode(), gen: 1, mode: mode, keys: k, seats: {}, local: null, S: fresh(), at: Date.now() }; }); }
   /* رجوع بعد تحديث الصفحة: الوقت اللي راح ما ينحسب على اللاعبين */
   function resume(R) { var gap = Date.now() - (R.at || Date.now()); if (gap > 0) E.shift(R.S, gap); return R; }
 
@@ -139,5 +144,5 @@
       var iv = setInterval(ask, 800); ask(); setTimeout(function () { fin(false); }, 4500);
     });
   }
-  window.MAFIA_ROOM = { KEY: KEY, load: get, save: put, drop: drop, create: create, resume: resume, make: make, takeover: takeover, superseded: superseded };
+  window.MAFIA_ROOM = { KEY: KEY, load: get, save: put, drop: drop, create: create, fresh: fresh, keepSet: keepSet, resume: resume, make: make, takeover: takeover, superseded: superseded };
 })();

@@ -74,6 +74,13 @@
     return false;
   }
 
+  /* إعدادات محفوظة من قبل: ناخذ منها اللي يصلح بس */
+  function useSet(S, o) {
+    if (!o || typeof o !== "object") return;
+    ["killers", "night", "talk", "vote", "quiet", "reveal"].forEach(function (k) { if (o[k] != null) setOption(S, k, o[k]); });
+    if (Array.isArray(o.extras)) S.set.extras = o.extras.filter(function (x, i, a) { return EXTRAS.hasOwnProperty(x) && a.indexOf(x) === i; }).slice(0, 2);
+  }
+
   /* ---------------- الدخول والاتصال ---------------- */
   function join(S, name, av, now) {
     name = String(name || "").replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, "").replace(/\s+/g, " ").trim().slice(0, 14);
@@ -107,7 +114,7 @@
   /* ---------------- المراحل ---------------- */
   function go(S, phase, sec, now, stage) {
     if (S.phase !== "LOBBY" && S.phase !== "GAME_OVER") S.players.forEach(function (p) { if (!p.on && !p.seen) p.miss++; p.seen = p.on; });
-    S.phase = phase; S.stage = stage || ""; S.pn++; S.at = now; S.total = sec * 1000; S.ends = sec ? now + sec * 1000 : 0; S.notes = {};
+    S.phase = phase; S.stage = stage || ""; S.pn++; S.paused = 0; S.at = now; S.total = sec * 1000; S.ends = sec ? now + sec * 1000 : 0; S.notes = {};
   }
   function start(S, now) {
     if (S.phase !== "LOBBY") return "";
@@ -210,7 +217,7 @@
   function tick(S, now) {
     var ch = false, h = S.host && anyBy(S, S.host);
     if (h && !h.on && now - h.offAt > 30000 && S.players.concat(S.wait).some(function (p) { return p.on; })) { newHost(S); ch = true; }
-    if (!S.ends) return ch;
+    if (!S.ends || S.paused) return ch;
     var conn = alive(S).filter(function (p) { return p.on; });
     if (now >= S.ends) { next(S, now); return true; }
     if (!conn.length) return ch;
@@ -220,7 +227,7 @@
     return ch;
   }
   /* جوال المضيف نام والساعة وقفت: نأخّر كل شي بنفس المدة بدل ما تطير المراحل */
-  function shift(S, ms) { S.at += ms; if (S.ends) S.ends += ms; S.players.concat(S.wait).forEach(function (p) { if (p.offAt) p.offAt += ms; }); if (S.extAt) S.extAt += ms; }
+  function shift(S, ms) { S.at += ms; if (S.ends) S.ends += ms; S.players.concat(S.wait).forEach(function (p) { if (p.offAt) p.offAt += ms; }); if (S.extAt) S.extAt += ms; if (S.paused) S.paused += ms; }
 
   /* ---------------- الأفعال: كل فعل ينفحص هنا مو بالواجهة ----------------
      who = معرّف اللاعب، أو "@tv" لأزرار شاشة العرض. يرجّع true لو تغيّر شي */
@@ -228,6 +235,7 @@
     var p = who === "@tv" ? null : by(S, who), host = who === "@tv" || (who && who === S.host), r;
     if (!m || typeof m !== "object") return false;
     if (m.pn != null && m.pn !== S.pn) return false; // وصل متأخر: المرحلة تغيّرت
+    if (S.paused && m.a !== "resume" && m.a !== "abort") return false; // موقّفة: ولا اختيار ينحسب
     switch (m.a) {
       case "knew": if (!p || S.phase !== "ROLE_REVEAL" || p.knew) return false; p.knew = true; return true;
       case "pick":
@@ -248,6 +256,8 @@
       case "start": r = start(S, now); return r === "ok";
       case "set": return setOption(S, m.k, m.v);
       case "kick": return m.id !== S.host || who === "@tv" ? remove(S, m.id) : false;
+      case "pause": if (S.paused || !S.ends) return false; S.paused = now; return true;
+      case "resume": if (!S.paused) return false; r = now - S.paused; S.paused = 0; S.at += r; S.ends += r; if (S.extAt) S.extAt += r; return true;
       case "extend": if (S.phase !== "DISCUSSION" || now - (S.extAt || 0) < 1200) return false; S.extAt = now; S.ends += 60000; S.total = Math.max(S.total, S.ends - now); return true;
       case "endtalk": if (S.phase !== "DISCUSSION" || m.pn !== S.pn) return false; next(S, now); return true;
       case "evict":
@@ -288,7 +298,7 @@
   function pub(S, now) {
     var n = S.players.length, done = S.phase === "GAME_OVER", night = S.phase === "NIGHT";
     var v = {
-      phase: S.phase, stage: S.stage, pn: S.pn, night: S.night, quiet: quiet(S), left: S.ends ? Math.max(0, S.ends - now) : 0, total: S.total, host: S.host,
+      phase: S.phase, stage: S.stage, pn: S.pn, night: S.night, quiet: quiet(S), paused: S.paused ? 1 : 0, left: S.ends ? Math.max(0, S.ends - (S.paused || now)) : 0, total: S.total, host: S.host,
       set: { killers: S.set.killers, k: killers(S, Math.max(MIN, n)), maxK: maxKillers(Math.max(MIN, n)), night: S.set.night, talk: S.set.talk, vote: S.set.vote, quiet: S.set.quiet, reveal: S.set.reveal, extras: S.phase === "LOBBY" ? S.set.extras.slice() : extras(S, n), why: {} },
       players: S.players.map(function (p) {
         var o = { id: p.id, name: p.name, av: p.av, alive: S.phase === "LOBBY" ? true : p.alive };
@@ -320,7 +330,7 @@
     return v;
   }
 
-  api.create = create; api.join = join; api.setOnline = setOnline; api.start = start; api.act = act; api.tick = tick; api.shift = shift; api.view = view; api.pub = pub;
+  api.create = create; api.useSet = useSet; api.join = join; api.setOnline = setOnline; api.start = start; api.act = act; api.tick = tick; api.shift = shift; api.view = view; api.pub = pub;
   api.by = by; api.anyBy = anyBy; api.deck = deck; api.killers = killers; api.maxKillers = maxKillers; api.winner = winner; api.team = team; api.task = task; api.normName = normName;
   if (typeof module === "object" && module.exports) module.exports = api; else root.MAFIA = api;
 })(typeof window === "object" ? window : globalThis);

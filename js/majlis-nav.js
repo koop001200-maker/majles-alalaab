@@ -36,6 +36,9 @@
     // ◀▶ على تبويب: تمشي بين تبويبات نفس الشريط بس (التبويبات عريضة فكان السهم ينط لزر تحته بدل التبويب اللي جنبه) — نسخة 0.89
     var tabBar = dir[0] && cur.getAttribute("role") === "tab" && cur.closest('[role="tablist"]');
     if (tabBar) { e.preventDefault(); list = list.filter(function (el) { return el.getAttribute("role") === "tab" && tabBar.contains(el); }); }
+    // (1.72) ◀▶ وهو بشريط اللعبة فوق: يمشي على الشريط نفسه لين «رجوع» و«مجلس الألعاب» (كان ينزل لأزرار النقاط اللي تحته)
+    var tn = dir[0] && document.querySelector(".mj-topnav");
+    if (tn && visible(tn) && Math.abs(center(tn).y - c.y) < 26) { var row = list.filter(function (el) { var p = center(el); return el !== cur && Math.abs(p.y - c.y) < 26 && (p.x - c.x) * dir[0] > 4; }); if (row.length) list = row; }
     list.forEach(function (el) {
       if (el === cur) return;
       var p = center(el), dx = p.x - c.x, dy = p.y - c.y;

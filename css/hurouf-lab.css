@@ -1,6 +1,6 @@
 /* «حروف وألوف — مختبر الأوضاع»: نماذج تجريبية لأكثر من فريقين. تعتمد على hurouf.css (نفس الألوان والخطوط). */
 body.lab { --c0: #3b82f6; --c1: #f97316; --c2: #16a34a; --c3: #a855f7; }
-.lab-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding-inline-start: clamp(150px, 11vw, 250px); flex: none; }
+.lab-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding-inline-start: calc(var(--mj-navw, 280px) + 26px); flex: none; }
 .lab-top .grp { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .modechip { background: var(--yellow); border: 3px solid var(--ink); border-radius: 999px; padding: 0 .9em; font-weight: 800; box-shadow: 2px 2px 0 var(--ink); }
 
@@ -72,7 +72,7 @@ body.lab { --c0: #3b82f6; --c1: #f97316; --c2: #16a34a; --c3: #a855f7; }
   .dock { min-height: 0; }
 }
 @media (max-height: 520px) {
-  .lab-top { padding-top: 0; padding-inline-start: 128px; } .tchip { padding: 0 .5em; border-top-width: 6px; } .tchip small { display: none; }
+  .lab-top { padding-top: 0; padding-inline-start: calc(var(--mj-navw, 230px) + 14px); } .tchip { padding: 0 .5em; border-top-width: 6px; } .tchip small { display: none; }
   .dock { min-height: 0; padding: 4px 10px; } .dock .hint { display: none; } .bell { min-height: 38px; } .modes { grid-template-columns: repeat(6, 1fr); } .mode small, .mode .tg { display: none; }
   .lab-game { gap: 4px; }
 }

@@ -308,3 +308,7 @@ kbd { background: var(--card-2); border: 1px solid var(--line); border-radius: 6
   .actionbar .btn.huge { min-height: 40px; font-size: 18px; padding-block: .1em; }
   .actionbar .btn.big { min-height: 40px; }
 }
+/* (1.72) تكبير الصفحة على شاشة ضيقة: البطاقات تبقى بارتفاعها والصفحة تتمرّر، بدل ما تتراكب */
+html.majlis-zoomed .screen:has(#cards) { height: auto; min-height: 100%; }
+html.majlis-zoomed .screen:has(#cards) > *, html.majlis-zoomed .screen:has(#cards) :has(#cards) { flex-shrink: 0; min-height: min-content; }
+html.majlis-zoomed #cards .card { min-height: 52px; flex-shrink: 0; }

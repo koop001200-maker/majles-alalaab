@@ -275,7 +275,7 @@
     function chips(list, cur, a, fmtf) { return '<div class="chips">' + list.map(function (v) { return '<button class="chip" data-a="' + a + '" data-v="' + v + '" aria-pressed="' + (cur === v) + '">' + fmtf(v) + "</button>"; }).join("") + "</div>"; }
     // تبويبات فوق (نسخة 0.89 — MAJLIS_TABS): اللاعبين لحالهم والجولات لحالها، وكل تبويب يركب بالشاشة بدون نزول
     var TB = MAJLIS_TABS, bar = TB.bar("br", [["players", "<i>🙋</i> اللاعبون (" + s.players.length + ")"], ["rounds", "<i>🔁</i> الجولات والوقت"]]);
-    return '<section class="screen ts"><div class="head"><h2>إعداد اللعبة</h2><button class="btn" data-a="home">→ رجوع</button></div>' + bar + '<div class="br-panes">' +
+    return '<section class="screen ts"><div class="head"><h2>إعداد اللعبة</h2></div>' + bar + '<div class="br-panes">' +
       (whoP() ? '<div ' + TB.pane("br", "players", "panel") + '><div class="field">' + MAJLIS_WHO_NOTE(s.players) + "</div></div>" :
       '<div ' + TB.pane("br", "players", "panel") + '>' + (window.MAJLIS_WHO && MAJLIS_WHO() ? '<p class="hint" style="margin:0 0 .4em;font-weight:800">برا السالفة تحتاج ٣ لاعبين على الأقل — كمّلوا الأسماء ✍️</p>' : "") + '<div class="field"><span class="label">اللاعبون (' + s.players.length + ' من 10)</span><div class="names">' + names + "</div>" +
       (s.players.length < 10 ? '<button class="btn small" data-a="add">+ لاعب</button> ' : "") + '</div>' +
@@ -286,10 +286,10 @@
       '<div class="field"><span class="label">طريقة اللعب</span>' + chips([1, 0], s.ask ? 1 : 0, "ask", function (v) { return v ? "🗣️ كل واحد يسأل الثاني" : "💡 تلميحات حرة"; }) + "</div>" +
       '<div class="field"><span class="label">وقت النقاش</span>' + chips([60, 120, 180], s.talk, "talk", function (v) { return { 60: "دقيقة", 120: "دقيقتين", 180: "3 دقائق" }[v] || v / 60 + " دقائق"; }) + "</div></div></div></div>" +
       (setupErr ? '<p class="error" style="color:#b91c1c;font-weight:800">' + esc(setupErr) + "</p>" : "") +
-      '<button class="btn go huge" data-a="play">ابدأ ▶</button></section>';
+      '<div class="row br-go"><button class="btn go huge" data-a="play">ابدأ ▶</button></div></section>';
   }
 
-  function topbar() { return '<div class="head"><span class="row"><button class="btn small" data-a="back">→ رجوع</button><span class="badge">الجولة ' + game.round + " من " + game.total + '</span></span><span class="row"><button class="btn small" data-a="sound">' + (settings.sound ? "🔊" : "🔇") + '</button><button class="btn small" data-a="askquit">إنهاء</button></span></div>'; }
+  function topbar() { return '<div class="head"><span class="row mj-navat"><span class="badge">الجولة ' + game.round + " من " + game.total + '</span></span><span class="row"><button class="btn small" data-a="sound">' + (settings.sound ? "🔊" : "🔇") + '</button><button class="btn small" data-a="askquit">إنهاء</button></span></div>'; }
 
   function vPass() {
     var p = game.players[game.idx], w = wordOf(game.word) || { w: "؟", cat: "" }, c = catOf(w.cat), isOut = game.idx === game.out;

@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', m); };
 const at = p => p.evaluate(() => { const a = document.activeElement; return { tag: a.tagName, id: a.id, pos: a.dataset ? a.dataset.pos : null, t: (a.getAttribute('aria-label') || a.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 30), modal: !!a.closest('dialog[open],[aria-modal="true"],[role="dialog"]') }; });
 const keys = async (p, ks, wait = 120) => { const out = []; for (const k of ks) { await p.keyboard.press(k); await p.waitForTimeout(wait); out.push(await at(p)); } return out; };
-const clickUntil = async (p, done, sel, re, n = 12) => { for (let i = 0; i < n; i++) { if (await p.evaluate(done)) return true; await p.evaluate(([s, r]) => { const b = document.querySelector(s) || [...document.querySelectorAll('button:not([disabled])')].find(e => new RegExp(r).test(e.textContent)); b && b.click(); }, [sel, re]); await p.waitForTimeout(650); } return p.evaluate(done); };
+const clickUntil = async (p, done, sel, re, n = 12) => { for (let i = 0; i < n; i++) { if (await p.evaluate(done)) return true; await p.evaluate(([s, r]) => { const b = document.querySelector(s) || [...document.querySelectorAll('button:not([disabled]):not(.cn-card)')].find(e => new RegExp(r).test(e.textContent)); b && b.click(); }, [sel, re]); await p.waitForTimeout(650); } return p.evaluate(done); };
 (async () => {
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 1920, height: 1080 }, reducedMotion: 'reduce' });

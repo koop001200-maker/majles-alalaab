@@ -12,7 +12,7 @@
   if (U.AVATARS.indexOf(me.av) < 0) me.av = U.AVATARS[E.rand(U.AVATARS.length)];
   function saveMe() { var k = Object.keys(me.rooms); if (k.length > 6) k.slice(0, k.length - 6).forEach(function (c) { if (c !== code) delete me.rooms[c]; }); try { localStorage.setItem(ME, JSON.stringify(me)); } catch (e) {} }
 
-  var V = null, endsAt = 0, room = null, cl = null, tstat = "connecting", mode = "wait", err = "", sheet = "", armed = "", lastPhase = "", part = null, bak = null, to = null, silentAt = 0, seat = null, busy = false, booted = Date.now(), over = "roles";
+  var V = null, endsAt = 0, room = null, cl = null, tstat = "connecting", mode = "wait", err = "", sheet = "", armed = "", lastPhase = "", part = null, bak = null, to = null, silentAt = 0, seat = null, busy = false, home = false, booted = Date.now(), over = "roles";
   var hosting = params.get("host") === "1" && RM.load() && RM.load().code === code && RM.load().mode === "phone";
 
   function send(o) { if (room) room.local(o); else if (cl) cl.send(o); }
@@ -23,6 +23,7 @@
       var moved = !V || V.pn !== m.pn; V = m; mode = "in"; busy = false; err = ""; endsAt = Date.now() + (m.left || 0); silentAt = 0;
       if (moved) { armed = ""; if (m.phase !== "LOBBY") sheet = ""; if (m.phase === "GAME_OVER") over = "roles"; hideSecret(); }
       if (room && m.phase !== lastPhase && lastPhase) U.sfx(m.phase); // جوال المضيف هو السماعة لما ما فيه شاشة
+      if (home && playing() && !m.paused) home = false;
       lastPhase = m.phase; render(); paintSecret();
     } else if (m.t === "nojoin") { if (mode !== "kicked") { mode = "join"; V = null; render(); if (busy) { busy = false; doJoin(); } } }
     else if (m.t === "err") { busy = false; if (mode === "in") U.toast(m.m); else { err = m.m; mode = "join"; render(); } }
@@ -82,6 +83,18 @@
   setInterval(function () { var t = $("#mftime"); if (!t || !V) return; var l = Math.max(0, endsAt - Date.now()); t.textContent = U.clock(l); $("#mfbar").style.width = Math.min(100, l / (V.total || 1) * 100).toFixed(1) + "%"; }, 250);
   function head(i, h, p) { return '<div class="mf-head"><span class="mf-hi">' + i + "</span><h2>" + h + "</h2>" + (p ? "<p>" + p + "</p>" : "") + "</div>"; }
   function isHost() { return V && V.me.host; }
+  function playing() { return V && V.phase !== "LOBBY" && V.phase !== "GAME_OVER"; }
+  /* (1.72) جوال المضيف: الصفحة الأولى تطلع بنفس الصفحة (لو طلع منها تنقطع الغرفة عن الباقين). من نص اللعبة: توقف عند الكل */
+  function toHome() {
+    if (!room || !V) { location.href = location.pathname + (U.keep() ? "?" + U.keep().slice(1) : ""); return; }
+    sheet = ""; armed = ""; home = true;
+    if (V.phase === "GAME_OVER") act({ a: "lobby" }); else if (playing() && !V.paused) act({ a: "pause", pn: V.pn });
+    render();
+  }
+  function vHome() {
+    return '<section class="home mj-home mf-home" data-mjhome="maf"><div class="mf-lamps mj-emb" aria-hidden="true">' + U.LANTERN + '</div><h1 class="title mj-title">الما<em>فيا</em></h1><p class="sub mj-sub">واحد بينكم يتخفّى… اكشفوه قبل ما تنام الديرة</p>' +
+      MAJLIS_HOME.acts({ key: "maf", resume: { a: 'data-a="goon"', t: playing() ? "كمّل اللعبة" : "كمّل غرفتك" }, start: { a: 'data-a="newroom"' }, more: [{ a: 'data-a="set"', t: "⚙️ الإعدادات" }] }) + "</section>";
+  }
   /* قائمة الأسماء: نفس الترتيب ونفس الشكل على كل جوال */
   function grid(ids, sel, a, off) {
     var l = V.players.filter(function (p) { return ids ? ids.indexOf(p.id) >= 0 : p.alive; });
@@ -92,7 +105,7 @@
     return '<header class="me mf-me"><span class="pav">' + m.av + "</span><b>" + esc(m.name) + "</b>" + (m.host ? '<span class="mf-crown" role="img" aria-label="المضيف">👑</span>' : "") + (V.phase !== "LOBBY" && !m.alive && !m.wait && V.phase !== "GAME_OVER" ? '<span class="mf-tag">👻 شبح</span>' : "") + (V.phase === "LOBBY" ? '<span class="mf-code" dir="ltr">' + esc(V.code) + "</span>" : "") + "</header>";
   }
   function hostTools() {
-    if (!isHost() || ["DAWN", "DISCUSSION", "VOTING", "RUNOFF", "VOTE_RESULT"].indexOf(V.phase) < 0) return ""; // بالليل ولا زر زيادة: جوال المضيف مثل غيره
+    if (!isHost() || V.paused || ["DAWN", "DISCUSSION", "VOTING", "RUNOFF", "VOTE_RESULT"].indexOf(V.phase) < 0) return ""; // بالليل ولا زر زيادة: جوال المضيف مثل غيره
     var ev = V.players.filter(function (p) { return p.ev; }), v = V.phase === "VOTING" || V.phase === "RUNOFF"; if (v && !ev.length) return "";
     return '<div class="mf-tools">' + (V.phase === "DISCUSSION" ? '<button class="btn sm" data-a="extend">+ دقيقة</button><button class="btn sm go" data-a="endtalk">خلّصنا، نصوّت</button>' : "") +
       ev.map(function (p) { return '<button class="btn sm" data-ev="' + p.id + '">' + (armed === p.id ? "متأكد؟ أخرج " : "منقطع، أخرج ") + esc(p.name) + "</button>"; }).join("") +
@@ -119,6 +132,7 @@
     var p = V.phase, m = V.me, t;
     if (p === "LOBBY") return vLobby();
     if (p === "GAME_OVER") return vOver();
+    if (V.paused) return head("⏸", "اللعبة واقفة شوي", m.host ? "إذا جهزتوا كمّلوا من نفس المكان" : "ننتظر المضيف يكمّل") + (m.host ? '<button class="btn go big" data-a="goon">▶ كمّل اللعبة</button>' : "");
     if (m.wait) return head("🪑", "اللعبة بدأت", "محجوز لك مكان بالجولة الجاية") + timer();
     if (p === "ROLE_REVEAL") return head("🎴", "جاك دورك", "غطّ الشاشة بيدك، واضغط مطوّل على الزر اللي تحت") + timer() + '<button class="btn go big" data-a="knew"' + (m.knew ? " disabled" : "") + ">" + (m.knew ? "تمام، ننتظر الباقين" : "عرفت دوري") + "</button>";
     if (p === "NIGHT") return '<div class="mf-nh"><h2>🌙 نامت الديرة</h2>' + timer() + '</div><p class="mf-q" id="mfq">' + esc(m.note || U.ASK[m.task]) + "</p>" + grid(null, m.pick, "pick") + '<button type="button" class="mf-pick mf-none" data-pick="none" aria-pressed="' + (m.pick === "none") + '"><b>بدون اختيار</b></button>';
@@ -135,19 +149,21 @@
   function alive() { return '<div class="pwho">' + V.players.map(function (p) { return '<span class="pchip' + (p.alive ? " on" : "") + '">' + p.av + " " + esc(p.name) + (p.alive ? (p.mayor ? " 📜" : "") : " ✕") + (p.role ? " " + E.ROLES[p.role].icon : "") + "</span>"; }).join("") + "</div>"; }
   function msg(i, t, s, b) { return '<div class="msg big">' + i + "<br>" + t + (s ? "<br><small>" + s + "</small>" : "") + "</div>" + (b || ""); }
   function render() {
-    var h, ph = V && mode === "in" ? V.phase : "", ae = document.activeElement, jn = $("#jn"), typed = jn ? jn.value : null, foc = ae && ae.id === "jn";
+    var h, ph = V && mode === "in" ? (home ? "HOME" : V.paused ? "PAUSED" : V.phase) : "", ae = document.activeElement, jn = $("#jn"), typed = jn ? jn.value : null, foc = ae && ae.id === "jn";
     document.body.classList.toggle("mf-night", ph === "NIGHT"); document.body.setAttribute("data-ph", ph || mode);
     if (mode === "nocrypto") h = msg("🔒", "المتصفح هذا ما يدعم التشفير", "افتح الرابط من Safari أو Chrome وهو يبدأ بـ https");
     else if (code.length !== 4) h = msg("🤔", "رمز الغرفة ناقص", "امسح الباركود من جديد");
     else if (mode === "kicked") h = msg("🙏", "المضيف شالك من الغرفة", "", '<button class="btn big" data-a="rejoin">ادخل من جديد</button>');
-    else if (mode === "closed") h = msg("👋", "انتهت الغرفة", "شكراً على اللعب", hosting ? '<a class="btn big" href="index.html">🏠 الرئيسية</a>' : "");
+    else if (mode === "closed") h = msg("👋", "انتهت الغرفة", "شكراً على اللعب", hosting ? '<a class="btn big" href="index.html">🎮 مجلس الألعاب</a>' : "");
     else if (mode === "join") h = vJoin();
     else if (mode === "check") h = msg("🏮", "نرجّع غرفتك…");
     else if (!V) h = msg("📡", "ندخلك الغرفة…", Date.now() - booted > 9000 ? "ما وصل رد. تأكد إن الغرفة " + esc(code) + " مفتوحة" : "");
+    else if (home) h = vHome();
     else h = top() + '<main class="pbody mf-body" data-mj-nozoom>' + body() + "</main>" + hostTools();
+    if (hosting && ph !== "NIGHT" && ph !== "ROLE_REVEAL") h = '<nav class="mf-nav"></nav>' + h;
     window.MAJLIS_PAINT($("#app"), h + '<p class="pnet" id="mfnet" hidden></p>', mode + ":" + ph + ":" + sheet);
     if (typed != null && $("#jn")) { $("#jn").value = typed; if (foc) $("#jn").focus(); }
-    var sec = $("#mfsec"); sec.hidden = !(V && mode === "in" && !V.me.wait && ph && ph !== "LOBBY" && ph !== "GAME_OVER");
+    var sec = $("#mfsec"); sec.hidden = !(V && mode === "in" && !V.me.wait && ph && ph !== "LOBBY" && ph !== "GAME_OVER" && !home);
     document.body.classList.toggle("has-sec", !sec.hidden); net();
   }
   setInterval(function () { if (!V && mode === "wait" && Date.now() - booted > 9000) render(); }, 3000);
@@ -197,7 +213,10 @@
       case "endtalk": act({ a: "endtalk", pn: V.pn }); break;
       case "abort": arm("abort", function () { act({ a: "abort" }); }); break;
       case "start": case "again": case "lobby": act({ a: d.a }); break;
-      case "set": sheet = "set"; render(); break;
+      case "tohome": toHome(); break;
+      case "goon": home = false; if (V && V.paused) act({ a: "resume" }); render(); break;
+      case "newroom": if (armed !== "newroom") U.toast("اضغط مرة ثانية: غرفتك تنقفل"); arm("newroom", function () { room.close(true); room = null; V = null; mode = "closed"; home = false; setTimeout(function () { location.href = location.pathname + (U.keep() ? "?" + U.keep().slice(1) : ""); }, 800); }); break;
+      case "set": if (playing()) { U.toast("الإعدادات تتغير إذا خلصت اللعبة"); break; } home = false; sheet = "set"; render(); break;
       case "qr": sheet = sheet === "qr" ? "" : "qr"; render(); break;
       case "close": sheet = ""; render(); break;
       case "copy": try { navigator.clipboard.writeText(U.joinUrl(V.code, V.k)).then(function () { U.toast("انتسخ الرابط"); }, function () { U.toast("ما قدرنا ننسخ الرابط"); }); } catch (x) { U.toast("ما قدرنا ننسخ الرابط"); } break;

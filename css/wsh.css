@@ -181,7 +181,7 @@ button, input { font: inherit; color: inherit; }
 .howto { font-size: clamp(14px, min(1.1vw, 2vh), 22px); line-height: 1.6; columns: 2 26em; column-gap: 32px; }
 .howto h3 { margin: .3em 0 .1em; break-after: avoid; }
 .howto ol, .howto ul { margin: 0; padding-inline-start: 1.4em; }
-.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 70; background: var(--yellow); border: var(--line); border-radius: 999px; box-shadow: 4px 4px 0 var(--ink); padding: .4em 1.2em; font-weight: 800; font-size: clamp(14px, min(1.2vw, 2.2vh), 26px); }
+.toast { pointer-events: none; position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 70; background: var(--yellow); border: var(--line); border-radius: 999px; box-shadow: 4px 4px 0 var(--ink); padding: .4em 1.2em; font-weight: 800; font-size: clamp(14px, min(1.2vw, 2.2vh), 26px); }
 .paused { position: fixed; inset: 0; z-index: 30; background: rgba(17, 24, 39, .6); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; color: #fff; font-family: var(--display); font-size: clamp(40px, min(5vw, 9vh), 110px); }
 
 /* ---------- TV on small screens (laptop/tablet preview) ---------- */

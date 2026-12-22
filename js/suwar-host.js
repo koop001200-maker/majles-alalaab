@@ -432,7 +432,7 @@
     var pz = curPz(), c = pz ? catOf(pz.c) : null;
     return '<header class="bar"><div class="bar-r"><span class="logo-s">تحدي الصور</span>' +
       (S.phase === "play" && !ui ? (S.tbr ? '<span class="pill hot">⚔️ لغز الحسم</span>' : isFinalRound() ? '<span class="pill hot">🔥 الجولة النهائية · نقاط ×٢</span>' : "") : "") +
-      '</div><div class="bar-l">' + (!ui && (S.phase === "play" || S.phase === "roundend") ? '<button class="pill backp" data-a="ui-home">→ رجوع</button>' : "") + '<span class="pill code" title="رمز الغرفة">🔑 ' + S.code + "</span>" +
+      '</div><div class="bar-l">' + '<span class="pill code" title="رمز الغرفة">🔑 ' + S.code + "</span>" +
       '<button class="btn sm" data-a="sound" aria-label="الصوت" aria-pressed="' + (S.settings.sound ? "true" : "false") + '">' + (S.settings.sound ? "🔊" : "🔇") + '</button><button class="btn sm" data-a="fs" aria-label="ملء الشاشة">⛶</button></div></header>';
   }
   function vLobby() {
@@ -513,7 +513,7 @@
   function vSetup() {
     var st = S.settings, cats = st.cats.length ? st.cats.length + " مجالات" : "كل المجالات";
     var teams = [0, 1].map(function (t) { var T = S.teams[t]; return '<label class="tcard" style="--c:' + T.color + '"><span class="ti">' + T.icon + '</span><input class="tname" data-tname="' + t + '" maxlength="16" value="' + esc(T.name) + '" aria-label="اسم الفريق ' + (t + 1) + '"></label>'; }).join("");
-    return '<section class="screen sw-setup"><div class="head"><h2>إعداد المباراة</h2><button class="btn" data-a="ui-home">→ رجوع</button></div>' +
+    return '<section class="screen sw-setup"><div class="head"><h2>إعداد المباراة</h2></div>' +
       '<div class="sw-sbody">' + settingsFields(true, teams) + "</div>" +
       '<div class="setup-foot"><button class="btn go huge" data-a="go">' + (st.play === "phones" ? "التالي: ربط الجوالات ▶" : "ابدأ المباراة ▶") + '</button><span class="summary">' + esc(S.teams[0].name) + " ضد " + esc(S.teams[1].name) + " · " + MODES[st.mode].name + " · " + (st.rounds === 1 ? "جولة واحدة" : "أفضل من " + st.rounds) + " × " + st.n + " ألغاز · " + (st.level ? lvlName(st.level) : "صعوبة تدريجية") + " · " + cats + " · " + st.sec + " ث</span></div></section>";
   }

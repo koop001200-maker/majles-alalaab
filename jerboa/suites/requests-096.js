@@ -42,7 +42,7 @@ const state = () => {
         ok(s.cta[0].t > (s.sec[0] || {}).t - 1e9 && s.cta[0].b < Math.min(...s.sec.map(x => x.t)), key + ': main button sits above the second row');
         ctaSizes.push(s.cta[0].h); titleSizes.push(s.titleFs);
       }
-      ok(s.pill === '🏠 الرئيسية', key + ': top button says «🏠 الرئيسية» (' + s.pill + ')');
+      ok(s.pill === '🎮 مجلس الألعاب', key + ': top button says «🎮 مجلس الألعاب» (' + s.pill + ')');
       ok(!s.overlap && !s.off.length && !s.scroll, key + ': nothing overlaps, nothing off screen, no scroll ' + s.overlap + ' ' + s.off.join(','));
       colors.add(s.color);
     }

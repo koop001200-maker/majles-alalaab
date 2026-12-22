@@ -304,6 +304,15 @@
     else if (S.gi + 1 < S.plan.length) { S.gi++; intro(); }
     else go("final");
   }
+  /* كلهم خلصوا: ننتقل بعد شوي. لو اللعبة موقّفة (إيقاف أو «رجوع») ننتظر لين تكمل */
+  function soon(ok, ms) { setTimeout(function f() { if (S.phase !== "play" || !ok()) return; if (S.paused) { setTimeout(f, 400); return; } advance(); }, ms); }
+  /* (1.72) الإيقاف والتكملة من مكان واحد: وقت الإيقاف ما ينحسب على سرعة الجواب ولا على وقت الصورة */
+  function hold(on) {
+    var n = Date.now(), d;
+    if (on && !S.paused) { if (S.timer) S.timer.left = Math.max(0, S.timer.endsAt - n); S.paused = true; S.pAt = n; }
+    else if (!on && S.paused) { d = S.pAt ? n - S.pAt : 0; S.paused = false; S.pAt = 0; if (S.timer) S.timer.endsAt = n + S.timer.left; if (S.t0) S.t0 += d; if (S.yr && S.yr.phEnd) S.yr.phEnd += d; }
+    save(); render(); broadcast();
+  }
   var lastTickSec = -1;
   function tick() {
     if (S.paused || S.phase === "lobby" || S.phase === "final") return;
@@ -475,7 +484,7 @@
     if (it.kind === "country") { var M = window.FD_COUNTRIES || {}, code = String(m.v || ""); if (!M[code]) return; a = { c: code, ms: msFor(m) }; }
     else { var q = cleanVal("pin", m.v); if (!q) return; a = { lat: q.lat, lon: q.lon, ms: msFor(m) }; }
     S.ans[p.id] = a; S.part[p.id] = 1; sfx.pop(); save(); render(); sendTo(p);
-    if (allIn()) setTimeout(function () { if (S.phase === "play" && allIn()) advance(); }, 900);
+    if (allIn()) soon(allIn, 900);
   }
   /* بعد التخمين عن الدولة (للمقاطع prec=country): داخل الحدود = ٠، وإلا أقرب نقطة بحدود مبسّطة (Natural Earth)؛ بدون حدود نرجع لمركز الدولة */
   function whInRing(r, x, y) { var ins = false, i, j, n = r.length / 2; for (i = 0, j = n - 1; i < n; j = i++) { var xi = r[2 * i], yi = r[2 * i + 1], xj = r[2 * j], yj = r[2 * j + 1]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) ins = !ins; } return ins; }
@@ -577,7 +586,7 @@
     var ok = fdOk(it, code), h = ok ? { c: code, n: M[code].n, km: 0 } : fdHint(code, it.c); h.ok = ok; a.tries.push(h);
     if (ok || a.tries.length >= FD_MAXTRY) { a.done = true; a.ms = msFor(m); }
     S.part[p.id] = 1; (ok ? sfx.good : sfx.miss)(); save(); render(); sendTo(p);
-    if (allIn()) setTimeout(function () { if (S.phase === "play" && allIn()) advance(); }, 900);
+    if (allIn()) soon(allIn, 900);
   }
   function fdView(k, it, p) {
     if (k === "fd1") {
@@ -656,7 +665,7 @@
       if (S.ans[p.id]) return; var j = +m.v; if (!(j >= 0 && j < 4)) return;
       S.ans[p.id] = { i: j, ms: msFor(m) }; S.part[p.id] = 1; sfx.pop(); save(); render(); sendTo(p);
     } else return;
-    if (allIn()) setTimeout(function () { if (S.phase === "play" && allIn()) advance(); }, 900);
+    if (allIn()) soon(allIn, 900);
   }
   function cleanVal(k, v) {
     if (k === "price" || k === "num") { var n = U.parseNum(v); if (!isFinite(n)) return null; if (k === "price" && n <= 0) return null; return Math.round(n * 100) / 100; }
@@ -745,7 +754,7 @@
       S.lastG[p.id] = { v: tx, ok: 0, hot: hot ? 1 : 0 }; sfx.miss();
     }
     save(); render(); broadcast();
-    if (drawAllDone()) setTimeout(function () { if (S.phase === "play" && cur() === "draw" && drawAllDone()) advance(); }, 1400);
+    if (drawAllDone()) soon(function () { return cur() === "draw" && drawAllDone(); }, 1400);
   }
   function drawAllDone() {
     var b = S.item && S.item.boards; if (!b || !Object.keys(b).length) return false;
@@ -1127,7 +1136,7 @@
   setInterval(function () { if (["play", "intro", "ready"].indexOf(S.phase) >= 0) broadcast(); }, 5000);
 
   window.JW_CORE = {
-    S: function () { return S; }, save: save, go: go, advance: advance, next: next, startSession: startSession, redoRound: redoRound, adjust: adjust, applyRes: applyRes,
+    S: function () { return S; }, save: save, hold: hold, go: go, advance: advance, next: next, startSession: startSession, redoRound: redoRound, adjust: adjust, applyRes: applyRes,
     bank: bank, playable: playable, custom: custom, saveCustom: saveCustom, stale: stale, packs: packs, TYPES: TYPES,
     player: player, members: members, onlineIn: onlineIn, isLead: isLead, liveTeams: liveTeams, tInfo: tInfo, tLabel: tLabel, ensureTeams: ensureTeams, smallestTeam: smallestTeam,
     cur: cur, plan: plan, dur: dur, timeLeft: timeLeft, setTimer: setTimer, ranked: ranked, leaders: leaders, duel: duel, gameWins: gameWins, revPick: revPick, revenge: revenge, standings: standings, finish: finish, record: record,

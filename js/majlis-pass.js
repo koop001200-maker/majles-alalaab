@@ -113,7 +113,7 @@
   function placeSetsBtn() {
     if (!SETS_GAMES[curGame]) return;
     // مكانه في شاشة الإعدادات لكل لعبة (قبل زر «ابدأ»/«تم»)
-    var HOSTS = [".setup-foot > .btn.primary, .setup-foot > .btn.go", "body.g-br .screen > .head > .btn[data-a=home]", ".c-top > .btn:not(.good):not(.ghost):not(.mj-setsbtn)", ".c-top > .btn.good", ".modal .row > .btn.go[data-a=close], .modal .row > .btn.go"];
+    var HOSTS = [".setup-foot > .btn.primary, .setup-foot > .btn.go", ".br-go > .btn.go", ".c-top > .btn:not(.good):not(.ghost):not(.mj-setsbtn)", ".c-top > .btn.good", ".modal .row > .btn.go[data-a=close], .modal .row > .btn.go"];
     var anchor = null;
     for (var h = 0; h < HOSTS.length && !anchor; h++) { var el = document.querySelector(HOSTS[h]); if (el && el.getClientRects().length) anchor = el; }
     var btn = document.querySelector("[data-open-sets].mj-setsbtn");
@@ -126,18 +126,41 @@
     btn.title = "اختاروا رقم المجموعة اللي تبون تلعبونها";
     if (btn.nextElementSibling !== anchor) anchor.insertAdjacentElement("beforebegin", btn);
   }
-  var hp = false;
+  /* (1.72) شريط فوق يمين بكل لعبة: «🎮 مجلس الألعاب» (صفحة الألعاب) و«→ رجوع» (الصفحة الأولى للعبة نفسها).
+     «رجوع» يحمل أمر اللعبة نفسها من <body data-back="a:home"> (يعني data-a="home")، ويختفي إذا الصفحة الأولى قدامك.
+     شاشة فيها data-mjhome بس مو هي الصفحة الأولى (ردهة لمّة والمافيا): عليها data-mjback فيبقى الزر. */
+  var hp = false, HOSTS = [".topbar .round-info", ".topbar .info", ".bar-r", ".d-top", ".c-top", ".page-head", ".head > .mj-navat", ".mf-nav"];
+  function shown(el) { return !!el && el.getClientRects().length > 0; }
+  function atStart() { return [].some.call(document.querySelectorAll("[data-mjhome]:not([data-mjback])"), shown); }
+  function makeNav() {
+    var nav = document.createElement("span"), pill = document.createElement("a"), label = document.body.getAttribute("data-home-label"), spec = (document.body.getAttribute("data-back") || "").split(":");
+    nav.className = "mj-topnav"; nav.__mjx = 1;
+    nav.addEventListener("focusin", function (e) { nav.__f = e.target; nav.__t = 0; });
+    nav.addEventListener("focusout", function () { nav.__t = Date.now(); });
+    pill.className = "home-pill"; pill.href = "index.html"; pill.textContent = "🎮 " + (label || "مجلس الألعاب"); pill.title = "يرجّعك لصفحة الألعاب";
+    // اللعبة مفتوحة لحالها (مو داخل إطار الرئيسية): نوصل لصفحة الألعاب على طول، مو لشاشة البداية
+    pill.addEventListener("click", function () { try { if (window.parent === window) sessionStorage.setItem("majlis_started", "1"); } catch (e) {} });
+    nav.appendChild(pill);
+    if (spec[1]) { var b = document.createElement("button"); b.type = "button"; b.className = "home-pill mj-back"; b.setAttribute("data-" + spec[0], spec[1]); b.textContent = "→ رجوع"; b.title = "يرجّعك للصفحة الأولى للعبة"; b.hidden = true; nav.appendChild(b); }
+    if (window.ResizeObserver) new ResizeObserver(function () { if (nav.offsetWidth) document.documentElement.style.setProperty("--mj-navw", nav.offsetWidth + "px"); }).observe(nav);
+    return nav;
+  }
   function placeHome() {
-    if (hp || document.body.hasAttribute("data-hub") || document.body.classList.contains("phone") || (!curGame && !document.body.hasAttribute("data-home-label"))) return;
+    if (hp || document.body.hasAttribute("data-hub") || (!curGame && !document.body.hasAttribute("data-home-label"))) return;
+    if (document.body.classList.contains("phone") && !document.querySelector(".mf-nav")) { var x = document.querySelector(".mj-topnav"); if (x) x.remove(); return; } // جوال اللاعب بدونه (جوال مضيف المافيا فيه)
     hp = true;
     try {
-      var host = null, sels = [".topbar .round-info", ".topbar .info", ".bar-r", ".d-top", ".c-top", ".page-head"], first = true;
-      for (var k = 0; k < sels.length && !host; k++) { var h = document.querySelector(sels[k]); if (h && h.getClientRects().length > 0) { host = h; first = sels[k] !== ".page-head"; } }
-      var pill = document.querySelector(".home-pill");
-      if (!pill) { pill = document.createElement("a"); pill.className = "home-pill"; pill.href = "index.html"; var hl = document.body.getAttribute("data-home-label"); pill.textContent = hl ? "🏠 " + hl : "↩ رجوع"; pill.title = "الرجوع إلى مجلس الألعاب"; }
-      pill.classList.toggle("fixed", !host);
+      var host = null, nav = document.querySelector(".mj-topnav") || placeHome.nav || (placeHome.nav = makeNav());
+      for (var k = 0; k < HOSTS.length && !host; k++) { var h = document.querySelector(HOSTS[k]); if (shown(h)) host = h; }
+      nav.classList.toggle("fixed", !host);
       var parent = host || document.body;
-      if (pill.parentNode !== parent || (host && (first ? parent.firstElementChild !== pill : parent.lastElementChild !== pill))) { if (first && host) parent.insertBefore(pill, parent.firstChild); else parent.appendChild(pill); }
+      if (nav.parentNode !== parent || (host && host.firstElementChild !== nav)) {
+        // اللعبة ترسم نفسها من جديد فينشال الزر ويرجع: لو كان عليه التركيز (ريموت التلفزيون) يبقى عليه
+        var f = nav.__f && (!nav.__t || Date.now() - nav.__t < 80) && (nav.contains(document.activeElement) || document.activeElement === document.body) ? nav.__f : null;
+        if (host) host.insertBefore(nav, host.firstChild); else parent.appendChild(nav);
+        if (f && !f.hidden) f.focus({ preventScroll: true });
+      }
+      var back = nav.querySelector(".mj-back"), off = atStart(); if (back && back.hidden !== off) back.hidden = off;
     } catch (e) {}
     hp = false;
   }
@@ -191,8 +214,10 @@
   /* ---------------- styles ---------------- */
   var css = document.createElement("style");
   css.textContent =
-    ".home-pill{min-height:36px;display:inline-flex;align-items:center;gap:.3em;background:#fbbf24;color:#111827;border:2px solid #111827;border-radius:999px;padding:.1em .9em;font:800 clamp(14px,min(1.1vw,2vh),24px)/1.5 Changa,'Segoe UI',Tahoma,sans-serif;white-space:nowrap;text-decoration:none;box-shadow:2px 2px 0 #111827}.home-pill:hover{background:#fde68a}" +
-    ".home-pill.fixed{position:fixed;top:clamp(8px,1.6vh,18px);right:clamp(8px,1.2vw,18px);z-index:2147482000}" +
+    ".home-pill{min-height:clamp(36px,4.6vh,56px);display:inline-flex;align-items:center;gap:.3em;background:#fbbf24;color:#111827;border:2px solid #111827;border-radius:999px;padding:.1em .9em;font:800 clamp(14px,min(1.2vw,2.2vh),26px)/1.5 Changa,'Segoe UI',Tahoma,sans-serif;white-space:nowrap;text-decoration:none;box-shadow:2px 2px 0 #111827}.home-pill:hover{background:#fde68a}" +
+    "button.home-pill{cursor:pointer;margin:0}.home-pill[hidden]{display:none!important}.mj-topnav{display:inline-flex;align-items:stretch;gap:clamp(6px,.6vw,12px);flex:none;direction:rtl}" +
+    ".mj-topnav.fixed{position:fixed;top:clamp(8px,1.6vh,18px);right:clamp(8px,1.2vw,18px);z-index:2147482000}" +
+    "html.majlis-zoomed body{position:relative}html.majlis-zoomed .mj-topnav.fixed{position:absolute}" + // مع تكبير الصفحة تتمرّر: الشريط يطلع معها بدل ما يغطي اللي تحته
     ".mp .gchips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.mp .gc{min-height:30px;border:2px solid #111827;border-radius:999px;background:#fff;color:#111827;text-decoration:none;font-weight:800;padding:.1em .9em;font-size:clamp(12px,min(1.1vw,2vh),20px)}.mp .gc.on{background:#fbbf24}" +
     ".mp .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(6px,1vw,14px)}" +
     ".mp .st{border:3px solid #111827;border-radius:16px;background:#fff;color:#111827;padding:clamp(6px,1.4vh,16px) 4px;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:3px 3px 0 #111827}" +
@@ -423,7 +448,7 @@
     listeners.push(paint);
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", paint); else paint();
   })();
-  function watchBody() { if (document.body) new MutationObserver(queuePlace).observe(document.body, { childList: true, subtree: true }); } // (1.57) صفحة مقفلة تتحوّل للرئيسية قد ما يكون لها body وقت التنفيذ
+  function watchBody() { if (document.body) new MutationObserver(queuePlace).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] }); } // (1.57) صفحة مقفلة تتحوّل للرئيسية قد ما يكون لها body وقت التنفيذ
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { watchBody(); queuePlace(); });
   else watchBody();
   window.addEventListener("resize", queuePlace);

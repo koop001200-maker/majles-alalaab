@@ -89,7 +89,7 @@ body.g-br .home-pill { box-shadow: 2px 2px 0 var(--m-ink) !important; }
 
 .namepick { gap: 6px; }
 .namepick .chip { min-height: 36px; padding: .05em .9em; font-size: .9em; }
-.screen > .head { margin-top: max(54px, 4vh); } /* يترك مكان زر «الرئيسية» الثابت */
+.screen > .head { margin-top: max(54px, 4vh); } /* يترك مكان زرّي «مجلس الألعاب» و«رجوع» */
 
 /* خانة اسم اللاعب: مستطيل أصغر */
 .names { display: flex; flex-wrap: wrap; gap: 10px 14px; justify-content: center; }
@@ -113,7 +113,6 @@ body.g-br .screen { justify-content: safe center; }
 .board.two .line { padding-block: .1em; }
 
 /* أثناء اللعب: شريط (رجوع/الجولة/الصوت/إنهاء) ثابت فوق مثل باقي الألعاب، والمحتوى في نص المساحة الباقية */
-body.g-br:has(.screen > .head .badge) .home-pill.fixed { display: none !important; }
 body.g-br .screen:has(> .head .badge) { justify-content: flex-start; }
 body.g-br .screen:has(> .head .badge) > .head { margin-top: 0; margin-bottom: auto; }
 body.g-br .screen:has(> .head .badge) > :last-child { margin-bottom: auto; }

@@ -404,7 +404,7 @@
 
   function vGame() {
     var m = modeOf(G.mode);
-    return '<section class="screen lab-game"><div class="lab-top"><div class="grp"><button class="btn sm" data-a="setup">→ الأوضاع</button><span class="modechip">' + m.icon + " " + m.name + "</span></div>" +
+    return '<section class="screen lab-game"><div class="lab-top"><div class="grp"><button class="btn sm" data-a="setup">الأوضاع</button><span class="modechip">' + m.icon + " " + m.name + "</span></div>" +
       '<div class="grp"><button class="btn sm ghost" data-a="again">🔄 من جديد</button></div></div>' +
       '<div class="tchips">' + chipsHTML() + '</div><div class="boardwrap" id="bw">' + boardSVG() + '</div><div class="dock" id="dock">' + dockHTML() + "</div></section>";
   }
@@ -422,7 +422,7 @@
     var knock = m.id === "race" ? '<button class="toggle" data-a="knock-opt" aria-pressed="' + cfg.knock + '"><i>' + (cfg.knock ? "✓" : "") + "</i><span><b>🥊 شيل خلية</b><small>كل فريق مرة وحدة يشيل خلية من المتصدر</small></span></button>" : "";
     var lvName = { medium: "متوسط", hard: "صعب", mixed: "مختلط" }[lvl];
     var TB = MAJLIS_TABS, bar = TB.bar("hulab", [["teams", "<i>👥</i> الفرق"], ["board", "<i>🎮</i> اللوحة"], ["questions", "<i>❓</i> الأسئلة"], ["play", "<i>📱</i> الطريقة"]]); // نفس تبويبات «فريقان» (نسخة 0.89)
-    return '<section class="screen ts"><div class="head"><h2>إعداد المباراة</h2>' + (EMB ? '<button class="btn" data-a="hu-back">→ رجوع</button>' : '<a class="btn" href="hurouf.html">→ رجوع</a>') + "</div>" + bar +
+    return '<section class="screen ts"><div class="head"><h2>إعداد المباراة</h2></div>' + bar +
       '<div class="setup tabbed"><div ' + TB.pane("hulab", "teams", "col") + '><div class="panel field"><span class="sec-t">' + (m.id === "colony" ? "الفرق" : "الفرق الثلاثة") + '</span><div class="tcards many">' + teams + "</div></div></div>" +
       '<div ' + TB.pane("hulab", "board", "col") + '><div class="panel field"><span class="sec-t">اللوحة</span><span class="lbl">وضع اللعب</span>' + modeChips + teamN +
       '<span class="lbl">حجم اللوحة</span>' + dis([[37, "٣٧ خلية"]], 37) + '<span class="lbl">الفوز بالمباراة بـ</span>' + dis([[1, "جولة واحدة"]], 1) + "</div></div>" +
@@ -463,7 +463,7 @@
       case "start": case "again": if (view === "setup") collectNames(); save(); G = newGame(); view = "game"; render(); break;
       case "setup": view = "setup"; render(); break;
       case "hu-two": leave("setup"); break;
-      case "hu-back": leave("home"); break;
+      case "hu-back": case "back": leave("home"); break;
       case "bell": buzz(+el.getAttribute("data-t")); break;
       case "ok": judge(true); break;
       case "no": judge(false); break;
@@ -501,12 +501,19 @@
     on = true; G = null; view = "setup"; shown = "setup"; MAJLIS_TABS.set("hulab", "board"); render(); // «وضع اللعب» بتبويب اللوحة
     var b = document.querySelector('#app [data-a="mode"][aria-pressed="true"]'); if (b) try { b.focus({ preventScroll: true }); } catch (x) {}
   }
+  var held = null;
+  function back() {
+    if (on || !held) return;
+    G = held; held = null; cfg.mode = G.mode; css(true); document.body.classList.add("lab"); on = true; last = 0; view = "game"; render();
+  }
   function leave(to) {
     if (!EMB) { location.href = "hurouf.html"; return; }
-    collectNames(); save(); peekOff(); on = false; G = null; view = "setup";
+    if (view === "setup") collectNames(); else save();
+    held = to === "home" && view === "game" && G && G.phase !== "win" ? G : null; // (1.72) «رجوع» من نص اللعبة ما يضيّعها
+    save(); peekOff(); on = false; G = null; view = "setup";
     document.body.classList.remove("lab"); css(false);
     if (window.HU_TV) HU_TV.show(to); else location.href = "hurouf.html";
   }
-  window.HULAB = { get on() { return on; }, enter: enter, leave: leave, get G() { return G; }, cfg: cfg, newGame: function () { G = newGame(); view = "game"; render(); return G; }, pick: pick, buzz: buzz, judge: judge, afterResult: afterResult, remaining: remaining, choosable: choosable, nextKing: nextKing, knock: knock, tick: tick };
+  window.HULAB = { get on() { return on; }, get held() { return held ? modeOf(held.mode).name : ""; }, back: back, drop: function () { held = null; }, enter: enter, leave: leave, get G() { return G; }, cfg: cfg, newGame: function () { G = newGame(); view = "game"; render(); return G; }, pick: pick, buzz: buzz, judge: judge, afterResult: afterResult, remaining: remaining, choosable: choosable, nextKing: nextKing, knock: knock, tick: tick };
   if (!EMB) render();
 })();
