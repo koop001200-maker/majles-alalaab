@@ -74,6 +74,7 @@ h1 span { display: inline-block; color: #fff; background: var(--green); border: 
 .g9 .art { background: repeating-linear-gradient(45deg, #34d399 0 18px, #10b981 18px 36px); }
 .g10 .art { background: repeating-linear-gradient(-45deg, #fca5a5 0 18px, #93c5fd 18px 36px); }
 .g11 .art { background: repeating-conic-gradient(from 0deg at 50% 55%, #2dd4bf 0 15deg, #14b8a6 15deg 30deg); }
+.g12 .art { background: repeating-linear-gradient(45deg, #b08968 0 18px, #9c7350 18px 36px); }
 .game[hidden] { display: none !important; }
 .new { position: absolute; top: clamp(16px, 1.8vw, 30px); left: clamp(16px, 1.8vw, 30px); background: var(--yellow); border: var(--line); border-radius: 999px; padding: 0 .8em; font-weight: 800; font-size: clamp(12px, min(.9vw, 1.8vh), 20px); transform: rotate(-4deg); }
 .new[hidden] { display: none; }
@@ -827,6 +828,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   <div class="dv-body" id="dvbody">
   <div class="zoomrow" role="group" aria-label="حجم الشاشة"><b>🔍 حجم الشاشة</b><button type="button" id="zout" aria-label="تصغير">A−</button><span class="zv" id="zval" aria-live="polite">100٪</span><button type="button" id="zin" aria-label="تكبير">A+</button><button type="button" id="zreset" aria-label="الحجم الافتراضي">↺</button></div>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
+    <li><b>نسخة 1.71:</b> 🎩 <b>لعبة جديدة: «المافيا»</b> (بطلب المستخدم) ضمن «📱 بالجوالات»، ومقفلة «قريباً» مثل سين جيم — تنفتح برمز الإعدادات. من ٥ إلى ١٦ لاعب، كل واحد بجواله: على الشاشة أو جوالات بس. الأدوار سرية وما تطلع إلا بالضغط المطوّل، وشاشة الليل نفسها عند الكل عشان ما ينكشف أحد، وكل رسالة مشفّرة لصاحبها. الأدوار: المافيا والدكتور والشايب والمواطن، وزيادة القنّاص والمزوّر والعمدة والمهبول. ما تدخل بطولة المجلس.</li>
     <li><b>نسخة 1.70:</b> 🏆 <b>بطولة المجلس ما تخليكم تختارون لعبة ما تناسب عددكم</b> (لاحظها المستخدم: شخصين وبرا السالفة): اللعبة تطلع مقفلة ومكتوب عليها السبب — برا السالفة «من 3 وفوق»، وحروف وألوف وتحدي الصور «لفريقين بس». ونفس القاعدة على «اختاروا لنا» واللعبة الفاصلة وبطولة الثأر، ولو غيّرتوا العدد تنشال اللي ما تناسب.</li>
     <li><b>نسخة 1.69:</b> 🏆 <b>تجهيز بطولة المجلس صار نافذة ورا نافذة</b> (بطلب المستخدم): ١ مين يلعب؟ ← ٢ وش تلعبون؟ ← ٣ قوانين إضافية؟ ← يلا نبدأ. كل نافذة سؤال واحد وكلام قليل، و«رجوع» ما يضيّع شي. انشال سؤال «كم لعبة؟» (اضغطوا اللي تبون بالترتيب، من ٢ إلى ٥)، وانشالت الشروحات الطويلة، وطريقة الحساب صارت سطر قبل أول لعبة.</li>
     <li><b>نسخة 1.68:</b> انشالت جملة «🎁 جرّبوا أول ٣ مجموعات علينا، وإذا عجبتكم اشتركوا» من الرئيسية.</li>
@@ -1081,6 +1083,13 @@ main { gap: clamp(8px, 1.8vh, 24px); }
       <span class="chip sets"></span><span class="new" id="new-j">جديدة</span><span class="live" id="resume-j" hidden>جارية</span>
       <h2>لمّة</h2>
       <p>١٣ لعبة بجلسة وحدة — فيها «رتّبها» وأسئلة ورسم وخريطة و«🌍 سفرة حول العالم»</p>
+    </a>
+    <a class="game g12" href="mafia.html" data-g="maf" data-dev data-nofam>
+      <span class="soonbadge">قريباً</span>
+      <div class="art"><span class="emo" aria-hidden="true">🎩🌙🏮</span><span class="dev-tag">📱 جوالات + شاشة اختيارية</span></div>
+      <span class="chip sets"></span>
+      <h2>المافيا</h2>
+      <p>واحد بينكم يتخفّى… اكشفوه بالنقاش والتصويت</p>
     </a>
   </nav>
   <div class="subrow"><button class="subbtn" id="sub" type="button"></button><button class="subbtn fambtn" id="fambtn" type="button">🏆 بطولة المجلس</button></div>
@@ -1346,7 +1355,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   function honorAdd(rec) { var h = honorRaw(); h.push(rec); try { localStorage.setItem(HONOR_KEY, JSON.stringify(h.slice(-400))); } catch (e) {} } // نفس سقف MAJLIS_HONOR (400) ومن غير ما نفلتر السجلات
   function honorDropFid(fid) { var h = honorRaw().filter(function (x) { return !(x && x.fid === fid); }); try { localStorage.setItem(HONOR_KEY, JSON.stringify(h)); } catch (e) {} }
   /* كل ألعاب الشاشة تدخل البطولة؛ المقفل بالاشتراك (.locked) يطلع للمشترك فقط. اللي ما تقرا نتيجتها يرتّبون مراكزها يدوياً */
-  function gameList() { return [].slice.call(document.querySelectorAll("a.game:not(.locked)")).map(function (a) { return { href: a.getAttribute("href"), name: a.querySelector("h2").textContent.trim() }; }); }
+  function gameList() { return [].slice.call(document.querySelectorAll("a.game:not(.locked):not([data-nofam])")).map(function (a) { return { href: a.getAttribute("href"), name: a.querySelector("h2").textContent.trim() }; }); }
   /* (1.70) كم يقدر يلعب كل لعبة داخل البطولة: برا السالفة من ٣، حروف وألوف بين طرفين، الصور وكود نيمز فريقين (الأشخاص يتوزعون)، سين جيم لـ٤ */
   function famUnfit(href, n, kind) { // "" = تناسب العدد، وإلا السبب بكلمتين
     var pl = kind === "players", two = pl ? "لشخصين بس" : "لفريقين بس";

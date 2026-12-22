@@ -27,7 +27,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     for (const pg of ['seenjeem.html', 'codenames.html']) { const q = await c.newPage(); await q.goto('file://' + R + '/' + pg); await q.waitForTimeout(500); ok(/index\.html$/.test(q.url()), tag + pg + ' بدون رمز ← الرئيسية'); await q.close(); }
     for (const pg of ['seenjeem.html?room=12345', 'codenames.html?room=12345']) { const q = await c.newPage(); await q.goto('file://' + R + '/' + pg); await q.waitForTimeout(500); ok(!/index\.html$/.test(q.url()), tag + pg + ' جوال اللاعب يدخل'); await q.close(); }
     const hc = await p.evaluate(() => [].map.call(document.querySelectorAll('a.game[data-dev]'), a => a.classList.contains('locked')));
-    ok(hc.length === 2 && hc.every(Boolean), tag + 'البطاقتين مقفلتين بالرئيسية');
+    ok(hc.length === 3 && hc.every(Boolean), tag + 'البطاقات الثلاث (سين جيم، كود نيمز، المافيا) مقفلة بالرئيسية');
     await p.evaluate(() => localStorage.setItem('majlis_dev', '1'));
     for (const pg of ['seenjeem.html', 'codenames.html']) { const q = await c.newPage(); await q.goto('file://' + R + '/' + pg); await q.waitForTimeout(500); ok(!/index\.html$/.test(q.url()), tag + pg + ' بالرمز تنفتح'); await q.close(); }
     await p.evaluate(() => localStorage.removeItem('majlis_dev'));

@@ -12,7 +12,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   ok(r.vis && r.top, 'زر «شاشة كاملة» ظاهر وقابل للضغط بشاشة البداية');
   await p.click('#go'); await p.waitForTimeout(400);
   const order = await p.$$eval('.grp-t ~ a.game', l => l.map(a => a.getAttribute('data-g')));
-  ok(order.slice(-3).join() === 'wsh,br,jw', 'ترتيب ألعاب الجوالات: وش الصح ← برا السالفة ← لمّة (' + order.slice(-3).join() + ')');
+  ok(order.slice(-4).join() === 'wsh,br,jw,maf', 'ترتيب ألعاب الجوالات: وش الصح ← برا السالفة ← لمّة ← المافيا (' + order.slice(-4).join() + ')');
   ok(await p.locator('#fambtn').isVisible() && (await p.evaluate(() => { const q = document.getElementById('fambtn').getBoundingClientRect(), a = document.getElementById('sub').getBoundingClientRect(); return q.width > 60 && Math.abs(q.top - a.top) < 4; })), 'زر «بطولة المجلس» ظاهر جنب «اشترك» (1.56)');
   ok(await p.evaluate(() => document.getElementById('honorbtn').hidden), 'بدون نتائج: زر الشيخ مخفي ('  + (await p.textContent('#honorbtn')).trim() + ')');
   // بعد نتيجة: «شيخكم …»
