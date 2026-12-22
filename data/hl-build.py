@@ -8,7 +8,7 @@
 القائمة هنا أسماء بس: «الاسم بالمصدر|الاسم بالعربي|إيموجي». الرقم ينقرا من الجدول، والاسم اللي ما ينلقى يوقف السكربت.
 يحتاج beautifulsoup4 + lxml. بعد التشغيل: node -r ./jerboa/noshot.js jerboa/suites/hl-engine.js
 """
-import sys, os, re, io, csv, json, math, time, hashlib, zipfile, urllib.request
+import sys, os, re, io, csv, json, math, time, hashlib, zipfile, urllib.request, urllib.parse
 from bs4 import BeautifulSoup
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 CACHE = sys.argv[1]; os.makedirs(CACHE, exist_ok=True)
@@ -102,8 +102,8 @@ for metric, ind, date, page in (('pop', 'SP.POP.TOTL', '2024', 'https://data.wor
 CITIES = 'https://download.geonames.org/export/dump/cities15000.zip'.replace('https', 'http')
 geo = [r.split('\t') for r in zipfile.ZipFile(io.BytesIO(get(CITIES)[0])).read('cities15000.txt').decode('utf-8').splitlines()]
 RUH = next(r for r in geo if r[2] == 'Riyadh' and r[8] == 'SA')
-def km(r):
-    a, o, b, p = (math.radians(float(x)) for x in (RUH[4], RUH[5], r[4], r[5]))
+def km(r, f=None):
+    f = f or RUH; a, o, b, p = (math.radians(float(x)) for x in (f[4], f[5], r[4], r[5]))
     h = math.sin((b - a) / 2) ** 2 + math.cos(a) * math.cos(b) * math.sin((p - o) / 2) ** 2
     return round(2 * 6371.0088 * math.asin(math.sqrt(h)))
 gs = src('https://www.geonames.org/', 'إحداثيات GeoNames', CITIES)
@@ -157,43 +157,29 @@ Tamkeen Tower|برج تمكين;Jeddah TV Tower|برج تلفزيون جدة|�
 Al Nakheel Tower|برج النخيل;Riyadh TV Tower|برج تلفزيون الرياض|📡;King's Road Tower|برج طريق الملك بجدة;Aramco Tower|برج أرامكو;Hamad Tower|برج حمد""", '🏗️')
 
 # ───── كورة ─────
-CAPX = {}   # سعة الملعب بصفحة النادي نفسه، للمطابقة (أكثر من ١٪ فرق = ينشال)
+# المشهور بس (1.74، بطلب المستخدم): كأس العالم ودوري الأبطال وأهداف النجوم. سعة الملاعب وتأسيس الأندية وألقاب الدوريات انشالت
 def ibox(page):
-    d = get(W + page)[0]; i = d.index(b'infobox'); return BeautifulSoup(d[max(0, d.rfind(b'<table', 0, i)):i + 160000], 'lxml').select_one('table.infobox').find_all('tr')
+    d = get(W + page)[0]; m = re.search(rb'<table[^>]*class="[^"]*infobox', d)
+    return BeautifulSoup(d[m.start():m.start() + 160000], 'lxml').select_one('table').find_all('tr') if m else []
 def infobox(page):
     out = {}
     for r in ibox(page):
         th, td = r.find('th'), r.find('td')
         if th and td: out.setdefault(th.get_text(' ', strip=True), cell(td))
     return out
-for k, p in lst("Anfield|Liverpool_F.C.;Emirates Stadium|Arsenal_F.C.;Stamford Bridge|Chelsea_F.C.;Allianz Stadium|Juventus_FC;Allianz Arena|FC_Bayern_Munich;Signal Iduna Park|Borussia_Dortmund;Old Trafford|Manchester_United_F.C.;Etihad Stadium|Manchester_City_F.C.;Parc des Princes|Paris_Saint-Germain_FC;La Bombonera|Boca_Juniors;Estadio Santiago Bernabéu|Real_Madrid_CF;Riyadh Air Metropolitano|Atl%C3%A9tico_Madrid"):
-    CAPX[k] = num(infobox(p)['Capacity'])
 strip = lambda s: re.sub(r'\s*[♦♠†]\s*$', '', s).strip()
-def capx(k, r, v):
-    if k in CAPX and not near(v, CAPX[k], .01): return '%s ضد صفحة النادي %s' % (v, CAPX[k])
-wtab('stad', 'List_of_association_football_stadiums_by_capacity', 1, 1, 2, """FNB Stadium|سوكر سيتي (جوهانسبرغ);Wembley Stadium|ويمبلي (لندن);Lusail Stadium|استاد لوسيل (قطر);Estadio Azteca|أزتيكا (المكسيك);Borg El-Arab Stadium|برج العرب (الإسكندرية);Estadio Santiago Bernabéu|سانتياغو برنابيو (ريال مدريد)
-Signal Iduna Park|سيغنال إيدونا بارك (دورتموند);Stade de France|ستاد دو فرانس (باريس);Stadio Giuseppe Meazza|سان سيرو (ميلانو);Beijing National Stadium|عش الطائر (بكين);Maracanã|ماراكانا (البرازيل);Azadi Stadium|آزادي (طهران);Old Trafford|أولد ترافورد (مان يونايتد)
-Allianz Arena|أليانز أرينا (بايرن ميونخ);Cairo International Stadium|استاد القاهرة الدولي;Stadio Olimpico|الأولمبيكو (روما);Riyadh Air Metropolitano|ميتروبوليتانو (أتلتيكو مدريد);Orange Vélodrome|فيلودروم (مارسيليا);Stade Mohammed V|محمد الخامس (الدار البيضاء)
-Basra International Stadium|ملعب البصرة الدولي;Tottenham Hotspur Stadium|ملعب توتنهام;Anfield|أنفيلد (ليفربول);Celtic Park|سلتيك بارك (غلاسكو);Emirates Stadium|ملعب الإمارات (أرسنال);Al-Bayt Stadium|استاد البيت (قطر);Jaber al-Ahmad International Stadium|استاد جابر الأحمد (الكويت)
-Hammadi Agrebi Stadium|رادس (تونس);La Bombonera|لا بومبونيرا (بوكا جونيورز);Etihad Stadium|ملعب الاتحاد (مان سيتي);Johan Cruijff Arena|يوهان كرويف أرينا (أياكس);Stadio Diego Armando Maradona|دييغو مارادونا (نابولي);San Mamés|سان ماميس (بلباو);St. James' Park|سانت جيمس بارك (نيوكاسل)
-Estádio do Dragão|الدراغاو (بورتو);Mestalla|ميستايا (فالنسيا);Zayed Sports City Stadium|مدينة زايد الرياضية (أبوظبي);Villa Park|فيلا بارك (أستون فيلا);Allianz Stadium|أليانز ستاديوم (يوفنتوس);Stamford Bridge|ستامفورد بريدج (تشيلسي)
-Al-Janoub Stadium|استاد الجنوب (قطر);Al-Thumama Stadium|استاد الثمامة (قطر)""", '🏟️', fk=strip, check=capx)
-def arabia(names):
-    u = W + 'List_of_football_stadiums_in_Saudi_Arabia'; s = src(perma(u), 'ويكيبيديا', u); rows = tables(u)[0][1][1:]
-    for k, city, n in lst(names):
-        r = [r for r in rows if r[2] == k and r[4] == city]
-        if len(r) != 1: bad('stadium %s %d' % (k, len(r))); continue
-        add('stad', slug(k + '-' + city), n, num(r[0][3]), '🏟️', s, get(u)[1][:4], k)
-arabia("""King Abdulaziz Sports City Stadium|Mecca|مدينة الملك عبدالعزيز الرياضية (مكة);Prince Abdullah Al-Faisal Sports City Stadium|Jeddah|ملعب الأمير عبدالله الفيصل (جدة);Prince Mohamed bin Fahd Stadium|Dammam|ملعب الأمير محمد بن فهد (الدمام)
-King Abdullah Sports City Stadium|Buraidah|مدينة الملك عبدالله الرياضية (بريدة);King Fahd Sports City Stadium|Taif|مدينة الملك فهد الرياضية (الطائف)""")
-T = lambda v: num(v) if re.match(r'\d', v) else 0
-# ألقاب الأندية السعودية مو هنا عمداً: توثيق البطولات مختلف عليه (تنضاف من لوحة المحتوى لو اعتمد رقم رسمي)
-wtab('title', 'List_of_English_football_champions', 1, 1, 2, 'Liverpool|ليفربول;Manchester United|مانشستر يونايتد;Arsenal|أرسنال;Manchester City|مانشستر سيتي;Everton|إيفرتون;Aston Villa|أستون فيلا;Chelsea|تشيلسي;Newcastle United|نيوكاسل;Leeds United|ليدز يونايتد;Tottenham Hotspur|توتنهام', '🏆')
-wtab('title', 'La_Liga', 6, 1, 2, 'Real Madrid|ريال مدريد;Barcelona|برشلونة;Atlético Madrid|أتلتيكو مدريد;Athletic Bilbao|أتلتيك بلباو;Valencia|فالنسيا;Real Sociedad|ريال سوسيداد', '🏆')
-wtab('title', 'Serie_A', 7, 0, 1, 'Juventus|يوفنتوس;Inter Milan|إنتر ميلان;AC Milan|ميلان;Genoa|جنوى;Napoli|نابولي;Roma|روما;Lazio|لاتسيو', '🏆')
-wtab('title', 'List_of_German_football_champions', 7, 0, 1, 'Bayern Munich|بايرن ميونخ;Borussia Dortmund|بوروسيا دورتموند;Schalke 04|شالكه;Hamburger SV|هامبورغ;VfB Stuttgart|شتوتغارت;Werder Bremen|فيردر بريمن;1. FC Köln|كولن', '🏆')
-wtab('title', 'Ligue_1', 2, 0, 1, 'Paris Saint-Germain|باريس سان جيرمان;Saint-Étienne|سانت إيتيان;Marseille|مارسيليا;Monaco|موناكو;Lyon|ليون;Bordeaux|بوردو;Lille|ليل', '🏆')
-wtab('title', 'Egyptian_Premier_League', 4, 0, 1, 'Al Ahly SC|الأهلي المصري;Zamalek SC|الزمالك;Ismaily SC|الإسماعيلي', '🏆')
+wtab('wcg', 'FIFA_World_Cup_top_goalscorers', 2, 1, 3, """Kylian Mbappé|كيليان مبابي;Lionel Messi|ليونيل ميسي;Miroslav Klose|ميروسلاف كلوزه;Ronaldo|رونالدو الظاهرة;Gerd Müller|غيرد مولر;Harry Kane|هاري كين;Just Fontaine|جوست فونتين (فرنسا);Pelé|بيليه;Cristiano Ronaldo|كريستيانو رونالدو;Jürgen Klinsmann|يورغن كلينسمان
+Gary Lineker|غاري لينيكر;Gabriel Batistuta|باتيستوتا;Thomas Müller|توماس مولر;Eusébio|أوزيبيو (البرتغال);Christian Vieri|كريستيان فييري;David Villa|ديفيد فيا;Paolo Rossi|باولو روسي;Neymar|نيمار;Roberto Baggio|روبرتو باجيو
+Rivaldo|ريفالدو;Jude Bellingham|جود بيلينغهام;Romelu Lukaku|روميلو لوكاكو;Diego Maradona|مارادونا;Erling Haaland|إيرلينغ هالاند;Luis Suárez|لويس سواريز;Ivan Perišić|إيفان بيريشيتش (كرواتيا);Davor Šuker|دافور شوكر (كرواتيا);Diego Forlán|دييغو فورلان;Asamoah Gyan|أسامواه جيان;Bukayo Saka|بوكايو ساكا;Dennis Bergkamp|دينيس بيركامب""", '⚽', fk=strip)
+def cup():
+    """المشاركات والأهداف: لازم تتطابق المشاركات بين جدولين. الدول اللي ورثت منتخب دولة ثانية (روسيا، صربيا، التشيك…) مو هنا: الحسبة مختلف عليها"""
+    p = 'National_team_appearances_in_the_FIFA_World_Cup'; u = W + p; s = src(perma(u), 'ويكيبيديا', u); t = tables(u); A = {r[0]: num(r[1]) for r in t[0][1][1:]}; B = {r[1]: r for r in t[2][1][1:]}
+    for k, c in lst('Brazil|BR;Argentina|AR;Italy|IT;France|FR;Spain|ES;Netherlands|NL;Uruguay|UY;Belgium|BE;Mexico|MX;Sweden|SE;Portugal|PT;Switzerland|CH;Poland|PL;Croatia|HR;Austria|AT;United States|US;Colombia|CO;Chile|CL;Paraguay|PY;South Korea|KR;Denmark|DK;Morocco|MA;Japan|JP;Costa Rica|CR;Cameroon|CM;Ghana|GH;Norway|NO;Senegal|SN;Ecuador|EC;Nigeria|NG;Australia|AU;Turkey|TR;Peru|PE;Ivory Coast|CI;Algeria|DZ;Iran|IR;Saudi Arabia|SA;South Africa|ZA;Tunisia|TN;Egypt|EG;Greece|GR;Canada|CA'):
+        if k not in A or k not in B: bad('cup ' + k); continue
+        if A[k] != num(B[k][2]): skip('wca', k, 'المشاركات %s ضد %s' % (A[k], B[k][2])); continue
+        n = GEO.get(c) or bad('geo ' + c); add('wca', c, n, A[k], flag(c), s, '2026', k, num(B[k][2])); add('wcf', c, n, num(B[k][7]), flag(c), s, '2026', k)
+cup()
+wtab('ucl', 'List_of_European_Cup_and_UEFA_Champions_League_finals', 3, 0, 1, 'Real Madrid|ريال مدريد;Milan|ميلان;Bayern Munich|بايرن ميونخ;Liverpool|ليفربول;Barcelona|برشلونة;Ajax|أياكس;Inter Milan|إنتر ميلان;Manchester United|مانشستر يونايتد;Juventus|يوفنتوس;Benfica|بنفيكا;Chelsea|تشيلسي;Paris Saint-Germain|باريس سان جيرمان;Porto|بورتو;Borussia Dortmund|بوروسيا دورتموند;Celtic|سلتيك;Marseille|مارسيليا;Manchester City|مانشستر سيتي;Aston Villa|أستون فيلا', '🏆')
 # الأهداف الدولية: اللي انتهت مسيرتهم الدولية بس، عشان الرقم ما يتغيّر
 def ended(k, r, v):
     if not re.search(r'\d{4}–\d{4}$', r[7]): return 'لسه يلعب دولي (%s)' % r[7]
@@ -214,13 +200,6 @@ def caps(names):
         add('goal', slug(urllib.request.unquote(p)), n, got, '⚽', src(perma(u), 'ويكيبيديا', u), get(u)[1][:4], team)
 caps("""Zinedine_Zidane|France|زيدان;Ronaldinho|Brazil|رونالدينيو;Diego_Maradona|Argentina|مارادونا;Kak%C3%A1|Brazil|كاكا;Andr%C3%A9s_Iniesta|Spain|إنييستا;David_Beckham|England|ديفيد بيكهام;Sergio_Ramos|Spain|سيرجيو راموس;Karim_Benzema|France|كريم بنزيما;Arjen_Robben|Netherlands|روبن
 Mesut_%C3%96zil|Germany|مسعود أوزيل;Fernando_Torres|Spain|فرناندو توريس;Riyad_Mahrez|Algeria|رياض محرز;Roberto_Baggio|Italy|روبرتو باجيو;Marco_van_Basten|Netherlands|فان باستن;Steven_Gerrard|England|جيرارد;Frank_Lampard|England|لامبارد;Antoine_Griezmann|France|غريزمان;Eden_Hazard|Belgium|هازارد;Roberto_Carlos|Brazil|روبرتو كارلوس""")
-for p, n, e in lst("""Al-Hilal_SFC|الهلال|💙;Al-Nassr_FC|النصر|💛;Al-Ittihad_Club_(Jeddah)|الاتحاد|💛;Al-Ahli_Saudi_FC|الأهلي السعودي|💚;Al_Shabab_FC_(Riyadh)|الشباب|🤍;Ettifaq_FC|الاتفاق|💚;Al-Qadsiah_FC|القادسية|💛;Al-Taawoun_FC|التعاون|💛;Al-Fateh_SC|الفتح|💙;Damac_FC|ضمك|❤️;Al-Raed_FC|الرائد|❤️
-Real_Madrid_CF|ريال مدريد|⚽;FC_Barcelona|برشلونة|⚽;Atl%C3%A9tico_Madrid|أتلتيكو مدريد|⚽;Liverpool_F.C.|ليفربول|⚽;Manchester_United_F.C.|مانشستر يونايتد|⚽;Arsenal_F.C.|أرسنال|⚽;Chelsea_F.C.|تشيلسي|⚽;Juventus_FC|يوفنتوس|⚽;AC_Milan|ميلان|⚽;Inter_Milan|إنتر ميلان|⚽;FC_Bayern_Munich|بايرن ميونخ|⚽
-Borussia_Dortmund|بوروسيا دورتموند|⚽;Paris_Saint-Germain_FC|باريس سان جيرمان|⚽;AFC_Ajax|أياكس|⚽;Al_Ahly_SC|الأهلي المصري|⚽;Zamalek_SC|الزمالك|⚽;Boca_Juniors|بوكا جونيورز|⚽;Al_Ain_FC|العين الإماراتي|⚽;Al_Sadd_SC|السد القطري|⚽;Inter_Miami_CF|إنتر ميامي|⚽;RB_Leipzig|لايبزيغ|⚽
-Santos_FC|سانتوس|⚽;Wydad_AC|الوداد|⚽;Raja_CA|الرجاء|⚽;Esp%C3%A9rance_Sportive_de_Tunis|الترجي|⚽;Galatasaray_S.K._(football)|غلطة سراي|⚽"""):
-    u = W + p; m = re.search(r'\b(1[89]\d\d|20\d\d)\b', infobox(p)['Founded'])
-    add('club', slug(urllib.request.unquote(p)), n, int(m.group(1)), e, src(perma(u), 'ويكيبيديا', u), get(u)[1][:4], infobox(p)['Founded'][:60])
-
 # ───── أفلام وألعاب ─────
 fu, au = 'List_of_highest-grossing_films', 'List_of_highest-grossing_animated_films'
 ANI = {}
@@ -311,11 +290,144 @@ for k, n in lst("Jabal Al-Sawda|جبل السودة (عسير);Jabal Al-Lawz|ج�
     if k not in d or '*' in d[k][1]: bad('saudi mount ' + k); continue
     add('mount', slug(k), n, num(d[k][1]), '⛰️', s, get(SM)[1][:4], k)
 
+# ───── دين ─────
+AQ, QC, TZ, TX = 'https://api.alquran.cloud/v1/surah', 'https://api.quran.com/api/v4/chapters', 'https://tanzil.net/res/text/metadata/quran-data.xml', 'https://api.alquran.cloud/v1/quran/quran-simple-clean'
+def quran():
+    """عدد الآيات والترتيب: ٣ مصادر لازم تتطابق (العدّ الكوفي = مصحف المدينة، ٦٢٣٦ آية)"""
+    q1 = {x['number']: x['numberOfAyahs'] for x in json.loads(get(AQ)[0])['data']}; q2 = {x['id']: x for x in json.loads(get(QC)[0])['chapters']}
+    q3 = {int(a): int(b) for a, b in re.findall(r'<sura index="(\d+)" ayas="(\d+)"', get(TZ)[0].decode('utf-8'))}
+    if not (len(q1) == len(q2) == len(q3) == 114 and sum(q1.values()) == 6236): bad('عدد السور أو الآيات')
+    fix = {'ابراهيم': 'إبراهيم', 'سبإ': 'سبأ', 'الانسان': 'الإنسان', 'النبإ': 'النبأ', 'الإنفطار': 'الانفطار', 'الإنشقاق': 'الانشقاق'}
+    s = src('https://quran.com/', 'مصحف المدينة (quran.com)', QC); y = get(QC)[1][:4]
+    for i in range(1, 115):
+        if not q1[i] == q2[i]['verses_count'] == q3[i]: bad('آيات السورة %d' % i); continue
+        n = q2[i]['name_arabic']; n = 'سورة ' + fix.get(n, n); add('ayah', str(i), n, q1[i], '📖', s, y, 'surah %d' % i, q3[i]); add('sura', str(i), n, i, '📖', s, y, 'surah %d' % i)
+quran()
+def named():
+    """كم مرة انذكر اسم النبي: نعدّها من نص المصحف كلمة كلمة، ونطابق مع فهرس corpus.quran.com وين موجود"""
+    s = src('https://corpus.quran.com/concept.jsp?id=musa', 'نص القرآن وفهرسه (corpus.quran.com)', TX)
+    ws = [w for x in json.loads(get(TX)[0])['data']['surahs'] for a in x['ayahs'] for w in a['text'].split()]
+    for ar, k, n in lst('موسى|musa|موسى;إبراهيم|ibrahim|إبراهيم;نوحا?|nuh|نوح;يوسف|yusuf|يوسف;لوطا?|lut|لوط;آدم|adam|آدم;عيسى||عيسى;هارون|harun|هارون;سليمان||سليمان;إسحاق||إسحاق;داوود||داود;يعقوب|yaqub|يعقوب;إسماعيل||إسماعيل;شعيبا?|shuayb|شعيب;زكريا||زكريا;يحيى|yahya|يحيى;أيوب|ayyub|أيوب;يونس|yunus|يونس;إدريس|idris|إدريس;إلياس||إلياس;اليسع||اليسع'):
+        c = sum(1 for w in ws if re.fullmatch('[وفبل]{0,2}' + ar, w)); x = None
+        if k:
+            m = re.search(r'\((\d+) occur', re.sub(r'<[^>]*>', ' ', get('https://corpus.quran.com/concept.jsp?id=' + k)[0].decode('utf-8', 'replace'))); x = m and int(m.group(1))
+            if x != c: skip('named', n, 'النص %s ضد الفهرس %s' % (c, x)); continue
+        add('named', slug(k) or 'n%d' % len(ITEMS), n + ' عليه السلام', c, '📖', s, get(TX)[1][:4], ar, x)
+named()
+def kaaba():
+    p = 'https://query.wikidata.org/sparql?format=json&query=' + urllib.parse.quote('SELECT ?c WHERE { wd:Q29466 wdt:P625 ?c }')
+    o, a = map(float, re.search(r'Point\(([\d.]+) ([\d.]+)\)', json.loads(get(p)[0])['results']['bindings'][0]['c']['value']).groups())
+    if not (21.42 < a < 21.425 and 39.82 < o < 39.83): return bad('إحداثيات الكعبة %s %s' % (a, o))
+    f = {4: str(a), 5: str(o)}
+    for c, n in lst(CAPS):
+        r = next(r for r in geo if r[8] == c and r[7] == 'PPLC'); add('kaaba', c, n, km(r, f), flag(c), gs, r[18][:4], r[2])
+    for k, n in lst("Riyadh|الرياض;Dammam|الدمام;Buraydah|بريدة;Tabuk|تبوك;Ha'il|حائل;Najran|نجران;Madinah|المدينة المنورة"):
+        r = [r for r in geo if r[8] == 'SA' and r[2] in (k, {'Madinah': 'Medina'}.get(k))]
+        if not r: bad('kaaba ' + k); continue
+        add('kaaba', slug(k), n, km(r[0], f), '🚗', gs, r[0][18][:4], k)
+kaaba()
+
+# ───── معلومات عامة ─────
+SR = 'https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip'
+def food():
+    z = zipfile.ZipFile(io.BytesIO(get(SR)[0])); f = lambda n: csv.DictReader(io.StringIO(z.read(next(x for x in z.namelist() if x.endswith('/' + n))).decode('utf-8')))
+    inc = re.compile(r"\s*\(Includes foods for USDA's Food Distribution Program\)$"); D = {}
+    for r in f('food.csv'): D.setdefault(inc.sub('', r['description']), r['fdc_id'])
+    want = lst("""Dates, medjool|تمر مجدول|🌴;Bananas, raw|موز|🍌;Apples, raw, with skin|تفاح|🍎;Oranges, raw, all commercial varieties|برتقال|🍊;Watermelon, raw|بطيخ|🍉;Grapes, red or green (European type, such as Thompson seedless), raw|عنب|🍇;Mangos, raw|مانجو|🥭;Strawberries, raw|فراولة|🍓;Pineapple, raw, all varieties|أناناس|🍍;Pomegranates, raw|رمان|🍎
+Figs, raw|تين|🌳;Kiwifruit, green, raw|كيوي|🥝;Peaches, yellow, raw|خوخ|🍑;Avocados, raw, all commercial varieties|أفوكادو|🥑;Cucumber, with peel, raw|خيار|🥒;Tomatoes, red, ripe, raw, year round average|طماطم|🍅;Carrots, raw|جزر|🥕;Potatoes, boiled, cooked without skin, flesh, without salt|بطاطس مسلوقة|🥔;Fast foods, potato, french fried in vegetable oil|بطاطس مقلية|🍟
+Rice, white, long-grain, regular, enriched, cooked|رز أبيض مطبوخ|🍚;Bread, white, commercially prepared (includes soft bread crumbs)|توست أبيض|🍞;Pasta, cooked, enriched, without added salt|مكرونة مسلوقة|🍝;Egg, whole, cooked, hard-boiled|بيض مسلوق|🥚;Milk, whole, 3.25% milkfat, with added vitamin D|حليب كامل الدسم|🥛;Yogurt, plain, whole milk|زبادي كامل الدسم|🥣;Cheese, cheddar|جبن شيدر|🧀;Butter, salted|زبدة|🧈;Butter oil, anhydrous|سمن|🧈;Oil, olive, salad or cooking|زيت زيتون|🫒;Honey|عسل|🍯;Sugars, granulated|سكر|🍬
+Chocolate-flavored hazelnut spread|شوكولاتة بندق للدهن|🌰;Candies, milk chocolate|شوكولاتة بالحليب|🍫;Snacks, potato chips, plain, salted|شيبس|🥔;Snacks, popcorn, air-popped|فشار بدون زيت|🍿;Nuts, pistachio nuts, raw|فستق|🥜;Nuts, cashew nuts, raw|كاجو|🥜;Nuts, walnuts, english|جوز (عين الجمل)|🌰;Hummus, commercial|حمص بالطحينة|🧆;Falafel, home-prepared|فلافل|🧆;Chicken, broilers or fryers, breast, meat only, cooked, roasted|صدر دجاج مشوي|🍗;Fish, salmon, Atlantic, farmed, cooked, dry heat|سلمون مشوي|🐟;Fish, tuna, light, canned in water, drained solids|تونة بالماء|🐟
+Pizza, cheese topping, regular crust, frozen, cooked|بيتزا جبن|🍕;Doughnuts, yeast-leavened, glazed, enriched (includes honey buns)|دونات|🍩;Ice creams, vanilla|آيسكريم فانيلا|🍨;Beverages, carbonated, cola, regular|كولا|🥤;Orange juice, raw|عصير برتقال|🧃;Lentils, mature seeds, cooked, boiled, without salt|عدس مطبوخ|🍲;Croissants, butter|كرواسون زبدة|🥐;Cookies, chocolate sandwich, with creme filling, regular|بسكوت شوكولاتة بالكريمة|🍪
+Raisins, dark, seedless|زبيب|🍇;Catsup|كاتشب|🍅;Salad dressing, mayonnaise, regular|مايونيز|🥫;Nuts, coconut meat, raw|جوز هند|🥥;Lettuce, iceberg (includes crisphead types), raw|خس|🥬;Onions, raw|بصل|🧅;Guavas, common, raw|جوافة|🍐;Cherries, sweet, raw|كرز|🍒;Beverages, Energy drink, RED BULL|ريد بول|🥤;Eggplant, raw|باذنجان|🍆;Okra, raw|بامية|🫛""")
+    ids = {D[k]: k for k, _, _ in want if k in D}; [bad('food ' + k) for k, _, _ in want if k not in D]; N = {}
+    for r in f('food_nutrient.csv'):
+        if r['fdc_id'] in ids and r['nutrient_id'] in ('1008', '2000'): N[ids[r['fdc_id']], r['nutrient_id']] = float(r['amount'])
+    for k, n, e in want:
+        s = src('https://fdc.nal.usda.gov/food-details/%s/nutrients' % D.get(k), 'وزارة الزراعة الأمريكية (USDA)', SR) if k in D else 0
+        for m, nid in (('kcal', '1008'), ('sugar', '2000')):
+            v = N.get((k, nid))
+            if v is None: skip(m, n, 'مو مقاس بالمصدر'); continue
+            if round(v) >= 2: add(m, slug(k), n, round(v), e, s, '2018', k)
+food()
+wtab('lang', 'List_of_languages_by_number_of_native_speakers', 0, 0, 1, 'Mandarin Chinese|الصينية (الماندرين);Spanish|الإسبانية;English|الإنجليزية;Hindi|الهندية;Portuguese|البرتغالية;Bengali|البنغالية;Punjabi|البنجابية;Russian|الروسية;Japanese|اليابانية;Turkish|التركية;Vietnamese|الفيتنامية;Korean|الكورية;Tamil|التاميل;Urdu|الأوردو;Indonesian|الإندونيسية;Standard German|الألمانية;French|الفرنسية;Iranian Persian|الفارسية;Italian|الإيطالية;Hausa|الهوسا', '🗣️', asof='2026', sname='Ethnologue عبر ويكيبيديا', val=lambda v: num(v) * 1000000)
+wtab('yt', 'List_of_most-subscribed_YouTube_channels', 0, 0, 2, "MrBeast|مستر بيست;T-Series|تي سيريز (الهند);Cocomelon - Nursery Rhymes|كوكو ميلون;Vlad and Niki|فلاد ونيكي;Stokes Twins|ستوكس توينز;Kids Diana Show|ديانا وروما;Like Nastya|لايك ناستيا;WWE|المصارعة WWE;PewDiePie|بيوديباي;ChuChu TV Nursery Rhymes & Kids Songs|تشو تشو تي في;Mark Rober|مارك روبر;Baby Shark - Pinkfong Kids’ Songs & Stories|بيبي شارك;UR · Cristiano|كريستيانو رونالدو;Toys and Colors|تويز آند كولرز;5-Minute Crafts|5-Minute Crafts;IShowSpeed|سبيد (IShowSpeed);MrBeast Gaming|مستر بيست قيمنق;Dude Perfect|دود بيرفكت;shfa|شفا;Masha and the Bear|ماشا والدب", '▶️', val=lambda v: round(num(v) * 1000000))
+NF = 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/'
+def planets():
+    R = {r.find(['td', 'th']).get_text(' ', strip=True): [c.get_text(' ', strip=True) for c in r.find_all(['td', 'th'])][1:] for r in BeautifulSoup(get(NF)[0], 'lxml').find('table').find_all('tr')}; s = src(NF, 'ناسا', NF)
+    for i, (k, n, e) in enumerate(lst('MERCURY|عطارد|🪐;VENUS|الزهرة|🪐;EARTH|الأرض|🌍;MOON|القمر|🌕;MARS|المريخ|🔴;JUPITER|المشتري|🪐;SATURN|زحل|🪐;URANUS|أورانوس|🪐;NEPTUNE|نبتون|🪐;PLUTO|بلوتو|🪐')):
+        if R[''][i] != k: bad('planet ' + k); continue
+        add('plan', slug(k), n, num(R['Diameter (km)'][i]), e, s, get(NF)[1][:4], k); add('day', slug(k), n, round(num(R['Length of Day (hours)'][i])), e, s, get(NF)[1][:4], k)
+planets()
+def wd(pages, props, best=False):
+    """كل قيم ويكي‌بيانات لصفحات ويكيبيديا باستعلام واحد: {الصفحة: [قيم]}"""
+    q = 'SELECT ?t ?v WHERE { VALUES ?t {%s} ?a schema:name ?t; schema:about ?i; schema:isPartOf <https://en.wikipedia.org/>. VALUES (?s ?w) {%s} ?i ?s ?st . ?st ?w ?v }' % (' '.join(json.dumps(p, ensure_ascii=False) + '@en' for p in pages), ' '.join('(p:%s ps:%s)' % (p, p) for p in props))
+    if best: q = q.replace('?st . ?st ?w ?v }', '?st . ?st ?w ?v; a wikibase:BestRank }')   # القيمة المعتمدة بس
+    out = {}
+    for r in json.loads(get('https://query.wikidata.org/sparql?format=json&query=' + urllib.parse.quote(q))[0])['results']['bindings']: out.setdefault(r['t']['value'], []).append(r['v']['value'])
+    return out
+wp = lambda t: urllib.parse.quote(t.replace(' ', '_'), safe="_(),.'!&")
+def brands():
+    """سنة البداية: أول سنة بصندوق ويكيبيديا لازم تكون موجودة بويكي‌بيانات"""
+    L = lst("""IPhone (1st generation)|أول آيفون|📱;WhatsApp|واتساب|💬;YouTube|يوتيوب|▶️;Facebook|فيسبوك|👍;Instagram|انستقرام|📸;TikTok|تيك توك|🎵;Snapchat|سناب شات|👻;Google|قوقل|🔎;Coca-Cola|كوكاكولا|🥤;Pepsi|بيبسي|🥤;McDonald's|ماكدونالدز|🍔;Nutella|نوتيلا|🌰;Pringles|برينقلز|🥔;Lego|الليقو|🧱;Barbie|باربي|👱‍♀️;Starbucks|ستاربكس|☕;Amazon (company)|أمازون|📦;PlayStation (console)|البلايستيشن الأول|🎮;Wikipedia|ويكيبيديا|📚
+Microsoft|مايكروسوفت|💻;Apple Inc.|أبل|🍏;Samsung|سامسونج|📱;Toyota|تويوتا|🚗;Nike, Inc.|نايكي|👟;IKEA|ايكيا|🛋️;Al Jazeera Media Network|قناة الجزيرة|📺;Monopoly (game)|لعبة مونوبولي|🎲;Red Bull|ريد بول|🥤;Burger King|برجر كنج|🍔;Pizza Hut|بيتزا هت|🍕;Subway (restaurant)|صب واي|🥪;Disneyland|ديزني لاند|🏰;Tesla, Inc.|تسلا|🚘;Saudia|الخطوط السعودية|✈️;Emirates (airline)|طيران الإمارات|✈️;Qatar Airways|الخطوط القطرية|✈️
+Oreo|أوريو|🍪;Fanta|فانتا|🥤;Gmail|جيميل|📧;Google Maps|خرائط قوقل|🗺️;Xbox (console)|الإكس بوكس الأول|🎮;Game Boy|القيم بوي|🎮;Walkman|الووكمان|🎧;Telegram (software)|تيليجرام|✈️;ChatGPT|شات جي بي تي|🤖;Hello Kitty|هيلو كيتي|🎀;Pac-Man|لعبة باك مان|🟡;Snickers|سنيكرز|🍫;M&M's|إم آند إمز|🍬;Toblerone|توبليرون|🍫;Sony|سوني|📺;Nokia|نوكيا|📞;Ford Motor Company|فورد|🚙;IPad (1st generation)|أول آيباد|📱;IPod|الآيبود|🎧;PayPal|باي بال|💳;Heinz|هاينز|🍅;Hot Wheels|هوت ويلز|🏎️;NASA|ناسا|🚀;FIFA|الفيفا|⚽;United Nations|الأمم المتحدة|🌐""")
+    D = wd([x[0] for x in L], ['P571', 'P577', 'P1619'])
+    for t, n, e in L:
+        u = W + wp(t); b = infobox(wp(t)); v = next((b[k] for k in ('First released', 'Released', 'Release', 'Release date', 'Initial release', 'Introduced', 'Founded', 'Availability', 'Launched', 'Launch date', 'Opened', 'Opening date', 'Publication', 'Formation', 'Formed', 'First appearance', 'Commenced operations') if k in b), '')
+        m = re.search(r'\b(1[89]\d\d|20\d\d)\b', v); y = m and int(m.group(1)); w = sorted({int(x[:4]) for x in D.get(t, []) if re.match(r'\d{4}-', x)})
+        if not y or y not in w: skip('since', n, 'ويكيبيديا %s ضد ويكي‌بيانات %s' % (v[:40] or 'بدون', w)); continue
+        add('since', slug(t), n, y, e, src(perma(u), 'ويكيبيديا', u), get(u)[1][:4], v[:50], y)
+brands()
+def sights():
+    """ارتفاع المعالم: رقم صندوق ويكيبيديا بالمتر لازم يطابق ويكي‌بيانات (١٪)"""
+    L = lst("""Eiffel Tower|برج إيفل|🗼;Big Ben|ساعة بيغ بن|🕰️;Space Needle|برج سبيس نيدل (سياتل)|🗼;CN Tower|برج سي إن (تورنتو)|🗼;Cairo Tower|برج القاهرة|🗼;Kuwait Towers|أبراج الكويت|🗼;Tokyo Skytree|سكاي تري (طوكيو)|🗼;London Eye|عين لندن|🎡;Arc de Triomphe|قوس النصر (باريس)|🏛️;Taj Mahal|تاج محل|🕌;Burj Al Arab|برج العرب (دبي)|🏨;Ain Dubai|عين دبي|🎡;Burj Khalifa|برج خليفة|🏙️;Taipei 101|برج تايبيه 101|🏙️;Dubai Frame|برواز دبي|🖼️
+Statue of Unity|تمثال الوحدة بالهند (بدون القاعدة)|🗽;Sydney Opera House|أوبرا سيدني|🎭;The Shard|ذا شارد (لندن)|🏙️;Galata Tower|برج غلطة (إسطنبول)|🗼;Colosseum|الكولوسيوم (روما)|🏟️;Qutb Minar|قطب منار (الهند)|🕌;Brandenburg Gate|بوابة براندنبورغ (برلين)|🏛️;Shanghai Tower|برج شنغهاي|🏙️;Milad Tower|برج ميلاد (طهران)|🗼;Ostankino Tower|برج أوستانكينو (موسكو)|🗼;Cologne Cathedral|كاتدرائية كولونيا|⛪;Washington Monument|نصب واشنطن|🏛️;Atomium|الأتوميوم (بروكسل)|⚛️;Statue of Liberty|تمثال الحرية (بدون القاعدة)|🗽""")
+    D = wd([x[0] for x in L], ['P2048'], True)
+    for t, n, e in L:
+        u = W + wp(t); b = infobox(wp(t)); w = [abs(float(x)) for x in D.get(t, [])]
+        f = [(k, float(m.replace(',', ''))) for k, v in b.items() if re.search(r'height|tip|roof|architectural|antenna|dimensions', k, re.I) for m in re.findall(r'(\d[\d,]*(?:\.\d+)?)\s*(?:m\b|met(?:re|er)s?\b)', v)[:1]]
+        g = next(((k, v) for k, v in f if any(near(v, x, .01) for x in w)), None)
+        if not g: skip('sight', n, 'ويكيبيديا %s ضد ويكي‌بيانات %s' % (f, w)); continue
+        add('sight', slug(t), n, round(g[1]), e, src(perma(u), 'ويكيبيديا', u), get(u)[1][:4], '%s = %s' % g, g[1])
+sights()
+
+# ───── غرايب ─────
+def gest(names):
+    ps = {r['MSW05_Binomial']: float(r['9-1_GestationLen_d']) for r in csv.DictReader(io.StringIO(get(PT)[0].decode('latin1')), delimiter='\t')}
+    s = src('https://genomics.senescence.info/species/', 'قاعدة AnAge (الإصدار 15)', AN)
+    for sp, n, e in lst(names):
+        v, p = float(an[sp]['Gestation/Incubation (days)'] or 0), ps.get(sp, 0)
+        if an[sp]['Data quality'] not in ('high', 'acceptable') or not (v > 0 and p > 0 and near(v, p, .1)): skip('gest', n, 'AnAge %s ضد PanTHERIA %s يوم' % (v, p)); continue
+        add('gest', slug(sp), n, round(v), e, s, '2023', sp, p)
+gest("""Elephas maximus|الفيل الآسيوي|🐘;Loxodonta africana|الفيل الأفريقي|🐘;Giraffa camelopardalis|الزرافة|🦒;Ceratotherium simum|وحيد القرن الأبيض|🦏;Camelus dromedarius|الناقة|🐪;Equus caballus|الفرس|🐎;Equus asinus|الحمارة|🫏;Homo sapiens|الإنسان|🤰;Pan troglodytes|الشمبانزي|🐒;Gorilla gorilla|الغوريلا|🦍;Ovis aries|النعجة|🐑;Capra hircus|العنز|🐐;Canis lupus|الذئبة|🐺;Panthera leo|اللبوة|🦁;Panthera tigris|الببر (النمر المخطط)|🐅;Panthera pardus|النمر المرقط|🐆;Acinonyx jubatus|الفهد|🐆
+Ursus maritimus|الدب القطبي|🐻‍❄️;Oryctolagus cuniculus|الأرنب|🐇;Mus musculus|الفار المنزلي|🐁;Mesocricetus auratus|الهامستر|🐹;Cavia porcellus|خنزير غينيا (كابياء)|🐹;Rattus norvegicus|الجرذ|🐀;Macropus rufus|الكنغر الأحمر|🦘;Phascolarctos cinereus|الكوالا|🐨;Hippopotamus amphibius|فرس النهر|🦛;Tursiops truncatus|الدولفين|🐬;Orcinus orca|الحوت القاتل (أوركا)|🐋;Balaenoptera musculus|الحوت الأزرق|🐋;Vulpes vulpes|الثعلب الأحمر|🦊;Hyaena hyaena|الضبع المخطط|🐾;Crocuta crocuta|الضبع المرقط|🐾
+Sciurus vulgaris|السنجاب الأحمر|🐿️;Procyon lotor|الراكون|🦝;Lama glama|اللاما|🦙;Oryx leucoryx|المها العربي|🦌;Gazella gazella|غزال الجبل|🦌;Didelphis virginiana|الأبوسوم|🐾;Heterocephalus glaber|فار الخلد العاري|🐀;Dasypus novemcinctus|المدرّع (أرماديلو)|🐾;Suricata suricatta|السرقاط (ميركات)|🐾;Syncerus caffer|الجاموس الأفريقي|🐃;Dugong dugon|بقرة البحر (الأطوم)|🌊;Hystrix indica|النيص (الشيهم)|🦔;Bubalus bubalis|الجاموس|🐃""")
+LANDS = [x for x in WORLD if x not in ('SG',)]
+def lands():
+    """حدود برية ولغات وحرارة: الاسم الإنجليزي من البنك الدولي، وما ينلقى بالجدول = ينشال (مو كل دولة بكل جدول)"""
+    w = wb('SP.POP.TOTL', '2024')[1]; en = {c: w[c][2] for c in LANDS}; en.update(KR='South Korea', TR='Turkey', RU='Russia', EG='Egypt', IR='Iran', SY='Syria', YE='Yemen', VN='Vietnam', US='United States'); alt = {'CN': ('Mainland China', 'China (Mainland)'), 'RU': ('Russia (Asia)',), 'TR': ('Türkiye',), 'US': ('USA', 'United States of America')}
+    b1, b2 = 'List_of_countries_and_territories_by_number_of_land_borders', 'List_of_countries_and_territories_by_land_and_maritime_borders'
+    t = lambda p: {re.sub(r'\s*\(.*$', '', strip(r[0])).strip(): r for r in reversed(tables(W + p)[0][1][1:]) if len(r) > 1}
+    B1, B2, LG, HT = t(b1), t(b2), t('Number_of_languages_by_country'), t('List_of_countries_and_territories_by_extreme_temperatures')
+    f = lambda T, c: next((T[n] for n in (en[c],) + alt.get(c, ()) if n in T), None); S = lambda p: src(perma(W + p), 'ويكيبيديا', W + p); Y = lambda p: get(W + p)[1][:4]
+    for c in LANDS:
+        r, q = f(B1, c), f(B2, c)
+        if r and q:
+            v, w = num(r[4]), num(q[1]) if re.match(r'\d', q[1]) else 0
+            if v and v == w: add('bord', c, GEO[c], v, flag(c), S(b1), Y(b1), en[c], w)
+            elif v or w: skip('bord', GEO[c], 'جدول %s ضد جدول %s' % (v, w))
+        r = f(LG, c)
+        if r and re.match(r'\d', r[1]): add('tong', c, GEO[c], num(r[1]), flag(c), src(perma(W + 'Number_of_languages_by_country'), 'Ethnologue عبر ويكيبيديا', W + 'Number_of_languages_by_country'), Y('Number_of_languages_by_country'), en[c])
+        r = f(HT, c); m = r and re.match(r'(\d+(?:\.\d+)?) °C', r[1])
+        if m: add('hot', c, GEO[c], num(m.group(1)), flag(c), S('List_of_countries_and_territories_by_extreme_temperatures'), (re.search(r'\d{4}', r[3]) or [Y('Number_of_languages_by_country')])[0], '%s, %s' % (r[2], r[3]))
+lands()
+
 if BAD: raise SystemExit('ما انلقى بالمصدر:\n  ' + '\n  '.join(BAD))
 
 # ───── الفئات والقياسات ─────
-CATS = [['world', 'بلدان', '🌍'], ['ksa', 'ديرتنا', '🌴'], ['ball', 'كورة', '⚽'], ['show', 'أفلام وألعاب', '🎬'], ['wild', 'حيوانات وطبيعة', '🦁']]
+CATS = [['gen', 'معلومات عامة', '💡'], ['deen', 'معلومات دينية', '🕌'], ['odd', 'غرايب', '🤯'], ['world', 'بلدان', '🌍'], ['ksa', 'ديرتنا', '🌴'], ['wild', 'حيوانات وطبيعة', '🦁'], ['show', 'أفلام وألعاب', '🎬'], ['ball', 'كورة', '⚽']]
 # n اسم القياس · h/l كلام الزرّين · q سؤال المقارنة ({b} المخفي، {a} المعروف) · c سؤال «قرّبها» · u الوحدة · y سنوات (بالفرق مو بالنسبة) · m أعلى صعوبة (الأرقام التقديرية ما تصير صعبة)
+# L صعوبة بالفرق لغير السنوات [٠، سهل، متوسط، صعب] · fx رقم ثابت ما له تاريخ (نكتب «مراجعة») · w فئة تطلع أقل (الكورة)
 M = {
  'pop':   dict(c='world', n='عدد السكان', h='أكثر', l='أقل', q='سكان {b} أكثر ولا أقل من {a}؟', p='كم عدد سكان {b}؟', u='نسمة'),
  'area':  dict(c='world', n='المساحة', h='أكبر', l='أصغر', q='مساحة {b} أكبر ولا أصغر من {a}؟', p='كم مساحة {b}؟', u='كم²'),
@@ -325,10 +437,11 @@ M = {
  'rarea': dict(c='ksa', n='مساحة المنطقة', h='أكبر', l='أصغر', q='مساحة {b} أكبر ولا أصغر من {a}؟', p='كم مساحة {b}؟', u='كم²'),
  'kdist': dict(c='ksa', n='البعد عن الرياض (خط مستقيم)', h='أبعد', l='أقرب', q='{b} أبعد ولا أقرب للرياض من {a}؟', p='كم كيلو بين الرياض و{b}؟ (خط مستقيم)', u='كم'),
  'tower': dict(c='ksa', n='ارتفاع البرج', h='أعلى', l='أوطى', q='{b} أعلى ولا أوطى من {a}؟', p='كم متر ارتفاع {b}؟', u='م'),
- 'stad':  dict(c='ball', n='سعة الملعب', h='أكبر', l='أصغر', q='سعة {b} أكبر ولا أصغر من {a}؟', p='كم متفرج يشيل {b}؟', u='متفرج'),
- 'title': dict(c='ball', n='ألقاب الدوري المحلي', h='أكثر', l='أقل', q='ألقاب {b} بالدوري أكثر ولا أقل من {a}؟', p='كم مرة أخذ {b} الدوري؟', u='لقب'),
- 'goal':  dict(c='ball', n='الأهداف مع المنتخب', h='أكثر', l='أقل', q='أهداف {b} مع منتخبه أكثر ولا أقل من {a}؟', p='كم هدف سجّل {b} مع منتخبه؟', u='هدف'),
- 'club':  dict(c='ball', n='سنة تأسيس النادي', h='أحدث', l='أقدم', q='تأسيس {b} أحدث ولا أقدم من {a}؟', p='أي سنة تأسس {b}؟', u='', y=1),
+ 'goal':  dict(c='ball', n='الأهداف مع المنتخب', h='أكثر', l='أقل', q='أهداف {b} مع منتخبه أكثر ولا أقل من {a}؟', p='كم هدف سجّل {b} مع منتخبه؟', u='هدف', w=1),
+ 'wcg':   dict(c='ball', n='أهداف اللاعب بكأس العالم', h='أكثر', l='أقل', q='أهداف {b} بكأس العالم أكثر ولا أقل من {a}؟', p='كم هدف سجّل {b} بكأس العالم؟', u='هدف', w=1),
+ 'wca':   dict(c='ball', n='المشاركات بكأس العالم', h='أكثر', l='أقل', q='مشاركات {b} بكأس العالم أكثر ولا أقل من {a}؟', p='كم مرة شاركت {b} بكأس العالم؟', u='مشاركة', w=1),
+ 'wcf':   dict(c='ball', n='أهداف المنتخب بكأس العالم', h='أكثر', l='أقل', q='أهداف {b} بكأس العالم أكثر ولا أقل من {a}؟', p='كم هدف سجّلت {b} بكل كؤوس العالم؟', u='هدف', w=1),
+ 'ucl':   dict(c='ball', n='ألقاب دوري أبطال أوروبا', h='أكثر', l='أقل', q='{b} أخذ دوري الأبطال أكثر ولا أقل من {a}؟', p='كم مرة أخذ {b} دوري أبطال أوروبا؟', u='لقب', w=1),
  'gross': dict(c='show', n='إيرادات الفيلم بالعالم', h='أكثر', l='أقل', q='إيرادات {b} أكثر ولا أقل من {a}؟', p='كم دولار جاب {b}؟', u='دولار'),
  'fyear': dict(c='show', n='سنة نزول الفيلم', h='أحدث', l='أقدم', q='{b} أحدث ولا أقدم من {a}؟', p='أي سنة نزل {b}؟', u='', y=1),
  'sale':  dict(c='show', n='النسخ المباعة من اللعبة', h='أكثر', l='أقل', q='مبيعات {b} أكثر ولا أقل من {a}؟', p='كم نسخة باعت {b}؟', u='نسخة'),
@@ -338,9 +451,25 @@ M = {
  'speed': dict(c='wild', n='أقصى سرعة', h='أسرع', l='أبطأ', q='{b} أسرع ولا أبطأ من {a}؟', p='كم أقصى سرعة {b}؟', u='كم/س', m=2),
  'river': dict(c='wild', n='طول النهر', h='أطول', l='أقصر', q='نهر {b} أطول ولا أقصر من {a}؟', p='كم كيلو طول نهر {b}؟', u='كم', m=2),
  'mount': dict(c='wild', n='ارتفاع الجبل', h='أعلى', l='أوطى', q='{b} أعلى ولا أوطى من {a}؟', p='كم متر ارتفاع {b}؟', u='م'),
+ 'since': dict(c='gen', n='سنة البداية', h='أحدث', l='أقدم', q='{b} أحدث ولا أقدم من {a}؟', p='أي سنة كانت بداية {b}؟', u='', y=1),
+ 'kcal':  dict(c='gen', n='السعرات بكل 100 غرام', h='أكثر', l='أقل', q='سعرات {b} أكثر ولا أقل من {a}؟', p='كم سعرة بكل 100 غرام {b}؟', u='سعرة'),
+ 'sight': dict(c='gen', n='ارتفاع المعالم المشهورة', h='أعلى', l='أوطى', q='{b} أعلى ولا أوطى من {a}؟', p='كم متر ارتفاع {b}؟', u='م'),
+ 'lang':  dict(c='gen', n='كم واحد لغته الأم', h='أكثر', l='أقل', q='اللي لغتهم الأم {b} أكثر ولا أقل من {a}؟', p='كم شخص لغته الأم {b}؟', u='شخص', m=2),
+ 'yt':    dict(c='gen', n='المشتركين باليوتيوب', h='أكثر', l='أقل', q='مشتركين {b} باليوتيوب أكثر ولا أقل من {a}؟', p='كم مشترك بقناة {b} باليوتيوب؟', u='مشترك'),
+ 'plan':  dict(c='gen', n='القطر', h='أكبر', l='أصغر', q='{b} أكبر ولا أصغر من {a}؟ (القطر)', p='كم كيلو قطر {b}؟', u='كم'),
+ 'ayah':  dict(c='deen', n='عدد الآيات', h='أكثر', l='أقل', q='آيات {b} أكثر ولا أقل من {a}؟', p='كم عدد آيات {b}؟', u='آية', fx=1),
+ 'sura':  dict(c='deen', n='الترتيب بالمصحف', h='بعدها', l='قبلها', q='بالمصحف: {b} بعد ولا قبل {a}؟', p='كم رقم {b} بالمصحف؟', u='#', L=[0, 12, 5, 2], fx=1),
+ 'named': dict(c='deen', n='ذكر الاسم بالقرآن', h='أكثر', l='أقل', q='اسم {b} مذكور بالقرآن أكثر ولا أقل من {a}؟', p='كم مرة انذكر اسم {b} بالقرآن؟', u='مرة', fx=1),
+ 'kaaba': dict(c='deen', n='البعد عن الكعبة (خط مستقيم)', h='أبعد', l='أقرب', q='{b} أبعد ولا أقرب للكعبة من {a}؟', p='كم كيلو بين الكعبة و{b}؟ (خط مستقيم)', u='كم'),
+ 'gest':  dict(c='odd', n='مدة الحمل', h='أطول', l='أقصر', q='مدة الحمل: {b} أطول ولا أقصر من {a}؟', p='كم يوم مدة الحمل عند {b}؟', u='يوم', m=2),
+ 'sugar': dict(c='odd', n='السكر بكل 100 غرام', h='أكثر', l='أقل', q='السكر: {b} أكثر ولا أقل من {a}؟', p='كم غرام سكر بكل 100 غرام {b}؟', u='غرام'),
+ 'hot':   dict(c='odd', n='أعلى حرارة انسجلت بالدولة', h='أحر', l='أبرد', q='أعلى حرارة انسجلت: {b} أحر ولا أبرد من {a}؟', p='كم أعلى حرارة انسجلت في {b}؟', u='درجة', L=[0, 6, 3, 1.5]),
+ 'tong':  dict(c='odd', n='عدد لغات أهل البلد', h='أكثر', l='أقل', q='عدد لغات أهلها: {b} أكثر ولا أقل من {a}؟', p='كم لغة يتكلمها أهل {b}؟ (بدون لغات المقيمين)', u='لغة', m=2),
+ 'bord':  dict(c='odd', n='كم دولة تجاورها بالبر', h='أكثر', l='أقل', q='جيران {b} بالبر أكثر ولا أقل من {a}؟', p='كم دولة تجاور {b} بالبر؟', u='دولة'),
+ 'day':   dict(c='odd', n='طول اليوم على الكوكب', h='أطول', l='أقصر', q='اليوم على {b} أطول ولا أقصر من {a}؟', p='كم ساعة طول اليوم على {b}؟', u='ساعة', m=2),
 }
 cat = {c[0]: c[1] for c in CATS}
-full = [dict(id=i['id'], name=i['name'], category=cat[M[i['metric']]['c']], metric=M[i['metric']]['n'], question=M[i['metric']]['p'].replace('{b}', i['name']), value=i['value'], unit=M[i['metric']]['u'] or 'سنة ميلادية',
+full = [dict(id=i['id'], name=i['name'], category=cat[M[i['metric']]['c']], metric=M[i['metric']]['n'], question=M[i['metric']]['p'].replace('{b}', i['name']), value=i['value'], unit={'': 'سنة ميلادية', '#': 'رقم السورة'}.get(M[i['metric']]['u'], M[i['metric']]['u']),
              asOf=i['asOf'], sourceUrl=SRC[i['src']]['url'], sourceName=SRC[i['src']]['name'], sourceKey=i['sourceKey'], checkedAt=SRC[i['src']]['checked'], cross=i['cross'], verified=True) for i in ITEMS]
 J = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':'))
 open(os.path.join(HERE, 'hl-source.json'), 'w', encoding='utf-8').write('{"skipped":' + J(SKIP) + ',\n"items":[\n' + ',\n'.join(J(x) for x in full) + '\n]}\n')

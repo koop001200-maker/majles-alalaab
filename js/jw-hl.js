@@ -4,12 +4,13 @@
 (function (root) {
   "use strict";
   var LIM = { ratio: [0, 2, 1.3, 1.1], year: [0, 15, 5, 2] }; // أقل نسبة/فرق لكل صعوبة: سهل · متوسط · صعب — وتحت الصعب ممنوع
+  function byGap(mt) { return mt.L || (mt.y ? LIM.year : null); } // السنوات وترتيب السور والحرارة: بالفرق مو بالنسبة
   /* صعوبة المقارنة: ١ سهل · ٢ متوسط · ٣ صعب · ٠ ممنوعة (متساوية أو متقاربة) */
   function levelOf(mt, a, b) {
-    var y = !!mt.y, d = y ? Math.abs(a - b) : a > 0 && b > 0 ? Math.max(a, b) / Math.min(a, b) : 0, L = y ? LIM.year : LIM.ratio, e = 1e-9;
+    var L = byGap(mt), d = L ? Math.abs(a - b) : a > 0 && b > 0 ? Math.max(a, b) / Math.min(a, b) : 0, e = 1e-9; L = L || LIM.ratio;
     return d >= L[1] - e ? 1 : d >= L[2] - e ? 2 : d >= L[3] - e ? 3 : 0;
   }
-  function far(mt, a, b) { return mt.y ? Math.abs(a - b) > 45 : Math.max(a, b) / Math.min(a, b) > 8; } // سهل زيادة: نفضّل الأقرب لو فيه
+  function far(mt, a, b) { var L = byGap(mt); return L ? Math.abs(a - b) > L[1] * 3 : Math.max(a, b) / Math.min(a, b) > 8; } // سهل زيادة: نفضّل الأقرب لو فيه
 
   /* ---------- اختيار الجولة ----------
    * o = {items, m: القياسات, cats: فئات المضيف (فاضي = الكل), lvl, n: عدد المقارنات, close: 1/0, used: {id:1} باللعبة, seen: {id: رقم الترتيب} من ألعاب قبل, pastM/pastC: {قياس/فئة: كم مرة باللعبة}, rnd}
@@ -42,13 +43,13 @@
         }
         var b = pick(c); mine[b.id] = 1; out.push({ t: "cmp", a: cur, b: b, dir: dir, fresh: fresh }); cur = b;
       }
-      if (o.close) { var cl = free().filter(function (x) { return mt.y || x.v >= (mt.u === "كيلو" ? 20 : 2); }); if (!cl.length) return null; out.push({ t: "close", b: pick(cl) }); }
+      if (o.close) { var cl = free().filter(function (x) { return byGap(mt) || x.v >= (mt.u === "كيلو" ? 20 : 2); }); if (!cl.length) return null; out.push({ t: "close", b: pick(cl) }); }
       return { m: k, c: mt.c, lvl: lvl, st: out };
     }
     var ks = Object.keys(by), tryLv = [o.lvl]; [3, 2, 1].forEach(function (l) { if (l < o.lvl) tryLv.push(l); }); [1, 2, 3].forEach(function (l) { if (tryLv.indexOf(l) < 0) tryLv.push(l); });
     for (var t = 0; t < tryLv.length; t++) {
-      var lvl = tryLv[t], rank = {}, cr = {};
-      ks.forEach(function (k) { var c = M[k].c, L = by[k]; if (cr[c] == null) cr[c] = R(); rank[k] = (pm[k] || 0) * 40 + (pc[c] || 0) * 10 + cr[c] * 5 + L.filter(function (x) { return seen[x.id]; }).length / L.length * 2 + R(); });
+      var lvl = tryLv[t], rank = {}, cr = {}, less = {}; // less: فئة عليها w (الكورة) تنتظر آخر الصف بـ٦ من ١٠ جولات
+      ks.forEach(function (k) { var c = M[k].c, L = by[k]; if (cr[c] == null) { cr[c] = R(); less[c] = M[k].w && R() < 0.6 ? 1000 : 0; } rank[k] = less[c] + (pm[k] || 0) * 40 + (pc[c] || 0) * 10 + cr[c] * 5 + L.filter(function (x) { return seen[x.id]; }).length / L.length * 2 + R(); });
       var ord = ks.filter(function (k) { return lvl <= (M[k].m || 3); }).sort(function (a, b) { return rank[a] - rank[b]; });
       for (var q = 0; q < ord.length; q++) for (var z = 0; z < 4; z++) { var r = chain(ord[q], lvl); if (r) return r; }
     }
@@ -104,14 +105,15 @@
   }
 
   /* ---------- الأرقام: عرض وقراءة ---------- */
-  var FEW = { "لقب": ["لقب واحد", "لقبين", "ألقاب"], "هدف": ["هدف واحد", "هدفين", "أهداف"], "سنة": ["سنة وحدة", "سنتين", "سنوات"], "كيلو": ["كيلو", "كيلوين", "كيلو"] };
+  var FEW = { "لقب": ["لقب واحد", "لقبين", "ألقاب"], "هدف": ["هدف واحد", "هدفين", "أهداف"], "سنة": ["سنة وحدة", "سنتين", "سنوات"], "كيلو": ["كيلو", "كيلوين", "كيلو"],
+    "آية": ["آية وحدة", "آيتين", "آيات"], "مرة": ["مرة وحدة", "مرتين", "مرات"], "مشاركة": ["مشاركة وحدة", "مشاركتين", "مشاركات"], "سعرة": ["سعرة وحدة", "سعرتين", "سعرات"], "غرام": ["غرام", "غرامين", "غرام"], "يوم": ["يوم واحد", "يومين", "أيام"], "ساعة": ["ساعة", "ساعتين", "ساعات"], "دولة": ["دولة وحدة", "دولتين", "دول"], "لغة": ["لغة وحدة", "لغتين", "لغات"] };
   function comma(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
   function cut(v, d) { var p = Math.pow(10, d); return String(Math.round(v * p) / p); }
   function short(v) { return v >= 1e12 ? [cut(v / 1e12, 2), "تريليون"] : v >= 999.5e6 ? [cut(v / 1e9, 2), "مليار"] : v >= 999.5e3 ? [cut(v / 1e6, v < 1e8 ? 1 : 0), "مليون"] : v >= 1e4 ? [cut(v / 1e3, v < 1e5 ? 1 : 0), "ألف"] : null; }
-  function big(u) { return /^(نسمة|كم²|دولار|نسخة)$/.test(u || ""); } // أرقام كبيرة: تنعرض مختصرة، وبـ«قرّبها» تطلع أزرار ألف/مليون/مليار
+  function big(u) { return /^(نسمة|كم²|دولار|نسخة|شخص|مشترك)$/.test(u || ""); } // أرقام كبيرة: تنعرض مختصرة، وبـ«قرّبها» تطلع أزرار ألف/مليون/مليار
   function fmt(v, mt) {
     mt = mt || {}; v = +v; if (!isFinite(v)) return "—"; if (mt.y) return String(Math.round(v));
-    var u = mt.u || "", s;
+    var u = mt.u || "", s; if (u === "#") return "رقم " + Math.round(v); if (u === "درجة") return cut(v, 1) + " درجة";
     if (u === "كيلو") { if (v >= 1000) return (v >= 1e4 ? comma(Math.round(v / 1000)) : cut(v / 1000, 1)) + " طن"; if (v < 1) return Math.round(v * 1000) + " غرام"; if (v < 10) return cut(v, 1) + " كيلو"; }
     if (big(u) && (s = short(v))) return s[0] + " " + s[1] + " " + u;
     var n = Math.round(v); if (FEW[u]) { if (n === 1 || n === 2) return FEW[u][n - 1]; if (n >= 3 && n <= 10) return n + " " + FEW[u][2]; }
@@ -125,7 +127,7 @@
     return v >= 0 && v <= 1e15 ? Math.round(v * 1000) / 1000 : NaN;
   }
   /* «34000000 = 34 مليون نسمة» — يشوفها قبل ما يرسل */
-  function read(v, mt) { mt = mt || {}; if (!isFinite(v)) return ""; if (mt.y) return "سنة " + Math.round(v); var s = v >= 1e4 && short(v); return (s ? s[0] + " " + s[1] : comma(v)) + (mt.u ? " " + mt.u : ""); }
+  function read(v, mt) { mt = mt || {}; if (!isFinite(v)) return ""; if (mt.y) return "سنة " + Math.round(v); if (mt.u === "#") return fmt(v, mt); var s = v >= 1e4 && short(v); return (s ? s[0] + " " + s[1] : comma(v)) + (mt.u ? " " + mt.u : ""); }
 
   /* ---------- المحتوى: بنك بنود من الملف المولّد ---------- */
   function bankOf(D) {

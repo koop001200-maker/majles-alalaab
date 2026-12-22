@@ -28,7 +28,7 @@
     var it = s.item, e = h.esc, g = h.GM[k]; if (!it) return '<section class="stage jw-play hl"><p class="kicker">⏳ ما فيه أرقام كافية — نكمل اللعبة الجاية</p></section>';
     var q = it.st[s.stage], mt = it.mt, fl = s.flash, c = h.C.hlCount(), cmp = q.t === "cmp", body;
     var head = '<div class="hl-top"><p class="kicker">' + e(it.cn) + " · " + e(mt.n) + ' <span class="hl-n">السؤال ' + (s.stage + 1) + " من " + it.st.length + "</span></p>" + (fl ? "" : h.ring("sm")) + '</div><h2 class="question sm hl-q">' + (cmp ? "" : "🎯 قرّبها: ") + e(q.q) + "</h2>";
-    var bcard = card(q.b, fl ? cnt(q.b.v, mt, fl.at) + "<small>" + when(q.b.d, mt.y) + (q.b.sn ? " · " + e(q.b.sn) : "") + "</small>" : '<em class="hl-x">؟</em>', fl ? "show" : "hid", e);
+    var bcard = card(q.b, fl ? cnt(q.b.v, mt, fl.at) + "<small>" + when(q.b.d, mt.fx) + (q.b.sn ? " · " + e(q.b.sn) : "") + "</small>" : '<em class="hl-x">؟</em>', fl ? "show" : "hid", e);
     if (cmp) body = '<div class="hl-duo">' + card(q.a, '<em class="hl-v">' + HL.fmt(q.a.v, mt) + "</em>", "known", e) + '<div class="hl-mid' + (fl ? " done" + late(fl.at) : "") + '">' + (fl ? (q.dir > 0 ? UP + "<b>" + e(mt.h) + "</b>" : DN + "<b>" + e(mt.l) + "</b>") : UP + DN) + "</div>" + bcard + "</div>";
     else body = '<div class="hl-duo one">' + bcard + "</div>";
     var foot;
@@ -47,7 +47,7 @@
     var it = s.item, e = h.esc, R = (s.hlRes || {})[s.gi + "." + s.ri] || { p: {}, st: [] }; if (!it) return '<h2 class="stitle">⏭ نكمل اللعبة الجاية</h2>';
     var mt = it.mt, P = s.players.filter(function (p) { return R.p[p.id]; }).sort(function (a, b) { return R.p[b.id].add - R.p[a.id].add; });
     var rows = it.st.map(function (q, i) { var r = R.st[i] || {};
-      return '<li><span class="hl-e" aria-hidden="true">' + e(q.b.e) + "</span><div><b>" + e(q.b.n) + '</b> <em class="hl-v">' + HL.fmt(q.b.v, mt) + "</em><small>" + when(q.b.d, mt.y) + (q.b.sn ? " · " + e(q.b.sn) : "") + "</small></div><u>" + (q.t === "cmp" ? (q.dir > 0 ? UP + " " + e(mt.h) : DN + " " + e(mt.l)) + "<small>" + (r.n ? "جابها " + r.ok + " من " + r.n : "محد جاوب") + "</small>" : "🎯 قرّبها") + '</u><button class="btn sm" data-a="hlrep" data-id="' + e(q.b.id) + '" aria-label="الرقم غلط؟ ' + e(q.b.n) + '">🚩 غلط؟</button></li>'; }).join("");
+      return '<li><span class="hl-e" aria-hidden="true">' + e(q.b.e) + "</span><div><b>" + e(q.b.n) + '</b> <em class="hl-v">' + HL.fmt(q.b.v, mt) + "</em><small>" + when(q.b.d, mt.fx) + (q.b.sn ? " · " + e(q.b.sn) : "") + "</small></div><u>" + (q.t === "cmp" ? (q.dir > 0 ? UP + " " + e(mt.h) : DN + " " + e(mt.l)) + "<small>" + (r.n ? "جابها " + r.ok + " من " + r.n : "محد جاوب") + "</small>" : "🎯 قرّبها") + '</u><button class="btn sm" data-a="hlrep" data-id="' + e(q.b.id) + '" aria-label="الرقم غلط؟ ' + e(q.b.n) + '">🚩 غلط؟</button></li>'; }).join("");
     return '<h2 class="stitle">↕️ ' + e(it.cn) + " · " + e(mt.n) + '</h2><div class="hl-rev"><ol class="hl-sum">' + rows + '</ol><ol class="hl-rk' + (P.length > 8 ? " two" : "") + '">' + (P.map(function (p) { var t = R.p[p.id];
       return '<li style="--c:' + h.C.tInfo(p.team).color + '"><span>' + h.AV(p.av) + " " + e(p.name) + '</span><i dir="ltr">' + t.st.map(function (x) { return x.rk != null ? (x.pts ? "🎯" : "·") : x.ok ? "✓" : "✗"; }).reverse().join("") + "</i>" + (t.run >= 3 ? "<small>🔥" + t.run + "</small>" : "") + "<b>" + (t.add > 0 ? "+" : t.add < 0 ? "−" : "") + Math.abs(t.add) + "</b></li>"; }).join("") || "<li><span>محد لعب</span></li>") + "</ol></div>";
   }
@@ -60,10 +60,10 @@
     var L = h.C.hlReps(), by = {}, B = {}; if (!L.length) return ""; h.C.bank("hl").forEach(function (x) { B[x.id] = x; }); L.forEach(function (r) { if (B[r.id]) (by[r.id] = by[r.id] || []).push(r.by); });
     return '<div class="jw-dup hl-reps"><b>🚩 بلاغات «الرقم غلط؟»</b>' + Object.keys(by).slice(-8).map(function (id) { var x = B[id]; return "<span>" + h.esc(text(x) + " — من " + by[id].join("، ")) + (/^https?:/.test(x.s || "") ? ' <a class="chip" target="_blank" rel="noopener noreferrer" href="' + h.esc(x.s) + '">🔗 المصدر</a>' : "") + ' <button class="chip" data-a="cedit" data-v="hl" data-id="' + h.esc(id) + '">✏️ عدّل</button><button class="chip" data-a="hlrepx" data-id="' + h.esc(id) + '">✅ الرقم صحيح</button></span>'; }).join("") + "</div>";
   }
-  /* تاريخ الرقم. لو الجواب نفسه سنة نكتب «مراجعة» عشان ما تنقرا السنتين كأنهم جوابين */
+  /* تاريخ الرقم. لو الجواب نفسه سنة أو رقم ما يتغيّر (آيات، ترتيب) نكتب «مراجعة» عشان ما تنقرا السنتين كأنهم جوابين */
   function when(d, y) { return (y ? "مراجعة " : "رقم ") + String(d || "").replace(/[&<>"]/g, ""); }
   function metric(k) { return ((window.HL_DATA || {}).m || {})[k] || {}; }
-  function metrics() { var D = window.HL_DATA || { m: {}, cats: [] }, o = {}; Object.keys(D.m).forEach(function (k) { var c = D.cats.filter(function (x) { return x[0] === D.m[k].c; })[0] || []; o[k] = (c[2] || "") + " " + D.m[k].n + (D.m[k].u ? " (" + D.m[k].u + ")" : ""); }); return o; }
+  function metrics() { var D = window.HL_DATA || { m: {}, cats: [] }, o = {}; Object.keys(D.m).forEach(function (k) { var c = D.cats.filter(function (x) { return x[0] === D.m[k].c; })[0] || []; o[k] = (c[2] || "") + " " + D.m[k].n + (D.m[k].u ? " (" + (D.m[k].u === "#" ? "رقم" : D.m[k].u) + ")" : ""); }); return o; }
   function text(x) { var m = metric(x.mt); return (x.e || "") + " " + x.n + " — " + (m.n || x.mt) + ": " + HL.fmt(x.v, m) + " (" + x.d + ")"; }
 
   /* ================= الجوال ================= */
@@ -81,7 +81,7 @@
   function phone(V, p, h) {
     sync(V); var e = h.esc, f = p.f, mt = { u: p.u, y: p.y }, cmp = p.t === "cmp", mine = st.pend ? (cmp ? st.pend.v : st.pend.x) : p.mine;
     var out = '<div class="hlp' + (f ? " rev" : "") + '"><p class="pq sm">' + (cmp ? "" : "🎯 قرّبها: ") + e(p.q) + '</p><p class="hint2 hlp-n">' + e(p.c) + " · السؤال " + (p.i + 1) + " من " + p.n + (f ? "" : ' · <span id="hlgot">' + got(V) + "</span>") + "</p>";
-    out += '<div class="hlp-duo">' + (cmp ? row(p.a, '<em class="hl-v">' + e(p.a.x) + "</em>", "known", e) : "") + row(p.b, f ? cnt(f.v, mt, st.at) + "<small>" + when(f.d, p.y) + "</small>" : '<em class="hl-x">؟</em>', f ? "show" : "hid", e) + "</div>";
+    out += '<div class="hlp-duo">' + (cmp ? row(p.a, '<em class="hl-v">' + e(p.a.x) + "</em>", "known", e) : "") + row(p.b, f ? cnt(f.v, mt, st.at) + "<small>" + when(f.d, p.fx) + "</small>" : '<em class="hl-x">؟</em>', f ? "show" : "hid", e) + "</div>";
     if (p.wait) return out + '<div class="msg sm2">👋 حياك! تدخل من السؤال الجاي</div></div>';
     if (f) {
       var m = f.me || {}, no = cmp ? !mine : mine == null, t = no ? "⏱ ما جاوبت" : cmp ? (m.ok ? "✓ جبتها!" : "✗ قريبة… بس لا") : m.pts ? "🎯 " + (m.rk === 1 ? "الأقرب!" : "قريب!") : "بعيدة شوي 😅";
@@ -100,7 +100,7 @@
       '<p class="hint2" id="hlread">' + readTxt(p) + '</p><button class="btn go big" data-p="hlsend"' + (okVal(p) ? "" : " disabled") + ">أرسل تخمينك ✔</button></div></div>";
   }
   function got(V) { return V.of ? "جاوب " + (V.got || 0) + " من " + V.of : ""; }
-  function readTxt(p) { if (!String(st.txt).trim()) return p.y ? "اكتب السنة بأربع أرقام" : "الأقرب ياخذ أكثر — والوحدة: " + p.u; return okVal(p) ? "= " + HL.read(val(p), { u: p.u, y: p.y }) : p.y ? "اكتب السنة بأربع أرقام" : "اكتب رقم صحيح"; }
+  function readTxt(p) { if (!String(st.txt).trim()) return p.y ? "اكتب السنة بأربع أرقام" : p.u === "#" ? "الأقرب ياخذ أكثر — رقم من 1 إلى 114" : "الأقرب ياخذ أكثر — والوحدة: " + p.u; return okVal(p) ? "= " + HL.read(val(p), { u: p.u, y: p.y }) : p.y ? "اكتب السنة بأربع أرقام" : "اكتب رقم صحيح"; }
   function push(c) { if (!st.pend) return; c.send(st.pend.x != null ? { t: "ans", q: st.k, x: st.pend.x } : { t: "ans", q: st.k, v: st.pend.v, sure: st.pend.sure }); }
   /* c = {V, send, paint, buzz} من jw-phone.js */
   function tap(a, b, c) {

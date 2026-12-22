@@ -114,7 +114,7 @@
     var g28 = st0.games.filter(function (k) { return k !== "hl"; }), i28 = g28.indexOf("quick"); if (GM.hl) g28.splice(i28 < 0 ? Math.min(2, g28.length) : i28 + 1, 0, "hl"); st0.games = g28; st0.sv = 28;
   }
   if (!st0.off || typeof st0.off !== "object") st0.off = {};
-  st0.hlCats = (Array.isArray(st0.hlCats) ? st0.hlCats : []).filter(function (c) { return /^(world|ksa|ball|show|wild)$/.test(c); }); st0.hlClose = st0.hlClose !== false; st0.hlSure = st0.hlSure !== false;
+  st0.hlCats = (Array.isArray(st0.hlCats) ? st0.hlCats : []).filter(function (c) { return /^(gen|deen|odd|world|ksa|ball|show|wild)$/.test(c); }); st0.hlClose = st0.hlClose !== false; st0.hlSure = st0.hlSure !== false;
   st0.teamsN = Math.max(2, Math.min(6, +st0.teamsN || 2)); st0.rounds = Math.max(1, Math.min(4, +st0.rounds || 3)); st0.lvl = Math.max(0, Math.min(3, +st0.lvl || 0)); st0.pace = [0.75, 1, 1.5].indexOf(+st0.pace) >= 0 ? +st0.pace : 1;
   st0.yrN = [3, 5, 10, 15].indexOf(+st0.yrN) >= 0 ? +st0.yrN : 3; st0.yrTimer = ["none", "img", "match"].indexOf(st0.yrTimer) >= 0 ? st0.yrTimer : "img"; st0.yrSec = [30, 60, 90].indexOf(+st0.yrSec) >= 0 ? +st0.yrSec : 60; st0.yrMin = [5, 8, 12].indexOf(+st0.yrMin) >= 0 ? +st0.yrMin : 8; st0.yrGroup = !!st0.yrGroup; st0.yrFrom = [0, 1900, 1950].indexOf(+st0.yrFrom) >= 0 ? +st0.yrFrom : 0;
   if (qs0.get("newroom") === "1") S.code = newRoomCode();
@@ -664,7 +664,7 @@
     if (!r) return null;
     u.m[r.m] = (u.m[r.m] || 0) + 1; u.c[r.c] = (u.c[r.c] || 0) + 1;
     var mt = D.m[r.m], ct = D.cats.filter(function (c) { return c[0] === r.c; })[0] || ["", "", ""], slim = function (x) { u.id[x.id] = 1; return { id: x.id, n: x.n, e: x.e || ct[2], v: x.v, d: x.d, s: x.s, sn: x.sn }; };
-    return { uid: rnd(1e9).toString(36), m: r.m, c: r.c, cn: ct[2] + " " + ct[1], mt: { n: mt.n, h: mt.h, l: mt.l, u: mt.u, y: mt.y ? 1 : 0 }, lvl: r.lvl, st: r.st.map(function (s) {
+    return { uid: rnd(1e9).toString(36), m: r.m, c: r.c, cn: ct[2] + " " + ct[1], mt: { n: mt.n, h: mt.h, l: mt.l, u: mt.u, y: mt.y ? 1 : 0, fx: mt.y || mt.fx ? 1 : 0 }, lvl: r.lvl, st: r.st.map(function (s) {
       var b = slim(s.b), a = s.a ? slim(s.a) : null, q = (a ? mt.q : mt.p).split("{b}").join(b.n).split("{a}").join(a ? a.n : ""); return { t: s.t, a: a, b: b, dir: s.dir || 0, q: q }; }) };
   }
   function hlStart() {
@@ -706,7 +706,7 @@
   }
   function hlView(p) {
     var it = S.item, s = it.st[S.stage], mt = it.mt, fl = S.flash, a = S.qa[S.stage][p.id], r = fl && fl.p[p.id];
-    var v = { k: hlKey(), i: S.stage, n: it.st.length, t: s.t, c: it.cn, mn: mt.n, q: s.q, u: mt.u, y: mt.y, b: { n: s.b.n, e: s.b.e }, wait: hlIn(p.id) ? 0 : 1 };
+    var v = { k: hlKey(), i: S.stage, n: it.st.length, t: s.t, c: it.cn, mn: mt.n, q: s.q, u: mt.u, y: mt.y, fx: mt.fx, b: { n: s.b.n, e: s.b.e }, wait: hlIn(p.id) ? 0 : 1 };
     if (s.t === "cmp") { v.a = { n: s.a.n, e: s.a.e, x: HL.fmt(s.a.v, mt) }; v.h = mt.h; v.l = mt.l; v.mine = a ? a.v : 0; v.sure = a ? a.sure : 0; v.sl = S.settings.hlSure ? hlSureLeft(p.id) : -1; }
     else v.mine = a ? a.x : null;
     if (fl) v.f = { v: s.b.v, d: s.b.d, dir: s.dir, me: r ? { ok: r.ok, pts: r.pts, add: r.add, run: r.run, rk: r.rk, tot: r.tot } : null };

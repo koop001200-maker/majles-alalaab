@@ -11,7 +11,7 @@ sec('الأرقام: كل بند بمصدره');
   ok(S.length === items.length, 'نفس العدد بملف المراجعة ' + S.length + '/' + items.length);
   items.forEach(x => { const s = by[x.id]; ok(s && s.value === x.v && s.name === x.n && s.sourceUrl === x.s && s.verified === true && /^\d{4}-\d\d-\d\d$/.test(s.checkedAt), 'يطابق المراجعة ' + x.id); const w = HL.check(x, M); ok(!w, x.id + ' ' + w); ok(!/[<>"]/.test(x.n), 'اسم نظيف ' + x.id); });
   ok(new Set(items.map(x => x.id)).size === items.length, 'بدون رموز مكررة'); Object.keys(M).forEach(k => { const L = items.filter(x => x.mt === k); ok(new Set(L.map(x => x.n)).size === L.length, 'أسماء مكررة بـ' + k); });
-  ok(D.cats.length === 5 && D.cats.every(c => cat[c[1]] >= 40), '٤٠+ لكل فئة ' + JSON.stringify(cat)); console.log('  ', JSON.stringify(cat));
+  ok(D.cats.length === 8 && D.cats.every(c => cat[c[1]] >= 40), '٤٠+ لكل فئة ' + JSON.stringify(cat)); console.log('  ', JSON.stringify(cat));
   Object.entries(M).forEach(([k, m]) => ok(m.q.includes('{a}') && m.q.includes('{b}') && m.p.includes('{b}') && m.h && m.l && D.cats.some(c => c[0] === m.c), 'نصوص ' + k)); }
 
 sec('١٠٬٠٠٠ سؤال');
@@ -22,13 +22,20 @@ sec('١٠٬٠٠٠ سؤال');
       let prev = null; B.st.forEach((s, i) => { if (s.t === 'close') { closes++; ok(s.b.mt === B.m && !used[s.b.id], 'قرّبها من نفس القياس وجديدة'); used[s.b.id] = 1; return; }
         q++; if (s.dir > 0) up++; lv[B.lvl]++; const { a, b } = s;
         ok(a.mt === B.m && b.mt === B.m, 'ما تختلط القياسات'); ok(s.dir > 0 ? b.v > a.v : b.v < a.v, 'الاتجاه صح'); const L = HL.levelOf(M[B.m], a.v, b.v); ok(L === B.lvl && L > 0, 'الصعوبة ' + L + '/' + B.lvl); ok(L <= (M[B.m].m || 3), 'الأرقام التقديرية ما تصير صعبة');
-        if (!M[B.m].y) ok(Math.max(a.v, b.v) / Math.min(a.v, b.v) >= 1.1 - 1e-9, 'أقل من ١٫١ ممنوع'); else ok(Math.abs(a.v - b.v) >= 2, 'سنتين على الأقل'); ok(HL.fmt(a.v, M[B.m]) !== HL.fmt(b.v, M[B.m]), 'ينشافون مختلفين ' + a.id + ' ' + b.id);
+        if (M[B.m].L) ok(Math.abs(a.v - b.v) >= M[B.m].L[3] - 1e-9, 'أقل فرق مسموح'); else if (!M[B.m].y) ok(Math.max(a.v, b.v) / Math.min(a.v, b.v) >= 1.1 - 1e-9, 'أقل من ١٫١ ممنوع'); else ok(Math.abs(a.v - b.v) >= 2, 'سنتين على الأقل'); ok(HL.fmt(a.v, M[B.m]) !== HL.fmt(b.v, M[B.m]), 'ينشافون مختلفين ' + a.id + ' ' + b.id);
         if (s.fresh) { chains++; ok(!used[a.id], 'بداية السلسلة جديدة'); used[a.id] = 1; } else ok(a === prev, 'المكشوفة تصير المعروفة'); ok(!used[b.id], 'ما يتكرر بند باللعبة ' + b.id); used[b.id] = 1; prev = b; }); } }
   const p = up / q * 100; console.log('   أسئلة', q, 'ألعاب', games, '«أعلى»', p.toFixed(2) + '%', 'سلاسل جديدة', chains, 'قرّبها', closes, 'خُففت صعوبتها', relaxed, JSON.stringify(lv), JSON.stringify(cats)); ok(p >= 48 && p <= 52, 'أعلى ٤٨–٥٢٪: ' + p); ok(relaxed === 0, 'الصعوبة تنلقى دايم: ' + relaxed); }
 { D.cats.forEach(c => { const used = {}, pm = {}; for (let r = 0; r < 4; r++) { const B = HL.build({ items, m: M, cats: [c[0]], lvl: Math.min(3, r + 1), n: 4, close: 1, used, seen: {}, pastM: pm, pastC: {}, rnd }); ok(B && B.c === c[0], 'فئة وحدة تكفي: ' + c[1] + ' جولة ' + (r + 1)); if (!B) continue; pm[B.m] = 1; B.st.forEach(s => { if (s.a) used[s.a.id] = 1; used[s.b.id] = 1; }); } }); }
 { const L = items.filter(x => x.mt === 'pop'), seen = {}; L.forEach((x, i) => { if (i < 20) seen[x.id] = i + 1; }); let old = 0, all = 0; for (let i = 0; i < 300; i++) { const B = HL.build({ items: L, m: M, cats: [], lvl: 2, n: 4, close: 0, used: {}, seen, rnd }); B.st.forEach(s => { all++; if (seen[s.b.id]) old++; }); } ok(old / all < .2, 'يبعد عن المنشاف ' + (old / all).toFixed(2)); }
 ok(HL.build({ items: items.filter(x => x.id === 'pop:SA'), m: M, cats: [], lvl: 1, n: 4, close: 1, rnd }) === null, 'محتوى ناقص: ما يعلّق');
 ok(HL.levelOf({}, 200, 100) === 1 && HL.levelOf({}, 199, 100) === 2 && HL.levelOf({}, 130, 100) === 2 && HL.levelOf({}, 129, 100) === 3 && HL.levelOf({}, 110, 100) === 3 && HL.levelOf({}, 109, 100) === 0 && HL.levelOf({}, 5, 5) === 0, 'حدود النسبة');
+{ const L = { L: [0, 12, 5, 2] }; ok([[36, 24, 1], [36, 25, 2], [36, 31, 2], [36, 32, 3], [36, 34, 3], [36, 35, 0]].every(x => HL.levelOf(L, x[0], x[1]) === x[2]), 'حدود الفرق (ترتيب السور)'); }
+sec('1.74: الكورة أقل ومشهورة، والفئات الجديدة');
+{ const n = { g: 0, ball: 0, two: 0 }, c = {}; for (let g = 0; g < 3000; g++) { const used = {}, pm = {}, pc = {}; let b = 0; for (let k = 0; k < 3; k++) { const B = HL.build({ items, m: M, cats: [], lvl: k + 1, n: 4, close: 1, used, seen: {}, pastM: pm, pastC: pc, rnd }); pm[B.m] = 1; pc[B.c] = 1; c[B.c] = (c[B.c] || 0) + 1; if (B.c === 'ball') b++; B.st.forEach(s => { if (s.a) used[s.a.id] = 1; used[s.b.id] = 1; }); } n.g++; if (b) n.ball++; if (b > 1) n.two++; }
+  const sh = n.ball / n.g; console.log('   ألعاب فيها كورة', (sh * 100).toFixed(1) + '%', JSON.stringify(c)); ok(sh > .05 && sh < .25 && !n.two, 'الكورة: أقل من ربع الألعاب، وجولة وحدة بالكثير ' + sh); ok(D.cats.filter(x => x[0] !== 'ball').every(x => c[x[0]] > c.ball * 1.5), 'كل فئة ثانية تطلع أكثر منها');
+  ok(!['stad', 'title', 'club'].some(k => M[k]), 'سعة الملاعب وألقاب الدوري وتأسيس الأندية انشالت'); const A = items.filter(x => x.mt === 'ayah'), by = k => (items.find(x => x.id === k) || {}).v;
+  ok(A.length === 114 && A.reduce((t, x) => t + x.v, 0) === 6236 && by('ayah:2') === 286 && by('ayah:108') === 3 && by('sura:36') === 36, 'السور ١١٤ والآيات ٦٢٣٦'); ok(by('named:musa') === 136 && by('named:ibrahim') === 69, 'ذكر الأنبياء'); ok(by('sight:eiffel-tower') === 330 && by('wca:SA') === 7, 'إيفل والسعودية بكأس العالم');
+  ok(HL.fmt(36, M.sura) === 'رقم 36' && HL.read(36, M.sura) === 'رقم 36' && HL.fmt(286, M.ayah) === '286 آية' && HL.fmt(7, M.ayah) === '7 آيات' && HL.fmt(53.9, M.hot) === '53.9 درجة' && HL.fmt(530e6, M.yt) === '530 مليون مشترك', 'عرض الوحدات الجديدة'); ok(M.ayah.fx && M.sura.fx && !M.pop.fx, 'الرقم الثابت يكتب «مراجعة»'); }
 ok([[2000, 1985, 1], [2000, 1986, 2], [2000, 1995, 2], [2000, 1996, 3], [2000, 1998, 3], [2000, 1999, 0], [2000, 2000, 0]].every(x => HL.levelOf({ y: 1 }, x[0], x[1]) === x[2]), 'حدود السنوات');
 
 sec('النقاط والسلسلة وواثق');

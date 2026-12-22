@@ -18,7 +18,7 @@ async function play({ n, teams = 0, refresh = false, again = false }) {
     ok(await fr.evaluate(() => { const p = JW_HOST.core.plan(); return p.indexOf('hl') === p.indexOf('quick') + 1; }), 'اللعبة ضمن لمّة وبعد «سرعة البديهة»');
     // من الإعدادات: نخلي «فوق ولا تحت؟» بس (مثل المستخدم)
     await fr.evaluate(() => { JW_HOST.core.ORDER.forEach(k => { if (k !== 'hl') JW_HOST.state().settings.off[k] = true; }); JW_HOST.core.save(); });
-    await fr.evaluate(() => JW_HOST.act('settings')); ok(await fr.locator('[data-a=gon][data-v=hl][aria-pressed=true]').count() === 1 && await fr.locator('[data-a=hlCat]').count() === 5, 'الإعدادات فيها اللعبة و٥ فئات', true); await fr.evaluate(() => JW_HOST.act('close'));
+    await fr.evaluate(() => JW_HOST.act('settings')); ok(await fr.locator('[data-a=gon][data-v=hl][aria-pressed=true]').count() === 1 && await fr.locator('[data-a=hlCat]').count() === 8, 'الإعدادات فيها اللعبة و٨ فئات', true); await fr.evaluate(() => JW_HOST.act('close'));
     await fr.evaluate(t => { const C = JW_HOST.core; C.setSolo(!t); if (t) { C.S().settings.teamsN = t; C.ensureTeams(); C.save(); } JW_HOST.render(); }, teams);
     const code = await fr.evaluate(() => JW_HOST.state().code), ph = [];
     const join = async i => { const p = await c.newPage(); await p.setViewportSize({ width: 360, height: 640 }); p.on('pageerror', e => errs.push('ph' + i + ': ' + e.message)); p.on('request', q => reqs.push(q.url())); await p.goto('file://' + R + '/jawlat.html?room=' + code + '&local=1&p=' + (i + 1)); await p.waitForSelector('#jn'); await p.fill('#jn', NAMES[i]); await p.click('#jf button[type=submit]'); await p.waitForFunction(() => JW_PHONE.state()); return p; };
@@ -71,7 +71,7 @@ async function play({ n, teams = 0, refresh = false, again = false }) {
     const T = await fr.evaluate(() => JW_HOST.core.hlTitles()), pc = O.map(o => o.ok / o.q); ok(T[0] && T[0][1] === 'الموسوعة' && Math.abs(O.find(o => o.nm === T[0][2]).ok / 12 - Math.max(...pc)) < 1e-9, 'الألقاب: ' + T.map(x => x[1] + ' ' + (x[1] === 'أصعب سؤال' ? '' : x[2]) + ' ' + x[3]).join(' · ')); ok(!T.some(x => /undefined|NaN/.test(x.join())), 'ألقاب نظيفة', true);
     ok(await fr.locator('.award', { hasText: 'الموسوعة' }).count() === 1, 'شاشة النهاية تعرض الألقاب');
     // ===== السرية: كل رسالة طلعت من المضيف =====
-    { const out = await fr.evaluate(() => window.__out), keys = { cmp: 'k i n t c mn q u y b wait a h l mine sure sl f'.split(' '), close: 'k i n t c mn q u y b wait mine f'.split(' ') }; let bad = [], seen = 0, pre = 0;
+    { const out = await fr.evaluate(() => window.__out), keys = { cmp: 'k i n t c mn q u y fx b wait a h l mine sure sl f'.split(' '), close: 'k i n t c mn q u y fx b wait mine f'.split(' ') }; let bad = [], seen = 0, pre = 0;
       out.forEach(({ m: { to, msg: v } }) => { if (v.t !== 'state' || v.g !== 'hl') return; seen++;
         /* تخمين اللاعب نفسه (mine) يرجع له هو بس؛ ممكن يصادف الرقم الصح — نتأكد إنه فعلاً اللي كتبه، ونشيله قبل البحث عن الرقم المخفي */
         const mine = v.p && v.p.t === 'close' ? v.p.mine : null; if (mine != null && sent[to + v.p.k] !== mine) bad.push('mine مو تخمينه ' + mine + '/' + sent[to + v.p.k]);

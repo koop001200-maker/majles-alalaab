@@ -91,7 +91,7 @@ body:not(.phone) .question.sm.hl-q { font-size: clamp(24px, min(3vw, 5.4vh), 72p
 .hlp-rep { align-self: center; min-height: 44px; margin-top: auto; }
 @media (max-height: 620px) { .hlp-c { min-height: 60px; padding: 4px 10px; } .hlp-b { min-height: 76px; font-size: 22px; } .hlp-b i { font-size: 26px; } .hlp { gap: 6px; } }
 @media (max-height: 580px) { .hlp-c { min-height: 50px; } .hlp .msg.sm2 { padding: 2px 6px; font-size: 18px; line-height: 1.3; } .hlp .msg.sm2 small { font-size: 12.5px; } .hlp-rep { min-height: 38px; } }
-@media (max-height: 480px) { .hlp-duo { grid-template-columns: 1fr 1fr; } .hlp-c { min-height: 48px; } .hlp-c b { font-size: 15px; } .hlp-c .hl-v { font-size: 17px; max-width: 24vw; } .hlp-c .hl-e { font-size: 24px; } .hlp-b { min-height: 72px; flex-direction: row; gap: 10px; } }
+@media (max-height: 480px) { .hlp-duo { grid-template-columns: 1fr 1fr; } .hlp-c { min-height: 48px; } .hlp-c b { font-size: 15px; } .hlp-c .hl-v { font-size: 17px; max-width: 24vw; } .hlp-c .hl-e { font-size: 24px; } .hlp-b { min-height: 72px; flex-direction: row; gap: 10px; } #hlv { font-size: 24px; padding: .15em .5em; } .hlp-m .chip { min-height: 44px; } #hlread { font-size: 17px; min-height: 1.3em; } }
 
 /* ================= الداكن ================= (‎#hlv لحاله: لو دخل داخل ‎:is يرفع أولوية القاعدة كلها وتنكتم ألوان الصح) */
 html[data-mode="dark"] :is(.hl-card, .hl-col, .hl-w, .hl-close li, .hl-rk li, .hl-sum li, .hlp-c, .hlp-b, .hl-n) { background-color: var(--dk-card) !important; color: #e2d4b8 !important; border-color: var(--dk-line) !important; }
