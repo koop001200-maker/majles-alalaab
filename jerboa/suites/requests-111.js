@@ -2,6 +2,7 @@
 // MAJLIS_G (js/majlis-gender.js) يخمّن من الاسم، وزر 👨/👩 (👬/👭 للفرق) جنب كل اسم بتجهيز البطولة يصحّح التخمين ويحفظه (majlis_gender)
 // الطريق الحقيقي: الرئيسية ← شاشة البداية ← «🏆 بطولة المجلس» (بدون majlis_started)
 const R = process.env.JROOT || '/home/user/-.';
+const W = require('../famwiz.js');
 const { chromium } = require('playwright');
 let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', m); };
 (async () => {
@@ -24,12 +25,11 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   const gen = (p, i) => p.evaluate(i => { const x = document.querySelector('#fambox [data-fgen="' + i + '"]'); return x ? { t: x.textContent, on: x.getAttribute('aria-pressed'), l: x.getAttribute('aria-label') } : null; }, i);
   const open = async p => { await p.keyboard.press('Enter'); await p.waitForTimeout(500); };
   const startT = async (p, o) => {
-    if (await p.isChecked('[data-f-ev]')) await p.uncheck('[data-f-ev]');
+    await W.step(p, 3); await p.uncheck('[data-f-ev]');
     if (o && o.games) {
-      for (const h of await p.$$eval('#fambox [data-fg][aria-pressed="true"]', l => l.map(x => x.getAttribute('data-fg')))) await p.click('#fambox [data-fg="' + h + '"]');
-      for (const h of o.games) await p.click('#fambox [data-fg="' + h + '"]');
+      await W.games(p, o.games);
     }
-    await p.click('[data-f=start]'); await p.waitForTimeout(300);
+    await W.begin(p); await p.waitForTimeout(300);
   };
 
   // ===== 0) التخمين من الاسم (نفس الصفحة) =====
@@ -56,7 +56,6 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     let a = await gen(p, 0), z = await gen(p, 1);
     ok(a && a.t === '👩' && a.on === 'true' && z && z.t === '👨' && z.on === 'false', 'players setup: a toggle next to each name — نورة 👩, حمزة 👨 (live while typing)');
     ok(/بنت/.test(a.l) && /ولد/.test(z.l), 'the toggles say what they mean (aria-label)');
-    ok((await T(p)).includes('نخاطب كل لاعب بالمذكر أو المؤنث'), 'one short line explains the toggle');
     await p.fill('[data-ft="0"]', 'جود'); await p.waitForTimeout(100);
     a = await gen(p, 0); ok(a.t === '👨', 'جود (could be either) → guessed 👨');
     await p.click('[data-fgen="0"]'); await p.waitForTimeout(100);

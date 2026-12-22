@@ -5,6 +5,7 @@
 // ④ شريط «خلصت اللعبة» ما يغطي أزرار نتيجة اللعبة: شريط تحت، والصفحة تصغر فوقه
 // الطريق الحقيقي: الرئيسية ← شاشة البداية ← «🏆 بطولة المجلس» (بدون majlis_started)
 const R = process.env.JROOT || '/home/user/-.';
+const W = require('../famwiz.js');
 const { chromium } = require('playwright');
 let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', m); };
 (async () => {
@@ -29,13 +30,12 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     await p.keyboard.press('Enter'); await p.waitForTimeout(500); // التركيز على «🏆 بطولة المجلس»
     if (o.players) await p.click('[data-f-kind=players]');
     await p.fill('[data-ft="0"]', o.n0 || 'الشباب'); await p.fill('[data-ft="1"]', o.n1 || 'البنات');
-    if (await p.isChecked('[data-f-ev]')) await p.uncheck('[data-f-ev]');
+    await W.step(p, 3); await p.uncheck('[data-f-ev]');
     if (o.hide) await p.click('[data-f-hide="' + o.hide + '"]');
     if (o.games) {
-      for (const h of await p.$$eval('#fambox [data-fg][aria-pressed="true"]', l => l.map(x => x.getAttribute('data-fg')))) await p.click('#fambox [data-fg="' + h + '"]');
-      for (const h of o.games) await p.click('#fambox [data-fg="' + h + '"]');
+      await W.games(p, o.games);
     }
-    await p.click('[data-f=start]'); await p.waitForTimeout(300);
+    await W.begin(p); await p.waitForTimeout(300);
   };
   // يفتح لعبة من البطولة؛ لو كروميوم عطى الإطار تخزين منفصل عن الأم (file:// — معروف ~٢٥٪، ما يصير على https) نعيد بسياق جديد
   const openGame = async (w, h, o, so, re, pre) => {

@@ -9,6 +9,7 @@
 // ⑤ التصفيق صار تسجيل حقيقي (CC0) مرة وحدة للبطل بس، دافي؛ ⑥ أزرار 💡 لكل مركز تطفي وتشغّل ضوءه
 // الطريق الحقيقي: الرئيسية ← شاشة البداية ← «🏆 بطولة المجلس» (بدون majlis_started)
 const R = process.env.JROOT || '/home/user/-.';
+const W = require('../famwiz.js');
 const S = process.env.S || '/tmp';
 const { chromium } = require('playwright');
 let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', m); };
@@ -35,7 +36,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     await p.keyboard.press('Enter'); await p.waitForTimeout(500);
     await p.click('[data-f-kind=players]');
     for (let i = 0; i < names.length; i++) { if (i >= 2) await p.click('[data-f=addteam]'); await p.fill('[data-ft="' + i + '"]', names[i]); }
-    await p.uncheck('[data-f-ev]'); await p.click('#fambox [data-fn="2"]'); await p.waitForTimeout(80);
+    await W.step(p, 3); await p.uncheck('[data-f-ev]'); await W.games(p, 2); await p.waitForTimeout(80);
   };
   const layout = p => p.evaluate(() => {
     const W = innerWidth, H = innerHeight;
@@ -66,7 +67,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   {
     const [c, p] = await fresh(1920, 1080);
     await setup(p, ['سعود', 'فهد', 'نورة']);
-    await p.click('[data-f=start]'); await p.waitForTimeout(300);
+    await W.begin(p); await p.waitForTimeout(300);
     await playBack(p); await rank(p, [2, 0, 1]); await p.click('[data-f=famok]'); await p.waitForTimeout(200);
     const lab = await p.$$eval('#fambox .f-podium b', l => l.map(x => x.textContent));
     ok(lab.some(x => x.includes('+3')), 'game result podium still shows the points of this game ' + JSON.stringify(lab));
@@ -153,7 +154,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   for (const [w, h, o] of [[390, 844, { dark: true }], [844, 390, {}], [1366, 768, { reduce: true }]]) {
     const [c, p] = await fresh(w, h, o);
     await setup(p, ['سعود', 'فهد', 'نورة']);
-    await p.click('[data-f=start]'); await p.waitForTimeout(300);
+    await W.begin(p); await p.waitForTimeout(300);
     for (const ord of [[2, 0, 1], [0, 1, 2]]) { await playBack(p); await rank(p, ord); await p.click('[data-f=famok]'); await p.waitForTimeout(150); await nx(p); }
     await p.waitForTimeout(150);
     const tag = w + 'x' + h + (o.dark ? ' dark' : '') + (o.reduce ? ' reduce' : '');
@@ -173,7 +174,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   {
     const [c, p] = await fresh(1366, 768, { reduce: true, mute: true, offline: true });
     await setup(p, ['سعود', 'فهد', 'نورة']);
-    await p.click('[data-f=start]'); await p.waitForTimeout(300);
+    await W.begin(p); await p.waitForTimeout(300);
     for (const ord of [[2, 0, 1], [0, 1, 2]]) { await playBack(p); await rank(p, ord); await p.click('[data-f=famok]'); await p.waitForTimeout(150); await nx(p); }
     ok(await p.evaluate(() => !window.__oac && !window.MAJLIS_APPLAUSE), 'sound off: nothing played, recording not even loaded');
     await p.evaluate(() => { localStorage.setItem('majlis_fam_snd', '1'); window.__starts = []; });
@@ -202,9 +203,8 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   {
     const [c, p] = await fresh(1366, 768, { reduce: true, sub: true });
     await setup(p, ['سعود', 'فهد']);
-    for (const h of await p.$$eval('#fambox [data-fg][aria-pressed="true"]', l => l.map(x => x.getAttribute('data-fg')))) await p.click('#fambox [data-fg="' + h + '"]');
-    await p.click('#fambox [data-fg="codenames.html"]'); await p.click('#fambox [data-fg="suwar.html"]');
-    await p.click('[data-f=start]'); await p.waitForTimeout(300);
+    await W.games(p, ['codenames.html', 'suwar.html']);
+    await W.begin(p); await p.waitForTimeout(300);
     ok(JSON.stringify((await p.evaluate(() => JSON.parse(localStorage.getItem('majlis_fam')))).games) === '["codenames.html","suwar.html"]', 'tournament picked the two games from the setup');
     await p.click('[data-f=play]'); await p.waitForTimeout(2300);
     let g = p.frames().find(x => x !== p.mainFrame() && /codenames\.html/.test(x.url()));
@@ -235,7 +235,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   {
     const [c, p] = await fresh(1920, 1080);
     await setup(p, ['سعود', 'فهد', 'نورة']);
-    await p.click('[data-f=start]'); await p.waitForTimeout(300);
+    await W.begin(p); await p.waitForTimeout(300);
     for (const ord of [[2, 0, 1], [0, 1, 2]]) { await playBack(p); await rank(p, ord); await p.click('[data-f=famok]'); await p.waitForTimeout(150); await nx(p); }
     await p.waitForTimeout(150);
     const aria = () => p.$$eval('#fambox [data-f=light]', l => l.map(b => b.dataset.v + ':' + b.getAttribute('aria-pressed')).join(' '));
@@ -284,7 +284,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   {
     const [c, p] = await fresh(844, 390, { reduce: true });
     await setup(p, ['سعود', 'فهد']);
-    await p.click('[data-f=start]'); await p.waitForTimeout(300);
+    await W.begin(p); await p.waitForTimeout(300);
     for (const ord of [[1, 0], [0, 1]]) { await playBack(p); await rank(p, ord); await p.click('[data-f=famok]'); await p.waitForTimeout(150); await nx(p); }
     await p.waitForTimeout(150);
     const aria = () => p.$$eval('#fambox [data-f=light]', l => l.map(b => b.dataset.v + ':' + b.getAttribute('aria-pressed')).join(' '));

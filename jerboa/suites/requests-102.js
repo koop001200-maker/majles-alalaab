@@ -3,6 +3,7 @@
 // ② البطولة شاشة كاملة: شريط فوق (الاسم ومسار الألعاب و🏠)، الساحة + الترتيب، والأزرار ثابتة تحت — بكل المقاسات وبالليلي
 // الطريق الحقيقي: الرئيسية ← شاشة البداية ← «🏆 بطولة المجلس» (بدون majlis_started)
 const R = process.env.JROOT || '/home/user/-.';
+const W = require('../famwiz.js');
 const S = process.env.S || '/tmp';
 const { chromium } = require('playwright');
 let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', m); };
@@ -69,7 +70,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     await checkLayout(p, 'TV setup');
     await p.screenshot({ path: S + '/r102_tv_setup.png' });
     await p.click('[data-f-kind=players]'); await p.fill('[data-ft="0"]', 'سعود'); await p.fill('[data-ft="1"]', 'فهد'); await p.click('[data-f=addteam]'); await p.fill('[data-ft="2"]', 'نورة');
-    await p.uncheck('[data-f-ev]'); await p.click('[data-f=start]'); await p.waitForTimeout(300);
+    await W.step(p, 3); await p.uncheck('[data-f-ev]'); await W.begin(p); await p.waitForTimeout(300);
     ok((await T(p)).includes('اللعبة 1 من 3'), 'TV stage: says game 1 of 3');
     ok(await p.locator('#fambox .f-main .f-big').count() === 1 && await p.locator('#fambox .f-side .f-board').count() === 1 && await p.locator('#fambox .f-foot [data-f=play]').count() === 1, 'TV stage: game in the arena, standings on the side, start button in the bottom bar');
     ok(await p.evaluate(() => { const li = [...document.querySelectorAll('#fambox .f-prog li')]; return li.length === 3 && li[0].classList.contains('now'); }), 'TV stage: 3 progress dots, first lit');
@@ -118,7 +119,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     await p.click('#spfam'); await p.waitForTimeout(400);
     await checkLayout(p, tag + ' setup');
     await p.fill('[data-ft="0"]', 'الصقور'); await p.fill('[data-ft="1"]', 'النخيل');
-    await p.click('[data-f=start]'); await p.waitForTimeout(300);
+    await W.begin(p); await p.waitForTimeout(300);
     await checkLayout(p, tag + ' stage');
     await p.screenshot({ path: S + '/r102_' + tag + '_stage.png' });
     await c.close();
@@ -130,7 +131,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     const card = await p.evaluate(() => [getComputedStyle(document.getElementById('spfam')).backgroundColor, getComputedStyle(document.getElementById('go')).backgroundColor]);
     ok(card[0] !== card[1], 'dark splash: the two doors have different colours ' + card.join(' / '));
     await p.click('#spfam'); await p.waitForTimeout(400);
-    await p.fill('[data-ft="0"]', 'أ'); await p.fill('[data-ft="1"]', 'ب'); await p.uncheck('[data-f-ev]'); await p.click('[data-f=start]'); await p.waitForTimeout(300);
+    await p.fill('[data-ft="0"]', 'أ'); await p.fill('[data-ft="1"]', 'ب'); await W.step(p, 3); await p.uncheck('[data-f-ev]'); await W.begin(p); await p.waitForTimeout(300);
     await playBack(p); await p.click('[data-fw="0"]'); await p.click('[data-f=famok]'); await p.waitForTimeout(300); await nx(p);
     const d = await p.evaluate(() => {
       const lum = s => { const m = s.match(/\d+(\.\d+)?/g).map(Number); return (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255; };

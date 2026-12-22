@@ -3,6 +3,7 @@
 // إجابات متساوية · تعادل الفرق · إعادة جولة · إنهاء الجلسة — ولوحة المحتوى (مسودة/نشر/تكرار/سعر قديم) والبطولة
 // الطريق الحقيقي: الرئيسية ← شاشة البداية ← «🎮 لعب حر» ← بطاقة «جولات» (الإطار)، والجوالات صفحات ?room=…&local=1
 const R = process.env.JROOT || '/home/user/-.';
+const W = require('../famwiz.js');
 const { chromium } = require('playwright');
 let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', m); };
 const URL = 'file://' + R + '/jawlat.html';
@@ -302,13 +303,12 @@ const URL = 'file://' + R + '/jawlat.html';
     const p = await c.newPage(); p.on('pageerror', e => errs.push('fam: ' + e.message));
     await p.goto('file://' + R + '/index.html'); await p.waitForTimeout(700);
     await p.keyboard.press('Enter'); await p.waitForTimeout(500);
-    if (await p.isChecked('[data-f-ev]')) await p.uncheck('[data-f-ev]');
-    await p.fill('[data-ft="0"]', 'البنات'); await p.fill('[data-ft="1"]', 'الشباب');
-    await p.click('#fambox [data-fn="2"]'); await p.waitForTimeout(100);
-    for (const h of await p.$$eval('#fambox [data-fg][aria-pressed="true"]', l => l.map(x => x.getAttribute('data-fg')))) await p.click('#fambox [data-fg="' + h + '"]');
+    await W.step(p, 3); await p.uncheck('[data-f-ev]');
+    await W.step(p, 1); await p.fill('[data-ft="0"]', 'البنات'); await p.fill('[data-ft="1"]', 'الشباب');
+    await W.games(p, 2); await p.waitForTimeout(100);
     ok(await p.locator('#fambox [data-fg="jawlat.html"]').count() === 1, 'tournament setup lists «جولات»');
-    await p.click('#fambox [data-fg="jawlat.html"]'); await p.click('#fambox [data-fg="wsh.html"]');
-    await p.click('[data-f=start]'); await p.waitForTimeout(400);
+    await W.games(p, ['jawlat.html', 'wsh.html']);
+    await W.begin(p); await p.waitForTimeout(400);
     await p.click('[data-f=play]'); await p.waitForTimeout(1300);
     const fr = p.frame({ name: 'majlis-play' });
     ok(!!fr && /jawlat/.test(fr.url()), 'tournament opens جولات');

@@ -6,6 +6,7 @@
 // ② «👑 شيخ المجلس»: الشيخ بس بنافذة ملكية، و«📊 إحصائيات» زر صغير تحت فيه الباقي
 // الطريق الحقيقي: شاشة البداية ← «🏆 بطولة المجلس» ← ألعاب ← التتويج ← «تم» ← الرئيسية ← «👑 شيخ المجلس» (بدون majlis_started)
 const R = process.env.JROOT || '/home/user/-.';
+const W = require('../famwiz.js');
 const S = process.env.S || '/tmp';
 const { chromium } = require('playwright');
 let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', m); };
@@ -28,8 +29,8 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     await p.keyboard.press('Enter'); await p.waitForTimeout(500); // شاشة البداية: «🏆 بطولة المجلس» عليه التركيز
     await p.click('[data-f-kind=players]');
     for (let i = 0; i < names.length; i++) { if (i >= 2) await p.click('[data-f=addteam]'); await p.fill('[data-ft="' + i + '"]', names[i]); }
-    await p.uncheck('[data-f-ev]'); await p.click('#fambox [data-fn="2"]'); await p.waitForTimeout(80);
-    await p.click('[data-f=start]'); await p.waitForTimeout(300);
+    await W.step(p, 3); await p.uncheck('[data-f-ev]'); await W.games(p, 2); await p.waitForTimeout(80);
+    await W.begin(p); await p.waitForTimeout(300);
     for (let k = 0; k < ords.length; k++) {
       await playBack(p); await rank(p, ords[k]);
       await p.evaluate(() => { window.__starts = []; });

@@ -1,5 +1,6 @@
 // بطولة المجلس — الجوكر 🃏 (نسخة 0.78): كل فريق يدبّل نقاطه في لعبة وحدة يختارها قبل ما تبدأ
 const R=process.env.JROOT||'/home/user/-.';
+const W = require('../famwiz.js');
 const {chromium}=require('playwright');let f=0;const ok=(c,m)=>{if(!c)f++;console.log(c?'ok':'FAIL',m)};
 (async()=>{const b=await chromium.launch();
 const c=await b.newContext({viewport:{width:1366,height:768},reducedMotion:'reduce'});await c.addInitScript(()=>{try{sessionStorage.setItem('majlis_started','1')}catch(e){}});
@@ -11,11 +12,11 @@ const T=()=>p.textContent('#fambox');
 const setF=o=>p.evaluate(o=>{const g=[...document.querySelectorAll('a.game:not(.locked)')].map(a=>a.getAttribute('href'));o.games=g.slice(0,o.n);delete o.n;localStorage.setItem('majlis_fam',JSON.stringify(o));},o);
 // 1) الإعداد: الخيار يطلع ويتفعّل
 await p.evaluate(()=>{localStorage.removeItem('majlis_fam');localStorage.setItem('majlis_who',JSON.stringify({kind:'teams',names:['الصقور','النخيل']}))});await open();
-ok(await p.locator('[data-f-jk]').count()===1,'joker option in setup');
-await p.check('[data-f-jk]');await p.click('[data-fn="3"]');await p.waitForTimeout(100);
-ok(await p.locator('[data-f-jk]').isChecked(),'joker choice survives re-render');
+await W.games(p,3);await W.step(p,3);ok(await p.locator('[data-f-jk]').count()===1,'joker option in setup');
+await p.check('[data-f-jk]');await W.step(p,1);await W.step(p,3);
+ok(await p.locator('[data-f-jk]').isChecked(),'joker choice survives going back and forth');
 await p.uncheck('[data-f-ev]'); // الجوكر لحاله (البطاقات لها اختبارها requests-101)
-await p.click('[data-f=start]');await p.waitForTimeout(150);let s=await F();ok(s&&s.joker===true,'tournament stores joker rule');
+await W.begin(p);await p.waitForTimeout(150);let s=await F();ok(s&&s.joker===true,'tournament stores joker rule');
 // 2) اللعبة الأولى: النخيل يلعب الجوكر (ويقدر يتراجع قبل البداية)
 ok(await p.locator('[data-fjk]').count()===2,'joker buttons for each team');
 await p.click('[data-fjk="1"]');s=await F();ok(s.teams[1].jk===0&&await p.getAttribute('[data-fjk="1"]','aria-pressed')==='true','joker declared');

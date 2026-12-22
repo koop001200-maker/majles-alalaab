@@ -1,5 +1,6 @@
 // طلب 1.37: «حط زر انهاء البطولة» — زر 🏁 بالهيدر طول البطولة: نتوّج الحين بالترتيب الحالي / إلغاء بدون تتويج / رجوع
 const R = process.env.JROOT || '/home/user/-.';
+const W = require('../famwiz.js');
 const { chromium } = require('playwright');
 let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', m); };
 (async () => {
@@ -15,8 +16,8 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     await p.keyboard.press('Enter'); await p.waitForTimeout(500);
     ok(await p.locator('#fambox .f-end').count() === 0, 'التجهيز: ما فيه زر إنهاء (البطولة ما بدت)');
     await p.fill('[data-ft="0"]', 'الشباب'); await p.fill('[data-ft="1"]', 'البنات');
-    if (await p.isChecked('[data-f-ev]')) await p.uncheck('[data-f-ev]');
-    await p.click('[data-f=start]'); await p.waitForTimeout(300);
+    await W.step(p, 3); await p.uncheck('[data-f-ev]');
+    await W.begin(p); await p.waitForTimeout(300);
   };
   const game = async (p, order) => {
     await p.click('[data-f=play]'); await p.waitForTimeout(900); await p.goBack(); await p.waitForTimeout(700);

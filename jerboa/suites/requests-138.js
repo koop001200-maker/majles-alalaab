@@ -1,5 +1,6 @@
 // طلب 1.38: «إذا ضغطت الرئيسية يوديني للبطولة ليه» (شكل لمّة الجديد انشال بطلب المستخدم 1.40)
 const R = process.env.JROOT || '/home/user/-.';
+const W = require('../famwiz.js');
 const { chromium } = require('playwright');
 let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', m); };
 (async () => {
@@ -18,8 +19,8 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     const [c, p] = await fresh(1366, 768);
     await p.keyboard.press('Enter'); await p.waitForTimeout(500);
     await p.fill('[data-ft="0"]', 'الشباب'); await p.fill('[data-ft="1"]', 'البنات');
-    if (await p.isChecked('[data-f-ev]')) await p.uncheck('[data-f-ev]');
-    await p.click('[data-f=start]'); await p.waitForTimeout(300);
+    await W.step(p, 3); await p.uncheck('[data-f-ev]');
+    await W.begin(p); await p.waitForTimeout(300);
     await p.click('[data-f=play]'); await p.waitForTimeout(1200);
     await homePill(p);
     ok(!(await famOpen(p)) && await p.evaluate(() => document.getElementById('play').hidden), 'لعبة البطولة + «🏠 الرئيسية» → الرئيسية (البطولة ما تنفتح)');
@@ -35,8 +36,8 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     const [c, p] = await fresh(1366, 768);
     await p.keyboard.press('Enter'); await p.waitForTimeout(500);
     await p.fill('[data-ft="0"]', 'الشباب'); await p.fill('[data-ft="1"]', 'البنات');
-    if (await p.isChecked('[data-f-ev]')) await p.uncheck('[data-f-ev]');
-    await p.click('[data-f=start]'); await p.waitForTimeout(300);
+    await W.step(p, 3); await p.uncheck('[data-f-ev]');
+    await W.begin(p); await p.waitForTimeout(300);
     await p.click('[data-f=play]'); await p.waitForTimeout(900); await p.goBack(); await p.waitForTimeout(700);
     ok(await famOpen(p), 'رجوع من لعبة البطولة → البطولة تنفتح لإدخال النتيجة (مثل قبل)');
     await p.click('#fambox [data-f=hide]'); await p.waitForTimeout(300);

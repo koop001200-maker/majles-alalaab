@@ -3,6 +3,7 @@
 // ④ 🎴 بطاقات المفاجأة داخل البطولة  ⑥ الألقاب لكل اسم.
 // الطريق الحقيقي: الرئيسية ← شاشة البداية ← «🏆 بطولة المجلس». حسابات البطاقات نتأكد منها بحالة محضّرة (مثل family-joker).
 const R = process.env.JROOT || '/home/user/-.';
+const W = require('../famwiz.js');
 const S = process.env.S || '/tmp';
 const { chromium } = require('playwright');
 let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', m); };
@@ -31,11 +32,11 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     const [c, p] = await fresh(w, h);
     await p.click('#fambtn'); await p.waitForTimeout(300);
     ok(await p.locator('#famdlg').isVisible(), tag + 'tournament opens from the main page');
-    ok(await p.locator('[data-f-ev]').isChecked(), tag + '🎴 surprise cards are on by default');
-    ok((await T(p)).includes('الموسم 1 · البطولة 1 من 5'), tag + 'setup says which league season/slot this tournament counts for');
     await p.click('[data-f-kind=players]'); await p.fill('[data-ft="0"]', 'سعود'); await p.fill('[data-ft="1"]', 'فهد'); await p.click('[data-f=addteam]'); await p.fill('[data-ft="2"]', 'نورة');
+    await W.step(p, 3);
+    ok(await p.locator('[data-f-ev]').isChecked(), tag + '🎴 surprise cards are on by default');
     await p.check('[data-f-pick]'); await p.check('[data-f-jk]');
-    await p.click('[data-f=start]'); await p.waitForTimeout(250);
+    await W.begin(p); await p.waitForTimeout(250);
     ok(await p.locator('.f-draw').count() === 0 && await p.locator('[data-f=play]').count() === 1, tag + 'game 1 has no card (cards start from game 2)');
     ok((await T(p)).includes('الموسم 1 · البطولة 1 من 5'), tag + 'stage 1 shows the season line');
     await playBack(p); await rank(p, [2, 0]); await p.click('[data-f=famok]'); await p.waitForTimeout(300); await nx(p);

@@ -5,6 +5,7 @@
 // ③ 🔊/🔇 للصوت، «👏 صفّقوا» بضغطة، وشريط «خلصت اللعبة» داخل اللعبة
 // الطريق الحقيقي: الرئيسية ← شاشة البداية ← «🏆 بطولة المجلس» (بدون majlis_started)
 const R = process.env.JROOT || '/home/user/-.';
+const W = require('../famwiz.js');
 const S = process.env.S || '/tmp';
 const { chromium } = require('playwright');
 let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', m); };
@@ -32,9 +33,9 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     await p.keyboard.press('Enter'); await p.waitForTimeout(500);
     ok(await p.locator('#famdlg').isVisible(), 'Enter on the tournament door opens the setup');
     await p.click('[data-f-kind=players]'); await p.fill('[data-ft="0"]', 'سعود'); await p.fill('[data-ft="1"]', 'فهد'); await p.click('[data-f=addteam]'); await p.fill('[data-ft="2"]', 'نورة');
-    await p.uncheck('[data-f-ev]');
-    if (games) { await p.click('#fambox [data-fn="' + games + '"]'); await p.waitForTimeout(100); }
-    if (hide) { await p.click('[data-f-hide="' + hide + '"]'); await p.waitForTimeout(120); }
+    await W.step(p, 3); await p.uncheck('[data-f-ev]');
+    if (games) { await W.games(p, games); await p.waitForTimeout(100); }
+    if (hide) { await W.step(p, 3); await p.click('[data-f-hide="' + hide + '"]'); await p.waitForTimeout(120); }
   };
   // التخطيط: ما فيه تمرير عرضي، الأزرار ما تتداخل، أزرار تحت داخل الشاشة، والمنصة داخل لوحتها
   const layout = p => p.evaluate(() => {
@@ -62,7 +63,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     const [c, p] = await fresh(1920, 1080);
     await setup(p, '');
     ok(await p.getAttribute('[data-f-hide=""]', 'aria-pressed') === 'true', 'default: standings are shown («👀 ظاهر»)');
-    await p.click('[data-f=start]'); await p.waitForTimeout(300);
+    await W.begin(p); await p.waitForTimeout(300);
     ok((await F(p)).hide === '', 'tournament stores hide=""');
     await playBack(p); await rank(p, [2, 0]);
     const s0 = await snd(p);
@@ -136,7 +137,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     ok(await p.getAttribute('[data-f-hide="all"]', 'aria-pressed') === 'true', 'hide-all selected');
     ok(await p.locator('[data-f-pick]').isDisabled(), '«last place picks» is disabled with hidden standings');
     await p.screenshot({ path: S + '/r103_setup_all.png' });
-    await p.click('[data-f=start]'); await p.waitForTimeout(300);
+    await W.begin(p); await p.waitForTimeout(300);
     ok((await F(p)).hide === 'all' && !(await F(p)).pick, 'stored hide=all, pick off');
     ok(await p.locator('#fambox .f-side .f-board').count() === 0 && await p.locator('#fambox .f-secret').count() >= 1, 'stage: standings replaced by «🙈 الترتيب مخفي»');
     ok(!(await T(p)).includes('يقدرون يفوزون'), 'stage: no race line');
@@ -168,7 +169,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   {
     const [c, p] = await fresh(390, 844, { dark: true });
     await setup(p, 'last', 2);
-    await p.click('[data-f=start]'); await p.waitForTimeout(300);
+    await W.begin(p); await p.waitForTimeout(300);
     ok((await F(p)).hide === 'last' && (await F(p)).nReg === 2, 'stored hide=last, 2 games');
     await playBack(p); await rank(p, [2, 0]);
     ok(/\+\d/.test(await p.$$eval('[data-fw]', d => d.map(x => x.textContent).join('|'))), 'game 1 ranking still shows points');
@@ -195,7 +196,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   {
     const [c, p] = await fresh(960, 540);
     await setup(p, '');
-    await p.click('[data-f=start]'); await p.waitForTimeout(300);
+    await W.begin(p); await p.waitForTimeout(300);
     await playBack(p); await rank(p, [1, 0]); await p.click('[data-f=famok]'); await p.waitForTimeout(250);
     await checkLayout(p, 'round 960x540');
     await p.click('#fambox [data-f=undo]'); await p.waitForTimeout(200);

@@ -1,4 +1,5 @@
 const R=process.env.JROOT||'/home/user/-.';
+const W = require('../famwiz.js');
 const {chromium}=require('playwright');const S=process.env.S;
 let f=0;const ok=(c,m)=>{if(!c){f++;console.log('FAIL',m)}else console.log('ok',m)};
 (async()=>{const b=await chromium.launch();
@@ -12,11 +13,11 @@ if(w!==1366){await p.screenshot({path:S+'/fam_hub_'+w+'.png'});await c.close();c
 await p.click('#fambtn');await p.waitForTimeout(200);
 ok(await p.locator('#famdlg').isVisible(),'family dialog opens');await p.screenshot({path:S+'/fam_setup.png'});
 // same names → error
-await p.fill('[data-ft="1"]',await p.inputValue('[data-ft="0"]'));await p.click('[data-f=start]');ok((await p.textContent('#fambox')).includes('مختلفة'),'duplicate team names refused');
+await p.fill('[data-ft="1"]',await p.inputValue('[data-ft="0"]'));await p.click('[data-f=nextstep]');ok((await p.textContent('#fambox')).includes('مختلفة'),'duplicate team names refused');
 await p.fill('[data-ft="1"]','العيال');await p.click('[data-f=addteam]');await p.fill('[data-ft="2"]','البنات');
-ok(await p.locator('[data-fg][aria-pressed=true]').count()===3,'3 games preselected');
+await W.games(p,3);ok(await p.locator('[data-fg][aria-pressed=true]').count()===3,'3 games picked in order');await W.step(p,3);
 ok(await p.locator('[data-f-ev]').isChecked(),'🎴 surprise cards on by default (1.01)');await p.uncheck('[data-f-ev]'); // هذا الاختبار للقوانين الأساسية: بدون بطاقات
-await p.click('[data-f=start]');await p.waitForTimeout(150);
+await W.begin(p);await p.waitForTimeout(150);
 ok((await p.textContent('#fambox')).includes('اللعبة 1 من 3'),'stage 1 shown');await p.screenshot({path:S+'/fam_stage.png'});
 for(let g=0;g<3;g++){
   await p.click('[data-f=play]');await p.waitForTimeout(700);
