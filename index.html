@@ -331,6 +331,8 @@ main > h1 { margin-top: clamp(12px, 3vh, 36px); }
 #famdlg .f-wiz .f-kind button[aria-pressed="true"] { background: var(--yellow); }
 #famdlg .f-wiz .f-pick { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 #famdlg .f-wiz .f-pick button { padding-block: .7em; display: flex; align-items: center; justify-content: center; gap: .5em; }
+#famdlg .f-wiz .f-pick small { display: block; font-size: .78em; }
+#famdlg .f-wiz .f-pick button:disabled:has(small) { opacity: .75; border-style: dashed; box-shadow: none; }
 #famdlg .f-wiz .f-pick i { flex: none; font-style: normal; display: grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; background: #2a1d14; color: #fff; font-size: .82em; }
 #famdlg .f-wiz .f-rules { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15em), 1fr)); }
 #famdlg .f-wiz .f-dbl small { display: block; font-weight: 700; font-size: .8em; opacity: .8; }
@@ -825,6 +827,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   <div class="dv-body" id="dvbody">
   <div class="zoomrow" role="group" aria-label="حجم الشاشة"><b>🔍 حجم الشاشة</b><button type="button" id="zout" aria-label="تصغير">A−</button><span class="zv" id="zval" aria-live="polite">100٪</span><button type="button" id="zin" aria-label="تكبير">A+</button><button type="button" id="zreset" aria-label="الحجم الافتراضي">↺</button></div>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
+    <li><b>نسخة 1.70:</b> 🏆 <b>بطولة المجلس ما تخليكم تختارون لعبة ما تناسب عددكم</b> (لاحظها المستخدم: شخصين وبرا السالفة): اللعبة تطلع مقفلة ومكتوب عليها السبب — برا السالفة «من 3 وفوق»، وحروف وألوف وتحدي الصور «لفريقين بس». ونفس القاعدة على «اختاروا لنا» واللعبة الفاصلة وبطولة الثأر، ولو غيّرتوا العدد تنشال اللي ما تناسب.</li>
     <li><b>نسخة 1.69:</b> 🏆 <b>تجهيز بطولة المجلس صار نافذة ورا نافذة</b> (بطلب المستخدم): ١ مين يلعب؟ ← ٢ وش تلعبون؟ ← ٣ قوانين إضافية؟ ← يلا نبدأ. كل نافذة سؤال واحد وكلام قليل، و«رجوع» ما يضيّع شي. انشال سؤال «كم لعبة؟» (اضغطوا اللي تبون بالترتيب، من ٢ إلى ٥)، وانشالت الشروحات الطويلة، وطريقة الحساب صارت سطر قبل أول لعبة.</li>
     <li><b>نسخة 1.68:</b> انشالت جملة «🎁 جرّبوا أول ٣ مجموعات علينا، وإذا عجبتكم اشتركوا» من الرئيسية.</li>
     <li><b>نسخة 1.67:</b> سين جيم وكود نيمز بالرئيسية: انشال إيموجي 🔜 من الشارة وصارت «قريباً» بس، والبطاقة مغبّشة وخافتة (الشارة واضحة) عشان تبان «قريباً» فعلاً وما تبان قابلة للضغط — وتبقى تنفتح برمز الإعدادات.</li>
@@ -1344,6 +1347,16 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   function honorDropFid(fid) { var h = honorRaw().filter(function (x) { return !(x && x.fid === fid); }); try { localStorage.setItem(HONOR_KEY, JSON.stringify(h)); } catch (e) {} }
   /* كل ألعاب الشاشة تدخل البطولة؛ المقفل بالاشتراك (.locked) يطلع للمشترك فقط. اللي ما تقرا نتيجتها يرتّبون مراكزها يدوياً */
   function gameList() { return [].slice.call(document.querySelectorAll("a.game:not(.locked)")).map(function (a) { return { href: a.getAttribute("href"), name: a.querySelector("h2").textContent.trim() }; }); }
+  /* (1.70) كم يقدر يلعب كل لعبة داخل البطولة: برا السالفة من ٣، حروف وألوف بين طرفين، الصور وكود نيمز فريقين (الأشخاص يتوزعون)، سين جيم لـ٤ */
+  function famUnfit(href, n, kind) { // "" = تناسب العدد، وإلا السبب بكلمتين
+    var pl = kind === "players", two = pl ? "لشخصين بس" : "لفريقين بس";
+    if (href === "bara.html" && n < 3) return "من 3 وفوق";
+    if (href === "hurouf.html" && n > 2) return two;
+    if ((href === "suwar.html" || href === "codenames.html") && !pl && n > 2) return two;
+    if (href === "seenjeem.html" && n > 4) return "إلى 4 بس";
+    return "";
+  }
+  function famFits(n, kind) { return gameList().map(function (g) { return g.href; }).filter(function (h) { return !famUnfit(h, n, kind); }); }
   function gameName(href) { var a = document.querySelector('a.game[href="' + href + '"]'); return a ? a.querySelector("h2").textContent.trim() : href; }
   function openDlg(d) { d.hidden = false; syncInert(); setTimeout(function () { var b = d.querySelector("[data-nav-first]") || d.querySelector("input, .f-go, button:not(.f-home):not(.f-snd)"); if (b) b.focus(); }, 30); }
   function closeDlg(d) { d.hidden = true; syncInert(); }
@@ -1856,7 +1869,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     if (n === 1) { var a = famNames(); return a.some(function (x) { return !x; }) ? "اكتبوا اسم لكل " + (famDraft.kind === "players" ? "لاعب" : "فريق") : a.some(function (x, i) { return a.indexOf(x) !== i; }) ? "الأسماء لازم تكون مختلفة" : ""; }
     return n === 2 && famDraft.games.length < FAM_MIN ? "اختاروا لعبتين على الأقل" : "";
   }
-  function famStepTo(n) { famDraft.step = n; famDraft.err = ""; famSetup(); var b = famBox.querySelector("[data-nav-first]"); if (b) b.focus(); }
+  function famStepTo(n) { famDraft.games = famDraft.games.filter(function (h) { return !famUnfit(h, famDraft.teams.length, famDraft.kind); }); famDraft.step = n; /* تغيّر العدد: اللي ما تناسبه تنشال */ famDraft.err = ""; famSetup(); var b = famBox.querySelector("[data-nav-first]"); if (b) b.focus(); }
   function famSetup() {
     if (!famDraft) famDraft = famDraftNew();
     var d = famDraft, S = d.step, pl = d.kind === "players", who = pl ? "لاعب" : "فريق", main, act = document.activeElement, back = "";
@@ -1869,7 +1882,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
         '<div class="f-row">' + (d.teams.length < famMax(d) ? '<button type="button" data-f="addteam">➕ ' + who + "</button>" : "") + (d.teams.length > 2 ? '<button type="button" data-f="delteam">➖ ' + who + "</button>" : "") + "</div>";
     } else if (S === 2) {
       main = '<h2 class="f-q">وش تلعبون؟</h2><p class="f-muted">' + (d.games.length ? "اخترتوا " + d.games.length + " من " + FAM_MAXG : "اضغطوا الألعاب بالترتيب، من " + FAM_MIN + " إلى " + FAM_MAXG) + "</p>" +
-        '<div class="f-pick">' + gameList().map(function (g, i) { var k = d.games.indexOf(g.href), on = k >= 0; return '<button type="button" data-fg="' + fesc(g.href) + '" aria-pressed="' + on + '"' + (!on && d.games.length >= FAM_MAXG ? " disabled" : "") + (!i && !d.games.length ? " data-nav-first" : "") + ">" + (on ? "<i>" + (k + 1) + "</i>" : "") + fesc(g.name) + "</button>"; }).join("") + "</div>" +
+        '<div class="f-pick">' + gameList().map(function (g, i) { var k = d.games.indexOf(g.href), on = k >= 0, no = famUnfit(g.href, d.teams.length, d.kind); return '<button type="button" data-fg="' + fesc(g.href) + '" aria-pressed="' + on + '"' + (no || (!on && d.games.length >= FAM_MAXG) ? " disabled" : "") + (!i && !d.games.length ? " data-nav-first" : "") + ">" + (on ? "<i>" + (k + 1) + "</i>" : "") + "<span>" + fesc(g.name) + (no ? "<small>" + no + "</small>" : "") + "</span></button>"; }).join("") + "</div>" +
         '<div class="f-row"><button type="button" data-f="randgames">🎲 اختاروا لنا</button></div>';
     } else {
       var all = d.hide === "all", rule = function (a, on, off, t, x) { return '<label class="f-dbl' + (off ? " f-off" : "") + '"><input type="checkbox" ' + a + (on && !off ? " checked" : "") + (off ? " disabled" : "") + "><span>" + t + "<small>" + x + "</small></span></label>"; };
@@ -1992,6 +2005,8 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     }
     var head = po ? '<p class="f-step">⚡ لعبة فاصلة بين: ' + fesc((f.tb || []).map(function (i) { return f.teams[i].name; }).join(" و ")) + "</p>"
       : '<p class="f-step">اللعبة ' + (f.idx + 1) + " من " + f.nReg + "</p>";
+    var unfit = po ? "" : famUnfit(g, f.teams.length, f.kind); // بطولة قديمة فيها لعبة ما تناسب عددهم: نتخطاها بدل ما يعلقون
+    if (unfit) { famPaint({ view: "stage", prog: famProg(f), mcls: "f-center", main: head + '<p class="f-big">' + fesc(gameName(g)) + "</p><p><b>" + unfit + "</b>، وأنتم " + f.teams.length + ".</p>", side: famSide(f, "📊 الترتيب", false), foot: '<div class="f-row"><button type="button" class="f-go" data-f="skipgame">تخطي هذي اللعبة ▶</button></div>' }); return; }
     famPaint({ view: "stage", prog: famProg(f), mcls: "f-center",
       main: head + famLore(f) + '<p class="f-big">' + fesc(gameName(g)) + (mult > 1 ? " 🔥 دبل" : "") + "</p>" + (famHid(f) ? "" : famRaceLine(f)) + pickHTML + cardHTML + jkHTML,
       side: famSide(f, "📊 الترتيب", false),
@@ -2262,7 +2277,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
         if (bad) { famStepTo(bad); famDraft.err = famStepErr(bad); famSetup(); break; }
         famSyncWho(names, famDraft.kind); famClearPick();
         famView = null; famSet(famNew(famDraft.kind, names, famDraft.games.slice(), famDraft.dbl, famDraft.pick, famDraft.joker, famDraft.cards, famDraft.hide)); famStage(); break;
-      case "randgames": famReadTeams(); var pool = gameList().map(function (g) { return g.href; }); for (var q = pool.length - 1; q > 0; q--) { var z = Math.floor(Math.random() * (q + 1)), tmp = pool[q]; pool[q] = pool[z]; pool[z] = tmp; } famDraft.games = pool.slice(0, Math.max(3, famDraft.games.length)); famDraft.err = ""; famSetup(); break;
+      case "randgames": famReadTeams(); var pool = famFits(famDraft.teams.length, famDraft.kind); for (var q = pool.length - 1; q > 0; q--) { var z = Math.floor(Math.random() * (q + 1)), tmp = pool[q]; pool[q] = pool[z]; pool[z] = tmp; } famDraft.games = pool.slice(0, Math.max(3, famDraft.games.length)); famDraft.err = ""; famSetup(); break;
       case "play": if (!f) break; famClearPick(); f.waiting = true; famSet(f); closeDlg(famDlg); famLaunch = f.games[f.idx]; open(f.games[f.idx], true); break;
       case "replay": if (!f) break; famClearPick(); f.waiting = true; famSet(f); closeDlg(famDlg); famLaunch = f.games[f.idx]; open(f.games[f.idx], true); break;
       case "crownnow": // (1.10) اللقب انحسم: نتوّج على طول والباقي ما ينلعب (التراجع يرجّعها كلها)
@@ -2279,7 +2294,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
       case "skipgame": if (!f || f.idx >= f.nReg) break; f.teams.forEach(function (t) { if (t.jk === f.idx) delete t.jk; }); f.results[f.idx] = { skipped: true }; f.idx++; famSet(f); famStage(); break;
       case "playoff":
         if (!f) break; var stp = famStanding(f), tbi = stp.filter(function (s) { return s.pos === 1; }).map(function (s) { return s.i; }); if (tbi.length < 2) break;
-        var all = gameList().map(function (g) { return g.href; }), fresh = all.filter(function (h) { return f.games.indexOf(h) < 0; }), pp = fresh.length ? fresh : all;
+        var all = famFits(tbi.length, f.kind), fresh = all.filter(function (h) { return f.games.indexOf(h) < 0; }), pp = fresh.length ? fresh : all;
         f.games.push(pp[Math.floor(Math.random() * pp.length)]); f.tb = tbi; f.waiting = false; famSet(f); famStage(); break;
       case "share": if (!f) break; f.shared = true; famSet(f); famFinal(f); break;
       case "results": if (!f) break; famFinV = "res"; famFinal(f); var rb = famBox.querySelector("[data-f=again]"); if (rb) rb.focus(); break;
@@ -2288,7 +2303,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
       case "quit": if (!f || b.getAttribute("data-arm")) { famSet(null); closeDlg(famDlg); break; } b.setAttribute("data-arm", "1"); b.textContent = "متأكدين؟ اضغطوا مرة ثانية لإنهاء البطولة"; break;
       case "again": // 🔁 الثأر: نفس الأسماء والقوانين، والأخير يختار أول لعبة (لو قانون الاختيار مفعّل)
         if (!f) break; famClearPick();
-        var sa = famStanding(f), lp = sa[sa.length - 1].pos, nf = famNew(f.kind, f.teams.map(function (t) { return t.name; }), f.games.slice(0, f.nReg), f.dbl, f.pick, f.joker, f.cards, f.hide);
+        var sa = famStanding(f), lp = sa[sa.length - 1].pos, nf = famNew(f.kind, f.teams.map(function (t) { return t.name; }), (function (g) { var ok = g.filter(function (h) { return !famUnfit(h, f.teams.length, f.kind); }); return ok.length ? ok : g; })(f.games.slice(0, f.nReg)), f.dbl, f.pick, f.joker, f.cards, f.hide);
         nf.rev = { champ: sa.filter(function (x) { return x.pos === 1; }).map(function (x) { return f.teams[x.i].name; }), last: lp > 1 ? sa.filter(function (x) { return x.pos === lp; }).map(function (x) { return f.teams[x.i].name; }) : [] };
         famSet(nf); famStage(); break;
       case "draw": // 🎴 سحب بطاقة المفاجأة (مرة وحدة لكل لعبة)
