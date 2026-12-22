@@ -73,6 +73,9 @@
     return api;
   }
 
+  /* نص السؤال + صورة/صوت لو فيه (حقول اختيارية img وaud — ما فيه سؤال يستخدمها الحين) */
+  function fill(x, q) { x.id = q.id; x.q = q.q; x.a = q.a; delete x.img; delete x.aud; if (q.img) x.img = q.img; if (q.aud) x.aud = q.aud; return x; }
+
   /* ---------- لعبة جديدة ---------- */
   function newGame(o, bank, used, rnd) {
     rnd = rnd || Math.random;
@@ -83,7 +86,7 @@
       return GRADES.some(function (g) {
         var r = bank.choose(c, g, per, used, ban, rnd, o.diff); if (r.qs.length < per) return true;
         if (r.old && old.indexOf(c) < 0) old.push(c);
-        r.qs.forEach(function (q) { ban.ids[q.id] = 1; ban.txt[norm(q.q)] = 1; cells.push({ c: c, p: g, id: q.id, q: q.q, a: q.a, st: 0, by: -1 }); });
+        r.qs.forEach(function (q) { ban.ids[q.id] = 1; ban.txt[norm(q.q)] = 1; cells.push(fill({ c: c, p: g, st: 0, by: -1 }, q)); });
         return false;
       });
     });
@@ -108,7 +111,7 @@
       env.bank.list.forEach(function (q) { cs[q.c] = 1; });
       shuffle(Object.keys(cs), rnd).some(function (c) { var x = env.bank.choose(c, 60, 1, used(), b, rnd); if (x.qs.length && (!x.old || !r)) r = { q: x.qs[0], old: x.old }; return r && !r.old; });
       if (!r) return false;
-      k = r.q; S.out.push(k.id); S.tie = { id: k.id, c: k.c, q: k.q, a: k.a, rev: false, n: ((S.tie && S.tie.n) || 0) + 1 }; return true;
+      k = r.q; S.out.push(k.id); S.tie = fill({ c: k.c, rev: false, n: ((S.tie && S.tie.n) || 0) + 1 }, k); return true;
     }
     function finish(early) {
       var L = leaders(); S.cur = null;
@@ -134,7 +137,7 @@
       swap: function (free) {
         if (S.phase !== "q" || (!free && S.swaps <= 0)) return { ok: false };
         var c = cell(), r = env.bank.choose(c.c, c.p, 1, used(), ban(), rnd, S.diff); if (!r.qs.length) return { ok: false, why: "none" };
-        S.out.push(c.id); c.id = r.qs[0].id; c.q = r.qs[0].q; c.a = r.qs[0].a; S.cur.attempt = 1; S.cur.sw++; if (!free) S.swaps--;
+        S.out.push(c.id); fill(c, r.qs[0]); S.cur.attempt = 1; S.cur.sw++; if (!free) S.swaps--;
         return { ok: true, id: c.id, old: r.old };
       },
       reveal: function () { if (S.phase === "tie" && !S.tie.rev) { S.tie.rev = true; return { ok: true }; } if (S.phase !== "q") return { ok: false }; S.phase = "a"; return { ok: true }; },

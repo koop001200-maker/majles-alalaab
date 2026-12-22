@@ -4,6 +4,7 @@
   "use strict";
   var qs = new URLSearchParams(location.search);
   if (!qs.has("room")) return; // هذه الصفحة التلفزيون
+  if (qs.get("v") === "2") return; // جوال النسخة الجديدة → sj-phone.js
   document.body.classList.add("phone");
   var Net = window.WshNet, code = (qs.get("room") || "").replace(/\D/g, "").slice(0, 7);
   var $ = function (s) { return document.querySelector(s); };
