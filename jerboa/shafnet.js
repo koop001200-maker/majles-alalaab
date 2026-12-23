@@ -14,4 +14,11 @@ async function room(H, n, mode = 'tv', dark = false, size = [360, 740]) {
   await Promise.all(ph.map((p, i) => tap(p, '[data-seat=' + (i % 2 ? 'b' : 'r') + (i < 2 ? '1' : '0') + ']'))); await until(async () => (await V(main)).why === '' && (await V(main)).players.every(x => x.team), 'الأماكن'); return { main, ph, u, act: s => tap(mode === 'tv' ? main : ph[0], s) };
 }
 const hold = async (p, i) => { const b = p.locator('.s-w[data-w="' + i + '"]'), r = await b.boundingBox(); await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await p.mouse.down(); await p.waitForTimeout(780); await p.mouse.up(); };
-module.exports = { hub, room, join, V, until, tap, url, hold, NAMES };
+/* غرفة ثنائي: n لاعب على الطرفين */
+async function duo(H, n, mode = 'phone', dark = false, size = [360, 740]) {
+  const main = mode === 'tv' ? await H.mk(1366, 768, H.url, { name: 'tv', dark }) : await H.mk(...size, H.url, { name: 'host', mobile: true, dark }), ph = [];
+  await main.click('[data-dev=' + mode + ']'); await main.click('[data-a=play]'); if (mode === 'phone') { await main.waitForURL(/host=1/); ph.push(await join(main, NAMES[0])); }
+  await until(async () => /k=\w{12}/.test(await url(main)), 'الباركود'); const u = await url(main); while (ph.length < n) { const nm = NAMES[ph.length]; ph.push(await join(await H.mk(...size, u, { name: nm, mobile: true, dev: false, dark }), nm)); }
+  return { main, ph, u, act: s => tap(mode === 'tv' ? main : ph[0], s) };
+}
+module.exports = { duo, hub, room, join, V, until, tap, url, hold, NAMES };

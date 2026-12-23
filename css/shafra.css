@@ -33,8 +33,7 @@ html.shf .s-w.nom { border-color: #c98a12; box-shadow: 0 0 0 2px #e2a92b; } html
 .s-noms { position: absolute; bottom: 1px; inset-inline: 0; display: flex; justify-content: center; align-items: center; line-height: 1.1; font-size: clamp(11px, 1.3vw, 26px); pointer-events: none; } .s-noms i { font-style: normal; margin-inline: -1px; } .s-noms em { font-style: normal; font-weight: 800; font-size: .75em; }
 .s-mk { position: absolute; top: 0; inset-inline-end: 4px; color: #c98a12; font-size: 14px; text-shadow: 0 0 2px #fff, 0 0 2px #fff; }
 .s-w.k-x .s-mk { text-shadow: none; color: #ffd65c; }
-.s-w::after { content: ""; position: absolute; inset: 0; background: rgba(226, 169, 43, .55); transform: scaleX(0); transform-origin: right; pointer-events: none; }
-.s-w.hold::after { transform: scaleX(1); transition: transform .7s linear; } html.shf .s-w.hold { border-color: var(--g); }
+.s-ring { position: absolute; top: 50%; left: 50%; width: min(86%, 9vh); aspect-ratio: 1; transform: translate(-50%, -50%) rotate(-90deg); pointer-events: none; } .s-ring circle { fill: none; stroke: var(--g); stroke-width: 9; stroke-dasharray: 276; stroke-dashoffset: 276; animation: s-fill .7s linear forwards; } @keyframes s-fill { to { stroke-dashoffset: 0; } } html.shf .s-w.hold { border-color: var(--g); }
 .s-w.wait { animation: s-wait .7s infinite alternate; } @keyframes s-wait { to { filter: brightness(.86); } }
 @media (prefers-reduced-motion: reduce) { .s-w.just, .s-w.o-x.just, .s-w.wait { animation: none; } }
 
@@ -118,3 +117,24 @@ html.shf[data-mode="dark"] :is(#s-cw, #s-code input, .s-join input) { background
 /* أحجام التلفزيون: الأسماء تنقرا من بعيد */
 .s-tl .s-sides { font-size: clamp(16px, min(1.7vw, 3.2vh), 38px); } .s-tl .s-row .btn { font-size: clamp(16px, min(1.5vw, 2.8vh), 32px); } .s-tl .s-side { min-height: 34vh; }
 .s-tm aside { font-size: clamp(15px, min(1.45vw, 2.6vh), 32px); } .s-ppl { font-size: .9em; } .s-tm .s-last { font-size: .92em; }
+
+/* ---- الثنائي ---- */
+html.shf .s-w.k-g { background: #d5ead9; border-color: var(--g); box-shadow: 0 2px 0 var(--g); } .s-w.k-g .s-k { color: var(--g); }
+.s-duo { display: inline-flex; align-items: center; gap: .7em; font-weight: 800; } .s-duo .g { color: var(--g); } .s-duo small { font-weight: 700; } .s-phone .s-duo { font-size: 17px; } .s-tm aside > .s-duo { font-size: clamp(26px, 5vh, 60px); justify-content: center; } .s-tm aside > .s-duo small { font-size: .5em; }
+.s-head.last { border-color: #a11d12; background: #fff3cf; } .s-role { grid-column: 1 / -1; }
+.s-dn { position: absolute; bottom: 2px; inset-inline-start: 4px; display: flex; gap: 4px; font-size: clamp(9px, 1vw, 18px); line-height: 1.1; } .s-dn i { font-style: normal; } .s-dn .r { color: var(--tr); } .s-dn .b { color: var(--tb); } .s-w.k-x .s-dn i { color: #fff; }
+.s-k.two { display: flex; gap: 3px; } .s-k.two u { text-decoration: none; } .s-k.two .r { color: var(--tr); } .s-k.two .b { color: var(--tb); } .s-w.open .s-k.two u, .s-w.k-x .s-k.two u { color: #fff; }
+.s-win.all { border-color: var(--g); } .s-win.none { border-color: var(--x); }
+#s-own { width: 100%; min-height: 110px; font-size: 16px; line-height: 1.7; border: 2px solid var(--si); border-radius: 12px; padding: 8px; background: #fff; color: var(--si); }
+html.shf[data-mode="dark"] .s-w.k-g { background: #24482f; } html.shf[data-mode="dark"] .s-head.last { background: #5b4716; } html.shf[data-mode="dark"] #s-own { background: #241c15; color: #fff; } html.shf[data-mode="dark"] { --g: #4fae73; }
+/* ---- الحركة (المرحلة ٧) ---- */
+@media (prefers-reduced-motion: reduce) { .s-ring circle { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .s-noms i { animation: s-pop .22s ease-out; } @keyframes s-pop { from { transform: scale(0); } 70% { transform: scale(1.25); } }
+  .s-head h2, .s-th h2 { animation: s-in .3s ease-out; } .s-clue { animation: s-in .35s ease-out; } @keyframes s-in { from { opacity: 0; transform: translateY(6px); } }
+  .s-time.hot { animation: s-wait .5s infinite alternate; } .s-win h2 { animation: s-pop .45s ease-out; }
+}
+/* وقت تخمينك بالثنائي: ألوانك تخص الطرف الثاني، فتصير علامة صغيرة بدل تلوين الكلمة */
+html.shf .theirs .s-w:is(.k-g, .k-n, .k-x):not(.open) { background: var(--card); border-color: var(--si); box-shadow: 0 2px 0 var(--si); color: var(--si); } html.shf .theirs .s-w.nom:not(.open) { border-color: #c98a12; box-shadow: 0 0 0 2px #e2a92b; } html.shf .theirs .s-w.mine:not(.open) { background: #fff0c4; } html.shf[data-mode="dark"] .theirs .s-w.mine:not(.open) { background: #5b4716; }
+.theirs .s-w.k-x .s-k { color: var(--si); } .theirs .s-w:not(.open) .s-k { opacity: .55; }
+.s-score > b { white-space: nowrap; } .s-phone .s-sheet .btn.sm { font-size: 16px; }

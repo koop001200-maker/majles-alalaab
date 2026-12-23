@@ -20,7 +20,7 @@ for(const [dn,d] of DEV){
  await tap('[data-a=brief-go]');await p.waitForTimeout(400);
  ok(await p.locator('#cn-in').count()===1,dn+': clue input for human spymaster');
  // invalid clue
- const w=await p.locator('.cn-card span').first().textContent();
+ const w=(await p.locator('.cn-card span').allTextContents()).find(x=>/^\S{3,}$/.test(x.trim())); // كلمة مركّبة (مثل «قوس قزح») لها رسالة ثانية
  await p.fill('#cn-in',w);await p.keyboard.press('Enter');ok((await p.textContent('#cn-err')).includes('مطابق'),dn+': board-word clue rejected');
  await p.fill('#cn-in','نجوم');await tap('[data-a=cn][data-v="2"]');await p.fill('#cn-in','نجوم');await p.keyboard.press('Enter');await p.waitForTimeout(300);
  ok(await p.locator('.cn-clue b').textContent()==='نجوم','clue displayed');
