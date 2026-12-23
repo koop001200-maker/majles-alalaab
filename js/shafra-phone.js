@@ -13,7 +13,10 @@
   try { cover = sessionStorage.getItem("shf_cover") === "1"; marks = JSON.parse(sessionStorage.getItem("shf_marks") || "null") || marks; } catch (e) {}
   var hosting = params.get("host") === "1" && RM.load() && RM.load().code === code && RM.load().mode === "phone";
   function send(o) { if (room) room.local(o); else if (cl) cl.send(o); }
-  function act(m) { m.pn = V.pn; send({ t: "act", m: m }); }
+  function act(m) { m.pn = V.pn; send({ t: "act", m: m }); if (m.a === "clue" && cl && !room) sent = { m: m, r: V.round }; }
+  /* التلميح لو انرسل والمضيف مقطوع: ينعاد أول ما يرجع، والرقم pn يمنع يتكرر أو يوصل متأخر لدور ثاني */
+  var sent = null, sentAt = 0;
+  function resend(m) { if (!sent) return; if (m.round !== sent.r || m.pn !== sent.m.pn || m.phase !== "CLUE") { sent = null; return; } if (Date.now() - sentAt > 1500) { sentAt = Date.now(); send({ t: "act", m: sent.m }); } }
 
   function onMsg(m) {
     if (m.t === "state") {
@@ -22,9 +25,9 @@
       if (old && old.pn !== m.pn) endHold(); if (marks.r !== m.round) { marks = { r: m.round, m: [] }; keepMarks(); }
       if (room) { U.sounds(old, m); if (old && !m.paused && old.paused) home = false; }
       if (m.phase === "OVER" && old && old.phase !== "OVER" && old.phase !== "LOBBY") { late = Date.now() + (m.win.why === "black" ? 2400 : 1300); setTimeout(render, late - Date.now() + 20); if (navigator.vibrate && m.win.why === "black") try { navigator.vibrate([200, 100, 400]); } catch (e) {} }
-      ring.state(m); render();
+      ring.state(m); render(); resend(m);
     } else if (m.t === "nojoin") { if (mode !== "kicked") { mode = "join"; V = null; if (busy || !err && me.name && hosting) { busy = false; doJoin(); } render(); } }
-    else if (m.t === "err") { busy = false; if (mode === "in") U.toast(m.m); else { err = m.m; mode = "join"; render(); } }
+    else if (m.t === "err") { busy = false; sent = null; if (mode === "in") U.toast(m.m); else { err = m.m; mode = "join"; render(); } }
     else if (m.t === "kicked") { mode = "kicked"; V = null; render(); } else if (m.t === "closed") { mode = "closed"; V = null; render(); }
     else if (m.t === "bak") snap = m.snap; else if (ring) ring.msg(m);
   }

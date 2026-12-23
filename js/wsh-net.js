@@ -186,6 +186,7 @@
         if (bc) { try { bc.postMessage({ from: pid, mid: env.mid, msg: msg }); } catch (e) {} }
       },
       lastHostMsg: function () { return lastHostMsg; },
+      kick: function () { var c = conn; if (closed || !usePeer) return; conn = null; try { c && c.close(); } catch (e) {} retry(100); }, // المضيف انطفى فجأة: القناة المباشرة تبقى «مفتوحة» وهي ميتة، نتصل من جديد
       close: function () {
         closed = true; clearTimeout(retryT);
         try { bc && bc.close(); } catch (e) {} try { peer && peer.destroy(); } catch (e) {}

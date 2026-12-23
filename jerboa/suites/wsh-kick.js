@@ -1,0 +1,10 @@
+// js/wsh-net.js kick(): المضيف انطفى فجأة والقناة المباشرة باقية «مفتوحة» — نقفلها ونتصل من جديد مرة وحدة، بدون ما نقفل الجديدة
+const fs = require('fs'), path = require('path'), vm = require('vm'), R = process.env.JROOT || path.resolve(__dirname, '..', '..'); let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', m); };
+const conns = []; class Em { constructor() { this.h = {}; } on(k, g) { (this.h[k] = this.h[k] || []).push(g); } once(k, g) { this.on(k, g); } emit(k, v) { (this.h[k] || []).forEach(g => g(v)); } }
+class Conn extends Em { constructor() { super(); this.open = false; this.sent = []; setTimeout(() => { this.open = true; this.emit('open'); }, 20); } send(x) { this.sent.push(x); } close() { if (this.dead) return; this.dead = true; this.open = false; this.emit('close'); } }
+class Peer extends Em { constructor() { super(); this.open = true; } connect() { const c = new Conn(); conns.push(c); return c; } destroy() { this.destroyed = true; } }
+const g = { URLSearchParams, location: { search: '?nobc=1&mq=none' }, navigator: { onLine: true }, document: { addEventListener() {}, hidden: false }, addEventListener() {}, setTimeout, clearTimeout, setInterval, clearInterval, Date, Math, JSON, console, Peer }; g.window = g;
+vm.runInNewContext(fs.readFileSync(R + '/js/wsh-net.js', 'utf8'), g);
+(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), got = [], n = g.WshNet.ns('t').join('AAAA', 'p1', { onMsg: m => got.push(m) }); await w(80); ok(conns.length === 1 && conns[0].open, 'اتصل أول مرة');
+  n.kick(); await w(300); ok(conns[0].dead && conns.length === 2 && conns[1].open, 'قفل الميتة واتصل من جديد'); await w(9000); ok(conns.length === 2 && conns[1].open, 'الجديدة باقية بعد ٩ ثواني (ما يدخل بدوامة إعادة)');
+  n.send({ t: 'x' }); conns[1].emit('data', { mid: 'm1', msg: { t: 'y' } }); ok(conns[1].sent.length === 1 && got.length === 1, 'الإرسال والاستقبال على الجديدة'); n.close(); n.kick(); await w(300); ok(conns.length === 2, 'بعد الإغلاق ما يتصل'); console.log(f ? 'FAILS ' + f : 'ALL OK'); process.exit(f ? 1 : 0); })();

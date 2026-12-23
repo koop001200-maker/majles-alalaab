@@ -7,7 +7,7 @@
   var C = window.SJ_CORE, D = window.SJ_DATA, A = window.SJ_AUDIO, ART = window.SJ_ART, H = document.documentElement;
   H.classList.add("sj2");
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  function get(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
+  function get(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null || (d && typeof d === "object" && typeof v !== "object") ? d : v; } catch (e) { return d; } }
   function put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   var K = { set: "sj2_settings_v1", match: "sj2_match_v1", old: "sj_settings_v1", used: "sj_used_v1", custom: "sj_custom_v1", backup: "sj2_backup_v1", room: "sj_room_v1" };
   var COL = ["#2563c9", "#d9540b", "#15803d", "#8b3fd1", "#c2257a", "#0b7285"], COLN = ["أزرق", "برتقالي", "أخضر", "بنفسجي", "وردي", "تركوازي"], FACE = ["falcon", "camel", "oryx", "jerboa"], NAMES = ["الفريق الأول", "الفريق الثاني", "الفريق الثالث", "الفريق الرابع"], TIMES = [20, 30, 45, 60], DIFFS = [["mix", "منوّعة"], ["easy", "أسهل"], ["hard", "أصعب"]];
@@ -22,7 +22,7 @@
 
   /* ---------- البيانات ---------- */
   var custom, CATS, bank;
-  function load() { custom = get(K.custom, null) || {}; if (!Array.isArray(custom.q)) custom.q = []; if (!Array.isArray(custom.cats)) custom.cats = []; CATS = D.cats.concat(custom.cats); bank = C.Bank(D.questions.concat(custom.q)); }
+  function load() { custom = get(K.custom, {}); if (!Array.isArray(custom.q)) custom.q = []; if (!Array.isArray(custom.cats)) custom.cats = []; CATS = D.cats.concat(custom.cats); bank = C.Bank(D.questions.concat(custom.q)); }
   load();
   function cat(id) { for (var i = 0; i < CATS.length; i++) if (CATS[i].id === id) return CATS[i]; return { id: id, name: id, icon: "❔" }; }
   function used() { return get(K.used, {}) || {}; }

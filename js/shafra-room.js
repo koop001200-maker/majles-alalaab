@@ -5,7 +5,7 @@
 (function () {
   "use strict";
   var E = window.SHAFRA, N = window.MAFIA_NET, W = window.SHAFRA_WORDS, NS = "shf", KEY = "shf_host_v1", SET = "shf_set_v1", ABC = "ACDEFHJKMNPQRTUVWXY3479";
-  var T = { off: 10000, take: 30000, quiet: 20000, ask: 1200, redeal: 12000 };
+  var T = { kick: 12000, off: 10000, take: 30000, quiet: 20000, ask: 1200, redeal: 12000 };
   var sub = window.crypto && window.crypto.subtle;
   function get() { try { var r = JSON.parse(localStorage.getItem(KEY) || "null"); return r && r.S && Array.isArray(r.S.players) && r.keys && r.seats && r.code ? r : null; } catch (e) { return null; } }
   function put(r) { try { localStorage.setItem(KEY, JSON.stringify(r)); } catch (e) {} }
@@ -199,7 +199,7 @@
 
   /* ---------------- جوال اللاعب أو شاشة عرض ---------------- */
   function client(code, seat, k, h) {
-    var key = null, hostPub = null, closed = false, good = 0, asked = {};
+    var key = null, hostPub = null, closed = false, good = 0, asked = {}, kicked = 0;
     var net = window.WshNet.ns(NS).join(code, seat.pid, { onMsg: got, onOpen: hi, onStatus: function (s) { if (h.onStatus) h.onStatus(s); } });
     function hi() { if (net && !closed) net.send({ t: "hi", pub: seat.pub }); }
     function got(m) {
@@ -214,7 +214,7 @@
       } else if (m.e && key) N.open(key, m.e, "h").then(function (o) { good = Date.now(); h.onMsg(o); }).catch(function () {});
     }
     function send(o) { if (key && !closed) return N.seal(key, o, "p").then(function (e) { if (!closed) net.send({ e: e }); }); hi(); }
-    var iv = setInterval(function () { if (key) send(h.hello || { t: "ping" }); else hi(); }, 3000); hi();
+    var iv = setInterval(function () { var n = Date.now(); if (good && n - good > T.kick && n - kicked > T.kick) { kicked = n; if (net.kick) net.kick(); } if (key) send(h.hello || { t: "ping" }); else hi(); }, 3000); hi();
     return { send: send, last: function () { return good; }, close: function () { closed = true; clearInterval(iv); net.close(); } };
   }
   /* جوال الوارث يستلم الغرفة بعد صمت المضيف وموافقة لاعب ثاني على الأقل (عشان ما يصير فيه مضيفين لو النت مقطوع عنده هو) */
