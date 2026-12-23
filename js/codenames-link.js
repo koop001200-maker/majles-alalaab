@@ -21,7 +21,7 @@
   }
   function close() { if (cur && cur.net) cur.net.close(); cur = null; }
   function keep() { var p = new URLSearchParams(location.search), s = ""; ["ps", "mq", "local"].forEach(function (k) { if (p.get(k)) s += "&" + k + "=" + encodeURIComponent(p.get(k)); }); return s; }
-  function url(L) { return location.href.split(/[?#]/)[0] + "?join=cap&cn=old" + keep() + "#cap=" + L.code + "." + L.k; }
+  function url(L) { return location.href.split(/[?#]/)[0] + "?join=cap&cn=solo" + keep() + "#cap=" + L.code + "." + L.k; }
   /* الجوال: want(hash, on) — on("wait", رقم) ثم on("map", نص) أو on("no") */
   function want(hash, on) {
     var m = /^#cap=([a-z0-9]{8})\.([A-Za-z0-9]{12})$/.exec(hash); if (!m || !N || !N.ok) { on("bad"); return; }

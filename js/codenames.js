@@ -4,6 +4,7 @@
 (function () {
   "use strict";
   if (window.SHAFRA_CFG && window.SHAFRA_CFG.on) return; // النسخة الجديدة شغالة (js/shafra-*.js)
+  var LABEL = (window.SHAFRA_CFG || {}).label || "كود نيمز"; document.title = LABEL;
   var D = window.CN_DATA, ALL = D.ALL, CL = D.CLUSTERS;
   var app = document.getElementById("app");
   var KEYS = { set: "cn_set_v1", game: "cn_game_v1", used: "cn_used_v1" };
@@ -268,7 +269,8 @@
   function finish(win) {
     clearLater(); S.winner = win; S.phase = "over"; S.deadline = 0; S.tEnd = Date.now(); save();
     try {
-      if (window.MAJLIS_HONOR) window.MAJLIS_HONOR.record({ game: "cn", uid: "cn" + S.id, winner: tname2(win), allowZero: true, standings: [{ name: tname2("r"), score: S.stats.r.found }, { name: tname2("b"), score: S.stats.b.found }] });
+      var f = { r: S.stats.r.found, b: S.stats.b.found }, lo = win === "r" ? "b" : "r"; if (f[win] <= f[lo]) { f[win] = 1; f[lo] = 0; } // فاز لأن الثاني كشف السوداء وهو متقدّم: الترتيب للفايز، مو لعدد الكلمات
+      if (window.MAJLIS_HONOR) window.MAJLIS_HONOR.record({ game: "cn", uid: "cn" + S.id, winner: tname2(win), allowZero: true, standings: [{ name: tname2("r"), score: f.r }, { name: tname2("b"), score: f.b }] });
     } catch (e) {}
     SFX.win(); render(); confetti(win);
   }
@@ -344,9 +346,9 @@
     var resume = S && S.phase !== "over";
     // «بيت اللعبة» الموحّد (نسخة 0.96 — MAJLIS_HOME في majlis.js)
     return '<section class="screen home mj-home" data-mjhome="cn"><div class="emoji-row mj-emb" aria-hidden="true"><span>🕵️</span><span>🔑</span><span>🎯</span></div>' +
-      '<h1 class="logo mj-title">كود نيمز<small>رمّزوا التلميح… خمّنوا الكلمات… وانتبهوا من القاتل 💀</small></h1>' +
+      '<h1 class="logo mj-title">' + LABEL + '<small>رمّزوا التلميح… خمّنوا الكلمات… وانتبهوا من القاتل 💀</small></h1>' +
       MAJLIS_HOME.acts({ key: "cn", wrap: "stack", resume: resume ? { a: 'data-a="resume"', t: "كمّل الجولة" } : null,
-        start: { a: 'data-a="start"' }, more: [{ a: 'data-a="settings"', t: "⚙️ الإعدادات" }] }) + "</section>";
+        start: { a: 'data-a="start"' }, more: (/[?&]cn=solo/.test(location.search) ? [{ a: 'data-a="phones"', t: "📱 بالجوالات" }] : []).concat([{ a: 'data-a="settings"', t: "⚙️ الإعدادات" }]) }) + "</section>";
   }
 
   function vSetup() {
@@ -395,7 +397,7 @@
 
   /* «طريقة اللعب» المصوّرة (نسخة 0.92 — MAJLIS_HOWTO في majlis.js) */
   MAJLIS_HOWTO.add("cn", {
-    name: "كود نيمز", icon: "🕵️", color: "#1f3b57", btn: "كيف نفك الشفرة؟", peek: ["🕵️", "🔑", "💀"], start: '.home [data-a="start"]',
+    name: LABEL, icon: "🕵️", color: "#1f3b57", btn: "كيف نفك الشفرة؟", peek: ["🕵️", "🔑", "💀"], start: '.home [data-a="start"]',
     slides: function () {
       var h = MAJLIS_HOWTO.h;
       return [
@@ -553,6 +555,7 @@
     switch (a) {
       case "home": if (S && ui === "game") { clearLater(); holdTime(); save(); } clearInterval(mapTimer); mapTimer = null; ui = "home"; ov = null; render(); break;
       case "start": ui = "setup"; render(); break;
+      case "phones": location.href = location.pathname; break;
       case "settings": ui = "settings"; render(); break;
       case "how": MAJLIS_HOWTO.open("cn"); break;
       case "resume": if (S && S.phase !== "over") { ui = "game"; ov = null; if (S.deadline) { var full = (S.phase === "clue" ? S.cfg.tClue : S.cfg.tGuess) * 1000, keep = S.pauseLeft != null ? +S.pauseLeft : S.deadline - Date.now(); S.deadline = Date.now() + Math.min(full, Math.max(10000, keep || 0)); } delete S.pauseLeft; save(); render(); resumeFlow(); } break; // الوقت يكمل من حيث وقف (ما يرجع كامل بالخروج والرجوع)

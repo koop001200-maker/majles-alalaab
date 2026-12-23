@@ -32,7 +32,7 @@ const clickUntil = async (p, done, sel, re, n = 12) => { for (let i = 0; i < n; 
   }
   // 2) الكلمات المشفّرة
   {
-    const p = await page('codenames.html');
+    const p = await page('codenames.html?cn=solo');
     const got = await clickUntil(p, () => !!document.querySelector('.cn-clueform'), '[data-a=start]:not([disabled]),[data-a=play]:not([disabled]),[data-a=go]:not([disabled]),[data-a=new]:not([disabled])', 'ابد|يلا|العب|جاهز|نبدأ');
     ok(got, 'codenames: reached the clue form');
     if (await p.$('#cn-in')) {

@@ -7,7 +7,7 @@ const ONLYSCR = arg('screen', null);
 const SCREENS = ONLYSCR ? [ONLYSCR.split('x').map(Number)] : QUICK ? [[1920, 1080], [390, 844]] : [[1920, 1080], [1366, 768], [1024, 768], [768, 1024], [844, 390], [390, 844], [360, 640]];
 const ZV = [{ n: 'zoom130', sub: true, init: () => { try { localStorage.setItem('majlis_zoom', '1.3'); } catch (e) {} } }, { n: 'zoom70', sub: true, init: () => { try { localStorage.setItem('majlis_zoom', '0.7'); } catch (e) {} } }];
 const VARIANTS = arg('zoom', false) ? ZV : QUICK ? [{ n: 'sub', sub: true }] : [{ n: 'guest' }, { n: 'sub', sub: true }, { n: 'sub+dark', sub: true, dark: true }, ...ZV];
-const CN2 = [{ n: 'shafra', sub: true, init: () => { try { localStorage.setItem('majlis_cn2', '1'); } catch (e) {} } }, { n: 'shafra+dark', sub: true, dark: true, init: () => { try { localStorage.setItem('majlis_cn2', '1'); } catch (e) {} } }]; // «شفرة المجلس» خلف المفتاح
+const CN2 = [{ n: 'cn-solo', sub: true, init: () => { try { localStorage.setItem('majlis_cn3', '0'); } catch (e) {} } }, { n: 'cn-solo+dark', sub: true, dark: true, init: () => { try { localStorage.setItem('majlis_cn3', '0'); } catch (e) {} } }]; // «بدون جوالات» (كود نيمز القديمة)؛ والباقي صار يفتح «شفرة المجلس»
 const ONLYV = arg('variant', null);
 const NASTY = ['', ' ', '   ', 'a'.repeat(400), '😀🐪☕', '<script>window.__pwn=1</script>', '"><img src=x onerror=window.__pwn=1>', "'; DROP TABLE users;--", 'مرحبا'.repeat(60), '‮evil‬', 'null', '0', '-1', '١٢٣٤٥', '\n\n\n', '%00', '{{7*7}}', '𒀀𒀁𒀂', 'ـــــــــــ'];
 const note = (page, scr, kind, msg) => { if (/under 10px: ف \d/.test(msg)) return; (kind === 'invariant' && /tap target|tiny buttons|under 10px|vertical scroll/.test(msg) ? warn : err)('sweep', `${page} @ ${scr}`, kind + ': ' + msg); };

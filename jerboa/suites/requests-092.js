@@ -16,7 +16,7 @@ const GAMES = [
   ['hurouf.html', 'hu', 'حروف وألوف', '.home [data-a="start"]'],
   ['seenjeem.html', 'sj', 'سين جيم', '#s2-home [data-a="setup"]'],
   ['suwar.html', 'sw', 'تحدي الصور', null],
-  ['codenames.html', 'cn', 'كود نيمز', '.home [data-a="start"]'],
+  ['codenames.html', 'cn', 'شفرة المجلس', '.home [data-a="play"]'],
   ['wsh.html', 'wsh', 'وش الصح', null],
   ['bara.html', 'br', 'برا السالفة', '.home [data-a="start"]']
 ];

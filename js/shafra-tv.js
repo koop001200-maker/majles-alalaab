@@ -26,7 +26,7 @@
     var old = room ? R : RM.load();
     if (sheet === "set") return '<section class="s-sheet tv"><h2>الإعدادات</h2>' + U.settings({ set: room ? room.state().set : draft.set, custom: (room ? room.state() : draft).custom }) + btn("close", "تمام", "go big") + "</section>";
     return '<section class="home mj-home" data-mjhome="cn"><div class="emoji-row mj-emb" aria-hidden="true"><span class="s-emb r">◆</span><span class="s-emb x">✖</span><span class="s-emb b">●</span></div><h1 class="logo mj-title">' + U.cfg.name + "<small>كلمة وحدة من الكابتن، والباقي عليكم</small></h1>" +
-      (N.ok ? MAJLIS_HOME.acts({ key: "cn", resume: old ? { a: 'data-a="resume"', t: "كمّل غرفة " + old.code } : null, start: { a: 'data-a="play"' }, more: [{ a: 'data-a="set"', t: "⚙️ الإعدادات" }] }) : '<p class="s-err">افتحوا الموقع برابط https</p>') +
+      (N.ok ? MAJLIS_HOME.acts({ key: "cn", resume: old ? { a: 'data-a="resume"', t: "كمّل غرفة " + old.code } : null, start: { a: 'data-a="play"' }, more: [{ a: 'data-a="solo"', t: "📺 بدون جوالات" }, { a: 'data-a="set"', t: "⚙️ الإعدادات" }] }) : '<p class="s-err">افتحوا الموقع برابط https</p>') +
       '<div class="s-dev" role="group" aria-label="هذا الجهاز"><button type="button" class="chip" data-dev="tv" aria-pressed="' + (dev === "tv") + '">📺 هذي شاشة عرض</button><button type="button" class="chip" data-dev="phone" aria-pressed="' + (dev === "phone") + '">📱 هذا جوالي وألعب منه</button></div>' +
       '<form id="s-code"><label for="s-cc">عندك رمز غرفة؟</label><input id="s-cc" maxlength="4" dir="ltr" autocapitalize="characters" autocomplete="off" placeholder="K7WD"><button class="btn sm" type="submit">ادخل</button><button class="btn sm" type="button" data-a="screen">اعرضها هنا</button></form>' + (cerr ? '<p class="s-err" role="alert">' + cerr + "</p>" : "") + "</section>";
   }
@@ -53,7 +53,7 @@
   }
   function render() {
     var v = atHome ? null : view(), h, key;
-    if (v) { if (last && last !== v) { U.sounds(last, v); if (v.phase === "OVER" && last.phase !== "OVER" && last.phase !== "LOBBY") { late = Date.now() + (v.win.why === "black" ? 2600 : 1400); setTimeout(render, late - Date.now() + 20); } } last = v; endsAt = Date.now() + (v.rest || 0); }
+    if (v) { if (last && last !== v) { U.sounds(last, v); if (room && last.phase !== "OVER") U.honor(v); if (v.phase === "OVER" && last.phase !== "OVER" && last.phase !== "LOBBY") { late = Date.now() + (v.win.why === "black" ? 2600 : 1400); setTimeout(render, late - Date.now() + 20); } } last = v; endsAt = Date.now() + (v.rest || 0); }
     if (gone) h = '<section class="s-msg"><div>🚪</div><h2>' + gone + "</h2>" + btn("tohome", "الصفحة الأولى", "go") + "</section>";
     else if (atHome) h = vHome(); else if (!v) h = '<section class="s-msg"><div>🔑</div><h2>ندخل الغرفة ' + esc(watch) + "…</h2></section>"; else h = v.phase === "LOBBY" ? vLobby(v) : v.phase === "OVER" && Date.now() >= late ? vOver(v) : vGame(v);
     key = atHome ? "home" + sheet : v ? (v.phase === "LOBBY" ? "L" + sheet : v.phase === "OVER" && Date.now() >= late ? "O" : "G" + v.round) : "w"; document.body.setAttribute("data-ph", v ? v.phase : "home");
@@ -70,6 +70,7 @@
       case "play": if (room || RM.load()) { U.toast(armed === "play" ? "نفتح غرفة جديدة" : "غرفتكم الحالية تنقفل. اضغط مرة ثانية"); arm("play", create); } else create(); break;
       case "resume": if (room) { atHome = false; if (room.state().paused) room.act({ a: "resume" }); render(); } else { var o = RM.load(); if (o.mode === "phone") location.href = location.pathname + "?room=" + o.code + "&host=1" + U.keep(); else { open(RM.resume(o)); if (o.S.paused) room.act({ a: "resume" }); } } break;
       case "pause": case "shuffle": case "start": case "again": room.act({ a: d.a }); break; case "abort": arm("abort", function () { room.act({ a: "abort" }); }); break;
+      case "solo": location.href = location.pathname + "?cn=solo"; break;
       case "set": sheet = "set"; render(); break; case "close": sheet = ""; render(); break; case "mute": U.setMute(!U.muted()); render(); break; case "tohome": case "home": toHome(); break; case "screen": enter(true); break;
     }
   });

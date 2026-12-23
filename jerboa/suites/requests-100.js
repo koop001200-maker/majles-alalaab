@@ -54,7 +54,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     // ===== 2) الكلمات المشفّرة: ما فيه «سجل الجولات»، والسجل القديم ينمسح =====
     {
       const [c, p] = await fresh(w, h);
-      await p.evaluate(() => localStorage.setItem('cn_hist_v1', JSON.stringify([{ id: 1, win: 'r' }])));
+      await p.evaluate(() => { localStorage.setItem('majlis_cn3', '0'); localStorage.setItem('cn_hist_v1', JSON.stringify([{ id: 1, win: 'r' }])); });
       await p.click('a.game[data-g="cn"]', { force: true }); await p.waitForTimeout(900);
       const fr = await game(p);
       ok(!!fr, tag + 'codenames opens from its card');

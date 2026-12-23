@@ -3,7 +3,7 @@ const {chromium,devices}=require('playwright');let f=0;const ok=(c,m)=>{if(!c)f+
 (async()=>{const b=await chromium.launch();const c=await b.newContext({...devices['iPad (gen 7) landscape'],reducedMotion:'reduce'});
 await c.addInitScript(()=>{sessionStorage.setItem('majlis_started','1');localStorage.setItem('majlis_dev','1')});
 const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('file://'+R+'/codenames.html');await p.waitForTimeout(300);
+await p.goto('file://'+R+'/codenames.html?cn=solo');await p.waitForTimeout(300);
 await p.tap('[data-a=start]');await p.tap('[data-a=n][data-v="2"]');
 ok((await p.textContent('.cn-tm.b')).includes('الحاسب'),'2 players -> mini mode, computer plays team 2');
 ok(await p.locator('[data-a=sm][data-t=r][data-v=auto][aria-pressed=true]').count()===1,'human team defaults to auto spymaster in mini mode');

@@ -6,11 +6,11 @@
   var E = window.SHAFRA, N = window.MAFIA_NET, RM = window.SHAFRA_ROOM, params = U.params, esc = U.esc, $ = function (s) { return document.querySelector(s); };
   document.body.classList.add("phone", "s-phone");
   var code = String(params.get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4), ME = "shf_me_v1" + (params.get("p") ? "_" + params.get("p") : ""), me = {}; try { me = JSON.parse(localStorage.getItem(ME) || "{}") || {}; } catch (e) {}
-  if (!me.rooms || typeof me.rooms !== "object") me.rooms = {}; if (U.AV.indexOf(me.av) < 0) me.av = U.AV[E.rand(U.AV.length)]; if (!me.size) me.size = 2;
+  if (typeof me !== "object" || Array.isArray(me)) me = {}; if (!me.rooms || typeof me.rooms !== "object" || Array.isArray(me.rooms)) me.rooms = {}; if (typeof me.name !== "string") me.name = ""; if (U.AV.indexOf(me.av) < 0) me.av = U.AV[E.rand(U.AV.length)]; if (!me.size) me.size = 2;
   function saveMe() { var k = Object.keys(me.rooms); if (k.length > 6) k.slice(0, k.length - 6).forEach(function (c) { if (c !== code) delete me.rooms[c]; }); try { localStorage.setItem(ME, JSON.stringify(me)); } catch (e) {} }
   var V = null, endsAt = 0, room = null, cl = null, ring = null, tstat = "connecting", mode = "wait", err = "", sheet = "", armed = "", snap = null, to = null, seat = null, busy = false, home = false, wide = false;
   var cover = false, clueW = "", clueN = 1, warned = "", holdT = null, holdI = -1, dirty = false, late = 0, marks = { r: -1, m: [] };
-  try { cover = sessionStorage.getItem("shf_cover") === "1"; marks = JSON.parse(sessionStorage.getItem("shf_marks") || "null") || marks; } catch (e) {}
+  try { cover = sessionStorage.getItem("shf_cover") === "1"; var mk = JSON.parse(sessionStorage.getItem("shf_marks") || "null"); if (mk && Array.isArray(mk.m)) marks = mk; } catch (e) {}
   var hosting = params.get("host") === "1" && RM.load() && RM.load().code === code && RM.load().mode === "phone";
   function send(o) { if (room) room.local(o); else if (cl) cl.send(o); }
   function act(m) { m.pn = V.pn; send({ t: "act", m: m }); if (m.a === "clue" && cl && !room) sent = { m: m, r: V.round }; }
@@ -23,7 +23,7 @@
       if (V && m.seq < V.seq && !room) return; var old = V; V = m; mode = "in"; busy = false; err = ""; endsAt = Date.now() + (m.rest || 0);
       if (!old || old.phase !== m.phase || old.turn !== m.turn) { armed = ""; if (m.phase !== "LOBBY") { if (sheet !== "log") sheet = ""; } if (m.phase === "CLUE") { clueN = 1; clueW = ""; warned = ""; } }
       if (old && old.pn !== m.pn) endHold(); if (marks.r !== m.round) { marks = { r: m.round, m: [] }; keepMarks(); }
-      if (room) { U.sounds(old, m); if (old && !m.paused && old.paused) home = false; }
+      if (room) { if (old && old.phase !== "OVER") U.honor(m); U.sounds(old, m); if (old && !m.paused && old.paused) home = false; }
       if (m.phase === "OVER" && old && old.phase !== "OVER" && old.phase !== "LOBBY") { late = Date.now() + (m.win.why === "black" ? 2400 : 1300); setTimeout(render, late - Date.now() + 20); if (navigator.vibrate && m.win.why === "black") try { navigator.vibrate([200, 100, 400]); } catch (e) {} }
       ring.state(m); render(); resend(m);
     } else if (m.t === "nojoin") { if (mode !== "kicked") { mode = "join"; V = null; if (busy || !err && me.name && hosting) { busy = false; doJoin(); } render(); } }

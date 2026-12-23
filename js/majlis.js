@@ -580,7 +580,7 @@
         if (!uid && e.sig === sig && Date.now() - new Date(e.date).getTime() < 180000) { lastSaved = true; return e; }
       }
       var win = rk.filter(function (x) { return x.r === 1; }).map(function (x) { return x.n; });
-      var rec = { date: new Date().toISOString(), kind: "game", game: o.game, gname: NAMES[o.game] || o.game, uid: uid, sig: sig, team: isTeam(o), winner: win.join(" و "), rows: rk, awards: (o.awards || []).slice(0, 6) };
+      var rec = { date: new Date().toISOString(), kind: "game", game: o.game, gname: o.game === "cn" && window.SHAFRA_CFG ? SHAFRA_CFG.label : NAMES[o.game] || o.game, uid: uid, sig: sig, team: isTeam(o), winner: win.join(" و "), rows: rk, awards: (o.awards || []).slice(0, 6) };
       h.push(rec); localStorage.setItem(KEY, JSON.stringify(h.slice(-400)));
       lastSaved = true; return rec;
     } catch (e) { return null; }
