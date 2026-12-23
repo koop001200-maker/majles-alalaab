@@ -3,6 +3,7 @@
  * المفتاح ما ينكتب في الـDOM إلا بعد كشف البطاقة، أو داخل نافذة «خريطة القادة» المؤقتة. */
 (function () {
   "use strict";
+  if (window.SHAFRA_CFG && window.SHAFRA_CFG.on) return; // النسخة الجديدة شغالة (js/shafra-*.js)
   var D = window.CN_DATA, ALL = D.ALL, CL = D.CLUSTERS;
   var app = document.getElementById("app");
   var KEYS = { set: "cn_set_v1", game: "cn_game_v1", used: "cn_used_v1" };
@@ -319,7 +320,6 @@
     for (var i = 0; i < 25; i++) { var part = code.slice(27 + i * 2, 29 + i * 2); if (!/^[0-9a-z]{2}$/.test(part)) return null; var ix = parseInt(part, 36); if (!(ix >= 0 && ix < ALL.length) || words.indexOf(ix) >= 0) return null; words.push(ix); }
     return { start: start, key: key, words: words };
   }
-  function spyUrl() { var base = location.href.split("#")[0]; return base + "#spy=" + spyCode(); }
   function qrSvg(text) { try { var q = window.qrcode(0, "L"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch (e) { return ""; } }
 
   /* ---------- العرض ---------- */
@@ -497,8 +497,10 @@
     if (ov === "map") return '<div class="cn-ov secret" data-free-scroll role="dialog" aria-label="خريطة القادة"><div class="cn-box wide"><div class="cn-mhead"><h2>🤫 خريطة القادة — سرّي</h2><span class="cn-cd">تختفي بعد <b id="cn-cd">' + mapLeft + "</b> ث</span></div>" + keyMap() + '<p class="cn-leg"><span class="r">🔴 ' + esc(tname2("r")) + '</span><span class="b">🔵 ' + esc(tname2("b")) + '</span><span class="n">⬜ محايد</span><span class="a">💀 القاتل</span></p><div class="row"><button class="btn bad big" data-a="map-hide">إخفاء الآن</button></div></div></div>';
     if (ov === "log") return '<div class="cn-ov" data-free-scroll role="dialog" aria-label="سجل التلميحات"><div class="cn-box wide"><h2>📜 سجل التلميحات</h2>' + logView() + '<p class="cn-leg"><span>✓ كلمات صح</span><span>⬜ محايدة</span><span>❌ للخصم</span><span>💀 القاتل</span></p><div class="row"><button class="btn go big" data-a="ov-close">تم</button></div></div></div>';
     if (ov === "link") {
-      var url = spyUrl();
-      return '<div class="cn-ov" data-free-scroll role="dialog" aria-label="شاشة القادة"><div class="cn-box"><h2>📱 شاشة القادة (جهاز ثاني)</h2><p>افتح هذا الرابط على جوال القائد ليشوف الخريطة بدون ما تظهر على التلفزيون. لكل جولة جديدة رابط جديد.</p><div class="cn-qr" aria-label="رمز QR">' + qrSvg(url) + '</div><div class="row"><button class="btn gold" data-a="copy">نسخ الرابط</button><button class="btn" data-a="ov-close">تم</button></div><p class="note" id="cn-copied" role="status"></p></div></div>';
+      var L = window.CN_LINK && CN_LINK.open(S.id, spyCode(), function () { if (ov === "link") render(); }); // الباركود بدون مفتاح: الجوال يطلب والشاشة توافق
+      var body = !L ? '<p class="f-err">المتصفح هذا ما يدعم الربط. استخدموا «خريطة القادة» على الشاشة.</p>' : L.n >= 2 ? '<p><b>✔ جوالين القادة مربوطين.</b></p>' :
+        (L.k ? '<div class="cn-qr" aria-label="رمز QR">' + qrSvg(CN_LINK.url(L)) + "</div>" : '<p class="note">نجهز الباركود…</p>') + L.ask.map(function (a) { return '<div class="row cn-ask"><b>جوال رقمه ' + a.no + ' يطلب الخريطة. هو القائد؟</b><button class="btn go" data-a="cap-ok" data-v="' + a.pid + '">إيه، أرسلها</button><button class="btn" data-a="cap-no" data-v="' + a.pid + '">لا</button></div>'; }).join("") + (L.n ? '<p class="note">✔ جوال واحد مربوط، وباقي الثاني</p>' : "");
+      return '<div class="cn-ov" data-free-scroll role="dialog" aria-label="شاشة القادة"><div class="cn-box"><h2>📱 خريطة القائد على جواله</h2><p>القائد يصوّر الباركود، ويطلع له رقم بجواله. وافقوا على رقمه هنا وتوصله الخريطة. لكل جولة ربط جديد.</p>' + body + '<div class="row"><button class="btn" data-a="ov-close">تم</button></div></div></div>';
     }
     return "";
   }
@@ -575,7 +577,7 @@
       case "map-hide": case "ov-close": closeOv(); break;
       case "link": if (humanSpy()) { ov = "link"; render(); } break;
       case "log": ov = "log"; render(); break;
-      case "copy": copyLink(); break;
+      case "cap-ok": case "cap-no": var lk = CN_LINK.open(S.id, spyCode(), function () { if (ov === "link") render(); }); if (lk && lk.allow) (a === "cap-ok" ? lk.allow : lk.deny)(v); break;
       case "mute": st.sound = !st.sound; saveSet(); render(); break;
       case "cn": clueN = +v; render(); break;
       case "end": if (S.phase === "guess" && S.made >= 1) { SFX.turn(); endTurn(); } break;
@@ -593,11 +595,6 @@
     if (!nr || !nb) err = "اكتبوا اسم لكل فريق."; else if (nr === nb) err = "اسما الفريقين لازم يختلفان.";
     if (err) { var box = document.getElementById("cn-err"); if (box) box.textContent = err; return; }
     clueN = 1; clueW = ""; newGame(); startTick();
-  }
-  function copyLink() {
-    var url = spyUrl(), box = document.getElementById("cn-copied");
-    var done = function (ok) { if (box) box.textContent = ok ? "انسخ ✔ — ألصقه في جوال القائد" : "ما قدرت أنسخ تلقائياً — استخدموا الـQR"; };
-    try { navigator.clipboard.writeText(url).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
   }
   function resumeFlow() {
     if (!S) return; startTick();
@@ -623,11 +620,14 @@
   document.addEventListener("visibilitychange", function () { if (document.hidden && ov === "map") closeOv(); });
 
   /* ---------- البداية ---------- */
-  var m = /^#spy=(.+)$/.exec(location.hash || "");
-  if (m) {
-    var dec = decodeSpy(m[1]);
+  if (/^#(spy|cap)=/.test(location.hash || "")) { // جوال القائد
     document.body.classList.add("cn-spyview");
-    app.innerHTML = dec ? vSpyDevice(dec) : '<section class="screen"><div class="panel"><h2>الرابط غير صالح</h2><p class="note">اطلبوا رابطاً جديداً من شاشة اللعبة.</p></div></section>';
+    var msg = function (h, p) { app.innerHTML = '<section class="screen"><div class="panel"><h2>' + h + '</h2><p class="note">' + p + "</p></div></section>"; };
+    CN_LINK.want(location.hash, function (e, x) {
+      if (e === "wait") msg("رقمك: " + x, "قولوا للي عند الشاشة يوافق على هالرقم، وتطلع لك الخريطة.");
+      else if (e === "map") { var dec = decodeSpy(x); if (dec) app.innerHTML = vSpyDevice(dec); else msg("ما وصلت الخريطة صح", "صوّر الباركود من جديد."); }
+      else if (e === "no") msg("انرفض الطلب", "لو أنت القائد صوّر الباركود من جديد."); else msg("الرابط قديم", "صوّر الباركود من شاشة اللعبة.");
+    });
     return;
   }
   if (S && S.phase === "over") { /* نعرض القائمة والنتيجة تبقى في السجل */ }

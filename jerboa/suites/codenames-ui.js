@@ -40,9 +40,10 @@ for(const [dn,d] of DEV){
  ok(await p.evaluate(()=>window.CN_TEST.state().turn)!==t.t,dn+': neutral ends turn, other team starts');
  // second device link
  await tap('[data-a=link]');ok(await p.locator('.cn-qr svg').count()===1,dn+': QR shown');
- const url=await p.evaluate(()=>window.CN_TEST.spyCode());
- await tap('[data-a=ov-close]');
- const p2=await c.newPage();await p2.goto('file://'+R+'/codenames.html#spy='+url);await p2.waitForTimeout(400);
+ // (تسريب المفتاح) الباركود بدون مفتاح، والخريطة ما توصل إلا بعد موافقة الشاشة
+ await p.waitForFunction(()=>document.querySelector('.cn-qr svg'));const link=await p.evaluate(()=>{const c=CN_TEST.state();return CN_LINK.url(CN_LINK.open(c.id))});const code=await p.evaluate(()=>CN_TEST.spyCode());ok(/#cap=\w{8}\.\w{12}$/.test(link)&&!link.includes(code.slice(2,27)),dn+': QR link has no key');
+ const p2=await c.newPage();await p2.goto(link);await p.waitForSelector('[data-a=cap-ok]');ok(await p2.locator('.cn-km').count()===0&&/\d\d/.test(await p2.textContent('h2')),dn+': spy device waits for approval');
+ await p.evaluate(()=>document.querySelector('[data-a=cap-ok]').click());await p2.waitForSelector('#cn-spybtn');
  await p2.click('#cn-spybtn');ok(await p2.locator('.cn-km').count()===25,dn+': spy device shows 25');
  const key=await p2.$$eval('.cn-km',a=>a.map(x=>x.className.split(' ')[1]).join(''));const kk=await p.evaluate(()=>window.CN_TEST.state().key);ok(key===kk,dn+': spy device key == game key');
  await p2.screenshot({path:O+dn+'_spydev.png'});
