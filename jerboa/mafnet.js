@@ -13,7 +13,7 @@ const FAST = ';(() => { let v; Object.defineProperty(window, "MAFIA", { get: () 
 async function hub(o = {}) {
   const b = await chromium.launch(), pages = new Set(), log = [], errs = [];
   const dev = async (w, h, url, opt = {}) => {
-    const c = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce', hasTouch: w < 800, isMobile: !!opt.mobile, deviceScaleFactor: opt.dpr || 1 }); c.setDefaultTimeout(8000);
+    const c = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce', hasTouch: w < 800, isMobile: !!opt.mobile, deviceScaleFactor: opt.dpr || +process.env.DPR || 1 }); c.setDefaultTimeout(8000);
     if (opt.dev !== false) await c.addInitScript("localStorage.setItem('majlis_dev','1');localStorage.setItem('majlis_dev_mig','1');" + (opt.dark ? "localStorage.setItem('majlis_dark','1');" : ''));
     await c.addInitScript('window.__T=' + JSON.stringify(o.T || {}) + ';' + INIT + FAST);
     await c.exposeFunction('__pub', (t, p) => { log.push({ t, p, at: Date.now() }); pages.forEach(q => q.evaluate(([t, p]) => window.__mq && __mq.got(t, p), [t, p]).catch(() => {})); });
