@@ -62,7 +62,7 @@
   /* «قرّبها»: الأقرب ٣٠/٢٠/١٠، المتساوين نفس النقاط، ولو اللعبة لاعبين بس: الأول بس */
   function closeRank(vals, truth, players) {
     var L = Object.keys(vals).map(function (id) { return { id: id, d: Math.abs(vals[id] - truth) }; }).sort(function (a, b) { return a.d - b.d; }), out = {}, rk = 0;
-    L.forEach(function (x, i) { if (!i || x.d > L[i - 1].d) rk = i; out[x.id] = { d: x.d, rk: rk + 1, pts: rk > 2 || (players <= 2 && rk > 0) ? 0 : P.close[rk] }; });
+    L.forEach(function (x, i) { if (!i || x.d - L[i - 1].d > Math.abs(truth) * 1e-9) rk = i; /* (1.88) فرق كسور الحاسب مو فرق: نفس البعد = تعادل */ out[x.id] = { d: x.d, rk: rk + 1, pts: rk > 2 || (players <= 2 && rk > 0) ? 0 : P.close[rk] }; });
     return out;
   }
   /* نتيجة لاعب بالجولة: st المراحل، ans[i] = {v: 1/-1, sure} أو {x} أو فاضي، run سلسلته من الجولة اللي قبل، cr = closeRank حقه، upto آخر مرحلة تنحسب، bal رصيده باللعبة قبل الجولة */

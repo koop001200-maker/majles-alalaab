@@ -76,7 +76,7 @@
     if (p.f && !st.at) st.at = Date.now();
   }
   function val(p) { return HL.parse(st.txt, st.mult); }
-  function okVal(p) { var v = val(p); return isFinite(v) && (!p.y || (v >= 1000 && v <= 2100 && v % 1 === 0)); }
+  function okVal(p) { var v = val(p); return isFinite(v) && (!p.y || (v >= 1000 && v <= 2100 && v % 1 === 0)) && (p.u !== "#" || (v >= 1 && v <= 114 && v % 1 === 0)); }
   function row(x, v, cls, e) { return '<div class="hlp-c ' + cls + '"><span class="hl-e" aria-hidden="true">' + e(x.e) + "</span><b>" + e(x.n) + "</b>" + v + "</div>"; }
   function phone(V, p, h) {
     sync(V); var e = h.esc, f = p.f, mt = { u: p.u, y: p.y }, cmp = p.t === "cmp", mine = st.pend ? (cmp ? st.pend.v : st.pend.x) : p.mine;
@@ -100,7 +100,7 @@
       '<p class="hint2" id="hlread">' + readTxt(p) + '</p><button class="btn go big" data-p="hlsend"' + (okVal(p) ? "" : " disabled") + ">أرسل تخمينك ✔</button></div></div>";
   }
   function got(V) { return V.of ? "جاوب " + (V.got || 0) + " من " + V.of : ""; }
-  function readTxt(p) { if (!String(st.txt).trim()) return p.y ? "اكتب السنة بأربع أرقام" : p.u === "#" ? "الأقرب ياخذ أكثر — رقم من 1 إلى 114" : "الأقرب ياخذ أكثر — والوحدة: " + p.u; return okVal(p) ? "= " + HL.read(val(p), { u: p.u, y: p.y }) : p.y ? "اكتب السنة بأربع أرقام" : "اكتب رقم صحيح"; }
+  function readTxt(p) { if (!String(st.txt).trim()) return p.y ? "اكتب السنة بأربع أرقام" : p.u === "#" ? "الأقرب ياخذ أكثر — رقم من 1 إلى 114" : "الأقرب ياخذ أكثر — والوحدة: " + p.u; return okVal(p) ? "= " + HL.read(val(p), { u: p.u, y: p.y }) : p.y ? "اكتب السنة بأربع أرقام" : p.u === "#" ? "اكتب رقم من 1 إلى 114" : "اكتب رقم صحيح"; }
   function push(c) { if (!st.pend) return; c.send(st.pend.x != null ? { t: "ans", q: st.k, x: st.pend.x } : { t: "ans", q: st.k, v: st.pend.v, sure: st.pend.sure }); }
   /* c = {V, send, paint, buzz} من jw-phone.js */
   function tap(a, b, c) {
