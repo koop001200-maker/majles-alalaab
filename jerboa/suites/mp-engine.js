@@ -14,9 +14,10 @@ sec('المحتوى');
   if (!CFG.approved.facts) { const L = MP.engine(D, false).count(); ok(!D.ready && !Object.values(L).some(Boolean), 'غير الموثّق ما يطلع للنشر'); eq(MP.engine(D, false).build({ n: 15 }), [], 'بدون محتوى موثّق: فاضي وما يعلّق'); } }
 
 sec('الأشكال: إحداثيات شاشة بس');
-{ const L = fs.readdirSync(R + '/mp'), need = D.items.filter(x => !x.b).map(x => x.id + '.js').sort(); eq(L.slice().sort(), need, 'ملف لكل شكل ولا شي زايد'); const all = D.items.map(nm);
-  L.forEach(x => { const t = fs.readFileSync(R + '/mp/' + x, 'utf8'); let got; new Function('JW_MP_SHAPE', t)((i, o) => got = [i, o]); ok(got[0] + '.js' === x, 'الرقم'); eq(Object.keys(got[1]).sort(), ['c', 'd', 'v'], 'حقول الشكل');
-    ok(/^[MLZ\d .-]+$/.test(got[1].d) && /^[MLZ\d .-]*$/.test(got[1].c), 'مسار بس ' + x); ok(!/[؀-ۿ]/.test(t) && t.length < 80000, 'بدون أسماء، والحجم ' + t.length); }); }
+{ const A = fs.readdirSync(R + '/mp'), L = A.filter(x => /\.js$/.test(x)), need = D.items.filter(x => !x.b).map(x => x.id + '.js').sort(); eq(L.slice().sort(), need, 'ملف لكل شكل ولا شي زايد'); eq(A.filter(x => !/\.js$/.test(x)).sort(), need.map(x => x.replace('.js', '.webp')), 'تضاريس لكل خريطة');
+  need.forEach(x => { const b = fs.readFileSync(R + '/mp/' + x.replace('.js', '.webp')); ok(b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WEBP' && !/EXIF|XMP /.test(b.toString('latin1')) && b.length < 130000, 'صورة نظيفة ' + x + ' ' + b.length); });
+  L.forEach(x => { const t = fs.readFileSync(R + '/mp/' + x, 'utf8'); let got; new Function('JW_MP_SHAPE', t)((i, o) => got = [i, o]); ok(got[0] + '.js' === x, 'الرقم'); eq(Object.keys(got[1]).sort(), ['c', 'd', 'l', 'r', 'v', 'w'], 'حقول الشكل');
+    ok(/^[MLZ\d .-]+$/.test(got[1].d) && /^[MLZ\d .-]*$/.test(got[1].c + got[1].r + got[1].w + got[1].l), 'مسار بس ' + x); ok(!/[؀-ۿ]/.test(t) && t.length < 130000, 'بدون أسماء، والحجم ' + t.length); }); }
 
 sec('١٠٬٠٠٠ سؤال');
 { let q = 0, games = 0; const pos = [0, 0, 0, 0], ph = [0, 0, 0, 0], ty = {}, hk = {}, lvN = {}, left = {}; const conf = ['mix', 'mix', 'mix', 'easy', 'hard'];

@@ -2,14 +2,14 @@
 """«وين هذي؟» — من ناتج build-geo إلى ملفات اللعبة:
   js/jw-mp-data.js   الأسماء والتلميحات والمعلومات والتشابه — ينطلب بجهاز المضيف بس
   mp/<رقم عشوائي>.js  الشكل لحاله: مسار SVG بإحداثيات الشاشة، بدون اسم ولا رمز ولا إحداثيات
-الاستعمال: python -I tools/build-mp.py <مجلد التنزيلات> <ناتج build-geo.json>   (يحتاج shapely)
+الاستعمال: python -I tools/build-mp.py <مجلد التنزيلات> <ناتج build-geo.json> <ناتج build-relief.json>   (يحتاج shapely)
 التلميحات والمعلومات تنبني من المصادر، ولا وحدة مكتوبة باليد إلا اللي بـconfig.json بمصدرها."""
 import json, math, os, re, sys, unicodedata
 from shapely import make_valid, unary_union, STRtree
 from shapely.geometry import Point, Polygon, shape
 from shapely.affinity import affine_transform
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SRC = sys.argv[1]
-R = json.load(open(sys.argv[2], encoding="utf-8")); CFG = json.load(open(os.path.join(ROOT, "data/geo/config.json"), encoding="utf-8")); WD = json.load(open(os.path.join(SRC, "wd/mp.json"), encoding="utf-8"))
+R = json.load(open(sys.argv[2], encoding="utf-8")); RL = json.load(open(sys.argv[3], encoding="utf-8")); CFG = json.load(open(os.path.join(ROOT, "data/geo/config.json"), encoding="utf-8")); WD = json.load(open(os.path.join(SRC, "wd/mp.json"), encoding="utf-8"))
 def J(p): return json.load(open(os.path.join(SRC, p), encoding="utf-8"))["features"]
 NE = {f["properties"]["ADM0_A3"]: f for f in J("ne/ne_10m_admin_0_countries_sau.geojson")}; NEED = {c["a3"] for c in R["country"]} | {"SAU", "YEM", "OMN", "ARE", "QAT", "KWT", "IRQ", "JOR", "PSX"}; G = {k: shape(NE[k]["geometry"]).simplify(0.01) for k in NEED}
 def km(a, b):
@@ -85,6 +85,8 @@ D = {"ready": int(all(x["v"] for x in out)), "items": out, "sim": {"country": {"
 open(os.path.join(ROOT, "js/jw-mp-data.js"), "w", encoding="utf-8").write("/* مولّد من tools/build-mp.py — لا تعدّله باليد. جهاز المضيف بس. */\n(function(r){var D=" + json.dumps(D, ensure_ascii=False, separators=(",", ":")) + ";r.MP_DATA=D;if(typeof module===\"object\"&&module.exports)module.exports=D})(typeof window!==\"undefined\"?window:globalThis);\n")
 os.makedirs(os.path.join(ROOT, "mp"), exist_ok=True)
 for f in os.listdir(os.path.join(ROOT, "mp")):
-    if f.endswith(".js") and f[:-3] not in files: os.remove(os.path.join(ROOT, "mp", f))
-for i, c in files.items(): open(os.path.join(ROOT, "mp", i + ".js"), "w", encoding="utf-8").write('JW_MP_SHAPE("%s",%s)\n' % (i, json.dumps({"d": c["d"], "c": c["ctx"], "v": c["view"]}, separators=(",", ":"))))
+    if f.split(".")[0] not in files: os.remove(os.path.join(ROOT, "mp", f))
+for i, c in files.items(): open(os.path.join(ROOT, "mp", i + ".js"), "w", encoding="utf-8").write('JW_MP_SHAPE("%s",%s)\n' % (i, json.dumps({"d": c["d"], "c": c["ctx"], "v": c["view"], **RL[i]}, separators=(",", ":"))))
+miss = [c["nameAr"] for i, c in files.items() if not os.path.exists(os.path.join(ROOT, "mp", i + ".webp"))]
+if miss: raise SystemExit("بدون تضاريس: " + "، ".join(miss))
 print(len(out), "عنصر ·", len(files), "شكل · جاهز للنشر:", D["ready"])

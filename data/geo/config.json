@@ -39,6 +39,8 @@
     "ne": {"name": "Natural Earth 10m، وجهة النظر السعودية", "url": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/", "license": "ملكية عامة"},
     "cod": {"name": "حدود المناطق: المركز الوطني لتنمية الغطاء النباتي ووزارة البيئة والمياه والزراعة عبر FAO (COD-AB SAU، ٢٠٢٤)", "url": "https://data.humdata.org/dataset/cod-ab-sau", "license": "CC BY 3.0 IGO (يلزم ذكر المصدر)"},
     "gn": {"name": "GeoNames", "url": "https://www.geonames.org/", "license": "CC BY 4.0 (يلزم ذكر المصدر)"},
+    "ne2": {"name": "Natural Earth 10m: الطرق والأنهار والبحيرات", "url": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/roads/", "license": "ملكية عامة"},
+    "tt": {"name": "Terrain Tiles (Mapzen / AWS Open Data) لارتفاعات الأرض: SRTM وGMTED2010 و3DEP (USGS)، ETOPO1 (NOAA)، EU-DEM (Copernicus)، ArcticDEM (DigitalGlobe / NSF)، Geoscience Australia، DGM Österreich، Open Government Licence Canada، INEGI، LINZ، Kartverket، UK Environment Agency", "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md", "license": "مفتوحة مع إلزام ذكر كل المصادر المكتوبة هنا"},
     "geosa": {"name": "الخارطة الرسمية للمملكة 1:2,000,000 (٢٠٢٦)", "url": "https://www.geosa.gov.sa/en/About/Pages/OfficialSaudiMap.aspx", "license": "محفوظة الحقوق: للمقارنة بس، وما ننشر منها شي بدون موافقة مكتوبة"}
   }
 }

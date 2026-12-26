@@ -66,7 +66,7 @@ def make(ps, keep=()):
     miss = [n for q, n in k if not any(p.buffer(0.05).contains(Point(q)) for p in out)]
     if miss: raise SystemExit("جزيرة ناقصة من الشكل: " + "، ".join(miss))
     lost = 100 * (1 - sum(p.area for p in out) / f.g.area)
-    return f, {"d": d, "w": f.w, "h": f.h, "parts": len(out), "of": len(polys(f.g)), "lost": round(lost, 2)}
+    return f, {"fr": [f.lon, f.lat, f.x0, f.y1, f.k], "d": d, "w": f.w, "h": f.h, "parts": len(out), "of": len(polys(f.g)), "lost": round(lost, 2)}
 # ---------- اللي حول الشكل: يابس وبحر بدون حدود الجيران
 PAD, ASPECT = 200, 1.25
 def around(job):
