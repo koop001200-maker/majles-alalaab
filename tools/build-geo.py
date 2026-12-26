@@ -67,13 +67,14 @@ def pick(a3):
     if b: ps = [p for p in ps if b[0] <= p.representative_point().x <= b[2] and b[1] <= p.representative_point().y <= b[3]]
     return ps
 CONT = {"Asia": "آسيا", "Africa": "أفريقيا", "Europe": "أوروبا", "North America": "أمريكا الشمالية", "South America": "أمريكا الجنوبية", "Oceania": "أوقيانوسيا"}
-banned = {d["a3"] for d in CFG["disputed"]} | {"ISR"}
+banned = {d["a3"] for d in CFG["disputed"]} | {"ISR", "SOL"}
 for lv, row in CFG["countries"].items():
     for it in row.split("|"):
         a3, ar = it.split(" ", 1)
         if a3 in banned: raise SystemExit("منطقة متنازع عليها داخل الأسئلة: " + a3)
         ps = pick(a3); fr, sh = make(ps, CFG["keepPoints"].get(a3, [])); frames[a3] = fr; a = km2(unary_union(ps))
         if a < 1000 and a3 != "BHR": raise SystemExit(f"{ar} أصغر من ١٠٠٠ كم²")
+        if a < CFG["minArea"].get(a3, 0): raise SystemExit(f"{ar} مو كاملة: {a:.0f} كم²")
         res["country"].append(dict(sh, id=rid(), type="country", a3=a3, nameAr=ar, neAr=sau[a3]["properties"]["NAME_AR"], aliases=CFG["aliases"].get(a3, []), difficulty=int(lv), cont=CONT[sau[a3]["properties"]["CONTINENT"]],
             area=round(a), note=CFG["boxWhy"].get(a3, ""), src="ne", verified=CFG["approved"]["country"]))
 # ---------- المناطق
