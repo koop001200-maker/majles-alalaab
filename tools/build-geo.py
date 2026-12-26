@@ -4,11 +4,13 @@
 التنزيلات: ne/ne_10m_admin_0_countries_sau.geojson وne/ne_10m_admin_0_countries.geojson وne/ne_10m_admin_0_disputed_areas.geojson
            cod/sau_admin1.geojson · gn/SA.zip · gn/cities15000.zip
 الإسقاط: لامبرت متساوي المساحة، مركزه وسط كل دولة. التبسيط بعد توحيد الحجم."""
-import json, math, os, random, sys, zipfile
+import json, math, multiprocessing, os, random, sys, zipfile
 import warnings; warnings.filterwarnings("ignore", category=DeprecationWarning)
+import numpy as np
 from pyproj import Transformer, Geod
+import shapely
 from shapely import make_valid, segmentize, unary_union
-from shapely.geometry import Point, shape
+from shapely.geometry import Point, Polygon, box, shape
 from shapely.ops import transform
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC, OUT = sys.argv[1], sys.argv[2]
@@ -31,12 +33,17 @@ def center(ps):
 class Frame:
     """إسقاط + مقياس: من درجات إلى وحدات الشاشة."""
     def __init__(s, ps):
-        lon, lat = center(ps)
-        s.t = Transformer.from_crs("EPSG:4326", f"+proj=laea +lat_0={lat:.4f} +lon_0={lon:.4f} +datum=WGS84 +units=m", always_xy=True)
+        lon, lat = s.lon, s.lat = center(ps)
+        s.tr()
         g = unary_union([make_valid(transform(s.t.transform, segmentize(p, 0.2))) for p in ps])
         if any(abs(abs(x) - 180) < 1e-6 for p in ps for x in (p.bounds[0], p.bounds[2])): g = g.buffer(400, join_style=2).buffer(-400, join_style=2)
         x0, y0, x1, y1 = g.bounds; s.k = BOX / max(x1 - x0, y1 - y0); s.x0, s.y1 = x0, y1
         s.w, s.h = round((x1 - x0) * s.k, 1), round((y1 - y0) * s.k, 1); s.g = transform(lambda x, y: ((x - s.x0) * s.k, (s.y1 - y) * s.k), g)
+    def tr(s): s.t = Transformer.from_crs("EPSG:4326", f"+proj=laea +lat_0={s.lat:.4f} +lon_0={s.lon:.4f} +datum=WGS84 +units=m", always_xy=True)
+    def pts(s, a):
+        x, y = s.t.transform(a[:, 0], a[:, 1]); return np.column_stack([(x - s.x0) * s.k, (s.y1 - y) * s.k])
+    def __getstate__(s): d = dict(s.__dict__); d.pop("t"); return d
+    def __setstate__(s, d): s.__dict__ = d; s.tr()
     def pt(s, lon, lat):
         x, y = s.t.transform(lon, lat); return (x - s.x0) * s.k, (s.y1 - y) * s.k
 def simplify(g, keep):
@@ -57,11 +64,30 @@ def make(ps, keep=()):
     if miss: raise SystemExit("جزيرة ناقصة من الشكل: " + "، ".join(miss))
     lost = 100 * (1 - sum(p.area for p in out) / f.g.area)
     return f, {"d": d, "w": f.w, "h": f.h, "parts": len(out), "of": len(polys(f.g)), "lost": round(lost, 2)}
+# ---------- اللي حول الشكل: يابس وبحر بدون حدود الجيران
+PAD, ASPECT = 200, 1.25
+def around(job):
+    """يابس العالم داخل إطار الشكل + هامش، مدموج بدون أي حد بين دولة ودولة."""
+    f, own = job; w, h = f.w + 2 * PAD, f.h + 2 * PAD; w = max(w, h * ASPECT); h = max(h, w / ASPECT)
+    x0, y0 = (f.w - w) / 2, (f.h - h) / 2; win = box(x0, y0, x0 + w, y0 + h); lon, lat = f.lon, f.lat
+    anti = Point((lon + 360) % 360 - 180, -lat); ln = []
+    for p in WORLD:
+        if p.contains(anti): continue
+        c = f.pts(shapely.get_coordinates(p.exterior))
+        if c[:, 0].max() < x0 or c[:, 0].min() > x0 + w or c[:, 1].max() < y0 or c[:, 1].min() > y0 + h: continue
+        q = make_valid(Polygon(c, [f.pts(shapely.get_coordinates(r)) for r in p.interiors])); ln.append(q.intersection(win))
+    g = unary_union([q for q in ln if not q.is_empty] + [own.buffer(0.6)]).buffer(1.6, join_style=2).buffer(-1.6, join_style=2).intersection(win); tol = 1.1
+    while True:
+        ps = [p.simplify(tol) for p in polys(g) if p.area > 5]
+        d = "".join("M" + "L".join(f"{x:.0f} {y:.0f}" for x, y in list(r.coords)[:-1]) + "Z" for p in ps for r in [p.exterior, *[i for i in p.interiors if Polygon(i).area > 60]])
+        if len(d) < MAXB: break
+        tol *= 1.3
+    return {"ctx": d, "view": [round(x0), round(y0), round(w), round(h)]}
 # ---------- الدول
 sau = {f["properties"]["ADM0_A3"]: f for f in feats("ne/ne_10m_admin_0_countries_sau.geojson")}
 dfl = {f["properties"]["ADM0_A3"]: f for f in feats("ne/ne_10m_admin_0_countries.geojson")}
 def geo(f): return make_valid(shape(f["geometry"]))
-frames, res = {}, {"country": [], "region": [], "city_sa": [], "city_world": [], "disputed": [], "diff": []}
+jobs = []; frames, res = {}, {"country": [], "region": [], "city_sa": [], "city_world": [], "disputed": [], "diff": []}
 def pick(a3):
     ps, b = polys(geo(sau[a3])), CFG["box"].get(a3)
     if b: ps = [p for p in ps if b[0] <= p.representative_point().x <= b[2] and b[1] <= p.representative_point().y <= b[3]]
@@ -75,14 +101,18 @@ for lv, row in CFG["countries"].items():
         ps = pick(a3); fr, sh = make(ps, CFG["keepPoints"].get(a3, [])); frames[a3] = fr; a = km2(unary_union(ps))
         if a < 1000 and a3 != "BHR": raise SystemExit(f"{ar} أصغر من ١٠٠٠ كم²")
         if a < CFG["minArea"].get(a3, 0): raise SystemExit(f"{ar} مو كاملة: {a:.0f} كم²")
-        res["country"].append(dict(sh, id=rid(), type="country", a3=a3, nameAr=ar, neAr=sau[a3]["properties"]["NAME_AR"], aliases=CFG["aliases"].get(a3, []), difficulty=int(lv), cont=CONT[sau[a3]["properties"]["CONTINENT"]],
+        jobs.append((fr, fr.g)); res["country"].append(dict(sh, id=rid(), type="country", a3=a3, nameAr=ar, neAr=sau[a3]["properties"]["NAME_AR"], aliases=CFG["aliases"].get(a3, []), difficulty=int(lv), cont=CONT[sau[a3]["properties"]["CONTINENT"]],
             area=round(a), note=CFG["boxWhy"].get(a3, ""), src="ne", verified=CFG["approved"]["country"]))
 # ---------- المناطق
 reg = {f["properties"]["adm1_pcode"]: geo(f) for f in feats("cod/sau_admin1.geojson")}
 if set(reg) != set(CFG["regions"]): raise SystemExit("المناطق مو ١٣")
 for code, (ar, lv) in CFG["regions"].items():
-    keep = {"تبوك": "SA-Tabuk", "جازان": "SA-Jazan"}.get(ar); _, sh = make(polys(reg[code]), CFG["keepPoints"].get(keep, []))
-    res["region"].append(dict(sh, id=rid(), type="region", code=code, nameAr=ar, aliases=["منطقة " + ar], difficulty=lv, area=round(km2(reg[code])), src="cod", verified=CFG["approved"]["region"]))
+    keep = {"تبوك": "SA-Tabuk", "جازان": "SA-Jazan"}.get(ar); fr, sh = make(polys(reg[code]), CFG["keepPoints"].get(keep, []))
+    jobs.append((fr, fr.g)); res["region"].append(dict(sh, id=rid(), type="region", code=code, nameAr=ar, aliases=["منطقة " + ar], difficulty=lv, area=round(km2(reg[code])), src="cod", verified=CFG["approved"]["region"]))
+# ونضيف المتنازع عليه لأن بعضه (مثل أبيي) ما ينتسب لأحد بالنسخة السعودية فيطلع كأنه ماء
+WORLD = [segmentize(p, 0.3) for f in [*sau.values(), *feats("ne/ne_10m_admin_0_disputed_areas.geojson")] if f["properties"]["ADM0_A3"] != "ATA" for p in polys(geo(f)) if p.area > 0.0002]
+with multiprocessing.get_context("fork").Pool(3) as pool:
+    for r, a in zip(res["country"] + res["region"], pool.map(around, jobs, chunksize=4)): r.update(a)
 # ---------- المدن
 def norm(s):
     for a, b in (("أ", "ا"), ("إ", "ا"), ("آ", "ا"), ("ة", "ه"), ("ى", "ي"), ("ـ", "")): s = s.replace(a, b)
