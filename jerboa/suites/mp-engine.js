@@ -3,7 +3,7 @@ const R = process.env.JROOT || require('path').resolve(__dirname, '../..'), fs =
 const D = require(R + '/js/jw-mp-data.js'), MP = require(R + '/js/jw-mp.js'), CFG = JSON.parse(fs.readFileSync(R + '/data/geo/config.json', 'utf8'));
 let f = 0, n = 0; const ok = (c, m) => { n++; if (!c) { f++; if (f < 40) console.log('FAIL', m); } }, eq = (a, b, m) => ok(JSON.stringify(a) === JSON.stringify(b), m + ' ' + JSON.stringify(a) + ' ≠ ' + JSON.stringify(b)), sec = t => console.log('-- ' + t);
 let seed = +process.env.SEED || Date.now() % 1e9; console.log('seed', seed); const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
-const E = MP.engine(D, true), nm = x => x.n;
+const v0 = s => MP.ask(s, [0, 1, 2, 3], false); const E = MP.engine(D, true), nm = x => x.n;
 
 sec('المحتوى');
 { const c = E.count(); console.log('  ', JSON.stringify(c)); ok(c.country >= 100 && c.region === 13 && c.city_sa >= 40 && c.city_world >= 60, 'العدد المطلوب');
@@ -14,36 +14,41 @@ sec('المحتوى');
   if (!CFG.approved.facts) { const L = MP.engine(D, false).count(); ok(!D.ready && !Object.values(L).some(Boolean), 'غير الموثّق ما يطلع للنشر'); eq(MP.engine(D, false).build({ n: 15 }), [], 'بدون محتوى موثّق: فاضي وما يعلّق'); } }
 
 sec('الأشكال: إحداثيات شاشة بس');
-{ const A = fs.readdirSync(R + '/mp'), L = A.filter(x => /\.js$/.test(x)), need = D.items.filter(x => !x.b).map(x => x.id + '.js').sort(); eq(L.slice().sort(), need, 'ملف لكل شكل ولا شي زايد'); eq(A.filter(x => !/\.js$/.test(x)).sort(), need.map(x => x.replace('.js', '.webp')), 'تضاريس لكل خريطة');
-  need.forEach(x => { const b = fs.readFileSync(R + '/mp/' + x.replace('.js', '.webp')); ok(b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WEBP' && !/EXIF|XMP /.test(b.toString('latin1')) && b.length < 130000, 'صورة نظيفة ' + x + ' ' + b.length); });
+{ const A = fs.readdirSync(R + '/mp'), L = A.filter(x => /\.js$/.test(x)), need = D.items.filter(x => !x.b).map(x => x.id + '.js').sort(); eq(L.slice().sort(), need, 'ملف لكل شكل ولا شي زايد'); eq(A.filter(x => !/\.js$/.test(x)).sort(), need.map(x => x.replace('.js', '.webp')).concat(D.items.filter(x => x.cap).map(x => x.cap.m + '.webp')).sort(), 'تضاريس لكل خريطة وصورة لكل عاصمة');
+  A.filter(x => /webp$/.test(x)).map(x => x.replace('.webp', '.js')).forEach(x => { const b = fs.readFileSync(R + '/mp/' + x.replace('.js', '.webp')); ok(b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WEBP' && !/EXIF|XMP /.test(b.toString('latin1')) && b.length < 130000, 'صورة نظيفة ' + x + ' ' + b.length); });
   L.forEach(x => { const t = fs.readFileSync(R + '/mp/' + x, 'utf8'); let got; new Function('JW_MP_SHAPE', t)((i, o) => got = [i, o]); ok(got[0] + '.js' === x, 'الرقم'); eq(Object.keys(got[1]).sort(), ['c', 'd', 'l', 'r', 'v', 'w'], 'حقول الشكل');
     ok(/^[MLZ\d .-]+$/.test(got[1].d) && /^[MLZ\d .-]*$/.test(got[1].c + got[1].r + got[1].w + got[1].l), 'مسار بس ' + x); ok(!/[؀-ۿ]/.test(t) && t.length < 130000, 'بدون أسماء، والحجم ' + t.length); }); }
 
 sec('١٠٬٠٠٠ سؤال');
-{ let q = 0, games = 0; const pos = [0, 0, 0, 0], ph = [0, 0, 0, 0], ty = {}, hk = {}, lvN = {}, left = {}; const conf = ['mix', 'mix', 'mix', 'easy', 'hard'];
+{ let q = 0, games = 0; const kds = {}, pos = [0, 0, 0, 0], ph = [0, 0, 0, 0], ty = {}, hk = {}, lvN = {}, left = {}; const conf = ['mix', 'mix', 'mix', 'easy', 'hard'];
   while (q < 10000) { const N = MP.COUNTS[games % 3], level = conf[games % 5], G = E.build({ n: N, level, rnd }); games++; ok(G.length === N, 'العدد ' + G.length + '/' + N); const seen = new Set();
     if (level === 'mix') eq([1, 2, 3].map(l => G.filter(x => x.lvl === l).length), N === 10 ? [3, 4, 3] : N === 15 ? [5, 6, 4] : [7, 8, 5], 'التدرّج');
-    G.forEach((s, i) => { q++; const x = s.x, C = s.ch; pos[s.c]++; ty[x.t] = (ty[x.t] || 0) + 1; hk[s.h.k] = (hk[s.h.k] || 0) + 1; left[s.h.left] = (left[s.h.left] || 0) + 1; lvN[s.lvl] = (lvN[s.lvl] || 0) + 1; ok(!i || s.lvl >= G[i - 1].lvl, 'الصعوبة تزيد');
-      ok(C.length === 4 && C[s.c] === x && new Set(C.map(y => y.id)).size === 4, '٤ وواحد صح'); C.forEach((a, i) => C.forEach((b, j) => j > i && ok(!MP.same(a, b), 'اسمين لنفس المكان ' + a.n + '/' + b.n))); ok(C.every(y => y.t === x.t), 'من نفس النوع');
+    G.forEach((s, i) => { q++; const x = s.x, C = s.ch; if (s.lvl === 1 && /country|region/.test(x.t)) kds[x.t + (s.kd ? ':' + s.kd : '')] = (kds[x.t + (s.kd ? ':' + s.kd : '')] || 0) + 1; const st = s.kd === 'seat'; ok(!s.kd || s.lvl === 1, 'العواصم بالسهل بس'); if (st) { ok(C[s.c].n === x.seat.n && C.every(y => x.seat.cs.some(z => z.n === y.n)), 'مدن المنطقة نفسها ' + x.n); ok(MP.sides(C, x.seat.v).bad === 0, 'أسماء المدن تتراكب ' + C.map(nm)); ok(s.h.x !== 'مو ' + x.seat.n, 'التلميح ما ينفي الصح'); } pos[s.c]++; ty[x.t] = (ty[x.t] || 0) + 1; hk[s.h.k] = (hk[s.h.k] || 0) + 1; left[s.h.left] = (left[s.h.left] || 0) + 1; lvN[s.lvl] = (lvN[s.lvl] || 0) + 1; ok(!i || s.lvl >= G[i - 1].lvl, 'الصعوبة تزيد');
+      ok(C.length === 4 && (st || C[s.c] === x) && new Set(C.map(y => y.id)).size === 4, '٤ وواحد صح'); C.forEach((a, i) => C.forEach((b, j) => j > i && ok(!MP.same(a, b), 'اسمين لنفس المكان ' + a.n + '/' + b.n))); ok(C.every(y => y.t === (st ? 'seat' : x.t)), 'من نفس النوع');
       ok(!seen.has(x.id), 'يتكرر باللعبة ' + x.n); seen.add(x.id);
       const ct = new Set(C.map(y => y.a.cont)).size; if (x.t === 'country') ok(s.lvl === 1 ? ct === 4 : s.lvl === 2 ? ct === 1 : true, 'قارات المستوى ' + s.lvl + ' ' + C.map(nm));
       if (x.t === 'country' && s.lvl === 3) { const w = C.filter(y => y !== x).map(y => E.sim(x, y)), top = E.pool.country.filter(y => y !== x).map(y => E.sim(x, y)).sort((a, b) => b - a); ok(Math.min(...w) >= top[24], 'الصعب من الأقرب له ' + C.map(nm)); }
       if (x.t === 'city_sa') C.forEach((a, i) => C.forEach((b, j) => j > i && ok(MP.km(a.ll, b.ll) >= 100, 'أقل من ١٠٠ كم ' + a.n + '/' + b.n)));
       if (x.t === 'city_world') { const cs = new Set(C.map(y => y.c)).size; ok(s.lvl === 1 ? cs === 4 : cs < 4, 'دول مدن العالم ' + s.lvl + ' ' + C.map(nm)); }
       if (s.h.k === 'not') ok(s.h.x !== 'مو ' + x.n && C.some(y => 'مو ' + y.n === s.h.x), 'يشيل غلط'); else { const v = x.a[s.h.k], m = C.filter(y => y.a[s.h.k] == null || y.a[s.h.k] === v).length; ok(v != null && m >= 2 && m <= 3, 'التلميح ما يحسم ' + s.h.x + ' ' + C.map(nm)); }
-      ok(s.h.x && !/undefined|null/.test(s.h.x) && !s.h.x.includes(x.n), 'نص التلميح ' + s.h.x);
-      const o = MP.order(rnd); ph[o.indexOf(s.c)]++; const v = MP.ask(s, o, false), j = JSON.stringify(v); ok(!v.h && Object.keys(v).every(k => ['ask', 'm', 'o', 'p', 'rot'].includes(k)) && v.o.every(z => Object.keys(z).join() === 'k,n'), 'حقول الجوال ' + Object.keys(v)); ok(!j.includes(x.f) && !j.includes(s.h.x) && !(x.b && j.includes(x.id)), 'تسريب قبل الكشف'); ok(MP.ask(s, o, true).h === s.h.x, 'التلميح بوقته'); }); }
-  const pc = a => a.map(v => +(v / q * 100).toFixed(2)); console.log('   أسئلة', q, 'ألعاب', games, 'مكان الصح', pc(pos).join('/'), '· بالجوالات', pc(ph).join('/'), JSON.stringify(ty), JSON.stringify(lvN), 'تلميح', JSON.stringify(hk), 'يبقى', JSON.stringify(left));
+      if (s.kd === 'cap') ok(v0(s).ttl === 'هذي ' + x.cap.n && v0(s).ask === 'عاصمة أي دولة؟', 'نص سؤال العاصمة'); ok(s.h.x && !/undefined|null/.test(s.h.x) && !s.h.x.includes(x.n), 'نص التلميح ' + s.h.x);
+      const o = MP.order(rnd); ph[o.indexOf(s.c)]++; const v = MP.ask(s, o, false), j = JSON.stringify(v); ok(!v.h && Object.keys(v).every(k => ['ask', 'm', 'o', 'p', 'rot', 'cap', 'ttl', 'dots'].includes(k)) && v.o.every(z => Object.keys(z).join() === 'k,n'), 'حقول الجوال ' + Object.keys(v)); ok(!j.includes(x.f) && !(s.kd === 'cap' && j.includes(x.id)) && (!st || !j.includes(x.n) || C.some(y => y.n.includes(x.n))) && !j.includes(s.h.x) && !(x.b && j.includes(x.id)), 'تسريب قبل الكشف'); ok(MP.ask(s, o, true).h === s.h.x, 'التلميح بوقته'); }); }
+  const pc = a => a.map(v => +(v / q * 100).toFixed(2)); console.log('   أسئلة', q, 'ألعاب', games, 'مكان الصح', pc(pos).join('/'), '· بالجوالات', pc(ph).join('/'), JSON.stringify(ty), JSON.stringify(lvN), 'تلميح', JSON.stringify(hk), 'يبقى', JSON.stringify(left), 'السهل', JSON.stringify(kds)); ok(kds['country:cap'] / (kds['country:cap'] + kds.country) > .4 && kds['region:seat'] / (kds['region:seat'] + kds.region) > .4, 'نص السهل عواصم');
   pc(pos).concat(pc(ph)).forEach(v => ok(v >= 23 && v <= 27, 'توزيع الصح ' + v)); ok(Math.abs(ty.country / q - .6) < .03 && Math.abs(ty.region / q - .15) < .03 && Math.abs(ty.city_sa / q - .15) < .03 && Math.abs(ty.city_world / q - .1) < .03, 'نسب المنوّع'); }
 
 sec('كل مكان يصلح سؤال بكل مستوى');
 D.items.forEach(x => [1, 2, 3].forEach(l => { const w = E.choices(x, l, rnd, {}); ok(w && w.length === 3, x.n + ' مستوى ' + l); }));
+sec('العواصم');
+{ const L = D.items.filter(x => x.cap); console.log('   عواصم', L.length, 'مناطق', D.items.filter(x => x.seat).length); ok(L.length >= 90 && D.items.filter(x => x.seat).length === 13, 'العدد'); const b = s => s.replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/(^|\s)ال/g, '').replace(/\s/g, '');
+  L.forEach(x => { const p = b(x.cap.n), q = b(x.n); for (let i = 0; i + 4 <= p.length; i++) ok(!q.includes(p.substr(i, 4)), 'اسم العاصمة يفضح ' + x.n + '/' + x.cap.n); });
+  D.items.filter(x => x.seat).forEach(x => ok(x.seat.cs.length >= 4 && x.seat.cs.filter(c => c.n === x.seat.n).length === 1 && new Set(x.seat.cs.map(c => c.n)).size === x.seat.cs.length, 'مدن ' + x.n));
+  ok(E.build({ n: 20, level: 'easy', plain: 1, rnd }).every(q => !q.kd), 'تنطفي'); }
 sec('الفئات والتكرار بين الجولات');
 { MP.TYPES.forEach(t => { const G = E.build({ n: 20, cats: [t], rnd }); ok(G.length === (t === 'region' ? 13 : 20) && G.every(q => q.x.t === t), 'فئة وحدة ' + t + ' ' + G.length); });
   const G2 = E.build({ n: 20, cats: ['region', 'city_sa'], rnd }); ok(G2.length === 20 && G2.every(q => /region|city_sa/.test(q.x.t)), 'فئتين');
   const seen = {}; let k = 0, rep = 0; for (let g = 0; g < 5; g++) { const G = E.build({ n: 15, seen, rnd }); G.forEach(q => { if (seen[q.x.id]) rep++; }); G.forEach(q => seen[q.x.id] = ++k); } ok(rep === 0, '٥ جولات ورا بعض بدون تكرار، تكرر ' + rep);
   const s2 = {}; E.pool.region.forEach((x, i) => s2[x.id] = i + 1); const G = E.build({ n: 5, cats: ['region'], seen: s2, rnd }); eq(G.map(q => s2[q.x.id]).sort((a, b) => a - b), [1, 2, 3, 4, 5], 'كلهم انشافوا: من الأقدم');
-  ok(E.build({ n: 15, rot: 1, rnd }).every(q => [90, 180, 270].includes(q.rot)) && E.build({ n: 15, rnd }).every(q => !q.rot), 'الدوران اختياري'); eq(E.build({ n: 12, lvls: Array.from({ length: 12 }, (_, i) => MP.soloLvl(i)), rnd }).map(q => q.lvl), [1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3], 'تدرّج لحالك'); }
+  ok(E.build({ n: 15, rot: 1, rnd }).every(q => q.kd ? q.rot === 0 : [90, 180, 270].includes(q.rot)) && E.build({ n: 15, rnd }).every(q => !q.rot), 'الدوران اختياري'); eq(E.build({ n: 12, lvls: Array.from({ length: 12 }, (_, i) => MP.soloLvl(i)), rnd }).map(q => q.lvl), [1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3], 'تدرّج لحالك'); }
 
 sec('النقاط باليد');
 { const T = 16000, q = (t = 'country') => ({ c: 2, x: { t } }), a = (k, t) => ({ k, t }), sc = (an, run, d) => { const r = MP.score(q(), an, T, run, d); return [r.pts, r.run]; };

@@ -1,10 +1,12 @@
 /* «وين هذي؟» — محرّك مستقل عن الواجهة والشبكة: اختيار الأسئلة والخيارات والتلميح والنقاط والترتيب. يشتغل بـNode للاختبار.
    البيانات بـjs/jw-mp-data.js (جهاز المضيف بس)، والأشكال بـmp/<رقم عشوائي>.js.
-   المكان: {id, t نوعه, n اسمه, al أسماء ثانية, l صعوبته, a صفات للتلميح, f معلومة, s مصدرها, v موثّق, nb جيرانه, b خريطته, p نقطته, ll إحداثياته (للمضيف), c دولته} */
+   المكان: {id, t نوعه, n اسمه, al أسماء ثانية, l صعوبته, a صفات للتلميح, f معلومة, s مصدرها, v موثّق, nb جيرانه, b خريطته, p نقطته, ll إحداثياته (للمضيف), c دولته, cap {n عاصمتها, m خريطة شوارعها}, seat {n مقر الإمارة, cs مدن المنطقة}} */
 (function (root) {
   "use strict";
   var TYPES = ["country", "region", "city_sa", "city_world"], WEIGHT = { country: 60, region: 15, city_sa: 15, city_world: 10 };
   var ASK = { country: "وش هالدولة؟", region: "وش هالمنطقة؟", city_sa: "وش هالمدينة؟", city_world: "وش هالمدينة؟" };
+  /* أنواع خاصة للمستوى السهل: cap = خريطة شوارع العاصمة واسمها، والجواب الدولة · seat = المنطقة ومدنها، والجواب مقر الإمارة */
+  var ASK2 = { cap: "عاصمة أي دولة؟", seat: "وين مقر إمارة هالمنطقة؟" };
   var RATIO = [5 / 15, 6 / 15, 4 / 15], COUNTS = [10, 15, 20], TIMES = [12, 16, 24], FAR = 100, LATE = 500;
   var P = { early: 15, late: 10, streak: 5, from: 3, last: 2, hearts: 3 };
 
@@ -32,13 +34,24 @@
     city_world: [["cap", function (v) { return v ? "عاصمة دولتها" : "مو عاصمة"; }], ["cont", inn], ["arab", function (v) { return v ? "في دولة عربية" : "مو في دولة عربية"; }], ["pop", function (v) { return CPOP[v]; }]]
   };
   function hintOf(x, ch, R) {
-    var L = HINTS[x.t].map(function (h) {
+    var L = (HINTS[x.t] || []).map(function (h) {
       var v = x.a[h[0]]; if (v == null) return null;
       var k = ch.filter(function (c) { return c.a[h[0]] == null || c.a[h[0]] === v; }).length;
       return k >= 2 && k < ch.length ? { k: h[0], x: h[1](v), left: k } : null;
     }).filter(Boolean);
     if (L.length) return L[0];
     var bad = ch.filter(function (c) { return c !== x; }), b = bad[Math.floor(R() * bad.length)]; return { k: "not", x: "مو " + b.n, left: ch.length - 1 };
+  }
+
+  /* أسماء المدن على الخريطة: يمين أو يسار كل نقطة بدون ما تتراكب (١٦ احتمال). يرجّع {s: [1 يمين / -1 يسار], bad: كم تراكب} */
+  function sides(L, view) {
+    var best = null, w = L.map(function (d) { return d.n.length * 27 + 14; }), hit = function (a, b) { return a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]; };
+    for (var m = 0; m < 1 << L.length; m++) {
+      var s = L.map(function (d, i) { return m >> i & 1 ? 1 : -1; }), bad = 0, B = L.map(function (d, i) { var x = s[i] > 0 ? d.p[0] + 24 : d.p[0] - 24 - w[i]; return [x, d.p[1] - 28, x + w[i], d.p[1] + 28]; });
+      for (var i = 0; i < L.length; i++) { if (view && (B[i][0] < view[0] || B[i][2] > view[0] + view[2])) bad++; for (var j = 0; j < L.length; j++) if (i !== j) { if (j > i && hit(B[i], B[j])) bad++; if (hit(B[i], [L[j].p[0] - 18, L[j].p[1] - 18, L[j].p[0] + 18, L[j].p[1] + 18])) bad++; } }
+      if (!best || bad < best.bad) best = { s: s, bad: bad }; if (!bad) break;
+    }
+    return best;
   }
 
   /* ---------- الخيارات ---------- */
@@ -79,8 +92,15 @@
       return r;
     }
 
+    /* مدن المنطقة: مقر الإمارة + ٣ ما تتراكب أسماءهم على الخريطة */
+    function seatQ(x, R) {
+      var cs = x.seat.cs.map(function (c, i) { return { id: x.id + ":" + i, n: c.n, p: c.p, t: "seat", a: {}, l: 1 }; }), y = cs.filter(function (c) { return c.n === x.seat.n; })[0], oth = cs.filter(function (c) { return c !== y; });
+      var w = three(y, oth, R, null, function (o) { return !sides(o, x.seat.v).bad; }) || three(y, oth, R);
+      return w && { y: y, w: w };
+    }
+
     /* ---------- بناء اللعبة ----------
-     * o = {n, cats: [] = منوّع, level: "easy"|"mix"|"hard", seen: {id: رقم الترتيب} من جولات قبل بنفس الغرفة, used: {id:1}, rot, lvls: [..] بدل التدرّج, rnd}
+     * o = {n, cats: [] = منوّع, level: "easy"|"mix"|"hard", seen: {id: رقم الترتيب} من جولات قبل بنفس الغرفة, used: {id:1}, rot, plain: 1 = بدون أسئلة العواصم, lvls: [..] بدل التدرّج, rnd}
      * يرجّع أسئلة، ولو المحتوى ما يكفي بدون تكرار يرجّع أقل من n (مثلاً المناطق ١٣ بس) */
     function build(o) {
       var R = o.rnd || Math.random, used = {}, seen = o.seen || {}, n = o.n || 15, k; for (k in o.used || {}) used[k] = 1;
@@ -94,14 +114,17 @@
       cats.forEach(function (t, i) { for (var c = 0; c < q[i]; c++) ty.push(t); });
       var best = null; for (var z = 0; z < 12; z++) { var m = mix(ty, R), rep = m.reduce(function (a, t, i) { return a + (i && t === m[i - 1] ? (t === "country" ? 1 : 3) : 0); }, 0); if (!best || rep < best.r) best = { r: rep, m: m }; }
       ty = best ? best.m : [];
-      var out = [], slots = []; for (var i = 0; i < n; i++) {
+      var out = [], slots = [], turn = { country: R() < 0.5, region: R() < 0.5 }; for (var i = 0; i < n; i++) {
         var t0 = ty[i], lvl = lv[i], L = pool[t0].filter(function (x) { return !used[x.id]; }), rank = {};
         L.forEach(function (x) { rank[x.id] = (seen[x.id] ? 1000 + seen[x.id] : 0) + Math.abs(x.l - lvl) * 10 + R(); }); // الجديد أول، ثم المناسب للصعوبة، ثم الأقدم
         L.sort(function (a, b) { return rank[a.id] - rank[b.id]; });
-        for (var j = 0; j < L.length; j++) { var x = L[j], w = choices(x, lvl, R, used); if (!w) continue;
+        for (var j = 0; j < L.length; j++) { var x = L[j], kd = lvl === 1 && !o.plain && turn[t0] ? (x.cap ? "cap" : x.seat ? "seat" : "") : "", y = x, w = null, sq;
+          if (kd === "seat") { sq = seatQ(x, R); if (sq) { y = sq.y; w = sq.w; } else kd = ""; }
+          if (!w) w = choices(x, lvl, R, used); if (!w) continue;
+          if (lvl === 1 && t0 in turn) turn[t0] = !kd; // سؤال عاصمة ثم سؤال شكل بالتناوب
           if (!slots.length) slots = mix([0, 1, 2, 3], R); // مكان الصح: كل ٤ أسئلة تمر على الأماكن الأربعة
-          var c = slots.pop(), ch = mix(w, R); ch.splice(c, 0, x); used[x.id] = 1;
-          out.push({ x: x, ch: ch, c: c, lvl: lvl, h: hintOf(x, ch, R), rot: o.rot ? [90, 180, 270][Math.floor(R() * 3)] : 0 }); break; }
+          var c = slots.pop(), ch = mix(w, R); ch.splice(c, 0, y); used[x.id] = 1;
+          out.push({ x: x, kd: kd, ch: ch, c: c, lvl: lvl, h: hintOf(y, ch, R), rot: o.rot && !kd ? [90, 180, 270][Math.floor(R() * 3)] : 0 }); break; }
       }
       return out;
     }
@@ -111,11 +134,13 @@
   function order(R) { return mix([0, 1, 2, 3], R || Math.random); }
   /* اللي يطلع للجوالات قبل الكشف — المكان الوحيد. ما فيه رقم المكان ولا اسمه ولا نوع الصح */
   function ask(q, ord, hint) {
-    var o = { ask: ASK[q.x.t], m: q.x.b || q.x.id, o: ord.map(function (k) { return { k: k, n: q.ch[k].n }; }) };
+    var o = { ask: ASK2[q.kd] || ASK[q.x.t], m: q.kd === "cap" ? q.x.cap.m : q.x.b || q.x.id, o: ord.map(function (k) { return { k: k, n: q.ch[k].n }; }) };
+    if (q.kd === "cap") { o.cap = 1; o.ttl = "هذي " + q.x.cap.n; } // صورة شوارع، واسم العاصمة مكتوب
+    if (q.kd === "seat") o.dots = q.ch.map(function (c) { return { n: c.n, p: c.p }; });
     if (q.x.p) o.p = q.x.p; if (q.rot) o.rot = q.rot; if (hint) o.h = q.h.x; return o;
   }
   /* جارتها؟ (لعبارة «قريبة… جارتها») */
-  function near(q, k) { var y = q.ch[k], x = q.x; return !!y && k !== q.c && (x.ll ? km(x.ll, y.ll) < 200 : (x.nb || []).indexOf(y.id) >= 0); }
+  function near(q, k) { var y = q.ch[k], x = q.x; return !!y && k !== q.c && q.kd !== "seat" && (x.ll ? km(x.ll, y.ll) < 200 : (x.nb || []).indexOf(y.id) >= 0); }
 
   /* ---------- النقاط ----------
    * ans = {k: رقم الخيار, t: ملي ثانية من بداية السؤال بساعة المضيف}. half = لحظة التلميح. السماح ٥٠٠ ملي للشبكة عند التلميح وعند النهاية */
@@ -157,6 +182,6 @@
     out.hard = null; qs.forEach(function (q, i) { var n = 0, ok = 0; if (q.off) return; L.forEach(function (s) { var r = s.st[i]; if (r) { n++; ok += r.ok; } }); if (n && ok < n && (!out.hard || ok / n < out.hard.ok / out.hard.n)) out.hard = { i: i, ok: ok, n: n }; });
     return out;
   }
-  var MP = { TYPES: TYPES, WEIGHT: WEIGHT, ASK: ASK, P: P, COUNTS: COUNTS, TIMES: TIMES, FAR: FAR, LATE: LATE, km: km, same: same, split: split, engine: engine, hintOf: hintOf, HINTS: HINTS, order: order, ask: ask, near: near, valid: valid, score: score, tally: tally, rank: rank, teams: teams, solo: solo, soloAdd: soloAdd, soloLvl: soloLvl, soloBest: soloBest, titles: titles };
+  var MP = { TYPES: TYPES, WEIGHT: WEIGHT, ASK: ASK, P: P, COUNTS: COUNTS, TIMES: TIMES, FAR: FAR, LATE: LATE, km: km, same: same, split: split, engine: engine, hintOf: hintOf, HINTS: HINTS, order: order, sides: sides, ask: ask, near: near, valid: valid, score: score, tally: tally, rank: rank, teams: teams, solo: solo, soloAdd: soloAdd, soloLvl: soloLvl, soloBest: soloBest, titles: titles };
   root.JW_MP = MP; if (typeof module === "object" && module.exports) module.exports = MP;
 })(typeof window !== "undefined" ? window : globalThis);
