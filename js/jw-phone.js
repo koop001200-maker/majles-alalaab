@@ -52,9 +52,10 @@
       if (!lastKey || lastKey.split(".").slice(0, 2).join(".") !== gameRound) { draft = { v: "", d: "", stars: {} }; strokesL = []; myPin = null; mv = null; }
       if (m.phase !== "play") { mv = null; }
       lastKey = newKey; t0 = performance.now(); buzz();
-      if (m.g === "hl" && m.phase === "play" && m.p && m.p.f) beep(m.p.f.me && m.p.f.me.pts > 0 ? "win" : m.p.f.me && m.p.f.me.pts < 0 ? "lose" : "tick"); else if (m.phase === "play") beep("start"); else if (m.phase === "reveal") beep(m.p && m.p.pts > 0 ? "win" : m.p && m.p.pts < 0 ? "lose" : "tick"); else if (m.phase === "board") beep("board"); else if (m.phase === "final") beep("win");
+      if (m.g === "mp" && m.phase === "play" && m.p && m.p.r) beep(m.p.r.me && m.p.r.me.ok ? "win" : "tick"); else if (m.g === "hl" && m.phase === "play" && m.p && m.p.f) beep(m.p.f.me && m.p.f.me.pts > 0 ? "win" : m.p.f.me && m.p.f.me.pts < 0 ? "lose" : "tick"); else if (m.phase === "play") beep("start"); else if (m.phase === "reveal") beep(m.p && m.p.pts > 0 ? "win" : m.p && m.p.pts < 0 ? "lose" : "tick"); else if (m.phase === "board") beep("board"); else if (m.phase === "final") beep("win");
     }
     V = m; endsAt = m.paused ? 0 : Date.now() + (m.left || 0); status = "online";
+    if (window.MP_UI) MP_UI.load(V, function () { lastSig = ""; paint(true); });
     paint();
   }
   var tstat = "connecting", startedAt = Date.now();
@@ -100,6 +101,7 @@
       '<span class="pts"><small>' + (V.solo ? "نقاطك" : "فريقك") + "</small>" + m.tscore + "</span></header>";
   }
   function timer() {
+    if (V && V.g === "mp" && V.phase === "play" && V.p && (V.p.r || V.p.wait)) return ""; // الكشف ما له عدّاد
     if (!V || !V.total || ["play", "rate", "intro", "ready"].indexOf(V.phase) < 0) return "";
     var left = V.paused ? V.left : Math.max(0, endsAt - Date.now());
     return '<div class="ptimer' + (left < 6000 ? " hot" : "") + '" id="pt"><span style="width:' + Math.min(100, left / V.total * 100).toFixed(1) + '%"></span><b>' + Math.ceil(left / 1000) + "</b></div>";
@@ -181,6 +183,7 @@
     if (window.FD_UI && FD_UI.sync) FD_UI.sync(V.key);
     if (window.WH_UI && WH_UI.K[g]) return WH_UI.phone(V, p, { esc: esc, pin: !!myPin, pinAt: myPin, q: draft.fdq || "", m: draft.fdm || "list" });
     if (window.HL_UI && HL_UI.K[g]) return HL_UI.phone(V, p, { esc: esc });
+    if (window.MP_UI && MP_UI.K[g]) return MP_UI.phone(V, p, { esc: esc });
     if (window.FD_UI && FD_UI.K[g]) return FD_UI.phone(V, p, { esc: esc, fmt: U.fmtNum, q: draft.fdq || "", m: draft.fdm || "list" });
     if (g === "quick") {
       var fl = p.flash != null, mine = p.mine;
@@ -259,11 +262,11 @@
     if ($("#pcv")) setupCanvas();
     if ($("#pmap")) setupMap();
     if ($("#fdmap") && window.FD_UI) FD_UI.mapSetup(V.p, esc, U);
-    if (window.HL_UI) HL_UI.count();
+    if (window.HL_UI) HL_UI.count(); if (window.MP_UI) MP_UI.anim();
   }
   var tickSec = 0;
   function tickTimer() {
-    if (window.HL_UI) HL_UI.tick(V);
+    if (window.HL_UI) HL_UI.tick(V); if (window.MP_UI) MP_UI.tick(V);
     var el = $("#pt"); if (!el || !V || !V.total) return;
     var left = V.paused ? V.left : Math.max(0, endsAt - Date.now());
     var sp = el.querySelector("span"), b = el.querySelector("b"); if (sp) sp.style.width = Math.min(100, left / V.total * 100).toFixed(1) + "%"; if (b) b.textContent = Math.ceil(left / 1000); el.classList.toggle("hot", left < 6000);
@@ -271,7 +274,7 @@
   }
   setInterval(tickTimer, 250);
   function hlc() { return { V: V, send: send, buzz: buzz, paint: function () { lastSig = ""; paint(true); } }; }
-  setInterval(function () { if (window.HL_UI && V && status === "online") HL_UI.retry(hlc()); }, 1500);
+  setInterval(function () { if (window.HL_UI && V && status === "online") HL_UI.retry(hlc()); if (window.MP_UI && V && status === "online") MP_UI.retry(hlc()); }, 1500);
 
   /* ---------------- الرسم بالإصبع ---------------- */
   function setupCanvas() {
@@ -364,6 +367,7 @@
     if (a === "ordsend") { if ((draft.ord || []).length !== ((V.p || {}).cards || []).length) return; send({ t: "ans", v: draft.ord, ms: ms }); b.disabled = true; buzz(); return; }
     if (a === "whsend") { if (!myPin) return; send({ t: "ans", v: myPin, ms: ms }); b.disabled = true; buzz(); return; }
     if (a === "fdc") { send({ t: "ans", v: b.getAttribute("data-c"), ms: ms }); [].forEach.call(document.querySelectorAll(".fd-c"), function (x) { x.disabled = true; }); buzz(); return; }
+    if (a === "mpgo") { MP_UI.tap(a, b, hlc()); return; }
     if (a.slice(0, 2) === "hl") { HL_UI.tap(a, b, hlc()); return; }
     if (a === "cell") { send({ t: "ans", v: +b.getAttribute("data-i"), ms: ms }); b.classList.add("sent"); [].forEach.call(document.querySelectorAll(".pcell"), function (x) { x.disabled = true; }); buzz(); }
     else if (a === "opt") { send({ t: "ans", v: +b.getAttribute("data-i"), ms: ms }); [].forEach.call(document.querySelectorAll(".popt"), function (x) { x.disabled = true; x.setAttribute("aria-pressed", x === b); }); buzz(); }

@@ -92,7 +92,7 @@ D = {"ready": int(all(x["v"] for x in out)), "items": out, "sim": {"country": {"
 open(os.path.join(ROOT, "js/jw-mp-data.js"), "w", encoding="utf-8").write("/* مولّد من tools/build-mp.py — لا تعدّله باليد. جهاز المضيف بس. */\n(function(r){var D=" + json.dumps(D, ensure_ascii=False, separators=(",", ":")) + ";r.MP_DATA=D;if(typeof module===\"object\"&&module.exports)module.exports=D})(typeof window!==\"undefined\"?window:globalThis);\n")
 CAPS = {k["id"] for k in CP["caps"].values()}; os.makedirs(os.path.join(ROOT, "mp"), exist_ok=True)
 for f in os.listdir(os.path.join(ROOT, "mp")):
-    if f.split(".")[0] not in files and f.split(".")[0] not in CAPS: os.remove(os.path.join(ROOT, "mp", f))
+    if re.sub("^(.{8})w$", r"\1", f.split(".")[0]) not in files and f.split(".")[0] not in files and f.split(".")[0] not in CAPS: os.remove(os.path.join(ROOT, "mp", f))
 for i, c in files.items(): open(os.path.join(ROOT, "mp", i + ".js"), "w", encoding="utf-8").write('JW_MP_SHAPE("%s",%s)\n' % (i, json.dumps({"d": c["d"], "c": c["ctx"], "v": c["view"], **RL[i]}, separators=(",", ":"))))
 miss = [k["n"] for k in CP["caps"].values() if not os.path.exists(os.path.join(ROOT, "mp", k["id"] + ".webp"))] + [c["nameAr"] for i, c in files.items() if not os.path.exists(os.path.join(ROOT, "mp", i + ".webp"))]
 if miss: raise SystemExit("بدون تضاريس: " + "، ".join(miss))

@@ -25,7 +25,7 @@
     if (m.t === "state") {
       if (V && (m.gen < V.gen || m.gen === V.gen && (m.up < V.up || m.up === V.up && m.seq < V.seq))) return; // نسخة قديمة وصلت متأخرة
       var old = V; V = m; hello.t = "ping"; hello.g = m.gen; mode = "in"; busy = false; err = ""; endsAt = Date.now() + (m.rest || 0); if (!old || old.phase !== m.phase) { armed = ""; if (m.phase !== "LOBBY") sheet = ""; }
-      if (!m.tok || pick && (pick.tok !== m.tok || m.mine != null || m.phase !== "QUESTION")) pick = null; maps(); render();
+      if (!m.tok || pick && (pick.tok !== m.tok || m.mine != null || m.phase !== "QUESTION")) pick = null; maps(); far(); render();
     } else if (m.t === "nojoin") { if (mode === "kicked") return; mode = "join"; V = null; render(); }
     else if (m.t === "err") { busy = false; if (mode === "in") toast(m.m); else { err = m.m; mode = "join"; render(); } }
     else if (m.t === "kicked" || m.t === "closed") { mode = m.t; V = null; snap = null; render(); } else if (m.t === "bak") snap = m.snap;
@@ -34,6 +34,7 @@
     if (!V) return; [[V.map, V.mc], [V.pre, V.pc]].forEach(function (x) { if (!x[0]) return; var id = x[0], told = V.me && maps.t[V.tok + id + V.up]; if (told) return; MAP.load(id, x[1], function (m, ok) { if (V && V.me && (V.map === m || V.pre === m)) { if (ok) maps.t[V.tok + m + V.up] = 1; send({ t: "ld", m: m, ok: ok ? 1 : 0 }); } if (V && V.map === m) render(); }); });
   }
   maps.t = {};
+  function far() { if (V && V.r) MAP.wide(V.r.m, function () { render(); }); }
 
   /* ---------------- التشغيل ---------------- */
   function status(s) { net = s; line(); }
@@ -82,7 +83,7 @@
   var CAT = { country: "دول العالم", region: "مناطق المملكة", city_sa: "مدن سعودية", city_world: "مدن العالم" };
   function settings(s) {
     var c = function (k, v, t, on) { return '<button type="button" class="chip" data-set="' + k + '" data-v="' + v + '" aria-pressed="' + !!on + '">' + t + "</button>"; }, row = function (t, sm, b) { return '<div class="field"><span class="label">' + t + (sm ? " <small>" + sm + "</small>" : "") + '</span><div class="chips">' + b + "</div></div>"; };
-    return row("وش نسأل عنه؟", "", c("cat", "", "🎲 منوّع", !s.cats.length) + M.TYPES.map(function (t) { return c("cat", t, CAT[t], s.cats.indexOf(t) >= 0); }).join("")) + row("الصعوبة", "", c("level", "easy", "سهل", s.level === "easy") + c("level", "mix", "متدرج", s.level === "mix") + c("level", "hard", "صعب", s.level === "hard")) +
+    return row("وش نسأل عنه؟", "", c("cat", "", "🎲 منوّع", !s.cats.length) + M.TYPES.map(function (t) { return c("cat", t, CAT[t], s.cats.indexOf(t) >= 0); }).join("")) + row("الصعوبة", "", c("level", "mix", "متدرج", s.level === "mix") + c("level", "hard", "صعب", s.level === "hard")) +
       row("عدد الأسئلة", "", M.COUNTS.map(function (x) { return c("n", x, x, s.n === x); }).join("")) + row("وقت السؤال", "", M.TIMES.map(function (x) { return c("len", x, x + " ث", s.len === x); }).join("")) + row("التلميح", "يطلع بنص الوقت", c("hints", 1, "إيه", s.hints) + c("hints", 0, "لا", !s.hints)) + row("تحدي المحترفين", "الخريطة ملفوفة", c("rot", 1, "إيه", s.rot) + c("rot", 0, "لا", !s.rot));
   }
   function modal(s) {
@@ -133,7 +134,7 @@
     var h, k; if (atHome) { h = vHome(); k = "home" + sheet; } else if (mode === "join") { h = vJoin(); k = "join"; } else if (mode === "in" && V) { h = V.phase === "LOBBY" ? vLobby() : V.phase === "GAME_OVER" ? vOver() : vPlay(); k = V.phase === "LOBBY" ? "L" + sheet : V.phase === "GAME_OVER" || V.phase === "SCORES" ? V.phase : "Q" + V.tok + MAP.ready(V.map); }
     else { var m = MSG[mode] || MSG.wait; h = bar() + '<section class="mp-msg"><div>' + m[0] + "</div><h2>" + m[1] + "</h2>" + (mode === "kicked" || mode === "closed" ? btn("home", "الصفحة الأولى", "go") : "") + "</section>"; k = "m" + mode; }
     var f = document.activeElement && document.activeElement.id === "mp-jn" && k === "join" ? document.activeElement.value : null; document.body.setAttribute("data-ph", V && !atHome ? V.phase : atHome ? "home" : mode);
-    window.MAJLIS_PAINT($("#app"), h + '<p id="mp-net" role="status"' + (trouble() && !atHome ? ">" + trouble() : " hidden>") + "</p>", k); if (f !== null && $("#mp-jn").value !== f) $("#mp-jn").value = f; if (window.MAJLIS && MAJLIS.refit) MAJLIS.refit();
+    window.MAJLIS_PAINT($("#app"), h + '<p id="mp-net" role="status"' + (trouble() && !atHome ? ">" + trouble() : " hidden>") + "</p>", k); if (f !== null && $("#mp-jn").value !== f) $("#mp-jn").value = f; if (window.MAJLIS && MAJLIS.refit) MAJLIS.refit(); MAP.run();
   }
   setInterval(function () { var t = $("#mp-time"); if (t && V) { t.textContent = left(); t.classList.toggle("hot", V.phase === "QUESTION" && left() <= 3); } }, 200);
 

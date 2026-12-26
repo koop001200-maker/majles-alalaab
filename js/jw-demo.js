@@ -83,6 +83,11 @@
         sc: '<div class="dm-split"><div class="dm-ph"><img src="' + esc(d.img || "img/fd/kibbeh.jpg") + '" alt=""><b class="dm-nm dm-in3">' + esc(d.ar || "كبة") + '</b></div><div class="dm-opts">' + op.map(function (c, i) { return '<div class="dm-op' + (i === 0 ? " dm-win" : "") + '"><span class="dm-fl">' + g(c) + "</span>" + esc((cn[c] || {}).n || c) + (i === 0 ? '<i class="dm-ck">✅</i>' : "") + "</div>"; }).join("") + F + "</div></div>",
         cap: ["صورة طبق حقيقي", "تختارون الدولة من جوالكم", "نكشف بلد الطبق"] };
     },
+    mp: function () {
+      return { say: "خريطة قدامكم وأربع خيارات. وين هذي؟", ex: "وش هالدولة؟",
+        sc: '<div class="dm-opts">' + ["مصر", "ليبيا", "السودان"].map(function (o, i) { return '<div class="dm-op' + (i === 0 ? " dm-win" : "") + '">' + o + (i === 0 ? '<i class="dm-ck">✅</i>' : "") + "</div>"; }).join("") + F + '</div><p class="dm-note dm-in3">🗺️ والخريطة تبتعد وتوريكم مكانها بين جيرانها</p>',
+        cap: ["شكل على الخريطة بدون اسم", "تختارون من جوالكم", "ينكشف مكانها بين جيرانها"] };
+    },
     hl: function () {
       return { say: "الأولى رقمها قدامكم — والثانية فوق ولا تحت؟", ex: "أحمد عنده ٣ أقلام — سارة عندها أكثر ولا أقل؟",
         sc: '<div class="dm-opts">' + ["⬆️ أكثر", "⬇️ أقل"].map(function (o, i) { return '<div class="dm-op' + (i === 0 ? " dm-win" : "") + '">' + o + (i === 0 ? '<i class="dm-ck">✅</i>' : "") + "</div>"; }).join("") + F + '</div><p class="dm-note dm-in3">✏️ سارة عندها ٥ أقلام</p>',

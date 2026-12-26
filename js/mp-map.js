@@ -24,9 +24,26 @@
     if (q.dots) { var sd = M.sides(q.dots, v).s; h += q.dots.map(function (d, i) { return '<circle cx="' + d.p[0] + '" cy="' + d.p[1] + '" r="16"/><text x="' + (d.p[0] + sd[i] * 26) + '" y="' + (d.p[1] + 16) + '" text-anchor="' + (sd[i] < 0 ? "start" : "end") + '">' + d.n + "</text>"; }).join(""); }
     return '<svg class="mp-svg" viewBox="' + vb.join(" ") + '" role="img" aria-label="' + alt + '">' + (r ? '<g transform="rotate(' + r + " " + cx + " " + cy + ')">' + h + "</g>" : h) + "</svg>";
   }
-  function html(v) { // v من MP_GAME.view
-    var alt = "خريطة السؤال " + (v.i + 1); if (v.wait || !ready(v.map)) return '<div class="mp-map none"><p>' + (v.wait ? "نجهّز الخريطة…" : "الخريطة ما تحمّلت عندك، نحاول من جديد…") + "</p></div>";
-    return '<div class="mp-map' + ((v.q || {}).rot % 180 ? " tall" : "") + '">' + (v.mc ? '<img src="' + ST[v.map].im + '" alt="' + alt + '"><small class="mp-cr">© OpenMapTiles © OpenStreetMap contributors</small>' : svg(v.map, v.q || {}, alt)) + "</div>";
+  /* ---------- الكشف: نفس الإطار يبتعد لين يبان المكان بين جيرانه. الملف <رقم>w.js ينطلب بعد الكشف بس ---------- */
+  var DUR = 1300, HOLD = 300, WD = {}, Z = { k: "", at: 0 }, raf = 0;
+  function wide(id, cb) { var w = WD[id]; if (w) { if (SH[id + "w"]) return; w.cb = cb; return; } w = WD[id] = { n: 0, cb: cb }; (function go() { one(id + "w", ".js", w.n++).then(function () { if (w.cb) w.cb(); }, function () { if (w.n < 4) setTimeout(go, 700); else delete WD[id]; }); })(); }
+  function calm() { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } }
+  function part() { if (calm()) return 1; var t = Math.max(0, Math.min(1, (Date.now() - Z.at - HOLD) / DUR)); return t < .5 ? 4 * t * t * t : 1 - Math.pow(2 - 2 * t, 3) / 2; }
+  function frame(s, t) { return s.v.map(function (a, i) { return Math.round((a + (s.w[i] - a) * t) * 10) / 10; }).join(" "); }
+  function fade(t) { return Math.max(0, Math.min(1, t * 3 - 2)).toFixed(2); }
+  function zoomed(v, alt) {
+    var id = v.r.m, s = SH[id + "w"], k = v.i + ":" + id, W = s.w[2], f = W * .042, p = (v.q || {}).p, e = function (x) { return String(x).replace(/[&<>"]/g, ""); }, tx = function (x, y, n, z, c) { return '<text class="' + c + '" x="' + x + '" y="' + (y + z * .32) + '" style="font-size:' + z + "px;stroke-width:" + z * .2 + '">' + e(n) + "</text>"; };
+    if (Z.k !== k) Z = { k: k, at: Date.now() }; var t = part(), r = W * .013;
+    var hw = v.r.n.length * f * .4, lx = p && Math.max(s.w[0] + hw, Math.min(s.w[0] + W - hw, p[0])), ly = p && (p[1] - f * 1.15 < s.w[1] + f ? p[1] + f * 1.2 : p[1] - f * 1.15); // اسم المدينة فوق نقطتها، واسم الجار اللي يطيح عليه ينشال
+   
+    return '<svg class="mp-svg wide" data-mpz="' + id + '" viewBox="' + frame(s, t) + '" role="img" aria-label="' + alt + '"><path class="land" d="' + s.l + '"/><path class="bd" style="stroke-width:' + W / 450 + '" d="' + s.b + '"/><path class="me" d="' + s.m + '"/>' + (ready(id) && SH[id] ? '<image class="fo" style="opacity:' + (1 - t).toFixed(2) + '" href="' + ST[id].im + '" x="' + s.v[0] + '" y="' + s.v[1] + '" width="' + s.v[2] + '" height="' + s.v[3] + '" preserveAspectRatio="none"/>' : "") + '<path class="ol" style="stroke-width:' + W / 300 + '" d="' + s.m + '"/>' +
+      '<g class="fi" style="opacity:' + fade(t) + '">' + s.t.filter(function (x) { return !p || Math.abs(x[1] - ly) > f * 1.15 || Math.abs(x[0] - lx) > (x[2].length * f + v.r.n.length * f * 1.35) * .3; }).map(function (x) { return tx(x[0], x[1], x[2], f, "nb"); }).join("") + (p ? '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + r + '" style="stroke-width:' + r * .35 + '"/>' + tx(lx, ly, v.r.n, f * 1.35, "mn") : tx(s.n[0], s.n[1], v.r.bn, f * 1.4, "mn")) + "</g></svg>";
   }
-  window.MP_MAP = { load: load, ready: ready, html: html, base: function (b) { BASE = b; } };
+  function run() { if (raf || !document.querySelector("[data-mpz]")) return; (function go() { raf = 0; var el = document.querySelector("[data-mpz]"), s = el && SH[el.getAttribute("data-mpz") + "w"]; if (!s) return; var t = part(); el.setAttribute("viewBox", frame(s, t)); var a = el.querySelector(".fo"), b = el.querySelector(".fi"); if (a) a.style.opacity = (1 - t).toFixed(2); if (b) b.style.opacity = fade(t); if (t < 1) raf = requestAnimationFrame(go); })(); }
+  function html(v) { // v من MP_GAME.view أو mgView بـjw-host.js
+    if (v.r && SH[v.r.m + "w"]) return '<div class="mp-map">' + zoomed(v, "خريطة السؤال " + (v.i + 1)) + "</div>";
+    var alt = "خريطة السؤال " + (v.i + 1); if (v.wait || !ready(v.map)) return '<div class="mp-map none"><p>' + (v.wait ? "نجهّز الخريطة…" : "الخريطة ما تحمّلت عندك، نحاول من جديد…") + "</p></div>";
+    return '<div class="mp-map' + ((v.q || {}).rot % 180 ? " tall" : "") + '">' + (v.mc ? '<span class="mp-im"><img src="' + ST[v.map].im + '" alt="' + alt + '"><small class="mp-cr">© OpenMapTiles © OpenStreetMap</small></span>' : svg(v.map, v.q || {}, alt)) + ((v.q || {}).rot ? '<span class="mp-rot">🌀 الخريطة ملفوفة</span>' : "") + "</div>";
+  }
+  window.MP_MAP = { load: load, ready: ready, html: html, wide: wide, run: run, base: function (b) { BASE = b; } };
 })();

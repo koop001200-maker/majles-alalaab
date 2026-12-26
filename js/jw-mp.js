@@ -7,7 +7,7 @@
   var ASK = { country: "وش هالدولة؟", region: "وش هالمنطقة؟", city_sa: "وش هالمدينة؟", city_world: "وش هالمدينة؟" };
   /* أنواع خاصة للمستوى السهل: cap = خريطة شوارع العاصمة بدون اسمها (طلب المستخدم)، والجواب الدولة · seat = المنطقة ومدنها، والجواب مقر الإمارة */
   var ASK2 = { cap: "عاصمة أي دولة؟", seat: "وين مقر إمارة هالمنطقة؟" };
-  var RATIO = [5 / 15, 6 / 15, 4 / 15], COUNTS = [10, 15, 20], TIMES = [12, 16, 24], FAR = 100, LATE = 500;
+  var RATIO = [5 / 15, 6 / 15, 4 / 15], RATIO2 = [0, 7 / 15, 8 / 15], COUNTS = [10, 15, 20], TIMES = [12, 16, 24], FAR = 100, LATE = 500;
   var P = { early: 15, late: 10, streak: 5, from: 3, last: 2, hearts: 3 };
 
   function km(a, b) { var r = Math.PI / 180, s = Math.pow(Math.sin(r * (a[1] - b[1]) / 2), 2) + Math.cos(r * a[1]) * Math.cos(r * b[1]) * Math.pow(Math.sin(r * (a[0] - b[0]) / 2), 2); return 12742 * Math.asin(Math.sqrt(s)); }
@@ -24,6 +24,7 @@
 
   /* ---------- التلميح ----------
    * لازم يصح على الجواب وعلى خيار ثاني على الأقل، ويطيّح خيار على الأقل. صفة فاضية = مو أكيدة: ما نقولها، ونحسبها ممكنة للخيارات.
+   * (1.86، طلب المستخدم: ما يدل على الجواب) خيار ثاني على الأقل ينطبق عليه أكيد (مو صفة فاضية)، وما فيه اسم أي خيار، ونفضّل اللي يبقّي ٣ خيارات.
    * ما فيه صفة تنفع؟ نشيل خيار غلط بالاسم. */
   var POP = { b: "سكانها أكثر من 50 مليون", m: "سكانها بين 10 و50 مليون", s: "سكانها أقل من 10 ملايين" }, CPOP = { b: "سكانها أكثر من 5 ملايين", m: "سكانها بين مليون و5 ملايين", s: "سكانها أقل من مليون" };
   var inn = function (v) { return "في " + v; }, arab = function (v) { return v ? "دولة عربية" : "مو دولة عربية"; };
@@ -37,9 +38,10 @@
     var L = (HINTS[x.t] || []).map(function (h) {
       var v = x.a[h[0]]; if (v == null) return null;
       var k = ch.filter(function (c) { return c.a[h[0]] == null || c.a[h[0]] === v; }).length;
-      return k >= 2 && k < ch.length ? { k: h[0], x: h[1](v), left: k } : null;
+      var sure = ch.some(function (c) { return c !== x && c.a[h[0]] === v; }), t = h[1](v), named = ch.some(function (c) { return t.indexOf(c.n) >= 0; });
+      return sure && !named && k >= 2 && k < ch.length ? { k: h[0], x: h[1](v), left: k } : null;
     }).filter(Boolean);
-    if (L.length) return L[0];
+    if (L.length) return L.filter(function (h) { return h.left > 2; })[0] || L[0];
     var bad = ch.filter(function (c) { return c !== x; }), b = bad[Math.floor(R() * bad.length)]; return { k: "not", x: "مو " + b.n, left: ch.length - 1 };
   }
 
@@ -102,30 +104,33 @@
 
     /* ---------- بناء اللعبة ----------
      * o = {n, cats: [] = منوّع, level: "easy"|"mix"|"hard", seen: {id: رقم الترتيب} من جولات قبل بنفس الغرفة, used: {id:1}, rot, plain: 1 = بدون أسئلة العواصم, lvls: [..] بدل التدرّج, rnd}
+     * (1.86، طلب المستخدم: بدون أسئلة سهلة) الافتراضي متوسط وصعب بس: الدول المعروفة ما تجي بشكلها، تجي بشوارع عاصمتها · المدن المعروفة ما تجي · المنطقة المعروفة خريطتها ملفوفة · بدون سؤال «مقر الإمارة». o.easy = 1 يرجّع السهل القديم
      * يرجّع أسئلة، ولو المحتوى ما يكفي بدون تكرار يرجّع أقل من n (مثلاً المناطق ١٣ بس) */
     function build(o) {
+      var hard = !o.easy, src = {}; TYPES.forEach(function (t) { src[t] = hard ? pool[t].filter(function (x) { return x.l > 1 || t === "region" || t === "country" && x.cap && !o.plain; }) : pool[t]; });
       var R = o.rnd || Math.random, used = {}, seen = o.seen || {}, n = o.n || 15, k; for (k in o.used || {}) used[k] = 1;
-      var cats = TYPES.filter(function (t) { return (!o.cats || !o.cats.length || o.cats.indexOf(t) >= 0) && pool[t].length >= 4; }); if (!cats.length) return [];
-      var free = function (t) { return pool[t].filter(function (x) { return !used[x.id]; }).length; };
+      var cats = TYPES.filter(function (t) { return (!o.cats || !o.cats.length || o.cats.indexOf(t) >= 0) && src[t].length >= 4; }); if (!cats.length) return [];
+      var free = function (t) { return src[t].filter(function (x) { return !used[x.id]; }).length; };
       n = Math.min(n, cats.reduce(function (a, t) { return a + free(t); }, 0));
-      var lv = o.lvls ? o.lvls.slice(0, n) : []; if (!o.lvls) { var g = o.level === "easy" ? [n, 0, 0] : o.level === "hard" ? [0, 0, n] : split(n, RATIO, R); g.forEach(function (c, i) { while (c--) lv.push(i + 1); }); }
+      var lv = o.lvls ? o.lvls.slice(0, n) : []; if (!o.lvls) { var g = o.level === "easy" ? [n, 0, 0] : o.level === "hard" ? [0, 0, n] : split(n, hard ? RATIO2 : RATIO, R); if (hard) { g[1] += g[0]; g[0] = 0; } g.forEach(function (c, i) { while (c--) lv.push(i + 1); }); }
+      if (hard) lv = lv.map(function (l) { return Math.max(2, l); });
       var q = split(n, cats.map(function (t) { return WEIGHT[t]; }), R), ty = [], over = 0;
       cats.forEach(function (t, i) { var m = Math.min(q[i], free(t)); over += q[i] - m; q[i] = m; }); // فئة ما تكفي: الباقي للفئات الثانية
       while (over > 0) { cats.forEach(function (t, i) { if (over > 0 && q[i] < free(t)) { q[i]++; over--; } }); }
       cats.forEach(function (t, i) { for (var c = 0; c < q[i]; c++) ty.push(t); });
       var best = null; for (var z = 0; z < 12; z++) { var m = mix(ty, R), rep = m.reduce(function (a, t, i) { return a + (i && t === m[i - 1] ? (t === "country" ? 1 : 3) : 0); }, 0); if (!best || rep < best.r) best = { r: rep, m: m }; }
       ty = best ? best.m : [];
-      var out = [], slots = [], turn = { country: R() < 0.5, region: R() < 0.5 }; for (var i = 0; i < n; i++) {
-        var t0 = ty[i], lvl = lv[i], L = pool[t0].filter(function (x) { return !used[x.id]; }), rank = {};
-        L.forEach(function (x) { rank[x.id] = (seen[x.id] ? 1000 + seen[x.id] : 0) + Math.abs(x.l - lvl) * 10 + R(); }); // الجديد أول، ثم المناسب للصعوبة، ثم الأقدم
+      var out = [], slots = [], nc = Math.floor(R() * 3), turn = { country: R() < 0.5, region: R() < 0.5 }; for (var i = 0; i < n; i++) {
+        var t0 = ty[i], lvl = lv[i], L = src[t0].filter(function (x) { return !used[x.id]; }), rank = {}, wc = hard && t0 === "country" ? (nc++ % 3 === 2 ? 1 : 0) : -1; // ثلث الدول بالعاصمة
+        L.forEach(function (x) { rank[x.id] = (seen[x.id] ? 1000 + seen[x.id] : 0) + (wc < 0 ? Math.abs(x.l - lvl) * 10 : (x.l === 1 ? 1 : 0) !== wc ? 100 : wc ? 0 : Math.abs(x.l - lvl) * 10) + R(); }); // الجديد أول، ثم المناسب للصعوبة، ثم الأقدم
         L.sort(function (a, b) { return rank[a.id] - rank[b.id]; });
-        for (var j = 0; j < L.length; j++) { var x = L[j], kd = lvl === 1 && !o.plain && turn[t0] ? (x.cap ? "cap" : x.seat ? "seat" : "") : "", y = x, w = null, sq;
+        for (var j = 0; j < L.length; j++) { var x = L[j], kd = hard ? (t0 === "country" && x.l === 1 ? "cap" : "") : lvl === 1 && !o.plain && turn[t0] ? (x.cap ? "cap" : x.seat ? "seat" : "") : "", y = x, w = null, sq;
           if (kd === "seat") { sq = seatQ(x, R); if (sq) { y = sq.y; w = sq.w; } else kd = ""; }
-          if (!w) w = choices(x, lvl, R, used); if (!w) continue;
+          if (!w) w = choices(x, hard && t0 === "region" ? 3 : lvl, R, used); if (!w) continue;
           if (lvl === 1 && t0 in turn) turn[t0] = !kd; // سؤال عاصمة ثم سؤال شكل بالتناوب
           if (!slots.length) slots = mix([0, 1, 2, 3], R); // مكان الصح: كل ٤ أسئلة تمر على الأماكن الأربعة
           var c = slots.pop(), ch = mix(w, R); ch.splice(c, 0, y); used[x.id] = 1;
-          out.push({ x: x, kd: kd, ch: ch, c: c, lvl: lvl, h: hintOf(y, ch, R), rot: o.rot && !kd ? [90, 180, 270][Math.floor(R() * 3)] : 0 }); break; }
+          out.push({ x: x, kd: kd, ch: ch, c: c, lvl: lvl, h: hintOf(y, ch, R), rot: (o.rot || hard && t0 === "region" && x.l === 1) && !kd ? [90, 180, 270][Math.floor(R() * 3)] : 0 }); break; }
       }
       return out;
     }

@@ -6,7 +6,7 @@
   "use strict";
   var M = root.JW_MP || (typeof require === "function" && require("./jw-mp.js"));
   var T = { ready: 4000, load: 10000, swaps: 2, reveal: 5000, scores: 3000, gap: 500, take: 30000 }, MIN = 2, MAX = 16;
-  var LEVELS = ["easy", "mix", "hard"], AV = ["🦅", "🐪", "🌴", "🐎", "🌙", "🔥", "🦁", "🐬", "🌵", "⭐", "🍉", "🎯", "🦊", "🐢", "☕", "🐝"];
+  var LEVELS = ["mix", "hard"], AV = ["🦅", "🐪", "🌴", "🐎", "🌙", "🔥", "🦁", "🐬", "🌵", "⭐", "🍉", "🎯", "🦊", "🐢", "☕", "🐝"];
   var DEF = { mode: "all", cats: [], level: "mix", n: 15, len: 16, hints: true, rot: false };
 
   function rid() { return Math.random().toString(36).slice(2, 10); }
@@ -132,7 +132,7 @@
       }
       if (ph !== "QUESTION") {
         var L = M.valid, who = [[], [], [], []], LL = S.log[S.i] || {}; Object.keys(LL).forEach(function (y) { if (L(LL[y], len(S)) && by(S, y)) who[LL[y].k].push(y); });
-        v.r = { c: x.c, n: x.x.n, id: x.x.id, t: x.x.t, f: x.x.f, s: x.x.s, who: who }; if (p) { var st = board(S, S.i + 1).filter(function (y) { return y.id === p.id; })[0].st[S.i]; if (st) v.r.me = { ok: st.ok, pts: st.pts, base: st.base, bn: st.bn, run: st.run, near: st.k >= 0 && !st.ok && M.near(x, st.k) ? 1 : 0 }; }
+        v.r = { c: x.c, n: x.x.n, id: x.x.id, t: x.x.t, f: x.x.f, s: x.x.s, m: x.x.b || x.x.id, bn: x.x.bn || x.x.n, who: who }; if (p) { var st = board(S, S.i + 1).filter(function (y) { return y.id === p.id; })[0].st[S.i]; if (st) v.r.me = { ok: st.ok, pts: st.pts, base: st.base, bn: st.bn, run: st.run, near: st.k >= 0 && !st.ok && M.near(x, st.k) ? 1 : 0 }; }
         v.board = slim(S); var nx = S.qs[S.i + 1]; if (nx) { v.pre = mapOf(nx); v.pc = nx.kd === "cap" ? 1 : 0; } if (S.i === S.n - 2) v.soon = 1; // الجاي هو الأخير ونقاطه دبل
       }
     }

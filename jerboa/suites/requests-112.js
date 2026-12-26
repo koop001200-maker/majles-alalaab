@@ -320,6 +320,7 @@ const URL = 'file://' + R + '/jawlat.html';
     // لاعبين ينضمون
     const code = await fr.evaluate(() => JW_HOST.state().code);
     for (const [n, k] of [['نورة', 1], ['فهد', 2]]) { const ph = await c.newPage(); await ph.goto(URL + '?room=' + code + '&local=1&p=' + k); await ph.waitForTimeout(250); await ph.fill('#jn', n); await ph.click('#jf button[type=submit]'); await ph.waitForTimeout(300); }
+    if (!await fr.locator('[data-a=start]').count()) await fr.locator('[data-a=open]').first().click(); // (1.82) لمّة تبدأ من صفحتها الأولى
     await fr.click('[data-a=start]'); await fr.waitForTimeout(300);
     await fr.evaluate(() => { JW_HOST.act('adj', '0:10'); JW_HOST.act('adj', '1:30'); JW_HOST.act('end-yes'); });
     await fr.waitForTimeout(800);
