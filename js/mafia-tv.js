@@ -109,7 +109,7 @@
     switch (d.a) {
       case "tv": case "phone": if (room) arm(d.a, function () { create(d.a); }); else create(d.a); break;
       case "tohome": toHome(); break;
-      case "resume": if (room) { goOn(); break; } location.href = location.pathname + "?room=" + RM.load().code + "&host=1" + U.keep(); break;
+      case "resume": if (room) { goOn(); break; } var sv = RM.load(); if (!sv) { render(); break; } location.href = location.pathname + "?room=" + sv.code + "&host=1" + U.keep(); break; // المحفوظ راح (انمسح من تبويب ثاني): الزر يختفي
       case "set": if (playing()) { U.toast("الإعدادات تتغير إذا خلصت اللعبة"); break; } sheet = "set"; render(); var c = $(".mf-sheet .chip"); if (c) c.focus(); break;
       case "close": sheet = ""; render(); break;
       case "mute": U.setMute(!U.muted()); render(); break;
