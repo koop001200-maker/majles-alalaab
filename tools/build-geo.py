@@ -23,7 +23,10 @@ def polys(g):
     if g.geom_type == "Polygon": return [g]
     return [q for x in getattr(g, "geoms", []) for q in polys(x)]
 def km2(g): return sum(abs(GEOD.geometry_area_perimeter(p)[0]) for p in polys(g)) / 1e6
-def rid(): return "".join(rng.choice("23456789abcdefghjkmnpqrstuvwxyz") for _ in range(8))
+IDF = os.path.join(ROOT, "data/geo/ids.json"); IDS = json.load(open(IDF, encoding="utf-8")) if os.path.exists(IDF) else {}
+def rid(k):  # رقم عشوائي ما يدل على المكان، وثابت بين البناءات
+    if k not in IDS: IDS[k] = "".join(rng.choice("23456789abcdefghjkmnpqrstuvwxyz") for _ in range(8))
+    return IDS[k]
 def center(ps):
     v = [0, 0, 0]
     for p in ps:
@@ -101,14 +104,14 @@ for lv, row in CFG["countries"].items():
         ps = pick(a3); fr, sh = make(ps, CFG["keepPoints"].get(a3, [])); frames[a3] = fr; a = km2(unary_union(ps))
         if a < 1000 and a3 != "BHR": raise SystemExit(f"{ar} أصغر من ١٠٠٠ كم²")
         if a < CFG["minArea"].get(a3, 0): raise SystemExit(f"{ar} مو كاملة: {a:.0f} كم²")
-        jobs.append((fr, fr.g)); res["country"].append(dict(sh, id=rid(), type="country", a3=a3, nameAr=ar, neAr=sau[a3]["properties"]["NAME_AR"], aliases=CFG["aliases"].get(a3, []), difficulty=int(lv), cont=CONT[sau[a3]["properties"]["CONTINENT"]],
+        jobs.append((fr, fr.g)); res["country"].append(dict(sh, id=rid("c:" + a3), type="country", a3=a3, nameAr=ar, neAr=sau[a3]["properties"]["NAME_AR"], aliases=CFG["aliases"].get(a3, []), difficulty=int(lv), cont=CONT[sau[a3]["properties"]["CONTINENT"]],
             area=round(a), note=CFG["boxWhy"].get(a3, ""), src="ne", verified=CFG["approved"]["country"]))
 # ---------- المناطق
 reg = {f["properties"]["adm1_pcode"]: geo(f) for f in feats("cod/sau_admin1.geojson")}
 if set(reg) != set(CFG["regions"]): raise SystemExit("المناطق مو ١٣")
 for code, (ar, lv) in CFG["regions"].items():
     keep = {"تبوك": "SA-Tabuk", "جازان": "SA-Jazan"}.get(ar); fr, sh = make(polys(reg[code]), CFG["keepPoints"].get(keep, []))
-    jobs.append((fr, fr.g)); res["region"].append(dict(sh, id=rid(), type="region", code=code, nameAr=ar, aliases=["منطقة " + ar], difficulty=lv, area=round(km2(reg[code])), src="cod", verified=CFG["approved"]["region"]))
+    jobs.append((fr, fr.g)); res["region"].append(dict(sh, id=rid("r:" + code), type="region", code=code, nameAr=ar, aliases=["منطقة " + ar], difficulty=lv, area=round(km2(reg[code])), src="cod", verified=CFG["approved"]["region"]))
 # ونضيف المتنازع عليه لأن بعضه (مثل أبيي) ما ينتسب لأحد بالنسخة السعودية فيطلع كأنه ماء
 WORLD = [segmentize(p, 0.3) for f in [*sau.values(), *feats("ne/ne_10m_admin_0_disputed_areas.geojson")] if f["properties"]["ADM0_A3"] != "ATA" for p in polys(geo(f)) if p.area > 0.0002]
 with multiprocessing.get_context("fork").Pool(3) as pool:
@@ -121,8 +124,8 @@ def gn(z, n): return [l.split("\t") for l in zipfile.ZipFile(os.path.join(SRC, "
 def city(r, ar, a3, lv, kind):
     x, y = float(r[5]), float(r[4]); q = frames[a3].pt(x, y); on = any(p.distance(Point(q)) < 4 for p in polys(frames[a3].g))
     if not on: warn.append(f"{ar}: النقطة برا الشكل")
-    return {"id": rid(), "type": kind, "nameAr": ar, "a3": a3, "p": [round(q[0], 1), round(q[1], 1)], "lon": x, "lat": y, "pop": int(r[14] or 0), "difficulty": lv,
-            "sourceUrl": "https://www.geonames.org/" + r[0], "gnName": r[1], "src": "gn", "verified": CFG["approved"][kind]}
+    return {"id": rid(kind + ":" + r[0]), "type": kind, "nameAr": ar, "a3": a3, "p": [round(q[0], 1), round(q[1], 1)], "lon": x, "lat": y, "pop": int(r[14] or 0), "difficulty": lv,
+            "sourceUrl": "https://www.geonames.org/" + r[0], "gnName": r[1], "cap": r[7] == "PPLC", "src": "gn", "verified": CFG["approved"][kind]}
 SA = [r for r in gn("SA.zip", "SA.txt") if r[6] == "P"]; W = gn("cities15000.zip", "cities15000.txt")
 iso = {a: sau[a]["properties"]["ISO_A2_EH"] for a in frames}
 for lv, row in CFG["citiesSA"].items():
@@ -153,5 +156,6 @@ for a3 in sorted(set(sau) & set(dfl)):
 res["diff"].sort(key=lambda r: -(r["plus"] + r["minus"]))
 res["sources"] = CFG["sources"]; res["warn"] = warn
 res["publishable"] = all(CFG["approved"].values())
+json.dump(IDS, open(IDF, "w", encoding="utf-8"), ensure_ascii=False, indent=0, sort_keys=True)
 json.dump(res, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 print({k: len(v) for k, v in res.items() if isinstance(v, list)}, "publishable:", res["publishable"], "\n" + "\n".join(warn))
