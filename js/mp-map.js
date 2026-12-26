@@ -40,7 +40,7 @@
       '<g class="fi" style="opacity:' + fade(t) + '">' + s.t.filter(function (x) { return !p || Math.abs(x[1] - ly) > f * 1.15 || Math.abs(x[0] - lx) > (x[2].length * f + v.r.n.length * f * 1.35) * .3; }).map(function (x) { return tx(x[0], x[1], x[2], f, "nb"); }).join("") + (p ? '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + r + '" style="stroke-width:' + r * .35 + '"/>' + tx(lx, ly, v.r.n, f * 1.35, "mn") : tx(s.n[0], s.n[1], v.r.bn, f * 1.4, "mn")) + "</g></svg>";
   }
   function run() { if (raf || !document.querySelector("[data-mpz]")) return; (function go() { raf = 0; var el = document.querySelector("[data-mpz]"), s = el && SH[el.getAttribute("data-mpz") + "w"]; if (!s) return; var t = part(); el.setAttribute("viewBox", frame(s, t)); var a = el.querySelector(".fo"), b = el.querySelector(".fi"); if (a) a.style.opacity = (1 - t).toFixed(2); if (b) b.style.opacity = fade(t); if (t < 1) raf = requestAnimationFrame(go); })(); }
-  function html(v) { // v من MP_GAME.view أو mgView بـjw-host.js
+  function html(v) { // v من mgView بـjw-host.js
     if (v.r && SH[v.r.m + "w"]) return '<div class="mp-map">' + zoomed(v, "خريطة السؤال " + (v.i + 1)) + "</div>";
     var alt = "خريطة السؤال " + (v.i + 1); if (v.wait || !ready(v.map)) return '<div class="mp-map none"><p>' + (v.wait ? "نجهّز الخريطة…" : "الخريطة ما تحمّلت عندك، نحاول من جديد…") + "</p></div>";
     return '<div class="mp-map' + ((v.q || {}).rot % 180 ? " tall" : "") + '">' + (v.mc ? '<span class="mp-im"><img src="' + ST[v.map].im + '" alt="' + alt + '"><small class="mp-cr">© OpenMapTiles © OpenStreetMap</small></span>' : svg(v.map, v.q || {}, alt)) + ((v.q || {}).rot ? '<span class="mp-rot">🌀 الخريطة ملفوفة</span>' : "") + "</div>";
