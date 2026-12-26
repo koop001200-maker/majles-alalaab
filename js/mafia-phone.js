@@ -8,7 +8,7 @@
   var code = String(params.get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4), $ = function (s) { return document.querySelector(s); };
   var ME = "maf_me_v1" + (params.get("p") ? "_" + params.get("p") : "");
   var me = {}; try { me = JSON.parse(localStorage.getItem(ME) || "{}") || {}; } catch (e) {}
-  if (!me.rooms || typeof me.rooms !== "object") me.rooms = {};
+  if (typeof me !== "object" || Array.isArray(me)) me = {}; if (!me.rooms || typeof me.rooms !== "object" || Array.isArray(me.rooms)) me.rooms = {}; if (typeof me.name !== "string") me.name = "";
   if (U.AVATARS.indexOf(me.av) < 0) me.av = U.AVATARS[E.rand(U.AVATARS.length)];
   function saveMe() { var k = Object.keys(me.rooms); if (k.length > 6) k.slice(0, k.length - 6).forEach(function (c) { if (c !== code) delete me.rooms[c]; }); try { localStorage.setItem(ME, JSON.stringify(me)); } catch (e) {} }
 
