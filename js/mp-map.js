@@ -26,7 +26,7 @@
   }
   function html(v) { // v من MP_GAME.view
     var alt = "خريطة السؤال " + (v.i + 1); if (v.wait || !ready(v.map)) return '<div class="mp-map none"><p>' + (v.wait ? "نجهّز الخريطة…" : "الخريطة ما تحمّلت عندك، نحاول من جديد…") + "</p></div>";
-    return '<div class="mp-map' + ((v.q || {}).rot % 180 ? " tall" : "") + '">' + (v.mc ? '<img src="' + ST[v.map].im + '" alt="' + alt + '">' : svg(v.map, v.q || {}, alt)) + "</div>";
+    return '<div class="mp-map' + ((v.q || {}).rot % 180 ? " tall" : "") + '">' + (v.mc ? '<img src="' + ST[v.map].im + '" alt="' + alt + '"><small class="mp-cr">© OpenMapTiles © OpenStreetMap contributors</small>' : svg(v.map, v.q || {}, alt)) + "</div>";
   }
   window.MP_MAP = { load: load, ready: ready, html: html, base: function (b) { BASE = b; } };
 })();

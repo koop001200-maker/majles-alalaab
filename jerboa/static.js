@@ -24,7 +24,7 @@ module.exports = async function () {
   html.forEach(f => { const t = fs.readFileSync(f, 'utf8'); const srcs = [...t.matchAll(/<script[^>]*\bsrc=["']([^"']+)["']/g)].map(m => m[1]); srcs.forEach((s, i) => { if (srcs.indexOf(s) !== i) err(M, rel(f), 'سكربت مكرر: ' + s); }); });
   // 6. ملفات يتيمة (غير مذكورة بأي مكان)
   const text = all.filter(f => /\.(html|js|css|json|md)$/.test(f)).map(f => fs.readFileSync(f, 'utf8')).join('\n');
-  all.filter(f => /\.(js|css|svg|jpg|png)$/.test(f) && !/(\/img\/(kh|av)\/)/.test(f)).forEach(f => { const b = path.basename(f); if (!text.includes(b)) warn(M, rel(f), 'ملف غير مستخدم (يتيم)'); });
+  all.filter(f => /\.(js|css|svg|jpg|png)$/.test(f) && !/(\/img\/(kh|av)\/)/.test(f)).forEach(f => { const b = path.basename(f); if (!text.includes(b) && !(/\/mp\//.test(f) && text.includes('"' + b.split('.')[0] + '"'))) warn(M, rel(f), 'ملف غير مستخدم (يتيم)'); });
   all.filter(f => /\/img\/kh\//.test(f) && f.endsWith('.jpg')).forEach(f => { if (!text.includes(path.basename(f))) warn(M, rel(f), 'صورة خمّن غير مستخدمة'); });
   // 7. ملفات مرفوعة بالغلط في الجذر (صور لقطات، مجلد undefined)
   fs.readdirSync(ROOT).forEach(n => { if (/\.(png|jpg)$/i.test(n) && !fs.statSync(path.join(ROOT, n)).isDirectory()) warn(M, n, 'صورة لقطة شاشة في جذر المستودع'); if (n === 'undefined') warn(M, n, 'مجلد اسمه undefined في الجذر'); });

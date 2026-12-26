@@ -86,6 +86,7 @@
       row("عدد الأسئلة", "", M.COUNTS.map(function (x) { return c("n", x, x, s.n === x); }).join("")) + row("وقت السؤال", "", M.TIMES.map(function (x) { return c("len", x, x + " ث", s.len === x); }).join("")) + row("التلميح", "يطلع بنص الوقت", c("hints", 1, "إيه", s.hints) + c("hints", 0, "لا", !s.hints)) + row("تحدي المحترفين", "الخريطة ملفوفة", c("rot", 1, "إيه", s.rot) + c("rot", 0, "لا", !s.rot));
   }
   function modal(s) {
+    if (sheet === "src") return '<div class="modal-back" data-back><div class="modal mp-set mp-src" role="dialog" aria-modal="true" aria-label="المصادر"><h2>📚 مصادر الخرائط</h2><ul>' + C.src.map(function (x) { return "<li><b>" + esc(x[0]) + "</b><small>" + esc(x[2]) + ' · <span dir="ltr">' + esc(x[1].replace(/^https:\/\/(www\.)?/, "").split("/")[0]) + "</span></small></li>"; }).join("") + "</ul>" + btn("close", "تم ✓", "go") + "</div></div>";
     if (sheet !== "set") return ""; var d = function (k, t) { return '<button type="button" class="chip" data-dev="' + k + '" aria-pressed="' + (dev === k) + '">' + t + "</button>"; };
     return '<div class="modal-back" data-back><div class="modal mp-set" role="dialog" aria-modal="true" aria-label="الإعدادات"><h2>⚙️ إعدادات ' + C.name + '</h2><div class="sgrid">' + settings(s) + (atHome ? '<div class="field"><span class="label">هذا الجهاز</span><div class="chips">' + d("tv", "📺 شاشة عرض") + d("phone", "📱 جوالي وألعب منه") + '</div></div><form id="mp-code" class="field"><label class="label" for="mp-cc">عندك رمز غرفة؟</label><div class="chips"><input id="mp-cc" maxlength="4" dir="ltr" autocapitalize="characters" autocomplete="off" placeholder="K7WD"><button class="btn sm" type="submit">ادخل</button><button class="btn sm" type="button" data-a="screen">اعرضها هنا</button></div></form>' : "") + "</div>" + btn("close", "تم ✓", "go") + "</div></div>";
   }
@@ -95,7 +96,7 @@
   /* ---------------- الشاشات ---------------- */
   function vHome() {
     var o = room ? { code: room.code() } : N.ok && RM.load(); if (o && !room && Date.now() - o.at > 6 * 36e5) o = null;
-    return bar() + '<section class="home mj-home" data-mjhome="mp"><div class="emoji-row mj-emb" aria-hidden="true"><span>🗺️</span><span>📍</span><span>🧭</span></div><h1 class="title mj-title">' + C.name + '</h1><p class="subtitle mj-sub">' + C.sub + "</p>" + (N.ok ? MAJLIS_HOME.acts({ key: "mp", wrap: "home-stack", resume: o ? { a: 'data-a="goon"', t: "كمّل غرفة " + o.code } : null, start: { a: 'data-a="play"' }, more: [{ a: 'data-a="set"', t: "⚙️ الإعدادات" }] }) : '<p class="error">افتحوا الموقع برابط https</p>') + "</section>" + modal((room ? room.state() : draft || G).set || G.DEF);
+    return bar() + '<section class="home mj-home" data-mjhome="mp" data-mjback><div class="emoji-row mj-emb" aria-hidden="true"><span>🗺️</span><span>📍</span><span>🧭</span></div><h1 class="title mj-title">' + C.name + '</h1><p class="subtitle mj-sub">' + C.sub + "</p>" + (N.ok ? MAJLIS_HOME.acts({ key: "mp", wrap: "home-stack", resume: o ? { a: 'data-a="goon"', t: "كمّل غرفة " + o.code } : null, start: { a: 'data-a="play"' }, more: [{ a: 'data-a="set"', t: "⚙️ الإعدادات" }, { a: 'data-a="src"', t: "📚 المصادر" }] }) : '<p class="error">افتحوا الموقع برابط https</p>') + "</section>" + modal((room ? room.state() : draft || G).set || G.DEF);
   }
   function vJoin() {
     var h = params.get("host") === "1" && room; return (h ? '<div class="mf-nav"></div>' : "") + '<section class="mp-jn"' + (h ? ' data-mjhome="mp" data-mjback' : "") + ">" + (h ? card({ code: code, k: room.print() }) : "<h1>" + C.name + '</h1><p>غرفة <b dir="ltr">' + esc(code) + "</b></p>") + '<form id="mp-jf" autocomplete="off"><button type="button" class="mp-av" data-a="face" aria-label="غيّر وجهك">' + me.av + '</button><label class="label" for="mp-jn">اسمك</label><input id="mp-jn" maxlength="14" enterkeyhint="go" value="' + esc(me.name) + '" placeholder="مثلاً: أبو فهد">' + (err ? '<p class="error" role="alert">' + esc(err) + "</p>" : "") + '<button class="btn go big" type="submit"' + (busy ? " disabled" : "") + ">ادخل</button></form></section>";
@@ -147,11 +148,11 @@
     switch (d.a) {
       case "play": var o = room || RM.load(); if (o && !room && Date.now() - o.at > 6 * 36e5) o = null; if (o) { if (armed !== "play") toast("غرفتكم الحالية تنقفل. اضغط مرة ثانية"); arm("play", create); } else create(); break;
       case "goon": if (room) { atHome = false; got(room.pub()); if (V.paused) act({ a: "resume" }); } else { var R = RM.load(); if (R.mode === "phone") to("?room=" + R.code + "&host=1"); else open(R, true); } break;
-      case "newroom": arm("newroom", create); break; case "set": sheet = "set"; render(); break; case "close": sheet = ""; render(); break; case "screen": enter(true); break;
+      case "newroom": arm("newroom", create); break; case "set": case "src": sheet = d.a; render(); break; case "close": sheet = ""; render(); break; case "screen": enter(true); break;
       case "start": case "again": case "pause": case "resume": case "lobby": act({ a: d.a }); break; case "abort": arm("abort", function () { act({ a: "abort" }); }); break;
       case "face": me.av = G.AV[(G.AV.indexOf(me.av) + 1) % G.AV.length]; me.name = $("#mp-jn").value; saveMe(); render(); break;
       case "copy": try { navigator.clipboard.writeText(link(V.code, V.k)).then(function () { toast("انتسخ الرابط"); }, function () { toast("ما قدرت أنسخ"); }); } catch (x) { toast("ما قدرت أنسخ"); } break;
-      case "home": if (phone || watch) { if (room && live() && !V.paused) { act({ a: "pause" }); setTimeout(function () { to(""); }, 300); } else to(""); } else { atHome = true; sheet = ""; if (room && live() && !V.paused) act({ a: "pause" }); render(); } break;
+      case "home": if (atHome) { try { sessionStorage.setItem("majlis_fresh", "jw"); } catch (x) {} location.href = "jawlat.html"; break; } if (phone || watch) { if (room && live() && !V.paused) { act({ a: "pause" }); setTimeout(function () { to(""); }, 300); } else to(""); } else { atHome = true; sheet = ""; if (room && live() && !V.paused) act({ a: "pause" }); render(); } break;
     }
   });
   document.addEventListener("submit", function (e) {

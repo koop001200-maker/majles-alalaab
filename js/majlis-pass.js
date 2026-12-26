@@ -44,7 +44,7 @@
   function unsubscribe() { try { localStorage.removeItem(SUB_KEY); } catch (e) {} changed(); placeBadge(); }
   function freeUsed(game) { var f = get(FREE_KEY, {}); return (f && +f[game]) || 0; }
   var SUB_ONLY = { hu: 1, sw: 1 }; // (1.55) سين جيم وكود نيمز مقفلة بالرئيسية وتنفتح برمز ⚙️ الإعدادات (1.62) — الاشتراك ما يفتحها
-  var DEV_ONLY = { sj: 1, maf: 1 }; // (1.82) شفرة المجلس انفتحت للكل
+  var DEV_ONLY = { sj: 1, maf: 1, mp: 1 }; // (1.82) شفرة المجلس انفتحت للكل
   function devOn() { try { return localStorage.getItem("majlis_dev") === "1"; } catch (e) { return false; } }
   function unlocked(game) { return DEV_ONLY[game] ? devOn() : isSub(); }
   // للمشتركين فقط: بدون مباريات مجانية
@@ -418,7 +418,7 @@
   };
   /* ألعاب للمشتركين فقط: لو فتحها أحد من الرابط مباشرة نقفل الصفحة بشاشة اشتراك لين يشترك */
   (function () {
-    var pg = location.pathname.split("/").pop(), g = pg === "hurouf.html" || pg === "hurouf-lab.html" ? "hu" : pg === "seenjeem.html" ? "sj" : pg === "codenames.html" ? "cn" : pg === "suwar.html" ? "sw" : pg === "mafia.html" ? "maf" : null;
+    var pg = location.pathname.split("/").pop(), g = pg === "hurouf.html" || pg === "hurouf-lab.html" ? "hu" : pg === "seenjeem.html" ? "sj" : pg === "codenames.html" ? "cn" : pg === "suwar.html" ? "sw" : pg === "mafia.html" ? "maf" : pg === "wayn.html" ? "mp" : null;
     if (g === "sw" && /[?&](room|join)=/.test(location.search)) return; // جوالات اللاعبين تدخل بدون اشتراك
     if (g && DEV_ONLY[g]) { // (1.56) الصفحة نفسها مقفلة: بدون رمز المطورين (⚙️ بالرئيسية) ترجع للرئيسية — جوالات اللاعبين (room/join) تدخل
       if (devOn() || /[?&](room|join)=/.test(location.search)) return;

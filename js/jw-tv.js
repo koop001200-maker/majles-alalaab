@@ -224,10 +224,16 @@
     if (s.phase === "lobby") { atHome = true; render(); return; }
     held = true; C.hold(true); if (s.paused) render();
   }
+  /* (1.85) «وين هذي؟» داخل لمّة: «قريباً» مغبّشة مثل سين جيم، وتنفتح بعد رمز الإعدادات بس. لها غرفتها وصفحتها (wayn.html) */
+  function devOn() { try { return localStorage.getItem("majlis_dev") === "1"; } catch (e) { return false; } }
+  function mpCard() {
+    var c = window.MP_CFG; if (!c || !c.on) return ""; var open = !c.soon || devOn();
+    return '<button type="button" class="jw-mpc' + (c.soon ? " soon" : "") + '" data-a="mp"' + (open ? "" : " disabled") + ' aria-label="' + c.name + (c.soon ? " (قريباً)" : "") + '"><span><i aria-hidden="true">' + c.icon + "</i><b>" + c.name + "</b></span>" + (c.soon ? "<em>قريباً</em>" : "") + "</button>";
+  }
   function vHome() {
     return '<section class="home mj-home jw-home" data-mjhome="jw"><div class="emoji-row mj-emb" aria-hidden="true"><span>🎉</span><span>🧠</span><span>🌍</span></div>' +
       '<h1 class="title mj-title">لمّة</h1><p class="subtitle mj-sub">ألعاب سريعة مختلفة، كل واحد من جواله، والأعلى نقاط يفوز.</p>' +
-      MAJLIS_HOME.acts({ key: "jw", wrap: "home-stack", resume: held ? { a: 'data-a="resume"', t: "كمّل اللمّة" } : null, start: { a: 'data-a="open"', cls: "start" }, more: [{ a: held ? 'data-a="gmenu"' : 'data-a="settings"', t: "⚙️ الإعدادات" }] }) + "</section>";
+      MAJLIS_HOME.acts({ key: "jw", wrap: "home-stack", resume: held ? { a: 'data-a="resume"', t: "كمّل اللمّة" } : null, start: { a: 'data-a="open"', cls: "start" }, more: [{ a: held ? 'data-a="gmenu"' : 'data-a="settings"', t: "⚙️ الإعدادات" }] }) + mpCard() + "</section>";
   }
   function whScoringLine() { var m = S().settings.whMode; return m === "country" ? "الدولة الصح ١٠٠٠ + ١٠٠ لكل صح ورا بعض (لين ١٥٠٠) · الغلط صفر" : m === "radius" ? "داخل الدائرة ١٠٠٠ + ١٠٠ لكل صح ورا بعض · برا الدائرة صفر" : m === "tour" ? "بطولة بمراحل: عالم (من ٥٠٠٠) ثم دول ثم دقة ثم مقطع ختامي +١٠٠٠" : "كل ما قرب دبوسك زادت النقاط لين ٥٠٠٠ (أقل من ١ كم ٥٠٠٠ تقريباً · ١٠٠ كم ٣٢٠٠ · ١٠٠٠ كم ١٤٠٠ · ٥٠٠٠+ كم ١٠٠) · نقاط الفريق = متوسط لاعبيه · بالجلسة المختلطة تتوازن مع باقي الألعاب"; }
   function scoringLine(k) {
@@ -626,6 +632,7 @@
     switch (a) {
       case "start": C.startSession(); break;
       case "vp": vpOpen(v); break;
+      case "mp": location.href = window.MP_CFG.page; break;
       case "open":
         if (homeNow() && s.phase !== "lobby") { // «لعبة جديدة» وفيه لعبة موقّفة: ضغطة ثانية تأكد
           if (Date.now() - sureNew > 4000) { sureNew = Date.now(); toast("اضغطوا مرة ثانية: اللعبة الموقّفة تنتهي وتبدأ جديدة"); break; }

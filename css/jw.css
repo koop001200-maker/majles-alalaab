@@ -807,3 +807,9 @@ html:root body .jw-solo .lfoot .btn.mj-cta { flex: 1 1 100%; width: 100%; max-wi
 .jw-land, .jw-land2 { stroke-linejoin: round; stroke-linecap: round; shape-rendering: geometricPrecision; }
 /* (1.73) الداكن: سطر الفئة فوق السؤال وتلميحات الجوال كانت غامقة على غامق (majlis-dark.css يعتبر .kicker شارة صفرا) */
 html[data-mode="dark"] .nc-pts:not(.z) { color: #8fdcb1 !important; } html[data-mode="dark"] #app .kicker { color: #e2d4b8 !important; } html[data-mode="dark"] body.phone .hint2 { color: #cdb894 !important; }
+
+/* (1.85) بطاقة «وين هذي؟» بصفحة لمّة الأولى */
+.jw-mpc { position: relative; margin-top: clamp(2px, .8vh, 10px); padding: .3em 1.4em; min-height: 48px; font: 800 clamp(16px, min(1.35vw, 2.5vh), 27px)/1.3 var(--body); color: var(--sd-ink, #2a1d14); background: var(--sd-cream, #fbf3e2); border: 3px solid var(--sd-ink, #2a1d14); border-radius: 16px; cursor: pointer; }
+.jw-mpc > span { display: inline-flex; align-items: center; gap: .4em; } .jw-mpc i { font-style: normal; } .jw-mpc:focus-visible { outline: 4px solid var(--sd-gold, #d4a22a); outline-offset: 4px; }
+.jw-mpc.soon { cursor: default; } .jw-mpc.soon > span { filter: blur(3px) grayscale(.7); opacity: .6; } .jw-mpc em { position: absolute; top: -12px; left: -14px; transform: rotate(-4deg); font-style: normal; font-size: max(14px, .8em); background: #b91c1c; color: #fff; border-radius: 99px; padding: .05em .8em; }
+html[data-mode="dark"] .jw-mpc { background: #382e24; color: #e2d4b8; border-color: #e2d4b8; }
