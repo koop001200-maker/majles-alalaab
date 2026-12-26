@@ -202,7 +202,7 @@
   /* ---------------- جوال اللاعب أو شاشة عرض ---------------- */
   function client(code, seat, k, h) {
     var key = null, hostPub = null, closed = false, good = 0, asked = {}, kicked = 0;
-    var net = window.WshNet.ns(NS).join(code, seat.pid, { onMsg: got, onOpen: hi, onStatus: function (s) { if (h.onStatus) h.onStatus(s); } });
+    var net = window.WshNet.ns(h.ns || NS).join(code, seat.pid, { onMsg: got, onOpen: hi, onStatus: function (s) { if (h.onStatus) h.onStatus(s); } });
     function hi() { if (net && !closed) net.send({ t: "hi", pub: seat.pub }); }
     function got(m) {
       if (closed || !m) return;
@@ -224,20 +224,21 @@
     return { send: act, last: function () { return good; }, close: function () { closed = true; clearInterval(iv); clearInterval(rv); net.close(); } };
   }
   /* جوال الوارث يستلم الغرفة بعد صمت المضيف وموافقة لاعب ثاني على الأقل (عشان ما يصير فيه مضيفين لو النت مقطوع عنده هو) */
-  function takeover(code, me, snap, done) {
-    var got = false, at = {}, h = window.WshNet.ns(NS).host(code, { onMsg: function (pid, m) {
+  function takeover(code, me, snap, done, o) { // o (اختياري، «وين هذي؟»): ns قناة ثانية · put حفظ خاص · alone: ما بقى غيره متصل فيستلم بدون موافقة لو نته شغال
+    o = o || {}; function grab() { got = true; clearTimeout(lone); h.close(); return { v: 1, code: snap.code, gen: snap.gen + 1, mode: "phone", keys: snap.keys, seats: snap.seats, local: me.pid, S: snap.S, at: Date.now() }; }
+    var lone = 0, got = false, at = {}, h = window.WshNet.ns(o.ns || NS).host(code, { onStatus: function (s) { if (o.alone && s === "online" && !lone && !got) lone = setTimeout(function () { if (got || navigator.onLine === false) return; var R = grab(); R.S.host = R.seats[me.pid].id; o.put(R); done(R); }, 5000); }, onMsg: function (pid, m) {
       if (got || !m || pid === me.pid || !snap.seats[pid]) return;
-      if (m.t === "yes" && m.e) N.shared(me, snap.seats[pid].pub).then(function (k) { return N.open(k, m.e, "yes"); }).then(function (o) {
-        if (got || !o.ok || !snap.seats[me.pid]) return; got = true; h.close(); var R = { v: 1, code: snap.code, gen: snap.gen + 1, mode: "phone", keys: snap.keys, seats: snap.seats, local: me.pid, S: snap.S, at: Date.now() };
-        R.S.host = R.seats[me.pid].id; E.setOnline(R.S, R.S.host, true, Date.now()); put(R); done(R);
+      if (m.t === "yes" && m.e) N.shared(me, snap.seats[pid].pub).then(function (k) { return N.open(k, m.e, "yes"); }).then(function (y) {
+        if (got || !y.ok || !snap.seats[me.pid]) return; var R = grab();
+        R.S.host = R.seats[me.pid].id; if (o.put) o.put(R); else { E.setOnline(R.S, R.S.host, true, Date.now()); put(R); } done(R);
       }).catch(function () {});
       else if (Date.now() - (at[pid] || 0) > 2500) { at[pid] = Date.now(); h.send(pid, { t: "need", pub: me.pub }); }
     } });
-    return { close: function () { if (!got) h.close(); } };
+    return { close: function () { clearTimeout(lone); if (!got) h.close(); } };
   }
-  function superseded(code, me, gen) { // هل فيه أحد استلم الغرفة عني؟
+  function superseded(code, me, gen, ns) { // هل فيه أحد استلم الغرفة عني؟
     return new Promise(function (ok) {
-      var end = false, c = window.WshNet.ns(NS).join(code, me.pid, { onMsg: function (m) { if (m && m.t === "key" && (m.gen || 0) > gen) fin(true); }, onOpen: ask });
+      var end = false, c = window.WshNet.ns(ns || NS).join(code, me.pid, { onMsg: function (m) { if (m && m.t === "key" && (m.gen || 0) > gen) fin(true); }, onOpen: ask });
       function ask() { if (c && !end) c.send({ t: "hi", pub: me.pub }); }
       function fin(v) { if (end) return; end = true; clearInterval(iv); c.close(); ok(v); }
       var iv = setInterval(ask, 800); ask(); setTimeout(function () { fin(false); }, 4500);

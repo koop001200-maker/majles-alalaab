@@ -1,0 +1,51 @@
+// «وين هذي؟»: منطق الجلسة بدون متصفح — المراحل والوقت والإجابات والمتأخر والانقطاع والتسريب ونسخة الوارث. SEED=رقم
+const R = process.env.JROOT || require('path').resolve(__dirname, '../..'); globalThis.window = undefined;
+const M = require(R + '/js/jw-mp.js'), G = require(R + '/js/mp-game.js'); require(R + '/js/jw-mp-data.js'); const eng = M.engine(globalThis.MP_DATA);
+let f = 0, n = 0; const ok = (c, m) => { n++; if (!c) { f++; if (f < 25) console.log('FAIL', m); } }; let s = +process.env.SEED || Date.now() % 1e9; console.log('SEED=' + s);
+Math.random = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const mk = (k, set = {}) => { const S = G.create(0); for (let i = 0; i < k; i++) G.join(S, 'لاعب' + i, '', i); Object.assign(S.set, set); return S; };
+const ld = (S, v = 1) => S.players.forEach(p => G.loaded(S, p.id, G.mapOf(S.qs[S.i]), v > 0));
+const begin = (S, t) => { const e = G.act(S, '@tv', { a: 'start' }, t, eng); if (e) return e; ld(S); G.tick(S, t, eng); return ''; };
+const hit = (S, p, k, t) => G.act(S, p.id, { a: 'ans', q: S.tok, k }, t, eng), c = S => S.qs[S.i].c;
+
+{ // الدخول
+  const S = mk(1); ok(G.act(S, '@tv', { a: 'start' }, 0, eng) !== '', 'لاعب واحد ما يبدأ'); ok(G.join(S, 'لاعب0', '', 0).err, 'اسم مكرر'); ok(G.join(S, '  ', '', 0).err, 'اسم فاضي'); while (S.players.length < 16) ok(G.join(S, 'x' + S.players.length, '', 0).id, 'دخول'); ok(G.join(S, 'زايد', '', 0).err, 'رقم ١٧ ما يدخل');
+  ok(G.act(S, S.players[3].id, { a: 'start' }, 0, eng) !== '', 'غير المضيف ما يبدأ'); ok(S.host === S.players[0].id, 'أول واحد مضيف'); ok(!/[<>]/.test(G.by(mk(0), 0) || ''), ''); }
+
+for (const k of [2, 8, 16]) for (const len of [12, 16, 24]) { // لعبة كاملة بالوقت
+  const S = mk(k, { len, n: 10 }); let t = 1000; ok(begin(S, t) === '', 'تبدأ'); const L = len * 1000;
+  for (let i = 0; i < 10; i++) {
+    ok(S.phase === 'QUESTION' && !S.wait && S.i === i, 'سؤال ' + i); const tok = S.tok, t0 = t;
+    const v = G.view(S, S.players[1].id, t); ok(!v.q.h && v.rest === L, 'بدون تلميح أول'); ok(!('r' in v) && !('board' in v) && !('pre' in v), 'بدون كشف');
+    G.tick(S, t0 + L / 2 - 1, eng); ok(!G.view(S, null, t).q.h, 'التلميح ما طلع قبل النص'); ok(G.tick(S, t0 + L / 2, eng) && !!G.view(S, null, t).q.h, 'التلميح بالنص');
+    S.players.forEach((p, j) => { if (j === 0) ok(hit(S, p, c(S), t0 + 1000) === '', 'جواب'); else if (j % 3) hit(S, p, (c(S) + 1) % 4, t0 + L / 2 + 600); });
+    ok(hit(S, S.players[0], (c(S) + 1) % 4, t0 + 2000) === '' && S.log[i][S.players[0].id].k === c(S), 'الجواب الثاني ما يغيّر الأول');
+    if (k > 3) { ok(!G.tick(S, t0 + L + 499, eng), 'السماح ٥٠٠ ملي'); ok(hit(S, S.players[3], c(S), t0 + L + 400) === '', 'جواب بوقت السماح'); }
+    t = t0 + L + 500; ok(G.tick(S, t, eng) && S.phase === 'REVEAL', 'كشف'); ok(hit(S, S.players[1], 0, t) !== '' , 'بعد الكشف ما ينقبل');
+    const w = G.view(S, S.players[0].id, t); ok(w.r.c === c(S) && w.r.me.ok && w.r.me.pts === (15 + (i >= 2 ? 5 : 0)) * (i === 9 ? 2 : 1), 'نقاط ' + i + ' ' + JSON.stringify(w.r.me)); ok(w.r.f && /^https/.test(w.r.s), 'المعلومة ومصدرها'); ok(i === 9 ? !w.pre : w.pre && S.qs[i + 1] && w.pre === G.mapOf(S.qs[i + 1]), 'تحميل الجاي'); ok(!!w.soon === (i === 8), 'إعلان الأخير');
+    ok(hit(S, S.players[1], 0, t) !== '' && G.act(S, S.players[1].id, { a: 'ans', q: tok, k: 0 }, t, eng) !== '', 'سؤال راح');
+    ok(!G.tick(S, t + 4999, eng), 'الكشف ٥ ث'); t += 5000; ok(G.tick(S, t, eng) && S.phase === 'SCORES', 'الترتيب'); if (S.qs[i + 1]) S.players.forEach(p => G.loaded(S, p.id, G.mapOf(S.qs[i + 1]), true)); t += 3000; ok(G.tick(S, t, eng), 'الجاي'); if (i < 9) G.tick(S, t, eng);
+  }
+  ok(S.phase === 'GAME_OVER', 'النهاية'); const o = G.view(S, null, t); ok(o.board.length === k && o.board[0].id === S.players[0].id && o.board[0].pts === 15 * 9 + 5 * 7 + 40, 'المجموع ' + o.board[0].pts); ok(o.titles.traveler.ids[0] === S.players[0].id, 'اللقب');
+  const was = S.qs.map(x => x.x.id); ok(begin(S, t) === '' && S.gn === 2 && S.qs.every(x => !was.includes(x.x.id)), 'جولة ثانية بدون تكرار'); ok(G.view(S, null, t).i === 0 && S.players.every(p => p.from === 0), 'من الصفر'); }
+
+for (let z = 0; z < 60; z++) { // ما يتسرّب شي قبل الكشف: المعاينة نفسها لو تغيّر الصح
+  const S = mk(5, { rot: z % 2 > 0 }); begin(S, 0); const skip = z % 15; for (let i = 0; i < skip; i++) { S.i++; S.ord[S.i] = {}; S.log[S.i] = {}; } const P = S.players, X = S.qs[S.i]; hit(S, P[1], X.c, 500); hit(S, P[2], (X.c + 1) % 4, 700); G.tick(S, 8000, eng);
+  for (const id of [null, P[0].id, P[1].id]) { const a = JSON.stringify(G.view(S, id, 8100)), was = X.c; X.c = (was + 2) % 4; const b = JSON.stringify(G.view(S, id, 8100)); X.c = was; ok(a === b, 'المعاينة تتغير مع الصح'); ok(!a.includes(X.x.f) && !a.includes('"near"') && !a.includes('wikidata'), 'معلومة قبل الكشف'); if (X.kd !== 'cap' && X.x.b) ok(!a.includes(X.x.id), 'رقم المكان'); }
+  const vs = JSON.parse(JSON.stringify(P.map(p => G.view(S, p.id, 8100)))); ok(vs[0].mine === undefined && vs[1].mine === X.c && !JSON.stringify(vs[0]).includes('"who"'), 'ما يشوف جواب غيره'); ok(vs[0].cnt.join() === '2,5', 'جاوب ٢ من ٥');
+  ok(new Set(vs.map(v => v.q.o.map(o => o.k).join())).size > 1, 'ترتيب مختلف'); ok(JSON.stringify(G.view(S, P[0].id, 8200).q.o) === JSON.stringify(vs[0].q.o), 'الترتيب ثابت بعد التحديث');
+  const sn = JSON.stringify(G.snap(S)); ok(!sn.includes('"' + S.tok + '"') && JSON.parse(sn).qs.length === S.i && JSON.parse(sn).log.length === S.i && sn.length < 9000, 'نسخة الوارث فيها السؤال'); if (!S.qs.slice(0, S.i).some(y => y.ch.some(q => q.id === X.x.id) || y.x.id === X.x.id)) ok(!JSON.stringify(JSON.parse(sn), (k, v) => k === 'nb' || k === 'b' || k === 'c' ? 0 : v).includes(X.x.id), 'رقم الجواب بنسخة الوارث') /* قائمة جيران سؤال انكشف مو تسريب */;
+  // الوارث يكمّل
+  const H = G.revive(JSON.parse(sn), eng, 9000); ok(JSON.stringify(H.qs.slice(0, S.i)) === JSON.stringify(S.qs.slice(0, S.i)), 'الأسئلة المكشوفة رجعت مثل ما هي'); ok(H.phase === 'QUESTION' && H.wait && H.qs[H.i] && !Object.keys(H.log[H.i]).length, 'الوارث: سؤال جديد'); ok(new Set(H.qs.map(q => q.x.id)).size === H.qs.length, 'بدون تكرار'); let t = 9000, g = 0; while (H.phase !== 'GAME_OVER' && g++ < 400) { G.prep(H, eng); t += 700; if (H.phase === 'QUESTION' && H.wait) ld(H); if (H.phase === 'QUESTION' && !H.wait) H.players.forEach(p => hit(H, p, 0, t)); G.tick(H, t, eng); } ok(H.phase === 'GAME_OVER' && H.qs.length === 15 && new Set(H.qs.map(q => q.x.id)).size === 15, 'الوارث كمّل ' + H.phase + H.qs.length); }
+
+{ // متأخر، منقطع، إيقاف، ما تحمّلت، نقل الصلاحية
+  let S = mk(4); begin(S, 0); const P = S.players, id = G.join(S, 'متأخر', '', 2000).id, L = G.by(S, id); ok(L.from === 1 && G.view(S, id, 2000).me.late && hit(S, L, c(S), 2100) !== '', 'المتأخر ينتظر'); P.slice(0, 3).forEach(p => hit(S, p, c(S), 3000)); ok(!G.tick(S, 3600, eng), 'باقي واحد متصل'); G.setOnline(S, P[3].id, false, 3700); G.tick(S, 3700, eng); ok(G.tick(S, 4200, eng) && S.phase === 'REVEAL', 'المنقطع ما ينتظرونه'); ok(G.view(S, id, 4200).board.find(x => x.id === id).pts === 0, 'المتأخر بصفر');
+  G.tick(S, 9200, eng); G.tick(S, 12200, eng); ok(S.i === 1 && S.wait, 'ينتظر التحميل'); ld(S); G.tick(S, 12300, eng); ok(!G.view(S, id, 12300).me.late && hit(S, L, c(S), 12400) === '', 'المتأخر يلعب الثاني'); ok(G.setOnline(S, P[3].id, true, 12500) && !G.view(S, P[3].id, 12500).me.late && hit(S, P[3], 0, 12600) === '', 'المنقطع يرجع ويلعب');
+  G.act(S, '@tv', { a: 'pause' }, 13000, eng); ok(!G.tick(S, 99000, eng) && hit(S, P[0], 0, 50000) !== '' && G.view(S, null, 60000).rest === G.view(S, null, 13000).rest, 'الإيقاف'); G.act(S, '@tv', { a: 'resume' }, 113000, eng); ok(hit(S, P[0], c(S), 113100) === '' && S.log[1][P[0].id].t === 800, 'الوقت يكمل من مكانه ' + JSON.stringify(S.log[1][P[0].id]));
+  S = mk(4); G.act(S, '@tv', { a: 'start' }, 0, eng); let was = S.qs[0].x.id; S.players.forEach((p, i) => G.loaded(S, p.id, G.mapOf(S.qs[0]), i === 0)); G.tick(S, 100, eng); ok(S.wait && S.qs[0].x.id !== was && S.n === 15 && S.i === 0 && S.qs.length === 15, 'الأغلبية ما تحمّلت: بديل'); ok(new Set(S.qs.map(q => q.x.id)).size === 15, 'البديل ما يتكرر');
+  was = S.qs[0].x.id; S.players.forEach((p, i) => G.loaded(S, p.id, G.mapOf(S.qs[0]), i > 1)); G.tick(S, 200, eng); ok(!S.wait && S.qs[0].x.id === was, 'النص ما هو أغلبية: يكمل'); S = mk(3); G.act(S, '@tv', { a: 'start' }, 0, eng); ok(!G.tick(S, 9999, eng) && S.wait, 'ما ردوا: ينتظر ١٠ ث'); was = S.qs[0].x.id; ok(G.tick(S, 10000, eng) && S.wait && S.qs[0].x.id !== was, 'ثم بديل'); G.tick(S, 20000, eng); ok(S.wait && G.tick(S, 30000, eng) && !S.wait, 'بديلين بالكثير ثم يبدأ'); S = mk(3); G.act(S, '@tv', { a: 'start' }, 0, eng); S.players.slice(1).forEach(p => G.loaded(S, p.id, G.mapOf(S.qs[0]), true)); ok(!G.tick(S, 3999, eng) && G.tick(S, 4000, eng) && !S.wait, 'الأغلبية جاهزين: يبدأ بعد ٤ ث'); ok(!G.loaded(S, S.players[0].id, 'غريب', true), 'خريطة غريبة');
+  S = mk(3); G.setOnline(S, S.players[0].id, false, 0); G.tick(S, 1000, eng); G.tick(S, 30999, eng); ok(S.host === S.players[0].id, 'قبل ٣٠ ث'); ok(G.tick(S, 31000, eng) && S.host === S.players[1].id, 'الصلاحية للأقدم'); S = mk(3); S.pin = true; G.setOnline(S, S.players[0].id, false, 0); G.tick(S, 0, eng); G.tick(S, 90000, eng); ok(S.host === S.players[0].id, 'جوال المضيف ما ينتقل من هنا');
+  S = mk(2); for (const m of [{ a: 'set', k: 'n', v: 11 }, { a: 'set', k: 'len', v: 1 }, { a: 'set', k: 'cat', v: 'x' }, { a: 'set', k: 'rot', v: 1 }, { a: 'zz' }, null]) ok(G.act(S, '@tv', m, 0, eng) !== '', 'مرفوض ' + JSON.stringify(m)); ok(G.act(S, '@tv', { a: 'set', k: 'cat', v: 'region' }, 0, eng) === '' && begin(S, 0) === '' && S.n === 13 && S.qs.every(q => q.x.t === 'region'), 'المناطق ١٣'); ok(G.act(S, '@tv', { a: 'set', k: 'n', v: 10 }, 0, eng) !== '', 'الإعدادات مقفلة وقت اللعب');
+  ok(hit(S, S.players[0], 9, 10) !== '' && hit(S, S.players[0], '1', 10) !== '', 'اختيار غريب'); const b = S.players[1]; G.act(S, '@tv', { a: 'kick', id: b.id }, 0, eng); ok(S.players.length === 1 && hit(S, b, 0, 20) !== '', 'المطرود'); ok(G.act(S, '@tv', { a: 'kick', id: S.host }, 0, eng) !== '', 'المضيف ما ينطرد');
+}
+console.log(f ? 'FAILS ' + f + ' من ' + n : 'ALL OK ' + n); process.exit(f ? 1 : 0);

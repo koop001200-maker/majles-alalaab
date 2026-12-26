@@ -5,7 +5,7 @@
   "use strict";
   var TYPES = ["country", "region", "city_sa", "city_world"], WEIGHT = { country: 60, region: 15, city_sa: 15, city_world: 10 };
   var ASK = { country: "وش هالدولة؟", region: "وش هالمنطقة؟", city_sa: "وش هالمدينة؟", city_world: "وش هالمدينة؟" };
-  /* أنواع خاصة للمستوى السهل: cap = خريطة شوارع العاصمة واسمها، والجواب الدولة · seat = المنطقة ومدنها، والجواب مقر الإمارة */
+  /* أنواع خاصة للمستوى السهل: cap = خريطة شوارع العاصمة بدون اسمها (طلب المستخدم)، والجواب الدولة · seat = المنطقة ومدنها، والجواب مقر الإمارة */
   var ASK2 = { cap: "عاصمة أي دولة؟", seat: "وين مقر إمارة هالمنطقة؟" };
   var RATIO = [5 / 15, 6 / 15, 4 / 15], COUNTS = [10, 15, 20], TIMES = [12, 16, 24], FAR = 100, LATE = 500;
   var P = { early: 15, late: 10, streak: 5, from: 3, last: 2, hearts: 3 };
@@ -73,19 +73,20 @@
       [fresh, all].some(function (L) {
         var top = function (n, f) { return L.map(function (c) { return { c: c, v: f(c) }; }).sort(function (a, b) { return a.v - b.v; }).slice(0, n).map(function (y) { return y.c; }); };
         var like = function (c) { return -sim(x, c); }, dist = function (c) { return km(x.ll, c.ll); };
-        var newCont = function (o, c) { return !o.some(function (y) { return y.a.cont === c.a.cont; }); };
+        /* (طلب المستخدم: أصعب) السهل من نفس القارة، والمتوسط من نفس الإقليم، والصعب أقرب الأشكال والجيران */
         if (x.t === "country") {
-          if (lvl === 1) r = three(x, L.filter(function (c) { return c.l === 1; }), R, newCont) || three(x, L, R, newCont);
-          else if (lvl === 2) { var sc = L.filter(function (c) { return c.a.cont === x.a.cont; }); r = three(x, sc.filter(function (c) { return c.l < 3; }), R) || three(x, sc, R); }
-          else r = three(x, top(5, like), R);
-        } else if (x.t === "region") r = lvl === 1 ? three(x, top(6, function (c) { return sim(x, c); }), R) : lvl === 2 ? three(x, L, R) : three(x, top(4, like), R);
+          var sc = L.filter(function (c) { return c.a.cont === x.a.cont; }), sb = sc.filter(function (c) { return x.a.sub && c.a.sub === x.a.sub; });
+          if (lvl === 1) r = three(x, sc.filter(function (c) { return c.l < 3; }), R) || three(x, sc, R);
+          else if (lvl === 2) r = three(x, sb, R) || three(x, sc, R);
+          else r = three(x, top(4, like), R);
+        } else if (x.t === "region") r = lvl === 1 ? three(x, L, R) : three(x, top(lvl === 2 ? 6 : 4, like), R);
         else if (x.t === "city_sa") {
-          var apart = function (o, c) { return o.every(function (y) { return km(y.ll, c.ll) >= FAR; }); }, kn = L.filter(function (c) { return c.l <= lvl; });
-          r = lvl === 3 ? three(x, top(12, dist), R, apart) || three(x, L, R, apart) : (lvl === 1 && three(x, kn, R, function (o, c) { return o.every(function (y) { return km(y.ll, c.ll) >= 300; }); })) || three(x, kn, R, apart) || three(x, L, R, apart);
+          var apart = function (o, c) { return o.every(function (y) { return km(y.ll, c.ll) >= FAR; }); }, kn = L.filter(function (c) { return c.l <= lvl; }), near2 = function (n) { return three(x, top(n, dist), R, apart); };
+          r = lvl === 3 ? near2(8) || near2(12) || three(x, L, R, apart) : (lvl === 2 && near2(14)) || three(x, kn, R, apart) || three(x, L, R, apart);
         } else {
-          var pair = function (o) { return o.some(function (a, i) { return o.some(function (b, j) { return j > i && a.c === b.c; }); }); }, other = function (o, c) { return o.every(function (y) { return y.c !== c.c; }); };
-          if (lvl === 1) r = three(x, L.filter(function (c) { return c.l === 1; }), R, other) || three(x, L, R, other);
-          else [lvl === 2 ? 12 : 7, 18, L.length].some(function (n) { r = three(x, top(n, dist), R, null, pair); return r; });
+          var pair = function (o) { return o.some(function (a, i) { return o.some(function (b, j) { return j > i && a.c === b.c; }); }); };
+          if (lvl === 1) r = three(x, L.filter(function (c) { return c.a.cont === x.a.cont && c.l < 3; }), R) || three(x, top(10, dist), R);
+          else [lvl === 2 ? 8 : 5, 12, 18, L.length].some(function (n) { r = three(x, top(n, dist), R, null, pair); return r; });
         }
         return r;
       });
@@ -135,7 +136,7 @@
   /* اللي يطلع للجوالات قبل الكشف — المكان الوحيد. ما فيه رقم المكان ولا اسمه ولا نوع الصح */
   function ask(q, ord, hint) {
     var o = { ask: ASK2[q.kd] || ASK[q.x.t], m: q.kd === "cap" ? q.x.cap.m : q.x.b || q.x.id, o: ord.map(function (k) { return { k: k, n: q.ch[k].n }; }) };
-    if (q.kd === "cap") { o.cap = 1; o.ttl = "هذي " + q.x.cap.n; } // صورة شوارع، واسم العاصمة مكتوب
+    if (q.kd === "cap") o.cap = 1; // صورة شوارع، واسم العاصمة ما ينرسل قبل الكشف
     if (q.kd === "seat") o.dots = q.ch.map(function (c) { return { n: c.n, p: c.p }; });
     if (q.x.p) o.p = q.x.p; if (q.rot) o.rot = q.rot; if (hint) o.h = q.h.x; return o;
   }
