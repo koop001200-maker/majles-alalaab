@@ -87,9 +87,11 @@
       if (!sess[pid]) { if (R.seats[pid]) keyFor(pid, R.seats[pid].pub); else { net.send(pid, { t: "rekey" }); return; } }
       sess[pid].key.then(function (k) { return N.open(k, m.e, "p"); }).then(function (o) { if (!closed && !hold) handle(pid, o, sess[pid].pub); }).catch(function () {});
     }
+    var lastQ = {};
     function handle(pid, o, pub) {
       var now = Date.now(), seat = R.seats[pid], p = seat && E.by(S, seat.id);
       if (seat) { seen[pid] = now; if (E.setOnline(S, seat.id, true, now)) changed(S.phase); }
+      if (o.q) { sendTo(pid, { t: "got", q: o.q }); if (lastQ[pid] === o.q) { push(pid); return; } lastQ[pid] = o.q; delete o.q; }
       switch (o.t) {
         case "watch": if (!seat && (R.screens[pid] || Object.keys(R.screens).length < 4)) { var nw = !R.screens[pid]; R.screens[pid] = { at: now }; if (nw) push(pid); } return;
         case "join":
@@ -211,11 +213,15 @@
       else if (m.t === "need" && m.pub) { // الوارث يستأذن: نوافق لو المضيف ساكت عندنا بعد
         if (Date.now() - good < T.quiet || Date.now() - (asked[m.pub] || 0) < 1500) return; asked[m.pub] = Date.now();
         N.shared(seat, m.pub).then(function (x) { return N.seal(x, { ok: 1 }, "yes"); }).then(function (e) { net.send({ t: "yes", e: e }); }).catch(function () {});
-      } else if (m.e && key) N.open(key, m.e, "h").then(function (o) { good = Date.now(); h.onMsg(o); }).catch(function () {});
+      } else if (m.e && key) N.open(key, m.e, "h").then(function (o) { good = Date.now(); if (o.t === "got") { if (wait && wait.o.q === o.q) wait = null; return; } h.onMsg(o); }).catch(function () {});
     }
     function send(o) { if (key && !closed) return N.seal(key, o, "p").then(function (e) { if (!closed) net.send({ e: e }); }); hi(); }
+    // الضغطة اللي ما رد عليها المضيف (قاعد يرجع بعد تحديث) تنعاد، ورقمها يمنع حسابها مرتين
+    var wait = null, nq = 0;
+    function act(o) { if (o.t !== "act") return send(o); o.q = Date.now().toString(36) + (++nq); wait = { o: o, at: Date.now(), n: 0 }; return send(o); }
+    var rv = setInterval(function () { if (!wait) return; if (wait.n > 4) { wait = null; return; } if (Date.now() - wait.at - wait.n * 2000 > 2000) { wait.n++; send(wait.o); } }, 400);
     var iv = setInterval(function () { var n = Date.now(); if (good && n - good > T.kick && n - kicked > T.kick) { kicked = n; if (net.kick) net.kick(); } if (key) send(h.hello || { t: "ping" }); else hi(); }, 3000); hi();
-    return { send: send, last: function () { return good; }, close: function () { closed = true; clearInterval(iv); net.close(); } };
+    return { send: act, last: function () { return good; }, close: function () { closed = true; clearInterval(iv); clearInterval(rv); net.close(); } };
   }
   /* جوال الوارث يستلم الغرفة بعد صمت المضيف وموافقة لاعب ثاني على الأقل (عشان ما يصير فيه مضيفين لو النت مقطوع عنده هو) */
   function takeover(code, me, snap, done) {
