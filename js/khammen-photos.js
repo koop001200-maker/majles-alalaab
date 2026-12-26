@@ -1,5 +1,12 @@
 /* صور حقيقية بتراخيص حرة؛ المصادر في img/kh/CREDITS.md. المفتاح = رقم الشيء في بنك «خمّن وش هو؟». */
 window.KH_PHOTOS = {
+ "games-18": {
+  "src": "img/peek-dove.svg",
+  "title": "حمامة تلعب غميمة",
+  "author": "مجلس الألعاب",
+  "license": "رسم خاص بالموقع",
+  "page": ""
+ },
  "saudi-4": {
   "src": "img/kh/saudi-4.jpg",
   "title": "Kabsa.jpg",

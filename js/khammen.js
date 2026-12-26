@@ -131,6 +131,7 @@
   function item(id) { for (var i = 0; i < bank.length; i++) if (bank[i].id === id) return bank[i]; return null; }
   function photo(id) { return Store.raw(K.img + id); }
   /* photo shown in play: the family's own photo first, then the bundled photo pack (if enabled) */
+  var DOVE = '<img class="kh-dove" src="img/peek-dove.svg" alt="" draggable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;display:inline-block">'; // (1.84) حمامة بيضاء مغطية عيونها بجناحيها بدل إيموجي القرد (بطلب المستخدم)
   function packPhoto(id) { var P = window.KH_PHOTOS; return settings.photos !== false && P && P[id] ? P[id].src : null; }
   function shownPhoto(id) { return photo(id) || packPhoto(id); }
 
@@ -252,7 +253,7 @@
   var LINES = {
     correct: ["كفووو! 🔥", "يا سلام عليك! 👏", "ذيب! 🐺", "ما شاء الله عليك 🌟", "أسطورة! 😎", "صح لسانك!", "والله إنك فنان 🎨", "يا حلوك يا ذكي"],
     fail: ["راحت عليك 😅", "هاردلك 🤏", "قريبة… بس لا!", "المرة الجاية إن شاء الله", "والله صعبة ذي 😬"],
-    wrong: ["لا مو هي ❌", "حاول مرة ثانية", "لا لا لا!", "مو هذي 🙈", "جرّب كلمة ثانية 🤔"],
+    wrong: ["لا مو هي ❌", "حاول مرة ثانية", "لا لا لا!", "مو هذي 😅", "جرّب كلمة ثانية 🤔"],
     time: ["خلص الوقت! ⏰", "الوقت ما ينتظر أحد 😅"]
   };
 
@@ -595,7 +596,7 @@
       if (c.flash) flash = c.flash.why === "correct" ? '<div class="feedback good pop">✅ صح! +' + c.flash.pts + " — كمّل!</div>"
         : '<div class="feedback bad">' + (c.flash.why === "pass" ? "⏭ باص" : "💔 خلصت المحاولات") + " — كانت: " + esc(c.flash.name) + "</div>";
       var banner = (!c.flash && game.k === 0 && (c.double || c.surprise)) ? '<div class="banner ' + (c.double ? "hot" : "surprise") + ' pop">' + (c.double ? "🔥 الجولة الأخيرة دبل! النقاط ×2" : "🎉 جولة المفاجأة! أشياء غريبة وغير متوقعة") + "</div>" : "";
-      stage = banner + flash + '<div class="peek-icon" aria-hidden="true">🙈</div><div class="who"><small>الدور على</small>' + who + "</div>" +
+      stage = banner + flash + '<div class="peek-icon" aria-hidden="true">' + DOVE + '</div><div class="who"><small>الدور على</small>' + who + "</div>" +
         '<p class="instr">يا ' + esc(gVoc(p.name)) + " " + gw(p.name, "لف وجهك", "لفّي وجهك", "لفّوا وجيهكم", "لفّن وجيهكن") + " عن الشاشة! والباقين اضغطوا «وريني» 👀</p>" +
         (s.mode === "duel" && c.elapsed ? '<p class="muted">باقي من وقتك ' + c.timeLeft + " ثانية · ✅ " + c.duelCount + "</p>" : "");
       actions = '<button class="btn go huge" data-act="peek">وريني 👀</button>';
@@ -755,13 +756,13 @@
 
   /* «طريقة اللعب» المصوّرة (نسخة 0.92 — MAJLIS_HOWTO في majlis.js) */
   MAJLIS_HOWTO.add("kh", {
-    name: "خمّن وش هو؟", icon: "🙈", color: "#a8281f", btn: "كيف نخمّن؟", peek: ["🙈", "🗣️", "💡"], start: '[data-ui="quick"]',
+    name: "خمّن وش هو؟", icon: DOVE, color: "#a8281f", btn: "كيف نخمّن؟", peek: [DOVE, "🗣️", "💡"], start: '[data-ui="quick"]',
     slides: function () {
       var h = MAJLIS_HOWTO.h;
       return [
-        { t: "واحد يعطي الشاشة ظهره 🙈", p: "صاحب الدور يلف وجهه عن التلفزيون، والباقين يضغطون <b>«وريني»</b> ويحفظون الشيء بسرعة قبل لا يختفي.",
+        { t: "واحد يعطي الشاشة ظهره", p: "صاحب الدور يلف وجهه عن التلفزيون، والباقين يضغطون <b>«وريني»</b> ويحفظون الشيء بسرعة قبل لا يختفي.",
           tip: "فردي 🙋 · فرق 👥 · مواجهة ⚔️ — تختارونها من الإعدادات.",
-          art: h.r(h.v(h.e("🙈", "xl wig", 0) + h.p("صاحب الدور", "", 0)) + h.tv(h.e("🐪", "pop", 1) + h.x("جمل", "big", 1.4)) + h.v(h.e("👀", "xl", 2) + h.p("العائلة", "", 2)), "nw") },
+          art: h.r(h.v(h.e(DOVE, "xl wig", 0) + h.p("صاحب الدور", "", 0)) + h.tv(h.e("🐪", "pop", 1) + h.x("جمل", "big", 1.4)) + h.v(h.e("👀", "xl", 2) + h.p("العائلة", "", 2)), "nw") },
         { t: "أسئلة جوابها «إيه» أو «لا» بس", p: "يلتفت ويضغط <b>«يلا نبدأ»</b>، ويسأل والعائلة تجاوب. ممنوع أحد يقول الاسم أو يأشّر عليه!",
           art: h.chat(h.b("هو حيوان؟", "me r", 0) + h.b("إيه ✅", "ok l", 0.8) + h.b("يطير؟", "me r", 1.6) + h.b("لا ❌", "no l", 2.4) + h.b("يعيش بالصحراء؟", "me r", 3.2) + h.b("إيه ✅", "ok l", 4)) },
         { t: "خمّن قبل لا يخلص الوقت ⏱️", p: "عرفها؟ يضغط <b>«خمّن 💡»</b> ويكتبها، أو يقولها بصوت: صح؟ <b>«✅ تخمين صح»</b>. غلط؟ <b>«❌ تخمين غلط»</b> وتنقص محاولة من الخمس.",

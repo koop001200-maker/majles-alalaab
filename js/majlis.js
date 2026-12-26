@@ -757,7 +757,7 @@
     if (!back.contains(document.activeElement)) prevFocus = document.activeElement; // فتح وهو مفتوح ما يضيّع وين نرجع
     openedAt = Date.now(); downOnBack = false;
     back.style.setProperty("--a", c.color || "#a8281f");
-    back.querySelector(".mjh-ic").textContent = c.icon || "❓";
+    back.querySelector(".mjh-ic")[/^<img /.test(c.icon) ? "innerHTML" : "textContent"] = c.icon || "❓";
     back.querySelector("#mjh-t").innerHTML = '<span class="mjh-pre">طريقة اللعب · </span>' + esc(c.name);
     back.querySelector(".mjh-dots").innerHTML = list.map(function (s, i) { return '<button type="button" tabindex="-1" data-mjh="d' + i + '" aria-label="اللقطة ' + (i + 1) + '"></button>'; }).join("");
     back.hidden = false;
