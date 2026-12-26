@@ -8,9 +8,9 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('file://' + R + '/index.html'); await p.waitForTimeout(500);
   await p.evaluate(() => { try { sessionStorage.setItem('majlis_started', '1'); } catch (e) {} }); await p.reload(); await p.waitForTimeout(500);
-  const st = () => p.evaluate(() => ['sj', 'cn'].map(g => { const a = document.querySelector('a.game[data-g=' + g + ']'); return a.classList.contains('locked') + ':' + (a.querySelector('.soonbadge') || {}).textContent; }).join(' '));
+  const st = () => p.evaluate(() => ['sj', 'maf'].map(g => { const a = document.querySelector('a.game[data-g=' + g + ']'); return a.classList.contains('locked') + ':' + (a.querySelector('.soonbadge') || {}).textContent; }).join(' '));
   ok(await st() === 'true:قريباً true:قريباً', 'قبل الرمز: مقفلتين بشارة «قريباً» (' + await st() + ')');
-  ok(await p.evaluate(() => ['sj', 'cn'].every(g => { const a = document.querySelector('a.game[data-g=' + g + ']'); return /blur/.test(getComputedStyle(a.querySelector('h2')).filter) && !/🔜/.test(a.textContent) && getComputedStyle(a.querySelector('.soonbadge')).filter === 'none'; })), '(1.67) سين جيم وكود نيمز مغبّشتين بدون إيموجي والشارة «قريباً» واضحة');
+  ok(await p.evaluate(() => ['sj', 'maf'].every(g => { const a = document.querySelector('a.game[data-g=' + g + ']'); return /blur/.test(getComputedStyle(a.querySelector('h2')).filter) && !/🔜/.test(a.textContent) && getComputedStyle(a.querySelector('.soonbadge')).filter === 'none'; })), '(1.67) سين جيم وكود نيمز مغبّشتين بدون إيموجي والشارة «قريباً» واضحة');
   ok(await p.evaluate(() => !document.getElementById('freeline') && !/جرّبوا أول/.test(document.body.innerText)), '(1.68) جملة الأول ٣ مجموعات مشالة من الرئيسية');
   await p.click('#gear'); await p.waitForTimeout(100);
   ok(await p.evaluate(() => !document.getElementById('dvcode') && !document.getElementById('dvform') && !/للمطورين/.test(document.getElementById('devbox').innerText)), 'ما في قسم «🛠️ للمطورين» ولا خانة رمز ثانية');
@@ -25,7 +25,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   {
     const c3 = await b.newContext({ viewport: { width: 1366, height: 768 } }); await c3.addInitScript('try{if(!sessionStorage.getItem("seeded")){sessionStorage.setItem("seeded","1");sessionStorage.setItem("majlis_started","1");localStorage.removeItem("majlis_dev_mig");localStorage.setItem("majlis_dev","1")}}catch(e){}');
     const r = await c3.newPage(); await r.goto('file://' + R + '/index.html'); await r.waitForTimeout(600);
-    ok(await r.evaluate(() => document.querySelector('a.game[data-g=sj]').classList.contains('locked') && document.querySelector('a.game[data-g=cn]').classList.contains('locked')), 'فتح قديم محفوظ (majlis_dev=1 بدون ترحيل) يرجع مقفول');
+    ok(await r.evaluate(() => document.querySelector('a.game[data-g=sj]').classList.contains('locked') && document.querySelector('a.game[data-g=maf]').classList.contains('locked')), 'فتح قديم محفوظ (majlis_dev=1 بدون ترحيل) يرجع مقفول');
     await c3.close();
   }
   await p.click('a.game[data-g=sj]'); await p.waitForTimeout(1200);

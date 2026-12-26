@@ -20,7 +20,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   await p.reload(); await p.waitForTimeout(700); if (await p.locator('#go').isVisible()) await p.click('#go'); await p.waitForTimeout(400);
   const hb = (await p.textContent('#honorbtn')).trim(); ok(/شيخكم/.test(hb) && /الصقور/.test(hb), 'بعد فوز: «' + hb + '»');
   // ردهة لمّة
-  await p.locator('a.game[href="jawlat.html"]').click(); await p.waitForTimeout(1500); const fr = p.frame({ name: 'majlis-play' });
+  await p.locator('a.game[href="jawlat.html"]').click(); await p.waitForTimeout(1500); await require('../jwopen.js')(p); const fr = p.frame({ name: 'majlis-play' });
   ok(await fr.locator('.jw-pcard').count() === 0 && await fr.locator('.jw-gl').count() === 0, 'ما فيه بطاقة «خطة اللعب» بالردهة');
   ok(await fr.locator('.jw-lobby [data-a=content]').count() === 0, 'زر المحتوى مو بالردهة');
   ok(await fr.locator('.jw-join [data-a=newcode]').count() === 1, 'زر «غرفة جديدة» جنب الباركود');

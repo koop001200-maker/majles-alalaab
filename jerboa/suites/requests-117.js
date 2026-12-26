@@ -12,7 +12,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     const tv = await c.newPage(); tv.on('pageerror', e => errs.push('tv: ' + e.message));
     await tv.goto('file://' + R + '/index.html'); await tv.waitForTimeout(700);
     await tv.click('#go'); await tv.waitForTimeout(400);
-    await tv.locator('a.game[href="jawlat.html"]').click(); await tv.waitForTimeout(1400);
+    await tv.locator('a.game[href="jawlat.html"]').click(); await tv.waitForTimeout(1400); await require('../jwopen.js')(tv);
     const fr = tv.frame({ name: 'majlis-play' });
     return { c, tv, fr };
   };

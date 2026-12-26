@@ -18,7 +18,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   await c.addInitScript(() => { try { localStorage.setItem('majlis_fam_snd', '0'); } catch (e) {} });
   const tv = await c.newPage(); tv.on('pageerror', e => errs.push(e.message));
   await tv.goto('file://' + R + '/index.html'); await tv.waitForTimeout(700); await tv.click('#go'); await tv.waitForTimeout(400);
-  await tv.locator('a.game[href="jawlat.html"]').click(); await tv.waitForTimeout(1400); const fr = tv.frame({ name: 'majlis-play' });
+  await tv.locator('a.game[href="jawlat.html"]').click(); await tv.waitForTimeout(1400); await require('../jwopen.js')(tv); const fr = tv.frame({ name: 'majlis-play' });
   const D = await fr.evaluate(() => { const c = JW_HOST.core, d = (a, b, k) => Math.round(c.whCD(a, b, k)); return { par: d(48.85, 2.35, 'FR'), ber: d(52.5, 13.4, 'FR'), lon: d(51.5, -0.12, 'FR'), mid: d(30, -30, 'FR'), ryd: d(24.7, 46.7, 'SA'), dxb: d(25.2, 55.3, 'SA'), tok: d(35.7, 139.7, 'JP'), sg: d(1.3, 103.8, 'SG') }; });
   ok(D.par === 0 && D.ryd === 0 && D.tok === 0, 'داخل الدولة = ٠ كم (باريس · الرياض · طوكيو)');
   ok(D.ber > 350 && D.ber < 650 && D.lon > 60 && D.lon < 250 && D.dxb > 150 && D.dxb < 450 && D.mid > 2000 && D.mid < 3500, 'بعد عن الحدود معقول: برلين ' + D.ber + ' · لندن ' + D.lon + ' · دبي عن السعودية ' + D.dxb + ' · وسط الأطلسي ' + D.mid);

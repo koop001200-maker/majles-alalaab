@@ -7,7 +7,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   const c = await b.newContext({ viewport: { width: 1366, height: 768 }, reducedMotion: 'reduce' }); c.setDefaultTimeout(8000);
   const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message));
   await p.goto('file://' + R + '/index.html'); await p.waitForTimeout(600); await p.click('#go'); await p.waitForTimeout(300);
-  await p.locator('a.game[href="jawlat.html"]').click(); await p.waitForTimeout(1400); const fr = p.frame({ name: 'majlis-play' });
+  await p.locator('a.game[href="jawlat.html"]').click(); await p.waitForTimeout(1400); await require('../jwopen.js')(p); const fr = p.frame({ name: 'majlis-play' });
   await fr.evaluate(() => { const S = JW_HOST.state(); S.settings.teamsN = 3; JW_HOST.core.save(); JW_HOST.render(); });
   for (const n of ['فهد', 'نورة', 'جدي']) { await fr.fill('#jw-tvname', n); await fr.click('[data-a=tvadd]'); await fr.waitForTimeout(80); }
   await fr.evaluate(() => { const S = JW_HOST.state(); S.settings.games = ['year'].concat(S.settings.games.filter(k => k !== 'year')); S.settings.off = {}; S.settings.games.forEach(k => { if (k !== 'year') S.settings.off[k] = true; }); S.settings.rounds = 1; S.settings.yrN = 3; S.settings.yrTimer = 'img'; S.settings.yrSec = 30; JW_HOST.core.save(); JW_HOST.render(); });

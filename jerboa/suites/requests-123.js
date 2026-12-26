@@ -32,7 +32,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     const tv = await c.newPage(); tv.on('pageerror', e => errs.push('tv: ' + e.message)); tv.on('console', m => { if (m.type() === 'error' && !/favicon|WebSocket|hivemq/.test(m.text())) errs.push('tvc: ' + m.text()); });
     await tv.goto('file://' + R + '/index.html'); await tv.waitForTimeout(700);
     await tv.click('#go'); await tv.waitForTimeout(400);
-    await tv.locator('a.game[href="jawlat.html"]').click(); await tv.waitForTimeout(1400);
+    await tv.locator('a.game[href="jawlat.html"]').click(); await tv.waitForTimeout(1400); await require('../jwopen.js')(tv);
     const fr0 = tv.frame({ name: 'majlis-play' }); await fr0.evaluate(() => { window.WH_CLIPS = (window.WH_CLIPS || []).filter(c => !c.photo); }); return { c, tv, fr: fr0 };
   };
   const join = async (c, code, name, k) => {

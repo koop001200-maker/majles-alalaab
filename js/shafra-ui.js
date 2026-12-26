@@ -97,6 +97,11 @@
   function setMsg(b) { var k = b.getAttribute("data-set"), v = b.getAttribute("data-v"); return { a: "set", k: k, v: k === "pack" || k === "mode" ? v : k === "major" ? v === "1" : +v }; }
 
   function qr(text) { try { var q = window.qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) { return ""; } }
+  /* (1.82) بطاقة الدخول بنفس تنسيق لمّة: الباركود ومربعات الرمز وحالة الغرفة — للشاشة ولجوال المضيف */
+  function joinCard(code, k, st, extra) {
+    return '<div class="join s-inv"><h2>📱 ادخلوا بجوالاتكم</h2><div class="qr">' + (k ? qr(joinUrl(code, k)) : "") + '</div><div class="codebig s-code" dir="ltr">' + String(code).split("").map(function (c) { return "<i>" + esc(c) + "</i>"; }).join("") + '</div><p class="net" id="s-st">' + stat(st) + "</p>" + (extra || "") + "</div>";
+  }
+  function stat(s) { return { online: "🟢 الغرفة جاهزة", local: "🟢 الغرفة جاهزة", offline: "🔴 ما فيه إنترنت، نحاول من جديد…" }[s] || "🟡 نجهّز الغرفة…"; }
   function keep() { var s = ""; ["ps", "mq", "local"].forEach(function (k) { if (params.get(k)) s += "&" + k + "=" + encodeURIComponent(params.get(k)); }); return s; }
   function joinUrl(code, k) { return location.origin.replace(/^null$/, "file://") + location.pathname.replace(/[^/]*$/, C.page) + "?room=" + code + (k ? "&k=" + k : "") + keep(); }
   function toast(t) { var el = document.getElementById("s-toast"); if (!el) { el = document.createElement("div"); el.id = "s-toast"; el.setAttribute("role", "status"); document.body.appendChild(el); } el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { el.hidden = true; }, 2600); }
@@ -115,6 +120,8 @@
   }
   /* جهاز المضيف بس: الفايز بين الفريقين ينحسب بشيخ المجلس ولوحة الشرف. الثنائي تعاوني: ما فيه فايز على أحد */
   function honor(v) { if (v.phase !== "OVER" || v.set.mode === "duo" || !v.win || !TEAM[v.win.team] || !window.MAJLIS_HONOR) return; try { MAJLIS_HONOR.record({ game: "cn", uid: "shf" + v.code + "-" + v.round + "-" + v.win.at, winner: "الفريق " + TEAM[v.win.team].n, allowZero: true, standings: ["r", "b"].map(function (t) { return { name: "الفريق " + TEAM[t].n, score: t === v.win.team ? 1 : 0 }; }) }); } catch (e) {} }
-  window.SHAFRA_UI = { honor: honor, cfg: C, winIcon: function (v) { return v.set.mode === "duo" ? v.win.team === "all" ? "🤝" : "✖" : TEAM[v.win.team].s; }, esc: esc, AV: AV, TEAM: TEAM, KIND: KIND, num: num, pname: pname, player: player, tag: tag, team: team, board: board, fit: fit, turnText: turnText, clueBox: clueBox, rem: rem, clock: clock, log: log, winText: winText, score: score, cards: cards, duoBar: duoBar, custom: custom, parseOwn: parseOwn, settings: settings, setMsg: setMsg, qr: qr, keep: keep, joinUrl: joinUrl, toast: toast, wake: wake, sounds: sounds, tone: tone,
+  /* انفتحت بضغطة على بطاقتها بصفحة الألعاب (مو تحديث صفحة): دايم تبدأ من صفحتها الأولى */
+  function fresh() { try { if (sessionStorage.getItem("majlis_fresh") !== "cn") return false; sessionStorage.removeItem("majlis_fresh"); return true; } catch (e) { return false; } }
+  window.SHAFRA_UI = { fresh: fresh, joinCard: joinCard, stat: stat, honor: honor, cfg: C, winIcon: function (v) { return v.set.mode === "duo" ? v.win.team === "all" ? "🤝" : "✖" : TEAM[v.win.team].s; }, esc: esc, AV: AV, TEAM: TEAM, KIND: KIND, num: num, pname: pname, player: player, tag: tag, team: team, board: board, fit: fit, turnText: turnText, clueBox: clueBox, rem: rem, clock: clock, log: log, winText: winText, score: score, cards: cards, duoBar: duoBar, custom: custom, parseOwn: parseOwn, settings: settings, setMsg: setMsg, qr: qr, keep: keep, joinUrl: joinUrl, toast: toast, wake: wake, sounds: sounds, tone: tone,
     muted: function () { return mute; }, setMute: function (v) { mute = v; try { localStorage.setItem("shf_mute", v ? "1" : "0"); } catch (e) {} }, params: params };
 })();

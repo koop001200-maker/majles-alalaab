@@ -15,24 +15,24 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
       const sub = r('sub'), fam = r('fambtn'), fl = r('freeline'), h1 = document.querySelector('main h1').getBoundingClientRect();
       const order = [].map.call(document.querySelectorAll('a.game'), a => a.dataset.g);
       const bad = s => { const a = document.querySelector('a.game[data-g=' + s + ']'), bd = a.querySelector('.soonbadge'), ar = a.getBoundingClientRect(), br = bd.getBoundingClientRect(); return { inCard: bd.parentElement === a, left: br.left - ar.left, top: br.top - ar.top, txt: bd.textContent }; };
-      return { sub, fam, fl, h1b: h1.bottom, order, sj: bad('sj'), cn: bad('cn'), over: document.documentElement.scrollHeight > innerHeight + 2, famTxt: document.getElementById('fambtn').textContent };
+      return { sub, fam, fl, h1b: h1.bottom, order, sj: bad('sj'), cnb: !!document.querySelector('a.game[data-g=cn] .soonbadge'), over: document.documentElement.scrollHeight > innerHeight + 2, famTxt: document.getElementById('fambtn').textContent };
     });
     ok(!h.fam.hid && !h.sub.hid && Math.abs(h.fam.t - h.sub.t) < 4 && Math.abs(h.fam.l - h.sub.r) < 60 || Math.abs(h.sub.l - h.fam.r) < 60, tag + 'زر البطولة ظاهر جنب «اشترك»');
     ok(h.fl.hid, tag + '(1.68) جملة «مجاناً» مشالة');
     const o = h.order, iS = o.indexOf('sj'), iC = o.indexOf('cn'), lastOne = Math.max(o.indexOf('mak'), o.indexOf('kh'), o.indexOf('hf'), o.indexOf('hu'), o.indexOf('sw'));
     ok(iS === lastOne + 1 && iC === iS + 1 && iC < o.indexOf('wsh'), tag + 'سين جيم وكود نيمز آخر ألعاب «شاشة وحدة» (' + o.join() + ')');
-    ok(h.sj.inCard && h.cn.inCard && h.sj.left < 20 && h.sj.top < 20 && h.cn.left < 20 && h.cn.top < 20, tag + 'شارة المطورين فوق يسار البطاقة مثل «جديدة»');
+    ok(h.sj.inCard && !h.cnb && h.sj.left < 20 && h.sj.top < 20, tag + 'شارة المطورين فوق يسار البطاقة مثل «جديدة»');
     ok(!h.over, tag + 'الرئيسية بدون تمرير');
     // ---- قفل بالرمز
-    for (const pg of ['seenjeem.html', 'codenames.html']) { const q = await c.newPage(); await q.goto('file://' + R + '/' + pg); await q.waitForTimeout(500); ok(/index\.html$/.test(q.url()), tag + pg + ' بدون رمز ← الرئيسية'); await q.close(); }
+    for (const pg of ['seenjeem.html']) { const q = await c.newPage(); await q.goto('file://' + R + '/' + pg); await q.waitForTimeout(500); ok(/index\.html$/.test(q.url()), tag + pg + ' بدون رمز ← الرئيسية'); await q.close(); }
     for (const pg of ['seenjeem.html?room=12345', 'codenames.html?room=12345']) { const q = await c.newPage(); await q.goto('file://' + R + '/' + pg); await q.waitForTimeout(500); ok(!/index\.html$/.test(q.url()), tag + pg + ' جوال اللاعب يدخل'); await q.close(); }
     const hc = await p.evaluate(() => [].map.call(document.querySelectorAll('a.game[data-dev]'), a => a.classList.contains('locked')));
-    ok(hc.length === 3 && hc.every(Boolean), tag + 'البطاقات الثلاث (سين جيم، كود نيمز، المافيا) مقفلة بالرئيسية');
+    ok(hc.length === 2 && hc.every(Boolean), tag + '(1.82) البطاقتين (سين جيم، المافيا) مقفلة بالرئيسية');
     await p.evaluate(() => localStorage.setItem('majlis_dev', '1'));
     for (const pg of ['seenjeem.html', 'codenames.html']) { const q = await c.newPage(); await q.goto('file://' + R + '/' + pg); await q.waitForTimeout(500); ok(!/index\.html$/.test(q.url()), tag + pg + ' بالرمز تنفتح'); await q.close(); }
     await p.evaluate(() => localStorage.removeItem('majlis_dev'));
     // ---- ردهة لمّة
-    await p.locator('a.game[href="jawlat.html"]').click(); await p.waitForTimeout(1400); const fr = p.frame({ name: 'majlis-play' });
+    await p.locator('a.game[href="jawlat.html"]').click(); await p.waitForTimeout(1400); await require('../jwopen.js')(p); const fr = p.frame({ name: 'majlis-play' });
     for (const n of ['فهد', 'نورة', 'جدي', 'ريم']) { await fr.fill('#jw-tvname', n); await fr.click('[data-a=tvadd]'); await fr.waitForTimeout(100); }
     const l = await fr.evaluate(() => {
       const t = document.querySelector('.toast'), tr = t && !t.hidden ? t.getBoundingClientRect() : null, bar = document.querySelector('.lfoot').getBoundingClientRect();

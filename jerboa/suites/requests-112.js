@@ -52,7 +52,7 @@ const URL = 'file://' + R + '/jawlat.html';
     ok(await card.count() === 1 && /لمّة/.test(await card.textContent()), 'home: «لمّة» card is there');
     const grp = await p.evaluate(() => { const a = document.querySelector('a.game[href="jawlat.html"]'); let e = a.previousElementSibling; while (e && !e.matches('h3.grp-t')) e = e.previousElementSibling; return e ? e.textContent : ''; });
     ok(/بالجوالات/.test(grp), 'the card sits with the phone games (' + grp.trim() + ')');
-    await card.click(); await p.waitForTimeout(1300);
+    await card.click(); await p.waitForTimeout(1300); await require('../jwopen.js')(p);
     const fr = p.frame({ name: 'majlis-play' });
     ok(!!fr && /jawlat\.html/.test(fr.url()), 'clicking the card opens جولات in the play frame');
     const lob = await fr.evaluate(() => ({ code: JW_HOST.state().code, phase: JW_HOST.state().phase, qr: !!document.querySelector('#qr canvas, #qr img, #qr svg, .qr canvas, .qr img, .qr svg'), start: !!document.querySelector('[data-a=start]'), how: !!document.querySelector('[data-mjhow=jw]'), txt: document.body.innerText }));

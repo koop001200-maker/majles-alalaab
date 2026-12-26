@@ -8,7 +8,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   await c.addInitScript(() => { try { localStorage.setItem('majlis_fam_snd', '0'); } catch (e) {} });
   const tv = await c.newPage(); tv.on('pageerror', e => errs.push(e.message));
   await tv.goto('file://' + R + '/index.html'); await tv.waitForTimeout(700); await tv.click('#go'); await tv.waitForTimeout(400);
-  await tv.locator('a.game[href="jawlat.html"]').click(); await tv.waitForTimeout(1400); const fr = tv.frame({ name: 'majlis-play' });
+  await tv.locator('a.game[href="jawlat.html"]').click(); await tv.waitForTimeout(1400); await require('../jwopen.js')(tv); const fr = tv.frame({ name: 'majlis-play' });
   await fr.evaluate(() => { const S = JW_HOST.state(); S.settings.teamsN = 3; JW_HOST.core.save(); });
   for (const n of ['فهد', 'نورة', 'جدي']) { await fr.fill('#jw-tvname', n); await fr.click('[data-a=tvadd]'); await fr.waitForTimeout(200); }
   const only = async g => { await fr.evaluate(g => { const S = JW_HOST.state(); S.settings.games = [g].concat(S.settings.games.filter(k => k !== g)); S.settings.off = {}; S.settings.games.forEach(k => { if (k !== g) S.settings.off[k] = true; }); S.settings.rounds = 1; S.settings.whLen = 0; S.settings.fdLen = 0; S.settings.duel = false; JW_HOST.core.save(); JW_HOST.render(); }, g); };

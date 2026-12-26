@@ -11,7 +11,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   // 1) الشارة بالعربي
   const bd = await tv.evaluate(() => { const e = document.getElementById('new-j'); return e && { t: e.textContent.trim(), vis: getComputedStyle(e).display !== 'none' }; });
   ok(bd && bd.t === 'جديدة' && !/[A-Za-z🆕]/.test(bd.t) && bd.vis, 'شارة لمّة: «' + (bd && bd.t) + '» عربي بدون إيموجي NEW');
-  await tv.locator('a.game[href="jawlat.html"]').click(); await tv.waitForTimeout(1400); const fr = tv.frame({ name: 'majlis-play' });
+  await tv.locator('a.game[href="jawlat.html"]').click(); await tv.waitForTimeout(1400); await require('../jwopen.js')(tv); const fr = tv.frame({ name: 'majlis-play' });
   const code = await fr.evaluate(() => JW_HOST.state().code);
   // 2) الافتراضي ٣ جولات
   const d = await fr.evaluate(() => { const s = JW_HOST.state(), c = JW_HOST.core; return { r: s.settings.rounds, fl: s.settings.fdLen, wl: s.settings.whLen, fd1: c.roundsOf('fd1'), fd2: c.roundsOf('fd2'), wh: c.roundsOf('wh'), q: c.roundsOf('quiz'), dr: c.roundsOf('draw'), y: c.roundsOf('year') }; });

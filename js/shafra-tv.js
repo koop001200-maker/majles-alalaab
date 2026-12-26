@@ -5,13 +5,14 @@
   var E = window.SHAFRA, N = window.MAFIA_NET, RM = window.SHAFRA_ROOM, esc = U.esc, $ = function (s) { return document.querySelector(s); };
   var watch = U.params.get("tv") === "1" && U.params.has("room") ? String(U.params.get("room")).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4) : "";
   var room = null, R = null, cl = null, WV = null, sheet = "", armed = "", busy = false, cerr = "", atHome = !watch, last = null, late = 0, endsAt = 0, draft = RM.fresh(), gone = "";
-  var small = window.matchMedia && matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 820, dev = small ? "phone" : "tv";
+  var small = window.matchMedia && matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 820, hub = U.fresh(), dev = small ? "phone" : "tv", net = "connecting";
+  try { var dv = localStorage.getItem("majlis_cn_dev"); if (dv === "tv" || dv === "phone") dev = dv; } catch (e) {}
   document.body.classList.add("s-tv");
   function view() { return room ? room.pub() : WV; }
   function live(v) { return v && ["DEAL", "CLUE", "GUESS", "PEN", "LAST"].indexOf(v.phase) >= 0; }
   function btn(a, t, cls, dis) { return '<button type="button" class="btn ' + (cls || "") + '" data-a="' + a + '"' + (dis ? " disabled" : "") + ">" + t + "</button>"; }
   function open(rec) {
-    R = rec; room = RM.make(R, { onChange: render, onErr: function (m) { U.toast(m); }, onStatus: function () {}, onWake: function (gap) { if (gap > 20000) check(); } }); window.SHAFRA_TV.room = room; atHome = false; render();
+    R = rec; room = RM.make(R, { onChange: render, onErr: function (m) { U.toast(m); }, onStatus: function (s) { net = s; var e = $("#s-st"); if (e) e.textContent = U.stat(s); }, onWake: function (gap) { if (gap > 20000) check(); } }); window.SHAFRA_TV.room = room; atHome = false; render();
   }
   function check() { // الشاشة كانت طافية: يمكن جوال استلم الغرفة، فترجع شاشة عرض بس
     var me = { pid: N.rid(16) }, r = R; room.setHold(true); N.newKeys().then(function (k) { me.pub = k.pub; return RM.superseded(r.code, me, r.gen); }).then(function (g) { if (!room) return; if (!g) { room.setHold(false); return; } room.close(); RM.drop(); location.replace(location.pathname + "?room=" + r.code + "&tv=1" + U.keep()); });
@@ -20,15 +21,33 @@
     if (busy) return; busy = true; if (room) { room.close(true); room = null; }
     RM.create(dev).then(function (rec) { busy = false; if (dev === "tv") { open(rec); return; } RM.save(rec); location.href = location.pathname + "?room=" + rec.code + "&host=1" + U.keep(); });
   }
+  function goOn() {
+    if (room) { atHome = false; sheet = ""; if (room.state().paused) room.act({ a: "resume" }); render(); return; }
+    var o = RM.load(); if (o.mode === "phone") { location.href = location.pathname + "?room=" + o.code + "&host=1" + U.keep(); return; }
+    open(RM.resume(o)); if (o.S.paused) room.act({ a: "resume" });
+  }
   function toHome() { if (watch) { location.href = location.pathname + (U.keep() ? "?" + U.keep().slice(1) : ""); return; } atHome = true; sheet = ""; if (room && live(room.pub())) room.act({ a: "pause" }); render(); }
 
+  function isFs() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  /* الصفحة الأولى والباركود بنفس تنسيق لمّة (1.82): شريط فوق، ثم المحتوى، والإعدادات نافذة بتبويبات */
+  function bar(code) {
+    return '<header class="bar s-bar"><div class="bar-r"><span class="logo-s">' + U.cfg.name + '</span></div><div class="bar-l">' + (code ? '<span class="pill code" title="رمز الغرفة" dir="ltr">🔑 ' + esc(code) + "</span>" : "") + (!atHome && room ? '<button type="button" class="btn sm" data-a="set" aria-label="الإعدادات">⚙️</button>' : "") +
+      '<button type="button" class="btn sm" data-a="mute" aria-label="الصوت" aria-pressed="' + !U.muted() + '">' + (U.muted() ? "🔇" : "🔊") + '</button><button type="button" class="btn sm s-fs" data-a="fs" aria-pressed="' + isFs() + '">' + (isFs() ? "✕ خروج" : "⛶ شاشة كاملة") + "</button></div></header>";
+  }
+  function setModal(v) {
+    if (sheet !== "set") return ""; var T = window.MAJLIS_TABS, chip = function (k, t) { return '<button type="button" class="chip" data-dev="' + k + '" aria-pressed="' + (dev === k) + '">' + t + "</button>"; };
+    return '<div class="modal-back" data-back><div class="modal tabbed s-set" role="dialog" aria-modal="true" aria-label="الإعدادات"><h2>⚙️ إعدادات ' + U.cfg.name + "</h2>" + (atHome ? T.bar("cn", [["play", "<i>🎮</i> اللعب"], ["room", "<i>🔗</i> الجهاز<span class=\"mj-long\"> والغرفة</span>"]]) : "") + '<div class="wsh-panes"><div ' + (atHome ? T.pane("cn", "play", "s-pane") : 'class="s-pane"') + ">" + U.settings(v) + "</div>" +
+      (atHome ? "<div " + T.pane("cn", "room", "s-pane") + '><div class="s-f"><span>هذا الجهاز</span><div class="chips">' + chip("tv", "📺 شاشة عرض") + chip("phone", "📱 جوالي وألعب منه") + '</div></div><div class="s-f"><span>ما معكم جوالات؟<small>شاشة وحدة تدور بينكم</small></span><div class="chips"><button type="button" class="chip" data-a="solo">🖥️ بدون جوالات</button></div></div>' +
+        '<form id="s-code" class="s-f"><label for="s-cc">عندك رمز غرفة؟</label><div class="chips"><input id="s-cc" maxlength="4" dir="ltr" autocapitalize="characters" autocomplete="off" placeholder="K7WD"><button class="btn sm" type="submit">ادخل</button><button class="btn sm" type="button" data-a="screen">اعرضها هنا</button></div></form>' + (cerr ? '<p class="s-err" role="alert">' + cerr + "</p>" : "") + "</div>" : "") +
+      '</div><div class="row s-ok">' + btn("close", "تم ✓", "go") + "</div></div></div>";
+  }
+  function saved() { return room ? R : RM.load(); }
+  /* غرفة بالانتظار ما بدأت: «ابدأ اللعب» يرجّع لها على طول، و«كمّل» تطلع بس لو فيه جولة */
+  function waiting(o) { return !!o && o.S.phase === "LOBBY" && o.mode === dev && Date.now() - o.at < 6 * 36e5; }
   function vHome() {
-    var old = room ? R : RM.load();
-    if (sheet === "set") return '<section class="s-sheet tv"><h2>الإعدادات</h2>' + U.settings({ set: room ? room.state().set : draft.set, custom: (room ? room.state() : draft).custom }) + btn("close", "تمام", "go big") + "</section>";
-    return '<section class="home mj-home" data-mjhome="cn"><div class="emoji-row mj-emb" aria-hidden="true"><span class="s-emb r">◆</span><span class="s-emb x">✖</span><span class="s-emb b">●</span></div><h1 class="logo mj-title">' + U.cfg.name + "<small>كلمة وحدة من الكابتن، والباقي عليكم</small></h1>" +
-      (N.ok ? MAJLIS_HOME.acts({ key: "cn", resume: old ? { a: 'data-a="resume"', t: "كمّل غرفة " + old.code } : null, start: { a: 'data-a="play"' }, more: [{ a: 'data-a="solo"', t: "📺 بدون جوالات" }, { a: 'data-a="set"', t: "⚙️ الإعدادات" }] }) : '<p class="s-err">افتحوا الموقع برابط https</p>') +
-      '<div class="s-dev" role="group" aria-label="هذا الجهاز"><button type="button" class="chip" data-dev="tv" aria-pressed="' + (dev === "tv") + '">📺 هذي شاشة عرض</button><button type="button" class="chip" data-dev="phone" aria-pressed="' + (dev === "phone") + '">📱 هذا جوالي وألعب منه</button></div>' +
-      '<form id="s-code"><label for="s-cc">عندك رمز غرفة؟</label><input id="s-cc" maxlength="4" dir="ltr" autocapitalize="characters" autocomplete="off" placeholder="K7WD"><button class="btn sm" type="submit">ادخل</button><button class="btn sm" type="button" data-a="screen">اعرضها هنا</button></form>' + (cerr ? '<p class="s-err" role="alert">' + cerr + "</p>" : "") + "</section>";
+    var old = saved(), st = room ? room.state() : draft;
+    return bar("") + '<section class="home mj-home s-home" data-mjhome="cn"><div class="emoji-row mj-emb" aria-hidden="true"><span>🧭</span><span>🗝️</span><span>✖️</span></div><h1 class="title mj-title">' + U.cfg.name + '</h1><p class="subtitle mj-sub">كلمة وحدة من الكابتن، والباقي عليكم.</p>' +
+      (N.ok ? MAJLIS_HOME.acts({ key: "cn", wrap: "home-stack", resume: old && !waiting(old) ? { a: 'data-a="resume"', t: "كمّل غرفة " + old.code } : null, start: { a: 'data-a="play"' }, more: [{ a: 'data-a="set"', t: "⚙️ الإعدادات" }] }) : '<p class="s-err">افتحوا الموقع برابط https</p>') + "</section>" + setModal({ set: st.set, custom: st.custom });
   }
   function side(v, t) {
     var c = U.team(v, t, function (p) { return p.cap; })[0], g = U.team(v, t, function (p) { return !p.cap; }), man = function (p) { return '<span class="s-man' + (p.on ? "" : " off") + '"><i>' + p.av + "</i>" + esc(p.name) + "</span>"; };
@@ -36,10 +55,11 @@
     return '<div class="s-side ' + t + '"><h3><i>' + U.TEAM[t].s + "</i>" + U.TEAM[t].n + '</h3><div class="s-slot"><small>الكابتن</small>' + (c ? man(c) : '<span class="s-none">ينتظر كابتن</span>') + '</div><div class="s-slot"><small>المخمّنون</small>' + (g.length ? g.map(man).join("") : '<span class="s-none">ينتظر مخمّنين</span>') + "</div></div>";
   }
   function vLobby(v) {
-    var free = v.players.filter(function (p) { return !p.team; });
-    if (sheet === "set" && room) return '<section class="s-sheet tv"><h2>الإعدادات</h2>' + U.settings(v) + btn("close", "تمام", "go big") + "</section>";
-    return '<section class="s-tl"><div class="s-inv"><div class="bar-r"></div><h1>' + U.cfg.name + '</h1><div class="s-qq">' + (v.k ? U.qr(U.joinUrl(v.code, v.k)) : "") + '</div><b class="s-code" dir="ltr">' + esc(v.code) + '</b><p>امسحوا الباركود واكتبوا أسماءكم</p></div><div class="s-tr"><div class="s-sides">' + side(v, "r") + side(v, "b") + "</div>" + (free.length ? '<div class="s-free"><small>يختارون مكانهم من الجوال</small>' + free.map(function (p) { return '<span class="s-man"><i>' + p.av + "</i>" + esc(p.name) + "</span>"; }).join("") + "</div>" : "") + (v.players.length < 3 ? U.cards(v) : "") + (room && v.set.mode !== "duo" && v.players.length >= 2 && v.players.length < E.MIN ? '<button type="button" class="btn" data-set="mode" data-v="duo">🤝 أنتم ' + (v.players.length === 2 ? "اثنين" : "ثلاثة") + "؟ العبوا الثنائي سوا</button>" : "") +
-      (room ? '<div class="s-row">' + btn("shuffle", "🎲 وزّعونا عشوائي", "", v.players.length < 2) + btn("set", "⚙️ الإعدادات") + (v.score.r + v.score.b ? U.score(v) : "") + '</div><button type="button" class="btn go huge" data-a="start"' + (v.why ? " disabled" : " data-nav-first") + ">" + (v.why ? esc(v.why) : "ابدأوا") + "</button>" : "") + "</div></section>";
+    var free = v.players.filter(function (p) { return !p.team; }), n = v.players.length;
+    return bar(v.code) + '<section class="lobby s-tl" data-mjhome="cn" data-mjback>' + U.joinCard(v.code, v.k, room ? net : "online", room ? '<button type="button" class="btn sm" data-a="newroom">' + (armed === "newroom" ? "متأكدين؟ يطلع الكل" : "🔑 غرفة جديدة") + "</button>" : "") +
+      '<div class="plist s-tr"><h2>الفرق <span>' + n + "</span>" + (v.score.r + v.score.b ? U.score(v) : "") + (room && n > 1 ? btn("shuffle", "🔀 خلط", "sm") : "") + '</h2><div class="s-sides">' + side(v, "r") + side(v, "b") + "</div>" + (free.length ? '<div class="s-free"><small>يختارون مكانهم من الجوال</small>' + free.map(function (p) { return '<span class="s-man"><i>' + p.av + "</i>" + esc(p.name) + "</span>"; }).join("") + "</div>" : "") +
+      (room && v.set.mode !== "duo" && n >= 2 && n < E.MIN ? '<button type="button" class="btn s-two" data-set="mode" data-v="duo">🤝 أنتم ' + (n === 2 ? "اثنين" : "ثلاثة") + "؟ العبوا الثنائي سوا</button>" : "") + '<p class="empty s-why">' + (!n ? "امسحوا الرمز بالجوال وادخلوا بأسمائكم 📱" : v.why ? esc(v.why) : "جاهزين! 🎉") + "</p></div>" +
+      (room ? '<div class="lfoot"><button type="button" class="btn go big mj-cta" data-a="start"' + (v.why ? " disabled" : " data-nav-first") + ">ابدأ اللعب 🎮</button></div>" : "") + "</section>" + (room ? setModal(v) : "");
   }
   function lst(v, t) { if (v.set.mode === "duo") return '<div class="s-crew ' + t + (v.phase !== "LAST" && v.turn === t ? " on" : "") + '"><small class="s-role">' + U.TEAM[t].s + " " + (v.phase === "LAST" ? "يخمّن" : v.turn === t ? "يلمّح" : "يخمّن") + (v.fin[t] ? " · كملت كلماته" : "") + '</small><div class="s-ppl">' + U.team(v, t).map(function (p) { return "<span" + (p.on ? "" : ' class="off"') + ">" + p.av + " " + esc(p.name) + "</span>"; }).join("") + "</div></div>"; return '<div class="s-crew ' + t + (v.turn === t ? " on" : "") + '"><b class="s-big"><i>' + U.TEAM[t].s + "</i>" + v.rem[t] + "</b><small>" + (v.rem[t] === 1 ? "كلمة باقية" : "كلمات باقية") + '</small><div class="s-ppl">' + U.team(v, t).map(function (p) { return "<span" + (p.on ? "" : ' class="off"') + ">" + p.av + " " + esc(p.name) + (p.cap ? " 🧭" : "") + "</span>"; }).join("") + "</div></div>"; }
   function vGame(v) {
@@ -63,20 +83,22 @@
   function arm(k, fn) { if (armed === k) { armed = ""; fn(); } else { armed = k; setTimeout(function () { if (armed === k) { armed = ""; render(); } }, 4000); } render(); }
   function enter(tv) { var c = $("#s-cc").value.toUpperCase().replace(/[^A-Z0-9]/g, ""); if (c.length !== 4) { cerr = "الرمز 4 خانات"; render(); return; } location.href = location.pathname + "?room=" + c + (tv ? "&tv=1" : "") + U.keep(); }
   document.addEventListener("click", function (e) {
-    var b = e.target.closest && e.target.closest("button"); if (!b) return; var d = b.dataset;
+    if (e.target.hasAttribute && e.target.hasAttribute("data-back") && e.target.classList.contains("modal-back")) { sheet = ""; render(); return; } var b = e.target.closest && e.target.closest("button"); if (!b) return; var d = b.dataset;
     if (d.set) { if (room) room.act(U.setMsg(b)); else { E.act(draft, "@tv", U.setMsg(b), Date.now()); RM.keepSet(draft); render(); } return; }
-    if (d.dev) { dev = d.dev; render(); return; } if (d.bad && room) { room.act({ a: "verdict", bad: d.bad === "1" }); return; }
+    if (d.dev) { dev = d.dev; try { localStorage.setItem("majlis_cn_dev", dev); } catch (x) {} render(); return; } if (d.bad && room) { room.act({ a: "verdict", bad: d.bad === "1" }); return; }
     switch (d.a) {
-      case "play": if (room || RM.load()) { U.toast(armed === "play" ? "نفتح غرفة جديدة" : "غرفتكم الحالية تنقفل. اضغط مرة ثانية"); arm("play", create); } else create(); break;
-      case "resume": if (room) { atHome = false; if (room.state().paused) room.act({ a: "resume" }); render(); } else { var o = RM.load(); if (o.mode === "phone") location.href = location.pathname + "?room=" + o.code + "&host=1" + U.keep(); else { open(RM.resume(o)); if (o.S.paused) room.act({ a: "resume" }); } } break;
+      case "play": var w = saved(); if (waiting(w)) goOn(); else if (w) { U.toast(armed === "play" ? "نفتح غرفة جديدة" : "غرفتكم الحالية تنقفل. اضغط مرة ثانية"); arm("play", create); } else create(); break;
+      case "resume": goOn(); break; case "newroom": if (room && !room.state().players.length) create(); else arm("newroom", create); break;
+      case "fs": try { if (isFs()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else { var fe = document.documentElement, fp = (fe.requestFullscreen || fe.webkitRequestFullscreen).call(fe); if (fp && fp.catch) fp.catch(function () { U.toast("الشاشة الكاملة ما تشتغل بهذا الجهاز"); }); } } catch (x) { U.toast("الشاشة الكاملة ما تشتغل بهذا الجهاز"); } break;
       case "pause": case "shuffle": case "start": case "again": room.act({ a: d.a }); break; case "abort": arm("abort", function () { room.act({ a: "abort" }); }); break;
       case "solo": location.href = location.pathname + "?cn=solo"; break;
       case "set": sheet = "set"; render(); break; case "close": sheet = ""; render(); break; case "mute": U.setMute(!U.muted()); render(); break; case "tohome": case "home": toHome(); break; case "screen": enter(true); break;
     }
   });
   document.addEventListener("submit", function (e) { if (e.target.id === "s-code") { e.preventDefault(); enter(false); } });
+  ["fullscreenchange", "webkitfullscreenchange"].forEach(function (n) { document.addEventListener(n, function () { if (atHome || last && last.phase === "LOBBY") render(); }); });
   window.SHAFRA_TV = { room: null, view: view };
   render(); U.wake();
   if (watch) { if (N.ok) N.newKeys().then(function (k) { cl = RM.client(watch, { pid: N.rid(16), priv: k.priv, pub: k.pub }, U.params.get("k") || "", { hello: { t: "watch" }, onStatus: function () {}, onMsg: function (m) { if (m.t === "state") { if (WV && m.seq < WV.seq) return; WV = m; render(); } else if (m.t === "closed") { gone = "انقفلت الغرفة"; render(); } } }); }); }
-  else { var old = N.ok && RM.load(); if (old && old.mode === "tv" && Date.now() - old.at < 6 * 36e5 && !old.S.paused) { var away = Date.now() - old.at; open(RM.resume(old)); if (away > 20000) check(); } }
+  else { var old = N.ok && RM.load(); if (old && old.mode === "tv" && Date.now() - old.at < 6 * 36e5 && !old.S.paused) { var away = Date.now() - old.at; open(RM.resume(old)); if (away > 20000) check(); if (hub) toHome(); } }
 })();

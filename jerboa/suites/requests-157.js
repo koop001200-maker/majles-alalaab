@@ -15,7 +15,7 @@ const PROBE = sel => [].map.call(document.querySelectorAll(sel), e => {
 (async () => {
   const b = await chromium.launch({ args: ['--allow-file-access-from-files'] });
   // ---- 1) صفحات المطورين بدون رمز: تحويل نظيف
-  for (const pg of ['seenjeem.html', 'codenames.html']) {
+  for (const pg of ['seenjeem.html', 'mafia.html']) {
     let n = 0, last = '', landed = true;
     for (let k = 0; k < 4; k++) {
       const c = await b.newContext({ viewport: { width: 1366, height: 768 } });
@@ -36,7 +36,7 @@ const PROBE = sel => [].map.call(document.querySelectorAll(sel), e => {
   // ---- 3) شرح لمّة المصوّر داكن: لكل لعبة نطلّع الشرح ونقيس
   { const c = await dk(); const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.goto('file://' + R + '/index.html'); await p.waitForTimeout(600); await p.click('#go'); await p.waitForTimeout(300);
-    await p.locator('a.game[href="jawlat.html"]').click(); await p.waitForTimeout(1400); const fr = p.frame({ name: 'majlis-play' });
+    await p.locator('a.game[href="jawlat.html"]').click(); await p.waitForTimeout(1400); await require('../jwopen.js')(p); const fr = p.frame({ name: 'majlis-play' });
     for (const n of ['فهد', 'نورة', 'جدي']) { await fr.fill('#jw-tvname', n); await fr.click('[data-a=tvadd]'); await fr.waitForTimeout(100); }
     await p.waitForTimeout(800);
     for (const g of ['year', 'quick', 'price']) {

@@ -44,7 +44,7 @@
   function unsubscribe() { try { localStorage.removeItem(SUB_KEY); } catch (e) {} changed(); placeBadge(); }
   function freeUsed(game) { var f = get(FREE_KEY, {}); return (f && +f[game]) || 0; }
   var SUB_ONLY = { hu: 1, sw: 1 }; // (1.55) سين جيم وكود نيمز مقفلة بالرئيسية وتنفتح برمز ⚙️ الإعدادات (1.62) — الاشتراك ما يفتحها
-  var DEV_ONLY = { sj: 1, cn: 1, maf: 1 };
+  var DEV_ONLY = { sj: 1, maf: 1 }; // (1.82) شفرة المجلس انفتحت للكل
   function devOn() { try { return localStorage.getItem("majlis_dev") === "1"; } catch (e) { return false; } }
   function unlocked(game) { return DEV_ONLY[game] ? devOn() : isSub(); }
   // للمشتركين فقط: بدون مباريات مجانية

@@ -13,7 +13,7 @@ async function play({ n, teams = 0, refresh = false, again = false }) {
   try {
     console.log('seed', seed, 'لاعبين', n, teams ? teams + ' فرق' : 'كل واحد لحاله');
     const tv = await c.newPage(); tv.on('pageerror', e => errs.push('tv: ' + e.message));
-    await tv.goto('file://' + R + '/index.html?local=1'); await tv.waitForTimeout(500); await tv.click('#go'); await tv.waitForTimeout(300); await tv.locator('a.game[href="jawlat.html"]').click(); await tv.waitForTimeout(1000);
+    await tv.goto('file://' + R + '/index.html?local=1'); await tv.waitForTimeout(500); await tv.click('#go'); await tv.waitForTimeout(300); await tv.locator('a.game[href="jawlat.html"]').click(); await tv.waitForTimeout(1000); await require('./jwopen.js')(tv);
     let fr = tv.frame({ name: 'majlis-play' }); await fr.waitForFunction(() => window.HL_DATA && JW_HOST.core.plan().includes('hl'));
     ok(await fr.evaluate(() => { const p = JW_HOST.core.plan(); return p.indexOf('hl') === p.indexOf('quick') + 1; }), 'اللعبة ضمن لمّة وبعد «سرعة البديهة»');
     // من الإعدادات: نخلي «فوق ولا تحت؟» بس (مثل المستخدم)

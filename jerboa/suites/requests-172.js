@@ -29,7 +29,7 @@ async function one(b, W, H, g, name, tick) {
     // نبدأ
     if (g === 'huruf') { await cl('#h-setup'); for (const n of ['فهد', 'سارة', 'نورة']) await fr.locator('#view-control button:text-is("' + n + '")').first().click(); await cl('#view-control button:has-text("ابدأ")'); }
     else {
-      if (g === 'codenames') { await cl('[data-a=solo]'); await fr.waitForSelector('.home [data-a=start]'); } // 1.81: لعبة الشاشة الوحدة من «بدون جوالات»
+      if (g === 'codenames') { await cl('[data-a=set]'); await cl('[data-mjtab="cn:room"]'); await cl('[data-a=solo]'); await fr.waitForSelector('.home [data-a=start]'); } // 1.81: لعبة الشاشة الوحدة من «بدون جوالات»
       await w(200); await cl('[data-mjhome] .mj-cta'); if (g === 'seenjeem') { await w(200); await cl('[data-a=tocats]'); await w(200); await cl('[data-a=fill]'); }
       if (g === 'jawlat') { s = await S(); ok(/رجوع/.test(s.nav) && !s.over.length, tag + ': صفحة الدخول فيها رجوع'); for (const n of ['فهد', 'سارة', 'نورة']) { await fr.fill('#jw-tvname', n); await fr.click('[data-a=tvadd]'); await w(120); } }
       for (let k = 0; k < 3; k++) { const n = fr.locator('.setup-foot .btn.go:visible, .setup-foot .btn.primary:visible, .br-go .btn.go:visible, #c-here:visible, [data-a=start]:visible:enabled').first(); if (!(await n.count())) break; await n.click({ timeout: 1500 }).catch(() => {}); await w(400); }

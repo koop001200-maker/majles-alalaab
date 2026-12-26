@@ -15,7 +15,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   await c.addInitScript(() => { try { localStorage.setItem('majlis_fam_snd', '0'); } catch (e) {} });
   const tv = await c.newPage(); tv.on('pageerror', e => errs.push(e.message)); tv.on('console', m => { if (m.type() === 'error' && !/favicon|WebSocket|hivemq/.test(m.text())) errs.push(m.text()); });
   await tv.goto('file://' + R + '/index.html'); await tv.waitForTimeout(700); await tv.click('#go'); await tv.waitForTimeout(400);
-  await tv.locator('a.game[href="jawlat.html"]').click(); await tv.waitForTimeout(1400); const fr = tv.frame({ name: 'majlis-play' });
+  await tv.locator('a.game[href="jawlat.html"]').click(); await tv.waitForTimeout(1400); await require('../jwopen.js')(tv); const fr = tv.frame({ name: 'majlis-play' });
   await fr.evaluate(() => { window.WH_CLIPS = window.WH_CLIPS.filter(c => c.photo); }); // الصور بس
   const code = await fr.evaluate(() => JW_HOST.state().code);
   const join = async (k, nm) => { const p = await c.newPage(); await p.setViewportSize({ width: 390, height: 844 }); p.on('pageerror', e => errs.push('ph: ' + e.message)); await p.goto('file://' + R + '/jawlat.html?room=' + code + '&local=1&p=' + k); await p.waitForTimeout(300); await p.fill('#jn', nm); await p.click('#jf button[type=submit]'); await p.waitForTimeout(400); return p; };

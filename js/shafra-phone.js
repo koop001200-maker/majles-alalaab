@@ -45,7 +45,7 @@
   function startHost() {
     var R = RM.load(), fresh = Date.now() - R.at < 15000; R.local = R.local || seat.pid;
     var run = function () {
-      room = RM.make(RM.resume(R), { onLocal: onMsg, onStatus: function (s) { tstat = s; net(); }, onChange: function () { if (!V) send({ t: "hello" }); else if (mode === "in" && V.k !== room.print()) send({ t: "hello" }); }, onWake: function (gap) {
+      room = RM.make(RM.resume(R), { onLocal: onMsg, onStatus: function (s) { tstat = s; net(); }, onChange: function () { if (!V) { send({ t: "hello" }); if (mode === "join" && !(document.activeElement && document.activeElement.id === "s-jn")) render(); } else if (mode === "in" && V.k !== room.print()) send({ t: "hello" }); }, onWake: function (gap) {
         if (gap < 20000) return; room.setHold(true); RM.superseded(code, seat, R.gen).then(function (gone) { if (gone) lost(); else room.setHold(false); }); } });
       window.SHAFRA_PHONE.room = room; send({ t: "hello" });
     };
@@ -61,7 +61,7 @@
 
   /* ---------------- الواجهة ---------------- */
   function status() { if (tstat === "offline") return "🔴 ما فيه إنترنت، نحاول من جديد…"; if (tstat === "badkey") return "🔴 الرمز قديم. امسح الباركود من جديد"; if (mode === "in" && !room && cl && cl.last() && Date.now() - cl.last() > 12000) return "🟡 انقطع المضيف، ننتظره شوي…"; return ""; }
-  function net() { var e = $("#s-net"); if (e) { e.textContent = status(); e.hidden = !e.textContent; } }
+  function net() { var q = $("#s-st"); if (q && room) q.textContent = U.stat(tstat); var e = $("#s-net"); if (e) { e.textContent = status(); e.hidden = !e.textContent; } }
   setInterval(net, 1500);
   setInterval(function () { var t = $("#s-time"); if (!t || !V || V.hold) return; t.textContent = U.clock(endsAt - Date.now()); t.classList.toggle("hot", endsAt - Date.now() < 11000); }, 250);
   function duo() { return V.set.mode === "duo"; }
@@ -71,7 +71,7 @@
   function live() { return V && ["DEAL", "CLUE", "GUESS", "PEN", "LAST"].indexOf(V.phase) >= 0; }
   function btn(a, t, cls, dis) { return '<button type="button" class="btn ' + (cls || "") + '" data-a="' + a + '"' + (dis ? " disabled" : "") + ">" + t + "</button>"; }
   function vJoin() {
-    return '<section class="s-join"><h1>' + U.cfg.name + '</h1><p>غرفة <b dir="ltr">' + esc(code) + '</b></p><form id="s-jf" autocomplete="off"><button type="button" class="s-av" data-a="face" aria-label="غيّر وجهك">' + me.av + '</button><label for="s-jn">اسمك</label><input id="s-jn" maxlength="14" enterkeyhint="go" value="' + esc(me.name || "") + '" placeholder="مثلاً: أبو فهد">' + (err ? '<p class="s-err" role="alert">' + esc(err) + "</p>" : "") + '<button class="btn go big" type="submit"' + (busy ? " disabled" : "") + ">ادخل</button></form></section>";
+    return '<section class="s-join' + (hosting && room ? ' host" data-mjhome="cn" data-mjback' : '"') + '>' + (hosting && room ? '<div class="mf-nav"></div>' + U.joinCard(code, room.print(), tstat, "") : "") + '<h1>' + U.cfg.name + '</h1><p>غرفة <b dir="ltr">' + esc(code) + '</b></p><form id="s-jf" autocomplete="off"><button type="button" class="s-av" data-a="face" aria-label="غيّر وجهك">' + me.av + '</button><label for="s-jn">اسمك</label><input id="s-jn" maxlength="14" enterkeyhint="go" value="' + esc(me.name || "") + '" placeholder="' + (hosting && room ? "اكتب اسمك" : "مثلاً: أبو فهد") + '">' + (err ? '<p class="s-err" role="alert">' + esc(err) + "</p>" : "") + '<button class="btn go big" type="submit"' + (busy ? " disabled" : "") + ">ادخل</button></form></section>";
   }
   function man(p) { return '<span class="s-man' + (p.on ? "" : " off") + (p.id === V.me.id ? " me" : "") + '"><i>' + p.av + "</i>" + esc(p.name) + (p.id === V.host ? " 👑" : "") + (V.me.host && p.id !== V.me.id && V.phase === "LOBBY" ? '<button type="button" data-kick="' + p.id + '" aria-label="أخرج ' + esc(p.name) + '">×</button>' : "") + "</span>"; }
   function side(t) {
@@ -79,13 +79,13 @@
     var c = U.team(V, t, function (p) { return p.cap; })[0], g = U.team(V, t, function (p) { return !p.cap; }), m = V.me, L = V.phase === "LOBBY";
     return '<div class="s-side ' + t + '"><h3><i>' + U.TEAM[t].s + "</i>" + U.TEAM[t].n + '</h3><div class="s-slot"><small>الكابتن</small>' + (c ? man(c) : L ? '<button type="button" class="s-seat" data-seat="' + t + '1">+ أنا الكابتن</button>' : "") + '</div><div class="s-slot"><small>المخمّنون</small>' + g.map(man).join("") + (L && !(m.team === t && !m.cap) ? '<button type="button" class="s-seat" data-seat="' + t + '0">+ أخمّن هنا</button>' : "") + "</div></div>";
   }
-  function qrBox() { var url = U.joinUrl(V.code, V.k); return '<div class="s-qr">' + (V.k ? U.qr(url) : "") + '<div><b class="s-code" dir="ltr">' + esc(V.code) + "</b><small>امسحوا الباركود، أو افتحوا اللعبة واكتبوا الرمز</small>" + btn("copy", "📋 انسخ الرابط", "sm") + "</div></div>"; }
+  function qrBox() { return U.joinCard(V.code, V.k, room ? tstat : "online", btn("copy", "📋 انسخ الرابط", "sm")); }
   function vLobby() {
     var h = V.me.host, free = V.players.filter(function (p) { return !p.team; }), n = V.players.length;
     if (sheet === "set" && h) return '<section class="s-sheet"><h2>الإعدادات</h2>' + U.settings(V) + U.custom(V) + btn("close", "تمام", "go big") + "</section>";
     return '<section class="s-lobby">' + (h ? '<div class="mf-nav"></div>' : "") + (h ? qrBox() : '<p class="s-hi"><b>' + V.me.av + " هلا " + esc(V.me.name) + "</b> · غرفة <span dir=\"ltr\">" + esc(V.code) + "</span></p>") + (V.sug ? '<p class="s-note">اقترحنا كابتن جديد لكل فريق. غيّروه لو تبون.</p>' : "") +
       (h && !duo() && n >= 2 && n < E.MIN ? '<div class="s-disp"><h3>أنتم ' + (n === 2 ? "اثنين" : "ثلاثة") + '، والفريقين تحتاج 4. تلعبون الثنائي سوا؟</h3><button type="button" class="btn go" data-set="mode" data-v="duo">🤝 العبوا الثنائي</button></div>' : "") + '<div class="s-sides">' + side("r") + side("b") + "</div>" + (free.length ? '<div class="s-free"><small>يختارون مكانهم</small>' + free.map(man).join("") + "</div>" : "") + (V.score.r + V.score.b ? '<p class="s-mid">' + U.score(V) + "</p>" : "") + U.cards(V) + "</section>" +
-      '<footer class="s-foot">' + (h ? '<div class="s-row">' + btn("shuffle", "🎲 وزّعنا عشوائي", "", n < 2) + btn("set", "⚙️ الإعدادات") + "</div>" + btn("start", V.why ? V.why : "ابدأوا", "go big", !!V.why) : '<p class="s-wait">' + (V.why ? esc(V.why) : "جاهزين! المضيف يبدأ اللعبة") + "</p>") + "</footer>";
+      '<footer class="s-foot">' + (h ? '<div class="s-row">' + btn("shuffle", "🎲 وزّعنا عشوائي", "", n < 2) + btn("set", "⚙️ الإعدادات") + "</div>" + btn("start", V.why ? V.why : "ابدأ اللعب 🎮", "go big", !!V.why) : '<p class="s-wait">' + (V.why ? esc(V.why) : "جاهزين! المضيف يبدأ اللعبة") + "</p>") + "</footer>";
   }
   function head() {
     var m = V.me, t = V.turn, mine = m.team === t;
@@ -138,7 +138,7 @@
     if (sheet !== "menu") return "";
     return '<div class="s-pop" role="dialog" aria-label="المزيد"><div><div class="s-f"><span>حجم الكلمات</span><div class="chips">' + [[1, "صغير"], [2, "وسط"], [3, "كبير"]].map(function (x) { return '<button type="button" class="chip" data-size="' + x[0] + '" aria-pressed="' + (me.size === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div></div>" + btn("wide", "🔄 الشاشة بالعرض") + btn("log", "📜 سجل التلميحات") + btn("qr", "🔳 باركود الغرفة") + (room ? btn("mute", U.muted() ? "🔇 شغّل الصوت" : "🔊 كتم الصوت") : "") + (room ? btn("tohome", "→ رجوع لصفحة اللعبة") : "") + (V.me.host && live() ? btn(V.paused ? "resume" : "pause", V.paused ? "▶ كمّل" : "⏸ وقّف شوي") + btn("abort", armed === "abort" ? "متأكد؟ تنتهي الجولة" : "إنهاء الجولة", "bad") : "") + btn("close", "تم", "go") + "</div></div>";
   }
-  function vHome() { return '<section class="home mj-home" data-mjhome="cn"><h1 class="logo mj-title">' + U.cfg.name + "<small>غرفة " + esc(code) + "</small></h1>" + MAJLIS_HOME.acts({ key: "cn", resume: { a: 'data-a="goon"', t: "كمّل الغرفة" }, start: { a: 'data-a="newroom"' } }) + "</section>"; }
+  function vHome() { return '<section class="home mj-home s-home" data-mjhome="cn"><div class="emoji-row mj-emb" aria-hidden="true"><span>🧭</span><span>🗝️</span><span>✖️</span></div><h1 class="title mj-title">' + U.cfg.name + '</h1><p class="subtitle mj-sub">غرفة <span dir="ltr">' + esc(code) + "</span></p>" + MAJLIS_HOME.acts({ key: "cn", wrap: "home-stack", resume: { a: 'data-a="goon"', t: "كمّل الغرفة" }, start: { a: 'data-a="newroom"' } }) + "</section>"; }
   function screen() {
     if (home) return vHome(); if (mode === "join") return vJoin();
     if (mode !== "in" || !V) return '<section class="s-msg"><div>' + { wait: "🔑", check: "🔑", kicked: "👋", closed: "🚪", nocrypto: "🔒" }[mode] + "</div><h2>" + { wait: "ندخل الغرفة " + esc(code) + "…", check: "نتأكد من الغرفة…", kicked: "المضيف أخرجك من الغرفة", closed: "انقفلت الغرفة", nocrypto: "افتح الموقع برابط https" }[mode] + "</h2>" + (mode === "kicked" || mode === "closed" ? btn("tohome", "الصفحة الأولى", "go") : "") + "</section>";

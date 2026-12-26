@@ -210,6 +210,8 @@
   }
   /* (1.62) «بيت اللعبة» مثل من أنا؟: ابدأ اللعب + ⚙️ الإعدادات، وبعد «ابدأ اللعب» يطلع الباركود والأسماء */
   var atHome = null;
+  /* (1.82) من بطاقة اللعبة بصفحة الألعاب: دايم «ابدأ اللعب والإعدادات» أول، حتى لو فيه أسماء محفوظة أو جولة موقوفة («كمّل اللمّة»). تحديث الصفحة نفسها يكمّل مكانه */
+  function fromHub() { try { if (sessionStorage.getItem("majlis_fresh") !== "jw") return false; sessionStorage.removeItem("majlis_fresh"); return true; } catch (e) { return false; } }
   function homeNow() {
     if (atHome === null) { try { atHome = sessionStorage.getItem("majlis_jwhome") !== "1" && !S().players.length && !C.names(); } catch (e) { atHome = false; } }
     return S().phase === "lobby" ? atHome : held && !!S().paused;
@@ -845,4 +847,5 @@
 
   window.JW_VIEW = { render: render, status: status, toast: toast, confetti: confetti, sfx: sfx, snapSound: snapSound };
   window.JW_HOST = { state: function () { return S(); }, act: act, render: render, advance: C.advance, core: C, modal: function () { return modal; } };
+  if (fromHub()) toHome();
 })();

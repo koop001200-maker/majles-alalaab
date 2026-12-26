@@ -1,0 +1,2 @@
+/* (1.82) من بطاقة لمّة تطلع صفحتها الأولى دايم: نكمّل مثل المستخدم — «كمّل اللمّة» لو موجودة وإلا «ابدأ اللعب» */
+module.exports = async p => { let fr; for (let i = 0; i < 50 && !(fr = p.frames().find(f => /\/jawlat\.html/.test(f.url()))); i++) await p.waitForTimeout(100); await fr.waitForSelector('.jw-home .mj-cta'); await fr.locator('.jw-home .mj-cta').first().click(); await p.waitForTimeout(300); };
