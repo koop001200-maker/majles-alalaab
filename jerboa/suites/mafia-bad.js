@@ -1,0 +1,6 @@
+// «المافيا»: بيانات محفوظة تالفة بالجوال أو عند المضيف: الصفحة تفتح بدون أخطاء
+const R = require('path').resolve(__dirname, '../..'); let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', m); };
+(async () => { const b = await require('playwright').chromium.launch(); await Promise.all(['123', '"x"', 'true', '[]', 'x', '{"rooms":3,"name":5}', '{"rooms":[]}'].map(async bad => { const c = await b.newContext({ viewport: { width: 390, height: 844 } }), errs = []; await c.route(/^(https?|wss?):/, r => r.abort());
+  await c.addInitScript(v => { localStorage.setItem('majlis_dev', '1'); localStorage.setItem('majlis_dev_mig', '1'); if (!sessionStorage.getItem('__o')) { sessionStorage.setItem('__o', '1'); ['maf_me_v1', 'maf_host_v1', 'maf_set_v1'].forEach(k => localStorage.setItem(k, v)); } }, bad);
+  const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message)); for (const q of ['?room=AAAA&local=1', '?local=1']) { await p.goto('file://' + R + '/mafia.html' + q); await p.waitForTimeout(700); if (q.includes('room')) ok(await p.evaluate(() => !!window.MAFIA_PHONE || !!document.querySelector('.mf-phone')), 'جوال ' + bad); }
+  ok(!errs.length, 'بدون أخطاء ' + bad + ' ' + errs.slice(0, 2)); await c.close(); })); await b.close(); console.log(f ? 'FAILS ' + f : 'ALL OK'); process.exit(f ? 1 : 0); })();
