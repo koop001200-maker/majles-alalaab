@@ -36,7 +36,7 @@ const state = () => {
       ok(s.cta.length === 1 && s.cta[0].bgc === rgb(s.color) && (s.cta[0].first || s.cta[0].dis), key + ': one main button in the game color ' + s.color + ' (' + (s.cta[0] || {}).bgc + ') with data-nav-first (wsh: disabled until 2 players)');
       ok(/ابدأ اللعب 🎮/.test((s.cta[0] || {}).txt), key + ': main button says «ابدأ اللعب 🎮» (' + (s.cta[0] || {}).txt + ')');
       const how = s.sec.filter(x => x.how), set = s.sec.filter(x => /^⚙️ الإعدادات$/.test(x.txt));
-      ok(how.length === 1 && set.length === 1, key + ': second row = طريقة اللعب + «⚙️ الإعدادات» ' + s.sec.map(x => x.txt.slice(0, 14)).join(' | '));
+      ok(how.length === 1 && set.length === (key === 'sj' ? 0 : 1) /* (1.90) سين جيم: إعداداتها نفس «لعبة جديدة» فانشال زرها بطلب المستخدم */, key + ': second row = طريقة اللعب + «⚙️ الإعدادات» ' + s.sec.map(x => x.txt.slice(0, 14)).join(' | '));
       if (key !== 'wsh') {
         const hs = s.sec.map(x => x.h); ok(Math.max(...hs) - Math.min(...hs) <= 2, key + ': second-row buttons share one height ' + hs.join(','));
         ok(s.cta[0].t > (s.sec[0] || {}).t - 1e9 && s.cta[0].b < Math.min(...s.sec.map(x => x.t)), key + ': main button sits above the second row');
