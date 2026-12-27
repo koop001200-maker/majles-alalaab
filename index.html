@@ -1272,7 +1272,9 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     nmBox.hidden = false; syncInert(); whoPaint(); var f = whoList.querySelector("input"); if (f) f.focus();
   }
   function whoPick(x, n, k, max, min) {
-    var at = n.indexOf(x);
+    var at = n.indexOf(x), girl = GIRLS.indexOf(x) >= 0;
+    // اسم يصلح للاثنين (جود): القسم اللي انختار منه يحدد المخاطبة
+    if (at < 0 && k === "players" && window.MAJLIS_G && MAJLIS_G.isF(x, false) !== girl) MAJLIS_G.set(x, girl ? "f" : "m");
     if (at >= 0) { if (k === "players" && n.length > min) n.splice(at, 1); else n[at] = ""; return; }
     var empty = n.findIndex(function (v) { return !String(v || "").trim(); });
     if (empty >= 0) n[empty] = x; else if (n.length < max) n.push(x); else n[n.length - 1] = x;
