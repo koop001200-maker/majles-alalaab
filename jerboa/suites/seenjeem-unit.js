@@ -11,7 +11,7 @@ for(const diff of ['mix','easy','hard']){
 }
 // easy vs hard differ
 const e=E.newState({cats,diff:'easy'},D,{},[]),h=E.newState({cats,diff:'hard'},D,{},[]);
-ok(e.cells[0].id.endsWith('-1')||e.cells[1].id.endsWith('-1'),'easy picks first');
+{const L=D.questions.filter(q=>q.c==='ksa'&&q.p===200).map(q=>q.id),at=s=>s.cells.slice(0,2).map(c=>L.indexOf(c.id));ok(Math.max(...at(e))<Math.min(...at(h)),'easy picks first '+at(e)+' / hard '+at(h));}
 // used preference
 const used={};D.questions.filter(q=>q.c==='gen'&&q.p===200).slice(0,1).forEach(q=>used[q.id]=1);
 let hit=0;for(let k=0;k<30;k++){const s=E.newState({cats,diff:'mix'},D,used,[]);if(s.cells.some(c=>used[c.id]))hit++}

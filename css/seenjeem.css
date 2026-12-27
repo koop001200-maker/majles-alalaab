@@ -283,8 +283,8 @@ kbd, .kbd { letter-spacing: 0; word-spacing: 0; }
 @media (min-width: 601px) { .screen.ts > .setup-foot { flex-wrap: nowrap; } .screen.ts > .setup-foot .summary { flex: 0 1 auto; min-width: 0; } }
 /* الجوال: ٢١ فئة بثلاثة أعمدة وسطرين لكل فئة (كانت فئة بكل سطر = نزول طويل) */
 @media (max-width: 600px) {
-  .setup.tabbed .catgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
-  .setup.tabbed .catgrid .chip { position: relative; min-height: 44px; font-size: .78em; line-height: 1.2; padding: .15em .35em; border-radius: 12px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: normal; text-align: center; }
+  .setup.tabbed .catgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px 4px; }
+  .setup.tabbed .catgrid .chip { position: relative; min-height: 39px; font-size: .78em; line-height: 1.2; padding: .15em .35em; border-radius: 12px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: normal; text-align: center; }
   .setup.tabbed .catgrid .chip .no { position: absolute; top: 1px; inset-inline-start: 1px; width: 1.4em; height: 1.4em; font-size: .85em; }
   .setup.tabbed .mjp-cats > .row > .lbl, .setup.tabbed .mjp-order > .lbl { display: none; }
 }

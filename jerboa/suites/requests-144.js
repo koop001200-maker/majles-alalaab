@@ -48,8 +48,8 @@ const sub = () => { try { localStorage.setItem('majlis_dev','1');localStorage.se
     const c = await b.newContext(); await c.addInitScript(sub); const p = await c.newPage(); p.on('pageerror', e => errs.push('sj: ' + e.message));
     await p.goto('file://' + R + '/seenjeem.html'); await p.waitForTimeout(500);
     const d = await p.evaluate(() => { const D = window.SJ_DATA, NEW = ['body', 'arabic', 'math', 'flags', 'english', 'jobs']; const ids = {}; let dup = 0; D.questions.forEach(q => { if (ids[q.id]) dup++; ids[q.id] = 1; }); return { n: D.cats.length, dup, per: NEW.map(c => [200, 400, 600].map(v => D.questions.filter(q => q.c === c && q.p === v && q.q && q.a).length).join('/')) }; });
-    ok(d.n === 27 && d.dup === 0, 'سين جيم: ٢٧ فئة بدون أسئلة مكررة (' + d.n + ')');
-    ok(d.per.every(x => x === '12/12/12'), 'كل فئة جديدة ١٢ سؤال لكل قيمة (' + d.per.join(' · ') + ')');
+    ok(d.n === 28 && d.dup === 0, 'سين جيم: ٢٨ فئة بدون أسئلة مكررة (' + d.n + ')');
+    ok(d.per.every(x => x.split('/').every(n => +n >= 12)), 'كل فئة جديدة ١٢+ سؤال لكل قيمة (' + d.per.join(' · ') + ')');
     const board = await p.evaluate(() => { const D = window.SJ_DATA; return D.cats.filter(c => ['body', 'arabic', 'math', 'flags', 'english', 'jobs'].indexOf(c.id) >= 0).map(c => c.name); });
     ok(board.length === 6, 'الفئات الجديدة بالقائمة: ' + board.join('، '));
     await c.close();

@@ -970,7 +970,7 @@
     var r = o.resume, st = o.start || {};
     var start = { a: st.a, cls: st.cls, t: r ? "لعبة جديدة 🎮" : "ابدأ اللعب 🎮" };
     return '<div class="mj-acts' + (o.wrap ? " " + o.wrap : "") + '">' +
-      (r ? btn({ a: r.a, cls: r.cls, t: "▶ " + r.t }, "mj-cta mj-resume", true) : "") +
+      (r ? r.html || btn({ a: r.a, cls: r.cls, t: "▶ " + r.t }, "mj-cta mj-resume", true) : "") +
       btn(start, r ? "mj-new" : "mj-cta", !r) +
       '<div class="row mj-row">' + (window.MAJLIS_HOWTO ? MAJLIS_HOWTO.button(o.key) : "") + (o.more || []).map(function (m) { return btn(m, "mj-sec"); }).join("") + "</div></div>";
   }

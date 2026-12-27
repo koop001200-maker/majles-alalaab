@@ -8,7 +8,7 @@ const mk = (o, used = {}) => { const S = C.newGame(Object.assign({ teams: T(2), 
 
 // 1) الأسئلة ما انلمست
 const now = fp(R + '/js/seenjeem-data.js'), bak = fp(R + '/data/backup/seenjeem-data-1.74.js');
-ok(now.sha256 === want.sha256 && now.questions === want.questions, 'بصمة الأسئلة تغيّرت'); ok(bak.sha256 === want.sha256, 'النسخة الاحتياطية مو نفسها');
+ok(now.sha256 === want.sha256 && now.questions === want.questions, 'بصمة الأسئلة تغيّرت'); ok(bak.sha256 === 'a79b9b901af39dcc10cd0c4cbe5570e80108fbb38b2b5dfdb87eda8a1e4f3383', 'نسخة 1.74 الاحتياطية انلمست');
 ok(JSON.stringify(now.per) === JSON.stringify(want.per), 'توزيع الفئات والدرجات');
 ok(C.needsReview(D.questions).length === 0, 'فيه أسئلة تحتاج مراجعة'); ok(C.needsReview([{ q: 'س', a: 'ج' }, { p: 200, q: 'س', a: '' }, { p: 200, q: 'س', a: 'ج' }]).length === 2, 'needsReview يلقط الناقص');
 ok(C.grade({ p: 200 }) === 20 && C.grade({ p: 400 }) === 40 && C.grade({ p: 600 }) === 60 && C.grade({ p: 300 }) === 0, 'تحويل الدرجات');
@@ -45,10 +45,10 @@ for (let k = 0; k < 900; k++) {
 // 6) رجوع للّوحة قبل الكشف
 { const g = mk({}); g.open(3); ok(g.close().ok && g.left() === 18 && g.S.turn === 0, 'رجوع بالغلط'); g.open(3); g.reveal(); ok(!g.close().ok, 'بعد الكشف لا'); }
 // 7) بدون تكرار لين تخلص الفئة، ثم الأقدم أول
-{ const used = {}, seen = new Set(); let t = 0; for (let k = 0; k < 12; k++) { const g = mk({ cats: ['gen', 'ksa', 'hist', 'geo', 'sci', 'sport'] }, used); ok(g.S.old.length === 0, 'جديدة كلها ' + k); g.S.cells.forEach(c => { ok(!seen.has(c.id), 'تكرار ' + c.id); seen.add(c.id); used[c.id] = ++t; }); }
-  const st = B.status('gen', 18, used); ok(st.ok && !st.fresh && /خلصت/.test(st.why), 'الفئة خلصت أسئلتها'); const g = mk({ cats: ['gen', 'ksa', 'hist', 'geo', 'sci', 'sport'] }, used); ok(g.S.old.length === 6, 'ينبّه إنها معادة'); ok(g.S.cells.every(c => used[c.id] <= 18), 'الأقدم مشاهدة أول');
-  const o = B.open(ids, 18, used); ok(!o.gen.can && o.film.can, 'المنتهية مقفلة ما دام فيه غيرها'); const all = {}; D.questions.forEach(q => all[q.id] = 1); ok(ids.every(c => B.open(ids, 36, all)[c].can), 'لو خلص كل شي تنفتح كلها'); }
-ok(B.seen({ id: 'flags-200-2', q: 'ما لون علم المملكة العربية السعودية؟' }, { 'ksa-200-6': 5 }) === 5, 'التوأم ينحسب مشاهد');
+{ const used = {}, seen = new Set(); let t = 0; for (let k = 0; k < 12; k++) { const g = mk({ cats: ['gen', 'saudi', 'film', 'famous', 'cars', 'anime'] }, used); ok(g.S.old.length === 0, 'جديدة كلها ' + k); g.S.cells.forEach(c => { ok(!seen.has(c.id), 'تكرار ' + c.id); seen.add(c.id); used[c.id] = ++t; }); }
+  const st = B.status('gen', 18, used); ok(st.ok && !st.fresh && /خلصت/.test(st.why), 'الفئة خلصت أسئلتها'); const g = mk({ cats: ['gen', 'saudi', 'film', 'famous', 'cars', 'anime'] }, used); ok(g.S.old.length === 6, 'ينبّه إنها معادة'); ok(g.S.cells.every(c => used[c.id] <= 18), 'الأقدم مشاهدة أول');
+  const o = B.open(ids, 18, used); ok(!o.gen.can && o.sport.can, 'المنتهية مقفلة ما دام فيه غيرها'); const all = {}; D.questions.forEach(q => all[q.id] = 1); ok(ids.every(c => B.open(ids, 36, all)[c].can), 'لو خلص كل شي تنفتح كلها'); }
+{ const t = C.Bank([{ id: 'a1', c: 'a', p: 200, q: 'ما لون العلم؟', a: 'ب' }, { id: 'b1', c: 'b', p: 200, q: 'ما لون العلم؟', a: 'ب' }]); ok(t.seen({ id: 'b1', q: 'ما لون العلم؟' }, { a1: 5 }) === 5, 'التوأم ينحسب مشاهد'); }
 { const b = C.Bank([{ id: 'x1', c: 'x', p: 200, q: 'أ', a: 'ب' }]), s = b.status('x', 18, {}); ok(!s.ok && /متوسط وصعب/.test(s.why), 'سبب النقص: ' + s.why); }
 // 8) اختيار الفئات بالتناوب
 { const d = C.Draft(2); ok('ABABAB'.split('').every((x, i) => { const t = d.turn(); d.tap(ids[i]); return t === (x === 'A' ? 0 : 1); }) && d.full() && d.turn() === -1, 'تناوب'); d.tap(ids[1]); ok(d.turn() === 1 && d.of(ids[1]) === -1, 'الإلغاء يرجّع الدور لصاحبه'); ok(d.fill(ids, rnd) && d.count(0) === 3 && d.count(1) === 3, 'اختر لنا'); const d3 = C.Draft(3); d3.fill(ids, rnd); ok([0, 1, 2].every(t => d3.count(t) === 2), '٣ فرق'); const d4 = C.Draft(4); d4.fill(ids, rnd); ok(d4.count(0) === 2 && d4.count(3) === 1, '٤ فرق'); }

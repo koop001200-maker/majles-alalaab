@@ -13,7 +13,7 @@
   var COL = ["#2563c9", "#d9540b", "#15803d", "#8b3fd1", "#c2257a", "#0b7285"], COLN = ["أزرق", "برتقالي", "أخضر", "بنفسجي", "وردي", "تركوازي"], FACE = ["falcon", "camel", "oryx", "jerboa"], NAMES = ["الفريق الأول", "الفريق الثاني", "الفريق الثالث", "الفريق الرابع"], TIMES = [20, 30, 45, 60], DIFFS = [["mix", "منوّعة"], ["easy", "أسهل"], ["hard", "أصعب"]];
   var AV = "falcon camel oryx jerboa leopard wolf horse owl fennec gazelle dolphin turtle hedgehog rabbit cat hoopoe ibex sheep goat bee dove dabb hamour hubara dukhal".split(" ");
   /* أقسام الفئات (للتصفية بس) */
-  var SEC = [["all", "الكل"], ["home", "ديرتنا والدين", "ksa watani folk ramadan islam quran"], ["know", "علوم ومعلومات", "gen sci tech space body math animal hist geo flags"], ["fun", "رياضة وترفيه", "sport film anime kids cars food famous riddle"], ["word", "لغة ومهن", "arabic english jobs"], ["mine", "أسئلتكم"]];
+  var SEC = [["all", "الكل"], ["home", "ديرتنا والدين", "ksa saudi watani folk ramadan islam quran"], ["know", "علوم ومعلومات", "gen sci tech space body math animal hist geo flags"], ["fun", "رياضة وترفيه", "sport film anime kids cars food famous riddle"], ["word", "لغة ومهن", "arabic english jobs"], ["mine", "أسئلتكم"]];
   var HELP = { two: ["②", "جاوب جوابين"], dbl: ["×2", "دبل النقاط"] };
   var still = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
 
@@ -156,10 +156,17 @@
   }
 
   /* ---------- الصفحة الأولى والإعداد ---------- */
+  /* لعبة ما خلصت (1.90): بطاقة على شكل لوحة مصغّرة — الأسئلة الباقية منوّرة واللي انلعبت مطفية، والفرق بنقاطهم */
+  function heldCard(S) {
+    var left = S.cells.filter(function (c) { return !c.st; }).length, tie = S.phase === "tie", per = S.per || 1;
+    return '<button type="button" class="s2-held" data-a="resume" data-nav-first><span class="s2-held-tag">' + (tie ? "لعبتكم واقفة على سؤال الحسم" : "لعبتكم ما خلصت") + '</span><span class="s2-held-in"><span class="s2-held-map" aria-hidden="true" style="grid-template-columns:repeat(' + S.cats.length + ',1fr)">' +
+      C.GRADES.map(function (g) { var o = ""; for (var k = 0; k < per; k++) o += S.cats.map(function (c) { var x = S.cells.filter(function (z) { return z.c === c && z.p === g; })[k]; return '<i class="g' + g + (x && x.st ? " off" : "") + '"></i>'; }).join(""); return o; }).join("") + '</span><span class="s2-held-tm">' +
+      S.teams.map(function (t, i) { return '<span style="--c:' + (COL[t.col] || COL[i]) + '"><em>' + esc(t.name) + "</em><b>" + t.score + "</b></span>"; }).join("") + '</span></span><span class="s2-held-go">▶ كمّلوها' + (tie ? "" : " — باقي " + (left === 1 ? "سؤال واحد" : left === 2 ? "سؤالين" : left + (left <= 10 ? " أسئلة" : " سؤال"))) + "</span></button>";
+  }
   function paintHome() {
-    var m = saved(), S = m && m.S;
-    $("home").innerHTML = '<section class="mj-home" data-mjhome="sj"><h1 class="mj-title">سين جيم<small>' + (S ? S.teams.map(function (t) { return esc(t.name) + " " + t.score; }).join(" · ") + " · باقي " + S.cells.filter(function (c) { return !c.st; }).length : "6 فئات، وكل ما صعب السؤال زادت نقاطه") + "</small></h1>" +
-      MAJLIS_HOME.acts({ key: "sj", wrap: "stack", resume: m ? { a: 'data-a="resume"', t: "نكمل اللعبة؟" } : null, start: { a: 'data-a="setup"' }, more: [{ a: 'data-a="settings"', t: "⚙️ الإعدادات" }] }) + "</section>";
+    var m = saved();
+    $("home").innerHTML = '<section class="mj-home" data-mjhome="sj"><h1 class="mj-title">سين جيم<small>6 فئات، وكل ما صعب السؤال زادت نقاطه</small></h1>' +
+      MAJLIS_HOME.acts({ key: "sj", wrap: "stack", resume: m ? { html: heldCard(m.S) } : null, start: { a: 'data-a="setup"' } }) + "</section>";
   }
   function chips(list, cur, a) { return '<div class="s2-chips">' + list.map(function (x) { return '<button type="button" class="s2-chip" data-a="' + a + '" data-v="' + x[0] + '" aria-pressed="' + (String(cur) === String(x[0])) + '">' + x[1] + "</button>"; }).join("") + "</div>"; }
   function paintSetup() {
@@ -290,7 +297,7 @@
       case "resume": resume(); break;
       case "home": back(); break;
       case "leave": out(); break;
-      case "setup": case "settings": go("setup"); break;
+      case "setup": go("setup"); break;
       case "editor": names(); go("editor"); break;
       case "again": set.own = []; if (G) { set.names = G.S.teams.map(function (t) { return t.name; }); put(K.match, null); } go("cats"); break;
       case "tadd": names(); if (set.names.length < 4) { set.names.push(NAMES[set.names.length]); set.own = []; } saveSet(); paint(); break;
