@@ -40,6 +40,9 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   // ===== ١) زر الشاشة الكاملة =====
   {
     const { tv, fr, c } = await open(1366, 768);
+    // (1.93) الموقع يدخل الشاشة الكاملة مع أول ضغطة: الزر داخل لمّة يبدأ «خروج»
+    ok(await tv.evaluate(() => !!document.fullscreenElement) && await fr.$$eval('[data-a=fs]', l => l.every(x => /خروج/.test(x.textContent))), 'opens already fullscreen, button says «✕ خروج»');
+    await fr.click('[data-a=fs]'); await tv.waitForTimeout(800);
     const lb = await fr.$$eval('[data-a=fs]', l => l.map(x => x.textContent.trim()));
     ok(lb.length === 1 && lb.every(t => /شاشة كاملة/.test(t)), 'lobby + top bar: «⛶ شاشة كاملة» with text (' + lb.join(' | ') + ')');
     await fr.click('[data-a=fs]'); await tv.waitForTimeout(800);
