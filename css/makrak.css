@@ -68,3 +68,7 @@ input[type=text],input[type=number],input[type=tel]{font:inherit;color:#111;back
 .cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,11em),1fr))}
 .gcard h3{font-size:clamp(16px,min(1.9vw,3.2vh),30px)}
 .gcard .ic{font-size:clamp(1.4em,min(4.4vh,6vw),2.2em)}
+
+.home-pill{position:absolute;top:8px;inset-inline-start:8px;z-index:5;display:inline-flex;align-items:center;min-height:44px;padding:0 1em;border-radius:999px;background:#ffffff26;color:var(--ink);font-weight:700;font-size:15px;text-decoration:none}
+.home-pill:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.home-pill+#mk{padding-top:58px}

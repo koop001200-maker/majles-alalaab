@@ -206,7 +206,7 @@
       remember(el); return true;
     }
     if (noFit[key] === sizeKey()) return false; // جربناه بهالمقاس وما ركب: لا نعيد المحاولة كل مرة
-    var min = el.classList.contains("mj-pane") ? 0.75 : el.__mjList ? minZoom() : 0.5; // لوحة إعدادات: ما تصغر لدرجة ما تنقرا
+    var min = el.classList.contains("mj-pane") ? 0.75 : el.hasAttribute("data-col") && innerWidth <= 640 ? 0.85 : /* (1.91) لوحة المتسابقين بالجوال كانت تنزل للنص مع كل اسم؛ الحين تتمرر بدل ما تصغر */ el.__mjList ? minZoom() : 0.5; // لوحة إعدادات: ما تصغر لدرجة ما تنقرا
     for (var z = cur - 0.05; z >= min - 0.001; z -= 0.05) { el.style.zoom = z.toFixed(2); if (!overflowing(el)) { remember(el); return true; } }
     el.style.zoom = ""; delete zoomMemo[key]; noFit[key] = sizeKey();
     return false;
@@ -870,13 +870,14 @@
     ".mjh-txt b{color:var(--a)}html[data-mode='dark'] .mjh-txt b{color:var(--sd-gold,#d6a944)}",
     ".mjh-tip{background:var(--ms);border:2px dashed var(--a);border-radius:12px;padding:.4em .7em;font-size:1em!important}",
     ".mjh-foot{display:flex;align-items:center;gap:.8em;padding:.55em 1em;border-top:3px solid var(--mi);background:var(--ms)}",
-    ".mjh-dots{flex:1;display:flex;justify-content:center;align-items:center;gap:.45em;min-width:0;overflow:hidden}",
+    ".mjh-dots{flex:1;display:flex;justify-content:center;align-items:center;gap:0;min-width:0;overflow:hidden}",
     // جوال ضيّق، آخر لقطة: «فهمت! يلا نلعب» عريض فالنقاط كانت تركب على «السابق» — نخفيها (العداد فوق يكفي) (نسخة 0.94)
     "@media (max-width:440px){.mjh-foot.last{justify-content:space-between}.mjh-foot.last .mjh-dots{display:none}}",
-    ".mjh-dots button{flex:none!important;width:.75em!important;height:.75em!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:99px!important;box-shadow:none!important;background:var(--a)!important;transition:width .3s,background-color .3s}",
-    // النقاط الباهتة بلون شفاف مو opacity — الجربوع كان يحسبها «زر أسود» (نسخة 0.94)
-    ".mjh-dots button:not(.on){background:rgba(42,29,20,.28)!important}html[data-mode='dark'] .mjh-dots button:not(.on){background:rgba(226,212,184,.3)!important}",
-    ".mjh-dots button.on{width:2.2em!important}@media (max-width:760px){.mjh-dots{gap:.3em}.mjh-dots button{width:.55em!important;height:.55em!important}.mjh-dots button.on{width:1.4em!important}}",
+    // (1.91) النقطة ٨–١٥px كانت هي الزر نفسه وما تنلمس بالإصبع: الزر الحين ٢٤×٢٨ على الأقل والنقطة مرسومة داخله
+    ".mjh-dots button{flex:none!important;display:grid!important;place-items:center;width:auto!important;height:auto!important;min-width:24px!important;min-height:28px!important;margin:0!important;padding:0 .22em!important;border:0!important;border-radius:8px!important;box-shadow:none!important;background:transparent!important}",
+    ".mjh-dots button::before{content:'';width:.75em;height:.75em;border-radius:99px;background:var(--a);transition:width .3s,background-color .3s}",
+    ".mjh-dots button:not(.on)::before{background:rgba(42,29,20,.28)}html[data-mode='dark'] .mjh-dots button:not(.on)::before{background:rgba(226,212,184,.3)}",
+    ".mjh-dots button.on::before{width:2.2em}@media (max-width:760px){.mjh-dots button::before{width:.55em;height:.55em}.mjh-dots button.on::before{width:1.4em}}",
     ".mjh-prev,.mjh-next{min-height:46px;border:3px solid var(--mi);border-radius:12px;padding:.3em 1.1em;font-weight:800;box-shadow:3px 3px 0 var(--msh);white-space:nowrap}",
     ".mjh-prev{background:var(--mp);color:var(--mi)}.mjh-prev:disabled{opacity:.35;box-shadow:none;cursor:default}",
     ".mjh-next{background:var(--a);color:var(--lt);font-size:1.12em}.mjh-next.go{background:var(--sd-green,#2f5d46);animation:mjhGlow 1.6s infinite}",

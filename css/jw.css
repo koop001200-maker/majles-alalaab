@@ -190,7 +190,7 @@ body.g-jw { --violet: #0f766e; --violet-2: #14b8a6; --deep: #134e4a; --soft: #e6
 .jw-yv { display: flex; align-items: center; justify-content: center; gap: 6px; }
 .jw-yv input { width: 4.2ch; font-family: var(--display); font-size: clamp(34px, min(4vw, 7.5vh), 96px); text-align: center; border: var(--line); border-radius: 16px; background: #fff; color: var(--ink); padding: 0 .1em; -moz-appearance: textfield; }
 .jw-yv input::-webkit-inner-spin-button, .jw-yv input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-.jw-yv .btn { min-width: 2.6em; }
+.jw-yv .btn { min-width: max(2.6em, 44px); min-height: 44px; }
 .jw-yrng { width: 100%; height: clamp(28px, 4vh, 44px); accent-color: #b45309; cursor: pointer; }
 .jw-yrng:focus-visible, .jw-yv input:focus-visible { outline: 5px solid var(--yellow); outline-offset: 3px; }
 .jw-ylim { display: flex; justify-content: space-between; margin: -.4em 0 0; font-weight: 800; color: var(--muted); font-size: clamp(12px, min(1vw, 1.9vh), 22px); }

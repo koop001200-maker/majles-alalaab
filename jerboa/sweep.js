@@ -39,7 +39,10 @@ async function invariants(p, page, scr, rec) {
     const out = []; const de = document.documentElement;
     const dark = c => { const m = c.match(/\d+(\.\d+)?/g); if (!m) return false; const [r, g, b, a = 1] = m.map(Number); return a > 0.5 && (r + g + b) / 3 < 45; };
     // 1. page itself never scrolls (TV-first, no scrolling) — except the documented tiny-landscape leftover
-    if (de.scrollHeight > innerHeight + 2 && innerHeight > 420 && !document.querySelector('[data-free-scroll]')) out.push(`vertical scroll ${de.scrollHeight}>${innerHeight}`); // (1.57) صفحات التمرير الحر (موسوعة/كود نيمز/حروف) تتمرر بالتصميم
+    // (1.91) الرئيسية (١٣ لعبة) ومكرك تتمرر بالجوال ومع التكبير بالتصميم — بشرط توصل لآخرها فعلاً، وإلا خطأ مقصوص
+    const over = de.scrollHeight > innerHeight + 2 && innerHeight > 420, phoneScroll = document.querySelector('[data-phone-scroll]') && (innerWidth <= 640 || (parseFloat(getComputedStyle(de).zoom) || 1) > 1);
+    if (over && phoneScroll) { const se = document.scrollingElement, y = se.scrollTop, by = document.body.scrollTop; scrollTo(0, 1e6); document.body.scrollTop = 1e6; const moved = se.scrollTop + document.body.scrollTop; se.scrollTop = y; document.body.scrollTop = by; if (!moved && !document.querySelector('[role="dialog"]:not([hidden]), .splash:not([hidden])')) out.push(`page cut off, cannot scroll ${de.scrollHeight}>${innerHeight}`); }
+    else if (over && !document.querySelector('[data-free-scroll]')) out.push(`vertical scroll ${de.scrollHeight}>${innerHeight}`); // (1.57) صفحات التمرير الحر (موسوعة/كود نيمز/حروف) تتمرر بالتصميم
     if (de.scrollWidth > innerWidth + 2) { const off = [...document.querySelectorAll('body *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.right > innerWidth + 2 && getComputedStyle(e).position !== 'fixed'; }).slice(0, 3).map(e => e.tagName.toLowerCase() + '.' + String(e.className).slice(0, 20));
       // (1.58) المسبّب الفعلي: أول عنصر خارج الشاشة لو انشال (display:none) ينقص عرض الصفحة — يشتغل بس لما يصير الخطأ
       const base = de.scrollWidth, cul = []; for (const e of document.querySelectorAll('body *')) { const r = e.getBoundingClientRect(); if (!r.width || (r.left >= -2 && r.right <= innerWidth + 2)) continue; const o = e.style.display; e.style.display = 'none'; const w = de.scrollWidth; e.style.display = o; if (w < base - 5) { cul.push(e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + '.' + String(e.className).trim().split(/\s+/).slice(0, 2).join('.') + ' «' + (e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 20) + '» ' + Math.round(r.left) + '..' + Math.round(r.right)); if (cul.length >= 2) break; } }
@@ -51,11 +54,11 @@ async function invariants(p, page, scr, rec) {
     // 4. tiny tap targets (<28px) among visible buttons
     const tinyList = []; document.querySelectorAll('button:not([disabled])').forEach(b => { const r = b.getBoundingClientRect(); if (r.width && r.height && (r.height < 22 || r.width < 22) && getComputedStyle(b).visibility !== 'hidden') tinyList.push((b.textContent || b.className || b.id).trim().slice(0, 14) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height)); }); if (tinyList.length) out.push('tiny buttons (<22px): ' + tinyList.slice(0, 4).join(' | '));
     // 4b. text too small to read, text clipped by its box, buttons overlapping each other
-    let small = 0, smallList = [], clipped = [];
+    const uz = Math.min(1, parseFloat(getComputedStyle(document.documentElement).zoom) || 1); /* (1.91) اللي صغّر الموقع بنفسه (70%) نقيس له نفس الحد بنسبة تصغيره */ let small = 0, smallList = [], clipped = [];
     document.querySelectorAll('button, .btn, h1, h2, h3, p, label, span, b, small').forEach(e => {
       const r = e.getBoundingClientRect(); if (!r.width || !r.height || !(e.textContent || '').trim() || e.children.length > 3) return;
       const fs = parseFloat(getComputedStyle(e).fontSize) * (parseFloat(getComputedStyle(document.documentElement).zoom) || 1) * (parseFloat(getComputedStyle(document.body).zoom) || 1);
-      if (fs < 10 && getComputedStyle(e).visibility !== 'hidden') { small++; smallList.push((e.textContent || '').trim().slice(0, 14) + ' ' + fs.toFixed(1) + 'px'); }
+      if (fs < 10 * uz - 0.05 && getComputedStyle(e).visibility !== 'hidden') { small++; smallList.push((e.textContent || '').trim().slice(0, 14) + ' ' + fs.toFixed(1) + 'px'); }
       const cs = getComputedStyle(e); if ((cs.overflow === 'hidden' || cs.overflowX === 'hidden') && cs.textOverflow !== 'ellipsis' && e.scrollWidth > e.clientWidth + 3 && e.clientWidth > 0 && /button|btn|chip|tab/.test(e.tagName + e.className)) clipped.push((e.textContent || '').trim().slice(0, 16));
     });
     if (small > 3) out.push(small + ' text elements under 10px: ' + smallList.slice(0, 3).join(' | '));

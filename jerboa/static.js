@@ -23,13 +23,13 @@ module.exports = async function () {
   // 5. ترتيب السكربتات: كل ملف يُستدعى موجود ومرة وحدة
   html.forEach(f => { const t = fs.readFileSync(f, 'utf8'); const srcs = [...t.matchAll(/<script[^>]*\bsrc=["']([^"']+)["']/g)].map(m => m[1]); srcs.forEach((s, i) => { if (srcs.indexOf(s) !== i) err(M, rel(f), 'سكربت مكرر: ' + s); }); });
   // 6. ملفات يتيمة (غير مذكورة بأي مكان)
-  const text = all.filter(f => /\.(html|js|css|json|md)$/.test(f)).map(f => fs.readFileSync(f, 'utf8')).join('\n');
-  all.filter(f => /\.(js|css|svg|jpg|png)$/.test(f) && !/(\/img\/(kh|av)\/)/.test(f)).forEach(f => { const b = path.basename(f); if (!text.includes(b) && !(/\/mp\//.test(f) && text.includes('"' + b.split('.')[0].replace(/^(.{8})w$/, '$1') + '"'))) warn(M, rel(f), 'ملف غير مستخدم (يتيم)'); });
+  const text = all.filter(f => /\.(html|js|css|json|md|webmanifest)$/.test(f)).map(f => fs.readFileSync(f, 'utf8')).join('\n');
+  all.filter(f => /\.(js|css|svg|jpg|png)$/.test(f) && !/(\/img\/(kh|av)\/)/.test(f)).forEach(f => { const b = path.basename(f); if (!text.includes(b) && !(/\/img\/wh\//.test(f) && text.includes('"id":"' + b.split('.')[0] + '"')) /* مسار «وين حنا؟» ينبني من id */ && !(/\/mp\//.test(f) && text.includes('"' + b.split('.')[0].replace(/^(.{8})w$/, '$1') + '"'))) warn(M, rel(f), 'ملف غير مستخدم (يتيم)'); });
   all.filter(f => /\/img\/kh\//.test(f) && f.endsWith('.jpg')).forEach(f => { if (!text.includes(path.basename(f))) warn(M, rel(f), 'صورة خمّن غير مستخدمة'); });
   // 7. ملفات مرفوعة بالغلط في الجذر (صور لقطات، مجلد undefined)
   fs.readdirSync(ROOT).forEach(n => { if (/\.(png|jpg)$/i.test(n) && !fs.statSync(path.join(ROOT, n)).isDirectory()) warn(M, n, 'صورة لقطة شاشة في جذر المستودع'); if (n === 'undefined') warn(M, n, 'مجلد اسمه undefined في الجذر'); });
   // 8. أسرار وتنقيح
-  js.concat(html).forEach(f => { const t = fs.readFileSync(f, 'utf8'); if (/\bdebugger\b/.test(t.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ''))) warn(M, rel(f), 'فيه debugger'); if (/(api[_-]?key|secret|password)\s*[:=]\s*["'][A-Za-z0-9_\-]{16,}["']/i.test(t)) err(M, rel(f), 'يشبه مفتاح/سر مكتوب بالشيفرة'); if (/\bconsole\.log\(/.test(f.includes('vendor') ? '' : t)) warn(M, rel(f), 'فيه console.log'); });
+  js.concat(html).forEach(f => { const t = fs.readFileSync(f, 'utf8'); if (/\bdebugger\b/.test(t.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ''))) warn(M, rel(f), 'فيه debugger'); if (/(api[_-]?key|secret|password)\s*[:=]\s*["'][A-Za-z0-9_\-]{16,}["']/i.test(t)) err(M, rel(f), 'يشبه مفتاح/سر مكتوب بالشيفرة'); if (/\bconsole\.log\(/.test(/vendor|\/tools\//.test(f) /* أدوات سطر الأوامر تطبع بالتصميم */ ? '' : t)) warn(M, rel(f), 'فيه console.log'); });
   // 9. ملاحظات التحديث: أرقام النسخ متسلسلة بدون تكرار
   try { const t = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'); const nm = [...t.matchAll(/<li><b>نسخة (\d+)\.(\d+):/g)], v = nm.map(m => +m[1] * 1000 + +m[2]), lb = nm.map(m => m[1] + '.' + m[2]); v.forEach((n, i) => { if (v.indexOf(n) !== i) err(M, 'index.html', 'رقم نسخة مكرر ' + lb[i]); if (i && v[i - 1] <= n) warn(M, 'index.html', `ترتيب ملاحظات التحديث: ${lb[i - 1]} قبل ${lb[i]}`); }); /* من 0.99 صارت 1.00 ثم 1.01 … */ } catch (e) {}
   // 10. سلامة البيانات: نحمّل ملفات data بـvm ونفحص الأشكال

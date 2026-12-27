@@ -805,7 +805,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
 }
 </style>
 </head>
-<body data-hub>
+<body data-hub data-phone-scroll>
 <div class="sp-names" id="spnames" hidden role="dialog" aria-label="مين بيلعب؟"><div class="box"><h2>👥 مين بيلعب؟</h2>
   <div class="who-tabs" role="tablist" aria-label="طريقة اللعب"><button type="button" role="tab" data-kind="teams"><b>👥 فرق</b><small>فريقين أو أكثر يتنافسون</small></button><button type="button" role="tab" data-kind="players"><b>🙋 كل واحد لحاله</b><small>كل لاعب باسمه</small></button></div>
   <div class="who-list" id="wholist"></div>
@@ -829,6 +829,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   <div class="dv-body" id="dvbody">
   <div class="zoomrow" role="group" aria-label="حجم الشاشة"><b>🔍 حجم الشاشة</b><button type="button" id="zout" aria-label="تصغير">A−</button><span class="zv" id="zval" aria-live="polite">100٪</span><button type="button" id="zin" aria-label="تكبير">A+</button><button type="button" id="zreset" aria-label="الحجم الافتراضي">↺</button></div>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
+    <li><b>نسخة 1.91:</b> 🔧 <b>تحذيرات الجربوع</b>: نقط «طريقة اللعب» صارت تنضغط بالإصبع، وأسماء «لخبطة حروف» بالجوال ما عاد تصغر كل ما زاد اللاعبين، وأزرار حذف اللاعب وتغيير السنة أكبر. بالموسوعة العدد صار تحت الحرف بدل ما يركب عليه، وزر «مجلس الألعاب» ما عاد يغطي العنوان بالجوال. ومكرك صار فيه زر «🎮 مجلس الألعاب».</li>
     <li><b>نسخة 1.90:</b> ❓ <b>سين جيم</b>: ٤٧٣ سؤال جديد كتبناها من معلومات متحقق منها (وفيها ٢٠٢٥ و٢٠٢٦)، وشلنا ٢٨٥ سؤال: أسماء المخرجين والمؤلفين والأسماء الأجنبية والمكرر والسهل زيادة. فئة <b>قناة بسمة</b> صارت على دبلجة بسمة نفسها، وفئة جديدة ⛰️ <b>معالم السعودية وقصصها</b>، والجغرافيا صارت أسئلة تفكير بدل العواصم. انشال زر ⚙️ الإعدادات لأنه نفس «لعبة جديدة»، واللعبة اللي ما خلصت صارت لوحة مصغّرة تبيّن الباقي والنقاط.</li>
     <li><b>نسخة 1.89:</b> 🔧 <b>المافيا</b> (من الجربوع): زر «كمّل غرفتك» ما عاد يعلّق لو الغرفة المحفوظة انمسحت من تبويب ثاني، يختفي بس.</li>
     <li><b>نسخة 1.88:</b> 🔧 <b>إصلاحين بـ«فوق ولا تحت؟»</b> (من الجربوع): بـ«قرّبها» اللي تخمينهم على نفس البعد من الجواب ياخذون نفس النقاط دايم، وسؤال رقم السورة ما يقبل إلا رقم صحيح من 1 إلى 114.</li>

@@ -32,7 +32,7 @@ a { color: #1d4ed8; font-weight: 800; }
 .filters { display: grid; gap: 10px; background: var(--paper); border: var(--line); border-radius: 22px; box-shadow: var(--shadow); padding: 12px; }
 .letters { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
 .lt { position: relative; width: clamp(38px, 5.4vw, 52px); height: clamp(38px, 5.4vw, 52px); border: 3px solid var(--ink); border-radius: 12px; background: var(--soft); font: 400 clamp(20px, 2.6vw, 28px)/1 var(--display); display: grid; place-items: center; padding-top: .1em; }
-.lt small { position: absolute; bottom: 1px; inset-inline-end: 3px; font: 800 9px/1 var(--font); color: var(--muted); }
+.lt small { position: absolute; bottom: 1px; inset-inline-end: 3px; font: 800 11px/1 var(--font); color: var(--muted); }
 .lt[aria-pressed="true"] { background: var(--yellow); transform: translateY(-2px); box-shadow: 2px 3px 0 var(--ink); }
 .lt:disabled { opacity: .3; cursor: default; }
 .lt.all { width: auto; padding: 0 .9em; font-size: 1em; font-family: var(--font); font-weight: 800; }
@@ -65,3 +65,9 @@ a { color: #1d4ed8; font-weight: 800; }
 @media (max-width: 760px) { .list { grid-template-columns: 1fr; } .bar { justify-content: center; } .search { flex-basis: 100%; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 .rbox[hidden], .more [hidden], [hidden] { display: none !important; }
+/* (1.91) عدد الأسئلة تحت الحرف بدل ما يركب عليه (كان ٩px وفوق الحرف) */
+.lt:not(.all) { height: clamp(52px, 6.6vw, 64px); place-items: start center; padding-top: .08em; }
+.lt:not(.all) small { inset-inline: 0; bottom: 3px; text-align: center; }
+.lt.all small { font-size: 12px; }
+/* الجوال: زر «🎮 مجلس الألعاب» الثابت كان يغطي شارة «حروف وألوف» */
+@media (max-width: 640px) { body.enc .kicker { margin-top: 34px; } }

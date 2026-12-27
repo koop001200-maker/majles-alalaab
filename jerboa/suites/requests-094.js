@@ -36,7 +36,7 @@ const GAMES = [['min-akoon.html', 'mak'], ['khammen.html', 'kh'], ['huruf.html',
       const r = await p.evaluate(k => { MAJLIS_HOWTO.open(k, 1); const dark = s => { const m = s.match(/\d+(\.\d+)?/g); if (!m) return false; const [r, g, b, a = 1] = m.map(Number); return a > 0.5 && (r + g + b) / 3 < 45; };
         const out = [...document.querySelectorAll('.mjh button')].filter(b => b.getBoundingClientRect().width && dark(getComputedStyle(b).backgroundColor)).map(b => b.className || b.getAttribute('data-mjh'));
         const dots = [...document.querySelectorAll('.mjh-dots button')], off = dots.find(d => !d.classList.contains('on')), on = dots.find(d => d.classList.contains('on'));
-        return { out, n: dots.length, diff: getComputedStyle(off).backgroundColor !== getComputedStyle(on).backgroundColor, op: getComputedStyle(off).opacity }; }, key);
+        return { out, n: dots.length, diff: getComputedStyle(off, '::before').backgroundColor !== getComputedStyle(on, '::before').backgroundColor && dots.every(d => { const r = d.getBoundingClientRect(); return r.width >= 24 && r.height >= 28; }), op: getComputedStyle(off).opacity }; }, key);
       if (r.out.length) blacks.push(key + ':' + r.out.join(','));
       if (key === 'kh') ok(r.n >= 4 && r.diff && r.op === '1', 'dots: current dot has its own color, the rest are faint by color (no opacity)');
     }
