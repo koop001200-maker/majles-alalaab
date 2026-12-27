@@ -90,6 +90,8 @@ const sub = () => { try { localStorage.setItem('majlis_dev','1');localStorage.se
     const p = await c.newPage(); p.on('pageerror', e => errs.push('cr: ' + e.message));
     await p.goto('file://' + R + '/index.html'); await p.waitForTimeout(600);
     await p.click('#go').then(() => p.click('#whoskip')); await p.waitForTimeout(400);
+    ok(await p.evaluate(() => !!document.fullscreenElement) && !(await hint(p)), 'كروم: كاملة من أول ضغطة (1.93) وبدون الشرح');
+    await p.click('#fs'); await p.waitForTimeout(500); ok(!(await p.evaluate(() => !!document.fullscreenElement)), 'كروم: «خروج» يطلع');
     await p.click('#fs'); await p.waitForTimeout(800);
     ok(await p.evaluate(() => !!document.fullscreenElement) && !(await hint(p)), 'كروم: الزر يدخل شاشة كاملة مثل قبل وبدون الشرح');
     await c.close();
