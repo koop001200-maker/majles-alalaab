@@ -11,7 +11,7 @@ const inter = (a, b) => Math.min(a.r, b.r) - Math.max(a.l, b.l) > 1 && Math.min(
 (async () => {
   const b = await chromium.launch({ args: ['--allow-file-access-from-files'] });
   const home = async (w, h, z, sub) => {
-    const c = await b.newContext({ viewport: { width: w, height: h } }); if (sub) await c.addInitScript(SUBINIT); await c.addInitScript(ZINIT(z)); c.setDefaultTimeout(8000);
+    const c = await b.newContext({ viewport: { width: w, height: h } }); if (sub) await c.addInitScript(SUBINIT); await c.addInitScript(ZINIT(z) + ';try{sessionStorage.setItem("majlis_nofs","1")}catch(e){}'); /* (1.93) حالة اللي طلع من الشاشة الكاملة: الزر «شاشة كاملة»؛ والكاملة نفحصها بضغطة الزر تحت */ c.setDefaultTimeout(8000);
     const p = await c.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
     await p.goto('file://' + R + '/index.html'); await p.waitForTimeout(500); await p.click('#go').then(() => p.click('#whoskip')); await p.waitForTimeout(700); // الشاشة الافتتاحية ← لعب حر ← الرئيسية
     return { c, p };
@@ -23,6 +23,7 @@ const inter = (a, b) => Math.min(a.r, b.r) - Math.max(a.l, b.l) > 1 && Math.min(
     ok(!inter(m.fs, m.hm), tag + ': «شاشة كاملة» و«الرئيسية» ما يتداخلان (' + m.fs.l + '..' + m.fs.r + ' / ' + m.hm.l + '..' + m.hm.r + ')');
     ok(m.fs.l >= 0 && m.fs.r <= m.W && m.hm.l >= 0 && m.hm.r <= m.W, tag + ': الاثنين داخل الشاشة');
     ok(/شاشة كاملة/.test(m.fs.tx + (m.fs.al || '')) && /الرئيسية/.test(m.hm.tx + (m.hm.al || '')), tag + ': لكل زر اسم (نص أو aria-label)');
+    await p.click('#fs'); await p.waitForTimeout(500); const g = await pills(p); ok(await p.evaluate(() => !!document.fullscreenElement) && /خروج/.test(g.fs.tx + (g.fs.al || '')) && !inter(g.fs, g.hm) && g.fs.l >= 0 && g.hm.r <= g.W, tag + ': وبالشاشة الكاملة «خروج» باسمه وما يتداخل (' + g.fs.tx + ' ' + g.hm.tx + ')');
     ok(p.errs.length === 0, tag + ': بدون أخطاء كونسول' + (p.errs.length ? ' — ' + p.errs[0].slice(0, 80) : ''));
     await c.close();
   }
