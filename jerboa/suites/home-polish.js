@@ -14,9 +14,9 @@ for(const [w,h] of [[1920,1080],[1366,768],[1280,720],[1024,768]]){const p=await
  const bad=r.filter(x=>!x.one||x.sc<.84||!x.fits);ok(r.length>=10&&!bad.length,w+'x'+h+' every game name on one line, ≥85% size '+JSON.stringify(bad));await p.context().close()}
 // 2) أول سهم بدون تركيز = أول لعبة (مو «شاشة كاملة» بالزاوية)
 {const p=await page(1280,720);await p.keyboard.press('ArrowDown');ok(await p.evaluate(()=>document.activeElement.matches('a.game[data-nav-first]')),'first arrow on home focuses the first game');await p.context().close()}
-// 3) شارة «للمشتركين»: ٠ للمشترك و٢ لغير المشترك بكل المقاسات (الجوال بالعرض كان يظهرها للمشترك)
+// 3) شارة «للمشتركين»: ٠ للمشترك و٣ لغير المشترك (سين جيم من 1.92) بكل المقاسات (الجوال بالعرض كان يظهرها للمشترك)
 for(const sub of [true,false])for(const [w,h] of [[844,390],[1920,1080],[390,844]]){const p=await page(w,h,{sub});
- const n=await p.evaluate(()=>[...document.querySelectorAll('.subonly')].filter(e=>e.getClientRects().length&&getComputedStyle(e).display!=='none').length);ok(n===(sub?0:2),(sub?'subscriber':'free')+' '+w+'x'+h+': '+n+' «للمشتركين» badges');await p.context().close()}
+ const n=await p.evaluate(()=>[...document.querySelectorAll('.subonly')].filter(e=>e.getClientRects().length&&getComputedStyle(e).display!=='none').length);ok(n===(sub?0:3),(sub?'subscriber':'free')+' '+w+'x'+h+': '+n+' «للمشتركين» badges');await p.context().close()}
 // 4) الداكن: صور الألعاب (؟ من أنا) بلون غامق فوق الأصفر
 {const p=await page(1920,1080,{dark:1});const r=await p.evaluate(()=>{const a=document.querySelector('.g1 .art');const q=[...a.querySelectorAll('*')].find(e=>/؟/.test(e.textContent)&&!e.children.length)||a;return [getComputedStyle(q).color,getComputedStyle(a).backgroundColor]});
  ok(ratio(r[0],r[1])>=3,'dark: «؟» on the من أنا؟ picture readable ('+ratio(r[0],r[1]).toFixed(2)+')');await p.context().close()}

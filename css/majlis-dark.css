@@ -176,7 +176,7 @@ html[data-mode="dark"] .majlis-pager button:disabled { opacity: .4; }
 /* كل الخلفيات الذهبية (var(--yellow) = #d6a944 بالداكن) اللي نصها يورث الحبر (صار رملي): رسالة التنبيه بكل الألعاب، حرف السؤال
    ونقاط الفريق وشاشة الانتظار (حروف وألوف/ثلاث جهات)، رقم التلميح (الكلمات المشفّرة)، قيمة السؤال (سين جيم)، الترتيب (رتّب وفوز)،
    الجواب والتلميحات (تحدي الصور)، ×٢ والجوائز (وش الصح؟)، شارات الرئيسية «جديدة» و«للمشتركين» وشريط البطولة */
-html[data-mode="dark"] :is(.toast, .waiting, .bigl, .q .bigl b, .team .pips i.on, .card.ask .arrow, .cn-clue i, .cn-cd b, .rbox .bl, .q .qh .val, .card .rk, .sw-gans, .hchip, .sw-answer, .sw-hp .ha, .sw-nx b, .x2, .readme, .avb[aria-pressed="true"], .paward, .fmt b, .new, .top-pick, .need, .fambar, .subonly, .who-tabs button[aria-selected="true"]) { color: #2b231b !important; }
+html[data-mode="dark"] :is(.toast, .waiting, .bigl, .q .bigl b, .team .pips i.on, .card.ask .arrow, .cn-clue i, .cn-cd b, .rbox .bl, .q .qh .val, .card .rk, .sw-gans, .hchip, .sw-answer, .sw-hp .ha, .sw-nx b, .x2, .readme, .avb[aria-pressed="true"], .paward, .fmt b, .new, .top-pick, .game:not(.misfit) > .need, .fambar, .subonly, .who-tabs button[aria-selected="true"]) { color: #2b231b !important; }
 /* زر مضغوط (ذهبي): كلمته الصغيرة («الصوت») تورث لونه الغامق بدل الرملي */
 html[data-mode="dark"] :is(.btn, .chip, .toggle, .st, .mode)[aria-pressed="true"] .lbl { color: inherit !important; }
 /* خلفيات فاتحة ثابتة: تبويبات «مين يلعب» وقائمتها (الرئيسية)، المتصدّر واللافتات (لخبطة حروف) */
@@ -234,3 +234,4 @@ html[data-mode="dark"] #famdlg .f-gd b { color: #86efac !important; }
 /* (1.11) زر مذكر/مؤنث جنب الأسماء بتجهيز البطولة */
 html[data-mode="dark"] #fambox .f-tn .f-gen { background-color: var(--dk-card-2) !important; color: #e2d4b8 !important; border-color: #8f7a5c !important; }
 html[data-mode="dark"] #fambox .f-tn .f-gen[aria-pressed="true"] { background-color: #5a2a45 !important; color: #fbe7f1 !important; }
+html[data-mode="dark"] body .game.misfit > .need { color: #fff !important; }
