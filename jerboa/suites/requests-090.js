@@ -11,7 +11,7 @@ const sub = () => { try { sessionStorage.setItem('majlis_started', '1'); window.
 (async () => {
   const b = await chromium.launch(); const errs = [];
   // ===== 4) الأسماء (ملفات المصدر) =====
-  const src = { 'index.html': 'PEOPLE', 'huruf.html': 'const B', 'js/app.js': 'NM_BOYS', 'js/rattebha.js': 'NM_BOYS', 'js/khammen.js': 'BOYS', 'js/bara.js': 'BOYS' };
+  const src = { 'index.html': 'BOYS', 'huruf.html': 'const B', 'js/app.js': 'NM_BOYS', 'js/rattebha.js': 'NM_BOYS', 'js/khammen.js': 'BOYS', 'js/bara.js': 'BOYS' };
   for (const [file, v] of Object.entries(src)) { const t = fs.readFileSync(R + '/' + file, 'utf8'); const line = t.split('\n').find(l => l.includes(v + ' = [')) || ''; ok(/["']عبدالرحمن["']/.test(line) && /["']محمد["']/.test(line), file + ': name list has محمد and عبدالرحمن'); }
   const idx = fs.readFileSync(R + '/index.html', 'utf8'), fun = idx.split('\n').find(l => l.includes('var TEAM_FUN = [')) || '';
   ok(fun && !/الحوامة|الجكر/.test(fun) && !/فريق الحوامة|فريق الجكر/.test(idx.replace(/<li>[\s\S]*?<\/li>/g, '')), 'team names «فريق الحوامة» and «فريق الجكر» removed');
