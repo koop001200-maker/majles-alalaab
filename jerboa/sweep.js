@@ -26,7 +26,7 @@ async function hop(p, page, scr, i, rec) {
     else if (act === 'type') { const ins = (await p.$$('input[type=text],input:not([type]),input[type=search],input[type=number],textarea')); const v = []; for (const e of ins) if (await e.isVisible().catch(() => false)) v.push(e); if (v.length) { const e = pick(v); await e.fill(pick(NASTY)).catch(() => {}); await e.press('Enter').catch(() => {}); } }
     else if (act === 'key') { const k = pick(['Escape', 'Enter', 'Space', 'Tab', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Backspace', 'Delete', 'F5', 'Control+a']); rec[ri] = 'key:' + k; await p.keyboard.press(k); }
     else if (act === 'hover' && vis.length) await pick(vis).hover({ timeout: 500 }).catch(() => {});
-    else if (act === 'resize') { const w = pick([360, 390, 844, 1024, 1366, 1920]), h = pick([390, 640, 768, 844, 1080]); rec[ri] = 'resize:' + w + 'x' + h; await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(500); }
+    else if (act === 'resize') { const w = pick([360, 390, 844, 1024, 1366, 1920]), h = pick([390, 640, 768, 844, 1080]); rec[ri] = 'resize:' + w + 'x' + h; await p.evaluate(() => document.fullscreenElement && document.exitFullscreen().then(() => new Promise(r => setTimeout(r, 150)))).catch(() => {}); await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(500); }
     else if (act === 'reload') await p.reload({ waitUntil: 'domcontentloaded' });
     else if (act === 'back') { await p.goBack({ timeout: 800 }).catch(() => {}); }
     else if (act === 'corrupt') await p.evaluate(() => { const ks = Object.keys(localStorage); if (ks.length) localStorage.setItem(ks[Math.floor(Math.random() * ks.length)], ['{', 'null', '[]', '"x"', '{"a":', '123'][Math.floor(Math.random() * 6)]); });
