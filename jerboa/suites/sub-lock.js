@@ -6,7 +6,7 @@ for(const sub of [false,true]){
  const p=await c.newPage();const e=[];p.on('pageerror',x=>e.push(x.message));
  await p.goto('file://'+R+'/index.html');await p.waitForTimeout(500);
  const locked=await p.evaluate(()=>[...document.querySelectorAll('a.game.sublocked')].map(x=>x.dataset.g).join());
- ok(locked===(sub?'':'hu,sw'),'sub='+sub+' locked cards: '+locked);
+ ok(locked===(sub?'':'hu,sw,sj'),'sub='+sub+' locked cards: '+locked);
  for(const g of ['hu']){
   await p.click('a.game[data-g='+g+']');await p.waitForTimeout(600);
   const pay=await p.locator('.mp-back').count(), fr=await p.locator('#play iframe, #play:not([hidden])').count();
@@ -15,7 +15,7 @@ for(const sub of [false,true]){
   else {await p.evaluate(()=>{const b=document.getElementById('hm');});}
   if(sub){await p.goto('file://'+R+'/index.html');await p.waitForTimeout(300)}
  }
- for(const pg of ['hurouf.html']){
+ for(const pg of ['hurouf.html','seenjeem.html']){
   await p.goto('file://'+R+'/'+pg);await p.waitForTimeout(500);
   const gate=await p.locator('[aria-label="للمشتركين فقط"]').count();
   ok(gate===(sub?0:1),'sub='+sub+' direct '+pg+' gate='+gate);

@@ -4,12 +4,14 @@ const w = {}; new Function('window', fs.readFileSync(R + '/js/seenjeem-data.js',
 const rows = src.split('\n').filter(l => l && l[0] !== '#'), gone = src.match(/^# معرّفات.*?: (.*)$/m)[1].split(/\s+/);
 ok(rows.length === D.questions.length && rows.every((l, i) => { const q = D.questions[i]; return l === [q.id, q.c, q.p, q.q, q.a].join('|'); }), 'data/seenjeem-source.txt نفس js/seenjeem-data.js — شغّل tools/build-seenjeem.py');
 ok(gone.length > 250 && !D.questions.some(q => gone.includes(q.id)), 'معرّف سؤال انشال رجع لسؤال ثاني');
-D.questions.forEach(q => { ok(!/(مخرج|مؤلف مانغا|من مؤلف رواية|الممثل الذي|من مؤسس شركة)/.test(q.q.replace(/المخرجين/g, '')), 'سؤال اسم مخرج/مؤلف/ممثل: ' + q.id + ' ' + q.q); ok(q.q.length <= 130 && q.a.length <= 60, 'طويل: ' + q.id); });
+D.questions.forEach(q => { ok(!/(مخرج|مؤلف مانغا|من مؤلف رواية|الممثل الذي|من مؤسس شركة)/.test(q.q.replace(/المخرجين/g, '')), 'سؤال اسم مخرج/مؤلف/ممثل: ' + q.id + ' ' + q.q); ok(!/[A-Za-z]/.test(q.q + q.a), 'حروف إنجليزية: ' + q.id); ok(q.q.length <= 130 && q.a.length <= 60, 'طويل: ' + q.id); });
 ok(D.questions.filter(q => q.c === 'kids').every(q => !/كونان|شينيتشي|ديزني|مؤلف|كاتب/.test(q.q + q.a)), 'فئة بسمة فيها القصة الأصلية بدل الدبلجة');
+ok(D.cats.length === 27 && !D.cats.some(c => c.id === 'english'), 'فئة «كلمات إنجليزية» انشالت'); ok(!D.questions.some(q => /عاصمة (المملكة|السعودية)|عملة (المملكة|السعودية)/.test(q.q)), 'سؤال بديهي عن السعودية');
+D.cats.forEach(c => ['200', '400', '600'].forEach(v => ok(D.questions.filter(q => q.c === c.id && String(q.p) === v).length >= (/ramadan|watani|kids/.test(c.id) ? 8 : 12), 'أسئلة قليلة: ' + c.id + ' ' + v)));
 const { chromium } = require('playwright'); (async () => { const b = await chromium.launch(), errs = [];
   for (const [W, H, dark] of [[390, 844, 0], [360, 640, 1], [844, 390, 0], [1920, 1080, 1]]) {
     const c = await b.newContext({ viewport: { width: W, height: H }, reducedMotion: 'reduce' }); await c.route(/^https?:/, r => r.abort());
-    await c.addInitScript(d => { ['majlis_sub_v1', 'majlis_dev', 'majlis_dev_mig'].forEach(k => localStorage.setItem(k, '1')); if (d) localStorage.setItem('majlis_mode', 'dark'); }, dark); const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message));
+    await c.addInitScript(d => { localStorage.setItem('majlis_sub_v1', JSON.stringify({ plan: 'month', at: Date.now(), until: Date.now() + 9e11, name: '' })); if (d) localStorage.setItem('majlis_mode', 'dark'); }, dark); const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message));
     await p.goto('file://' + R + '/seenjeem.html?sj=new'); await p.waitForTimeout(400); const T = W + '×' + H + ' ';
     ok(await p.locator('[data-mjhome] [data-a=settings]').count() === 0 && await p.locator('.s2-held').count() === 0 && await p.locator('[data-a=setup]').count() === 1, T + 'البداية: زر واحد للعب وبدون ⚙️ مكرر');
     await p.evaluate(() => { const B = SJ_CORE.Bank(SJ_DATA.questions), S = SJ_CORE.newGame({ len: 36, cats: ['saudi', 'kids', 'geo', 'film', 'famous', 'anime'], teams: ['فريق اسمه طويل جداً جداً', 'ب', 'ج', 'د'].map((name, col) => ({ name, col })) }, B, {}, Math.random), G = SJ_CORE.Game(S, { bank: B }); for (let i = 0; i < 26; i++) { G.open(i); G.reveal(); G.award(i % 4); } localStorage.setItem('sj2_match_v1', JSON.stringify({ S: G.S, left: 0 })); });

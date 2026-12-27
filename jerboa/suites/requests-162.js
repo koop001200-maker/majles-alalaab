@@ -1,4 +1,4 @@
-// 1.62: رمز الإعدادات (1234) نفسه يفتح سين جيم وكود نيمز (بدل رمز مطورين منفصل)، والشارة «قريباً»؛ سطر «الجرّبوا» ألطف؛ أسماء البطاقة المحفوظة.
+// 1.62 ثم 1.92: رمز الإعدادات (1234) يفتح الإعدادات بس؛ سين جيم للمشتركين والمافيا للكل بدون «قريباً» ولا تغبيش؛ أسماء البطاقة المحفوظة.
 const R = process.env.JROOT || '/home/user/-.';
 const { chromium } = require('playwright');
 let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', m); };
@@ -8,24 +8,23 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('file://' + R + '/index.html'); await p.waitForTimeout(500);
   await p.evaluate(() => { try { sessionStorage.setItem('majlis_started', '1'); } catch (e) {} }); await p.reload(); await p.waitForTimeout(500);
-  const st = () => p.evaluate(() => ['sj', 'maf'].map(g => { const a = document.querySelector('a.game[data-g=' + g + ']'); return a.classList.contains('locked') + ':' + (a.querySelector('.soonbadge') || {}).textContent; }).join(' '));
-  ok(await st() === 'true:قريباً true:قريباً', 'قبل الرمز: مقفلتين بشارة «قريباً» (' + await st() + ')');
-  ok(await p.evaluate(() => ['sj', 'maf'].every(g => { const a = document.querySelector('a.game[data-g=' + g + ']'); return /blur/.test(getComputedStyle(a.querySelector('h2')).filter) && !/🔜/.test(a.textContent) && getComputedStyle(a.querySelector('.soonbadge')).filter === 'none'; })), '(1.67) سين جيم وكود نيمز مغبّشتين بدون إيموجي والشارة «قريباً» واضحة');
+  const st = () => p.evaluate(() => ['sj', 'maf'].map(g => { const a = document.querySelector('a.game[data-g=' + g + ']'); return a.classList.contains('locked') + ':' + /قريباً/.test(a.textContent) + ':' + /blur/.test(getComputedStyle(a.querySelector('h2')).filter); }).join(' '));
+  const WANT = 'true:false:false false:false:false'; ok(await st() === WANT, 'الضيف: سين جيم للمشتركين، المافيا مفتوحة، بدون «قريباً» ولا تغبيش (' + await st() + ')');
   ok(await p.evaluate(() => !document.getElementById('freeline') && !/جرّبوا أول/.test(document.body.innerText)), '(1.68) جملة الأول ٣ مجموعات مشالة من الرئيسية');
   await p.click('#gear'); await p.waitForTimeout(100);
   ok(await p.evaluate(() => !document.getElementById('dvcode') && !document.getElementById('dvform') && !/للمطورين/.test(document.getElementById('devbox').innerText)), 'ما في قسم «🛠️ للمطورين» ولا خانة رمز ثانية');
   for (const k of ['1', '2', '3', '4']) await p.click('[data-k="' + k + '"]'); await p.waitForTimeout(150);
   ok(await p.evaluate(() => !document.getElementById('dvbody').hidden && !document.getElementById('dvreset').hidden), 'رمز الإعدادات يفتح النافذة وزر التصفير');
   await p.click('#dvclose'); await p.waitForTimeout(100);
-  ok(await st() === 'false:قريباً false:قريباً', 'بعد الرمز: السين جيم والكود نيمز مفتوحتين وشارتهم «قريباً» (' + await st() + ')');
+  ok(await st() === WANT, 'رمز الإعدادات ما يفتح لعبة المشتركين (' + await st() + ')');
   // (1.64) «اقفل الإعدادات والألعاب» يرجّع القفل بالضبط، وفتح قديم محفوظ ينمسح مرة وحدة
   await p.click('#gear'); await p.waitForTimeout(100); await p.click('#dvrelock'); await p.waitForTimeout(150);
-  ok(await st() === 'true:قريباً true:قريباً' && await p.evaluate(() => localStorage.getItem('majlis_dev') === null), 'زر القفل يقفل سين جيم وكود نيمز');
+  ok(await st() === WANT && await p.evaluate(() => localStorage.getItem('majlis_dev') === null), 'زر القفل يقفل الإعدادات');
   await p.click('#gear'); await p.waitForTimeout(100); for (const k of ['1', '2', '3', '4']) await p.click('[data-k="' + k + '"]'); await p.waitForTimeout(150); await p.click('#dvclose'); await p.waitForTimeout(100);
   {
     const c3 = await b.newContext({ viewport: { width: 1366, height: 768 } }); await c3.addInitScript('try{if(!sessionStorage.getItem("seeded")){sessionStorage.setItem("seeded","1");sessionStorage.setItem("majlis_started","1");localStorage.removeItem("majlis_dev_mig");localStorage.setItem("majlis_dev","1")}}catch(e){}');
     const r = await c3.newPage(); await r.goto('file://' + R + '/index.html'); await r.waitForTimeout(600);
-    ok(await r.evaluate(() => document.querySelector('a.game[data-g=sj]').classList.contains('locked') && document.querySelector('a.game[data-g=maf]').classList.contains('locked')), 'فتح قديم محفوظ (majlis_dev=1 بدون ترحيل) يرجع مقفول');
+    ok(await r.evaluate(() => document.querySelector('a.game[data-g=sj]').classList.contains('locked') && !document.querySelector('a.game[data-g=maf]').classList.contains('locked')), 'فتح قديم محفوظ (majlis_dev=1 بدون ترحيل) ما يفتح سين جيم');
     await c3.close();
   }
   await p.click('a.game[data-g=sj]'); await p.waitForTimeout(1200);

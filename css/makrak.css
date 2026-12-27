@@ -72,3 +72,4 @@ input[type=text],input[type=number],input[type=tel]{font:inherit;color:#111;back
 .home-pill{position:absolute;top:8px;inset-inline-start:8px;z-index:5;display:inline-flex;align-items:center;min-height:44px;padding:0 1em;border-radius:999px;background:#ffffff26;color:var(--ink);font-weight:700;font-size:15px;text-decoration:none}
 .home-pill:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .home-pill+#mk{padding-top:58px}
+@media (min-width:1000px) and (min-height:600px){.home-pill+#mk{padding-top:var(--mk-top,clamp(8px,2vh,20px))}.home-pill{top:6px;min-height:36px;font-size:13px}.home-pill+#mk .top{padding-inline-start:120px}}

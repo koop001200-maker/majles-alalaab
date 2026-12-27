@@ -13,7 +13,7 @@
   var COL = ["#2563c9", "#d9540b", "#15803d", "#8b3fd1", "#c2257a", "#0b7285"], COLN = ["أزرق", "برتقالي", "أخضر", "بنفسجي", "وردي", "تركوازي"], FACE = ["falcon", "camel", "oryx", "jerboa"], NAMES = ["الفريق الأول", "الفريق الثاني", "الفريق الثالث", "الفريق الرابع"], TIMES = [20, 30, 45, 60], DIFFS = [["mix", "منوّعة"], ["easy", "أسهل"], ["hard", "أصعب"]];
   var AV = "falcon camel oryx jerboa leopard wolf horse owl fennec gazelle dolphin turtle hedgehog rabbit cat hoopoe ibex sheep goat bee dove dabb hamour hubara dukhal".split(" ");
   /* أقسام الفئات (للتصفية بس) */
-  var SEC = [["all", "الكل"], ["home", "ديرتنا والدين", "ksa saudi watani folk ramadan islam quran"], ["know", "علوم ومعلومات", "gen sci tech space body math animal hist geo flags"], ["fun", "رياضة وترفيه", "sport film anime kids cars food famous riddle"], ["word", "لغة ومهن", "arabic english jobs"], ["mine", "أسئلتكم"]];
+  var SEC = [["all", "الكل"], ["home", "ديرتنا والدين", "ksa saudi watani folk ramadan islam quran"], ["know", "علوم ومعلومات", "gen sci tech space body math animal hist geo flags"], ["fun", "رياضة وترفيه", "sport film anime kids cars food famous riddle"], ["word", "لغة ومهن", "arabic jobs"], ["mine", "أسئلتكم"]];
   var HELP = { two: ["②", "جاوب جوابين"], dbl: ["×2", "دبل النقاط"] };
   var still = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
 

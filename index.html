@@ -137,10 +137,6 @@ html.majlis-zoomed body { overflow-y: auto; } html.majlis-zoomed main { justify-
 .game.locked > .soonbadge { filter: none; opacity: 1; }
 .game.locked:hover, .game.locked:focus-visible { transform: none; box-shadow: clamp(5px, .5vw, 10px) clamp(5px, .5vw, 10px) 0 var(--ink); }
 .game.locked .chip { display: none; }
-/* (1.67) سين جيم وكود نيمز: «قريباً» فعلاً — مغبّشة وخافتة تقول إنها مو جاهزة (تنفتح بالرمز بس بدون ما تبان قابلة للضغط) */
-html .game[data-dev] .art, html .game[data-dev] h2, html .game[data-dev] p { filter: blur(3px) grayscale(.7) !important; opacity: .6 !important; }
-html .game[data-dev] > .soonbadge { filter: none !important; opacity: 1 !important; }
-html .game[data-dev]:not(.locked) { cursor: default; }
 .game .chip.sets { display: none; } /* عدّاد المجموعات انشال من البطاقات */
 .free-line { margin: clamp(8px, 1.6vh, 20px) auto 0; text-align: center; font-weight: 800; font-size: clamp(13px, min(1.4vw, 2.3vh), 24px); background: rgba(255,255,255,.85); border: 3px solid var(--ink); border-radius: 999px; padding: .15em 1em; width: max-content; max-width: 94%; /* (1.59) % مو vw: الـvw ما يتقلّص مع zoom الصفحة (٩٤vw×١٫٣ = ١٢٢٪) فتنزاح الرئيسية أفقياً على الهاتف */ }
 .art { position: relative; }
@@ -632,9 +628,15 @@ main { justify-content: center; gap: clamp(14px, 3.2vh, 40px); }
 .game.sublocked .art::after { content: "🔒"; position: absolute; inset: 0; display: grid; place-items: center; font-size: clamp(30px, 4vw, 70px); background: rgba(17,24,39,.35); z-index: 2; }
 .game.sublocked .subonly { top: auto; bottom: .5em; z-index: 4; }
 @media (max-width: 640px) { .game.sublocked .subonly { top: 4px; bottom: auto; inset-inline-start: 4px; font-size: 10px; padding: 0 .5em; } }
-.fit-tip, .fit-tip[hidden], .game .new:not(#new-j) { display: none !important; } /* بدون تعليقات «تكتبون الأسماء» ولا «جديدة» على البطاقات — إلا شارة لمّة (1.25، بطلب المستخدم) */
+.fit-tip, .fit-tip[hidden], .game .new { display: none !important; } /* بدون تعليقات «تكتبون الأسماء» ولا «جديدة» على البطاقات */
+/* (1.92) أقل عدد لاعبين: شارة تحت البطاقة، واللي ما تناسب عدد الأسماء المسجلة تختفي وينكتب ليش جنب «بطولة المجلس» */
+html body .games > .game[hidden], html body .games > .grp-t[hidden] { display: none !important; }
+.need { position: absolute; bottom: -.75em; left: 50%; transform: translateX(-50%); z-index: 3; white-space: nowrap; background: #c7f0dc; color: #14382a; border: 2px solid var(--ink); border-radius: 999px; padding: 0 .8em; font: 800 clamp(11px, min(.85vw, 1.7vh), 19px)/1.5 var(--body); box-shadow: 2px 2px 0 var(--ink); }
+.fitnote { max-width: min(94%, 60em); font: 700 clamp(12px, min(1vw, 2vh), 20px)/1.4 var(--body); color: var(--ink); background: rgba(255,255,255,.82); border: 2px dashed var(--ink); border-radius: 14px; padding: .25em .9em; cursor: pointer; align-self: center; }
+.fitnote[hidden] { display: none; } .fitnote u { font-weight: 800; }
+html[data-mode="dark"] body .fitnote { background: #3a2f25 !important; color: #f3e6cf !important; border-color: #a08a68 !important; }
+@media (max-width: 640px) { .need { bottom: -1em; } }
 #new-j:not([hidden]) { display: block !important; top: -14px; right: auto; left: -12px; background: #dc2626; color: #fff; font-size: clamp(14px, min(1.2vw, 2.4vh), 26px); padding: .1em .9em; box-shadow: 0 3px 0 rgba(0,0,0,.25); z-index: 3; }
-@media (prefers-reduced-motion: no-preference) { #new-j:not([hidden]) { animation: newj 2.2s ease-in-out infinite; } }
 @keyframes newj { 0%, 100% { transform: rotate(-4deg) scale(1); } 50% { transform: rotate(-4deg) scale(1.1); } }
 .game:has(.fit-tip:not([hidden])) > p { visibility: hidden; } /* التلميح مكان الوصف */
 .lastbtn[hidden] { display: none; }
@@ -829,6 +831,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   <div class="dv-body" id="dvbody">
   <div class="zoomrow" role="group" aria-label="حجم الشاشة"><b>🔍 حجم الشاشة</b><button type="button" id="zout" aria-label="تصغير">A−</button><span class="zv" id="zval" aria-live="polite">100٪</span><button type="button" id="zin" aria-label="تكبير">A+</button><button type="button" id="zreset" aria-label="الحجم الافتراضي">↺</button></div>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
+    <li><b>نسخة 1.92:</b> 👥 <b>الألعاب حسب عددكم</b>: سجّلوا أسماءكم وتختفي الألعاب اللي ما تناسب العدد، وتحت جنب «بطولة المجلس» خانة صغيرة تقول أي لعبة وكم تحتاج. تقدرون تسجّلون لاعب واحد. وتحت برا السالفة شارة «3 لاعبين وأكثر» وتحت المافيا «5 لاعبين وأكثر». <b>المافيا</b> مفتوحة للكل، و<b>سين جيم</b> للمشتركين، وانشال التغبيش و«قريباً». ترتيب «بالجوالات»: برا السالفة، وش الصح؟، المافيا، لمّة ⭐. ❓ <b>أسئلة سين جيم أصعب</b>: ٢٠٢ سؤال جديد، وشلنا ٣٥٧ (البديهي، وفئة الكلمات الإنجليزية، وكل سؤال أو جواب فيه إنجليزي).</li>
     <li><b>نسخة 1.91:</b> 🔧 <b>تحذيرات الجربوع</b>: نقط «طريقة اللعب» صارت تنضغط بالإصبع، وأسماء «لخبطة حروف» بالجوال ما عاد تصغر كل ما زاد اللاعبين، وأزرار حذف اللاعب وتغيير السنة أكبر. بالموسوعة العدد صار تحت الحرف بدل ما يركب عليه، وزر «مجلس الألعاب» ما عاد يغطي العنوان بالجوال. ومكرك صار فيه زر «🎮 مجلس الألعاب».</li>
     <li><b>نسخة 1.90:</b> ❓ <b>سين جيم</b>: ٤٧٣ سؤال جديد كتبناها من معلومات متحقق منها (وفيها ٢٠٢٥ و٢٠٢٦)، وشلنا ٢٨٥ سؤال: أسماء المخرجين والمؤلفين والأسماء الأجنبية والمكرر والسهل زيادة. فئة <b>قناة بسمة</b> صارت على دبلجة بسمة نفسها، وفئة جديدة ⛰️ <b>معالم السعودية وقصصها</b>، والجغرافيا صارت أسئلة تفكير بدل العواصم. انشال زر ⚙️ الإعدادات لأنه نفس «لعبة جديدة»، واللعبة اللي ما خلصت صارت لوحة مصغّرة تبيّن الباقي والنقاط.</li>
     <li><b>نسخة 1.89:</b> 🔧 <b>المافيا</b> (من الجربوع): زر «كمّل غرفتك» ما عاد يعلّق لو الغرفة المحفوظة انمسحت من تبويب ثاني، يختفي بس.</li>
@@ -856,7 +859,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     <li><b>نسخة 1.67:</b> سين جيم وكود نيمز بالرئيسية: انشال إيموجي 🔜 من الشارة وصارت «قريباً» بس، والبطاقة مغبّشة وخافتة (الشارة واضحة) عشان تبان «قريباً» فعلاً وما تبان قابلة للضغط — وتبقى تنفتح برمز الإعدادات.</li>
     <li><b>نسخة 1.66:</b> الشاشة الافتتاحية (بطولة المجلس / لعب حر / سجّلوا أسماءكم) كانت سادة بدون خلفية — الحين عليها نفس زخرفة مجلس الألعاب (مربعات العلا).</li>
     <li><b>نسخة 1.65:</b> لمّة: (١) انشالت شاشة الشرح قبل اللعبة (الجملة «كل واحد يجاوب من جواله» والمثال والخطوات الثلاث ووقت التعليم) — كل لعبة تبدأ مباشرة بـ«استعدوا» ثم الجولة. (٢) انشال سطر مفاتيح السنة (⬅️➡️ PgUp/PgDn…) من «وش سنة الصورة؟»، وانشالت جملة «📍 ثبّتوا دبوسكم على الخريطة — أقرب واحد يكسب». (٣) الخرائط أصفى: خطوط الشبكة أنعم وأخف وحواف اليابسة مدوّرة وتصيير دقيق.</li>
-    <li><b>نسخة 1.64:</b> (١) سين جيم وكود نيمز: كانت تنفتح وهي مكتوب عليها «قريباً» لأن الفتح القديم ينحفظ للأبد على الجهاز — الحين يتصفّر مرة وحدة وترجع مقفلة، وزر الإعدادات «🔒 اقفل الإعدادات والألعاب» يقفل الإعدادات والألعاب مع بعض بالضبط. (٢) لمّة: شلنا الفرق من الردهة (كل واحد لحاله بس؛ الفرق تبقى لو جات من بطولة المجلس)، وتحت صار زر «ابدأ اللمّة» بس — انشال «شاشة كاملة» (فوق بس) و«كيف نلعب» و«الإعدادات» (على أول شاشة، وأيقونة ⚙️ صغيرة فوق بالردهة)، وبطاقات اللاعبين صفّ واحد بحواف مرتبة بدون فراغ. (٣) أول ٣ مجموعات بكل لعبة تنتقل لآخر القائمة: المجموعة الرابعة تصير الأولى (والأخيرة ٣ تصير آخر ٣). اللعب العشوائي بدون اختيار مجموعة ما تغيّر. (٤) خلفية الرئيسية صارت خلفية «برا السالفة» (العلا) بدل النجدية.</li>
+    <li><b>نسخة 1.64:</b> (١) سين جيم وكود نيمز: كانت تنفتح وهي مكتوب عليها «قريباً» لأن الفتح القديم ينحفظ للأبد على الجهاز — الحين يتصفّر مرة وحدة وترجع مقفلة، وزر الإعدادات «🔒 اقفل الإعدادات» يقفل الإعدادات والألعاب مع بعض بالضبط. (٢) لمّة: شلنا الفرق من الردهة (كل واحد لحاله بس؛ الفرق تبقى لو جات من بطولة المجلس)، وتحت صار زر «ابدأ اللمّة» بس — انشال «شاشة كاملة» (فوق بس) و«كيف نلعب» و«الإعدادات» (على أول شاشة، وأيقونة ⚙️ صغيرة فوق بالردهة)، وبطاقات اللاعبين صفّ واحد بحواف مرتبة بدون فراغ. (٣) أول ٣ مجموعات بكل لعبة تنتقل لآخر القائمة: المجموعة الرابعة تصير الأولى (والأخيرة ٣ تصير آخر ٣). اللعب العشوائي بدون اختيار مجموعة ما تغيّر. (٤) خلفية الرئيسية صارت خلفية «برا السالفة» (العلا) بدل النجدية.</li>
     <li><b>نسخة 1.63:</b> إصلاحات من فحص الجربوع مع تكبير الشاشة: (١) رتّب وفوز: أزرار ▼ كانت تتداخل بشاشة عريضة مع تكبير ١٣٠٪ (مقاسها بالـvh ما يتقلّص مع التكبير) — صار يقسم على نسبة التكبير ولا يتعدّى ارتفاع البطاقة. (٢) شريط الفرق بالرئيسية ونافذة إعدادات السرعة: عرضهم بالـvw صار يتبع التكبير. (٣) حروف وألوف: بطاقة الفريق الثاني بشريط النتيجة كانت تفيض على جوال ضيق طويل (٣٦٠×١٠٨٠) — العمودين صاروا minmax(0,1fr).</li>
     <li><b>نسخة 1.62:</b> (١) سين جيم وكود نيمز: الشارة صارت «🔜 قريباً» بدل «🛠️ للمطورين»، وتنفتح بمجرد ما تدخل رمز ⚙️ الإعدادات نفسه (١٢٣٤) — انشال قسم «🛠️ للمطورين» وخانة رمزه من داخل الإعدادات. (٢) جملة الرئيسية للضيف أخف: «🎁 جرّبوا أول ٣ مجموعات علينا، وإذا عجبتكم اشتركوا». (٣) لمّة: أول شاشة «ابدأ اللعب 🎮» مع ⚙️ الإعدادات و«كيف نلعب» (مثل من أنا؟)، وبعد الضغط يطلع الباركود والأسماء. الافتراضي: كل لاعب لحاله، كل الألعاب ما عدا الرسم، صعوبة متدرّجة، ٣ جولات، مجموع النقاط، بدون خصم للغلط؛ «وش سنة الصورة؟» ٣ صور (انشالت ١٠ و١٥ وفلتر السنين)؛ «سفرة حول العالم» ٤٥ ثانية. حالة لمّة المحفوظة تتحدّث للافتراضي الجديد مرة وحدة. (٤) البطاقة المحفوظة بالاشتراك الوهمي: الأسماء من عبد الله، عبد الرحمن، محمد، عبد العزيز، إبراهيم، سارة، نورة، حصة (انشال «تركي» و«دانة»).</li>
     <li><b>نسخة 1.61:</b> الشاشة الافتتاحية على جوال ضيق مع تكبير (٣٢٠×٥٦٨ بـ١١٥٪+، و٣٦٠×٦٤٠ بـ١٣٠٪): زر «⛶ شاشة كاملة» الثابت كان يغطي عنوان «مجلس الألعاب!» لأن المحتوى أطول من الشاشة. الحين مع التكبير يتحجز مكان الزر والمحتوى يتمرر (وكل الأزرار توصل). بدون تكبير ما تغيّر شي. اختبار requests-161 (بالقديم ٣ فشل).</li>
@@ -1017,7 +1020,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     <li><b>نسخة 0.2:</b> «ابدأ» يفتح الفرق أولاً · سعر الاشتراك الشهري باليوم · برا السالفة: 8 خيارات للتخمين.</li>
     <li><b>نسخة 0.1:</b> زر الرئيسية · اختيار طريقة اللعب · سجل الأسماء ينعكس على الألعاب.</li>
   </ul></details>
-  <div class="dv-row"><button type="button" class="dv-lock dv-reset" id="dvreset" hidden>🧹 تصفير الجلسة بالكامل</button><button type="button" class="dv-lock" id="dvrelock" title="يقفل الإعدادات وسين جيم والمافيا ويرجع يطلب الرمز">🔒 اقفل الإعدادات والألعاب</button><button type="button" class="done" id="dvclose">إغلاق</button></div>
+  <div class="dv-row"><button type="button" class="dv-lock dv-reset" id="dvreset" hidden>🧹 تصفير الجلسة بالكامل</button><button type="button" class="dv-lock" id="dvrelock" title="يقفل الإعدادات">🔒 اقفل الإعدادات</button><button type="button" class="done" id="dvclose">إغلاق</button></div>
   </div>
 </div></div>
 <div class="splash" id="splash" role="dialog" aria-label="ابدأ">
@@ -1072,8 +1075,8 @@ main { gap: clamp(8px, 1.8vh, 24px); }
       <h2>تحدي الصور</h2>
       <p>اربطوا بين الصور واحجزوا الإجابة</p>
     </a>
-    <a class="game g8" href="seenjeem.html" data-g="sj" data-dev>
-      <span class="soonbadge">قريباً</span>
+    <a class="game g8" href="seenjeem.html" data-g="sj">
+      <span class="subonly" hidden>⭐ للمشتركين</span>
       <div class="art"><span class="emo" aria-hidden="true">❓🏆⏱️</span><span class="dev-tag">📺 شاشة + جوال اختياري</span></div>
       <span class="chip sets"></span>
       <h2>سين جيم</h2>
@@ -1086,33 +1089,35 @@ main { gap: clamp(8px, 1.8vh, 24px); }
       <p>لمّحوا بكلمة وخمّنوا الكلمات السرية</p>
     </a>
     <h3 class="grp-t">📱 بالجوالات</h3>
+    <a class="game g6" href="bara.html" data-g="br">
+      <span class="need">👥 3 لاعبين وأكثر</span>
+      <div class="art"><span class="emo" aria-hidden="true">🤫🕵️🎭</span><span class="dev-tag">📱 جوال واحد</span></div>
+      <span class="chip sets"></span>
+      <h2>برا السالفة</h2>
+      <p>واحد منكم ما يعرف الموضوع… اكشفوه!</p>
+    </a>
     <a class="game g5" href="wsh.html" data-g="wsh">
       <div class="art"><span class="emo" aria-hidden="true">📱🤥📺</span><span class="dev-tag">📺+📱 شاشة وجوالات</span></div>
       <span class="chip sets"></span><span class="new" id="new-e">جديدة</span><span class="live" id="resume-e" hidden>جارية</span>
       <h2>وش الصح؟</h2>
       <p>اكتب كذبة مقنعة واكشف الحقيقة</p>
     </a>
-    <a class="game g6" href="bara.html" data-g="br">
-      <div class="art"><span class="emo" aria-hidden="true">🤫🕵️🎭</span><span class="dev-tag">📱 جوال واحد</span></div>
-      <span class="chip sets"></span>
-      <h2>برا السالفة</h2>
-      <p>واحد منكم ما يعرف الموضوع… اكشفوه!</p>
-    </a>
-    <a class="game g11" href="jawlat.html" data-g="jw">
-      <div class="art"><span class="emo" aria-hidden="true">📱🎪📺</span><span class="dev-tag">📺+📱 شاشة وجوالات</span></div>
-      <span class="chip sets"></span><span class="new" id="new-j">جديدة</span><span class="live" id="resume-j" hidden>جارية</span>
-      <h2>لمّة</h2>
-      <p>١٥ لعبة بجلسة وحدة — فيها «وين هذي؟» و«فوق ولا تحت؟» و«رتّبها» وأسئلة ورسم وخريطة و«🌍 سفرة حول العالم»</p>
-    </a>
-    <a class="game g12" href="mafia.html" data-g="maf" data-dev data-nofam>
-      <span class="soonbadge">قريباً</span>
+    <a class="game g12" href="mafia.html" data-g="maf" data-nofam>
+      <span class="need">👥 5 لاعبين وأكثر</span>
       <div class="art"><span class="emo" aria-hidden="true">🎩🌙🏮</span><span class="dev-tag">📱 جوالات + شاشة اختيارية</span></div>
       <span class="chip sets"></span>
       <h2>المافيا</h2>
       <p>واحد بينكم يتخفّى… اكشفوه بالنقاش والتصويت</p>
     </a>
+    <a class="game g11" href="jawlat.html" data-g="jw">
+      <span class="top-pick">⭐ الأكثر اختياراً</span>
+      <div class="art"><span class="emo" aria-hidden="true">📱🎪📺</span><span class="dev-tag">📺+📱 شاشة وجوالات</span></div>
+      <span class="chip sets"></span><span class="live" id="resume-j" hidden>جارية</span>
+      <h2>لمّة</h2>
+      <p>١٥ لعبة بجلسة وحدة — فيها «وين هذي؟» و«فوق ولا تحت؟» و«رتّبها» وأسئلة ورسم وخريطة و«🌍 سفرة حول العالم»</p>
+    </a>
   </nav>
-  <div class="subrow"><button class="subbtn" id="sub" type="button"></button><button class="subbtn fambtn" id="fambtn" type="button">🏆 بطولة المجلس</button></div>
+  <div class="subrow"><button class="subbtn" id="sub" type="button"></button><button class="subbtn fambtn" id="fambtn" type="button">🏆 بطولة المجلس</button><button class="fitnote" id="fitnote" type="button" hidden></button></div>
   <div class="subrow"><button class="subbtn alt" id="honorbtn" type="button" hidden></button></div>
 </main>
 <div class="sp-names fam" id="famdlg" hidden role="dialog" aria-label="بطولة المجلس"><div class="box" id="fambox"></div></div>
@@ -1137,7 +1142,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     var w = false; try { var ws = JSON.parse(localStorage.getItem("wsh_host_v1") || "null"); w = !!(ws && ws.phase && ws.phase !== "lobby" && ws.phase !== "final"); } catch (e) {}
     document.getElementById("resume-e").hidden = !w; document.getElementById("new-e").hidden = w;
     var j = false; try { var js = JSON.parse(localStorage.getItem("jw_host_v1") || "null"); j = !!(js && js.phase && js.phase !== "lobby" && js.phase !== "final"); } catch (e) {}
-    document.getElementById("resume-j").hidden = !j; document.getElementById("new-j").hidden = j;
+    document.getElementById("resume-j").hidden = !j;
     refreshPass();
   }
   function refreshPass() {
@@ -1210,6 +1215,9 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   function shuf(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function funTeams(n, avoid) { return shuf(TEAM_FUN).filter(function (x) { return (avoid || []).indexOf(x) < 0; }).slice(0, n); }
   function whoGet() { try { var w = JSON.parse(localStorage.getItem("majlis_who") || "null"); if (w && Array.isArray(w.names) && w.names.length >= 2) return { kind: w.kind === "players" ? "players" : "teams", names: w.names.slice(0, 10) }; } catch (e) {} return null; }
+  /* (1.92) اسم واحد مسموح («يلعب لحاله»): يغيّر الألعاب المعروضة بس، والألعاب والبطولة تبقى على whoGet (اثنين وفوق) */
+  function whoRaw() { var w = whoGet(); if (w) return w; try { w = JSON.parse(localStorage.getItem("majlis_who") || "null"); if (w && w.kind === "players" && Array.isArray(w.names) && w.names.length === 1 && String(w.names[0] || "").trim()) return { kind: "players", names: [String(w.names[0]).slice(0, 18)] }; } catch (e) {} return null; }
+  function whoMin() { return whoDraft.kind === "players" ? 1 : 2; }
   function cur() { return whoDraft[whoDraft.kind]; }
   function whoRead() { var n = cur(); [].forEach.call(whoList.querySelectorAll("input"), function (inp, i) { n[i] = inp.value; }); }
   function whoPaint(err) {
@@ -1217,20 +1225,20 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     [].forEach.call(nmBox.querySelectorAll("[data-kind]"), function (b) { var on = b.getAttribute("data-kind") === k; b.setAttribute("aria-selected", String(on)); b.setAttribute("aria-pressed", String(on)); b.tabIndex = on ? 0 : -1; });
     whoList.innerHTML = n.map(function (x, i) { return '<input data-wi="' + i + '" maxlength="18" aria-label="' + (k === "teams" ? "اسم الفريق " : "الاسم ") + (i + 1) + '" placeholder="' + (k === "teams" ? "اسم الفريق " : "الاسم ") + (i + 1) + '">'; }).join("");
     [].forEach.call(whoList.querySelectorAll("input"), function (inp, i) { inp.value = n[i] || ""; });
-    document.getElementById("whoadd").disabled = n.length >= WHO_MAX[k]; document.getElementById("whodel").disabled = n.length <= 2;
+    document.getElementById("whoadd").disabled = n.length >= WHO_MAX[k]; document.getElementById("whodel").disabled = n.length <= whoMin();
     document.getElementById("whorand").hidden = k !== "teams";
     document.getElementById("whochipst").textContent = k === "teams" ? "أو اختاروا اسم جاهز:" : "اضغطوا الأسماء تنضاف (واضغطوها مرة ثانية تنشال):";
     document.getElementById("whochips").innerHTML = list.map(function (x) { var on = n.indexOf(x) >= 0; return '<button type="button" data-pick="' + x + '" aria-pressed="' + on + '">' + (on ? "✓ " : "") + x + "</button>"; }).join("");
-    var h = document.getElementById("whohint"); h.textContent = err || (k === "teams" ? "من 2 إلى 4 فرق — كل الألعاب الجماعية تاخذها تلقائياً." : "اكتبوا من 2 إلى 10 أسماء — كل لعبة تاخذ اللي يناسبها."); h.style.color = err ? "#b91c1c" : "";
+    var h = document.getElementById("whohint"); h.textContent = err || (k === "teams" ? "من 2 إلى 4 فرق — كل الألعاب الجماعية تاخذها تلقائياً." : "اكتبوا أسماءكم (إلى 10) — تبقى لكم الألعاب اللي تناسب عددكم."); h.style.color = err ? "#b91c1c" : "";
   }
   function openWho() {
-    var w = whoGet();
+    var w = whoRaw();
     whoDraft = { kind: w ? w.kind : "teams", teams: w && w.kind === "teams" ? w.names.slice(0, 4) : funTeams(2), players: w && w.kind === "players" ? w.names.slice(0, 10) : ["", ""] };
     nmBox.hidden = false; syncInert(); whoPaint(); var f = whoList.querySelector("input"); if (f) f.focus();
   }
   function whoPick(x) {
     var n = cur(), at = n.indexOf(x), k = whoDraft.kind;
-    if (at >= 0) { if (k === "players" && n.length > 2) n.splice(at, 1); else n[at] = ""; return; }
+    if (at >= 0) { if (k === "players" && n.length > 1) n.splice(at, 1); else n[at] = ""; return; }
     var empty = n.findIndex(function (v) { return !String(v || "").trim(); });
     if (empty >= 0) n[empty] = x; else if (n.length < WHO_MAX[k]) n.push(x); else n[n.length - 1] = x;
   }
@@ -1244,23 +1252,46 @@ main { gap: clamp(8px, 1.8vh, 24px); }
       if (bad && !tip) { tip = document.createElement("span"); tip.className = "fit-tip"; a.appendChild(tip); }
       if (tip) { tip.hidden = !bad; tip.textContent = g === "br" ? "✍️ للأفراد: تكتبون الأسماء فيها" : g === "hu" ? "✍️ لاثنين بس: تكتبون الأسماء فيها" : "✍️ لين 4 بس: تكتبون الأسماء فيها"; }
     });
-    var last = null; try { last = localStorage.getItem("majlis_last"); } catch (e) {}
+    paintNeed();
   }
+  /* (1.92) أقل عدد لاعبين لكل لعبة (نفس حدود الألعاب نفسها). تنطبق على الأفراد بس: مع الفرق ما نعرف كم شخص بكل فريق */
+  var NEED = { kh: 2, hu: 2, sw: 2, sj: 2, cn: 2, wsh: 2, br: 3, maf: 5, jw: 2 }, gamesEl = document.querySelector(".games");
+  function paintNeed() {
+    var w = whoRaw(), n = w && w.kind === "players" ? w.names.length : 0, out = {}, any = false, grp = null, left = [];
+    [].forEach.call(gamesEl.children, function (a) {
+      if (a.className === "grp-t") { grp = { el: a, n: 0 }; left.push(grp); return; }
+      var g = a.getAttribute("data-g"), need = NEED[g] || 1, off = !!n && n < need; a.hidden = off;
+      if (off) { any = true; (out[need] = out[need] || []).push(a.querySelector("h2").textContent.replace("؟", "").trim()); } else if (grp) grp.n++;
+    });
+    left.forEach(function (x) { x.el.hidden = !x.n; });
+    var note = document.getElementById("fitnote"); note.hidden = !any;
+    if (any) note.innerHTML = "👥 " + (n === 1 ? "مسجّل لاعب واحد" : n === 2 ? "مسجّل لاعبين" : "مسجّلين " + n + " لاعبين") + ". تحتاج أكثر: " + Object.keys(out).map(function (k) { return "<b>" + out[k].join("، ") + "</b> (" + (k === "2" ? "لاعبين" : k + " لاعبين") + " وأكثر)"; }).join(" · ") + " <u>زيدوا الأسماء</u>";
+    /* البطاقات الباقية تاخذ نفس حجمها، بدون صفوف فاضية بينها */
+    gamesEl.style.removeProperty("grid-template-rows"); gamesEl.style.removeProperty("align-content");
+    var cs = getComputedStyle(gamesEl), rows = cs.gridTemplateRows.split(" ").map(parseFloat).filter(function (x) { return x > 0; }), cols = cs.gridTemplateColumns.split(" ").length;
+    if (!any && cols === 8 || cs.display !== "grid" || innerWidth <= 640 || innerHeight <= 520) return; // التابلت الواقف: نفس الحجم لكل البطاقات حتى بدون أسماء
+    var per = cols === 8 ? 4 : cols, tot = per === 4 ? 3 : 6, vis = left.filter(function (x) { return x.n; }), h = gamesEl.clientHeight, gap = parseFloat(cs.rowGap) || 0;
+    var one = Math.max(60, Math.floor((h - 2 * Math.min.apply(null, rows.concat(60)) - gap * (tot + 1)) / tot));
+    gamesEl.style.setProperty("grid-template-rows", vis.map(function (x) { return "auto repeat(" + Math.ceil(x.n / per) + ", minmax(0, " + one + "px))"; }).join(" "), "important");
+    gamesEl.style.setProperty("align-content", "center", "important");
+  }
+  document.getElementById("fitnote").addEventListener("click", openWho);
+  window.addEventListener("resize", function () { paintNeed(); });
   window.__paintFit = paintFit;
-  function paintWhoBtn() { paintFit(); var w = whoGet(), b = document.getElementById("whobtn"); b.textContent = w ? "✍️ " + w.names.join("، ") : "✍️ سجّلوا أسماءكم"; b.title = "غيّروا الفرق أو اللاعبين"; }
+  function paintWhoBtn() { paintFit(); var w = whoRaw(), b = document.getElementById("whobtn"); b.textContent = w ? "✍️ " + w.names.join("، ") : "✍️ سجّلوا أسماءكم"; b.title = "غيّروا الفرق أو اللاعبين"; }
   nmBox.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return; whoRead();
     if (b.hasAttribute("data-kind")) { whoDraft.kind = b.getAttribute("data-kind"); whoPaint(); }
     else if (b.hasAttribute("data-pick")) { whoPick(b.getAttribute("data-pick")); whoPaint(); var fb = nmBox.querySelector('[data-pick="' + b.getAttribute("data-pick") + '"]'); if (fb) fb.focus(); }
     else if (b.id === "whorand") { whoDraft.teams = funTeams(whoDraft.teams.length); whoPaint(); }
     else if (b.id === "whoadd" && cur().length < WHO_MAX[whoDraft.kind]) { cur().push(whoDraft.kind === "teams" ? funTeams(1, cur())[0] : ""); whoPaint(); var l = whoList.querySelectorAll("input"); l[l.length - 1].focus(); }
-    else if (b.id === "whodel" && cur().length > 2) { cur().pop(); whoPaint(); }
+    else if (b.id === "whodel" && cur().length > whoMin()) { cur().pop(); whoPaint(); }
     else if (b.id === "namesdone") {
       var k = whoDraft.kind, raw = cur().map(function (x) { return String(x || "").trim().slice(0, 18); });
       var names = k === "teams" ? raw.map(function (x, i) { return x || funTeams(1, raw)[0] || "فريق " + (i + 1); }) : raw.filter(Boolean);
-      if (names.length < 2) { whoPaint("اكتبوا اسمين على الأقل، أو اضغطوا أسماء من القائمة 👇"); return; }
+      if (names.length < whoMin()) { whoPaint("اكتبوا اسم واحد على الأقل، أو اضغطوا أسماء من القائمة 👇"); return; }
       if (names.some(function (x, i) { return names.indexOf(x) !== i; })) { whoPaint("فيه اسم مكرر — خلّوا كل اسم مختلف"); return; }
-      try { localStorage.setItem("majlis_who", JSON.stringify({ kind: k, names: names })); localStorage.setItem("majlis_names", JSON.stringify(names)); } catch (er) {}
+      try { localStorage.setItem("majlis_who", JSON.stringify({ kind: k, names: names })); if (names.length > 1) localStorage.setItem("majlis_names", JSON.stringify(names)); } catch (er) {}
       closeNames();
     } else if (b.id === "whoskip") closeNames();
   });

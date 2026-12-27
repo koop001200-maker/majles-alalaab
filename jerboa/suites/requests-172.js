@@ -12,7 +12,7 @@ const state = () => { const vis = e => !!e && e.getClientRects().length > 0 && g
 const nums = () => { const o = {}; for (const e of document.querySelectorAll('body *')) { if (e.children.length || !e.getClientRects().length) continue; const m = e.textContent.trim().match(/^[^\d]{0,3}(?:(\d+):)?(\d+)[^\d]{0,4}$/); if (m) o[e.tagName + '.' + String(e.className.baseVal === undefined ? e.className : e.className.baseVal).replace(/ ?(low|crit|urgent)/g, '') + '#' + e.id + '<' + e.parentNode.tagName] = (+(m[1] || 0)) * 60 + +m[2]; } const br = document.querySelector('.dbar'); if (br) o.bar = Math.round(parseFloat(br.style.getPropertyValue('--p')) * 10); return o; };
 const GAMES = [['min-akoon', 'من أنا', 'mak'], ['khammen', 'خمّن', 'kh'], ['huruf', 'لخبطة', 'hf'], ['rattebha', 'رتّب', 'rt'], ['hurouf', 'حروف وألوف', 'hu'], ['suwar', 'تحدي الصور', 'sw'], ['seenjeem', 'سين جيم', 'sj'], ['codenames', 'كود نيمز', 'cn'], ['wsh', 'وش الصح', 'wsh'], ['bara', 'برا السالفة', 'br'], ['jawlat', 'لمّة', 'jw']];
 async function one(b, W, H, g, name, tick) {
-  const tag = name + ' ' + W, c = await b.newContext({ viewport: { width: W, height: H }, reducedMotion: 'reduce', isMobile: W < 700, hasTouch: W < 900 }); await c.addInitScript(init); await c.addInitScript('try{sessionStorage.removeItem("majlis_jwhome");if(!sessionStorage.getItem("__once")){sessionStorage.setItem("__once","1");sessionStorage.removeItem("majlis_started")}}catch(e){}'); c.setDefaultTimeout(6000);
+  const tag = name + ' ' + W, sj = g === 'seenjeem', c = await b.newContext({ viewport: { width: W, height: H }, reducedMotion: 'reduce', isMobile: W < 700, hasTouch: W < 900 }); await c.addInitScript(init); await c.addInitScript('try{sessionStorage.removeItem("majlis_jwhome");if(!sessionStorage.getItem("__once")){sessionStorage.setItem("__once","1");sessionStorage.removeItem("majlis_started")}}catch(e){}'); c.setDefaultTimeout(6000);
   const p = await c.newPage(); p.on('pageerror', e => errs.push(tag + ' ' + e.message)); const w = ms => p.waitForTimeout(ms);
   try {
     const hub = g !== 'rattebha'; let fr; // «رتّب وفوز» ما لها بطاقة بالرئيسية: من رابطها
@@ -20,12 +20,14 @@ async function one(b, W, H, g, name, tick) {
     else { await p.goto('file://' + R + '/' + g + '.html?local=1'); fr = p.mainFrame(); } await fr.waitForSelector('[data-mjhome]'); await w(500);
     const S = () => fr.evaluate(state), back = async () => { await fr.locator('.mj-back:visible').click(); await w(350); if (await fr.locator('[data-a=leave]').count()) { await fr.locator('[data-a=leave]').click(); await w(400); } }, cl = async s => { await fr.locator(s).first().click(); await w(250); };
     let s = await S(); ok(s.nav === '🎮 مجلس الألعاب' && s.home && s.hit && s.right < 30, tag + ': صفحة البداية فيها «🎮 مجلس الألعاب» فوق يمين وبدون رجوع (' + s.nav + ')');
-    ok(/ابدأ|كمّل/.test(s.btns) && /كيف/.test(s.btns) && /الإعدادات/.test(s.btns), tag + ': وفيها ابدأ وكيف نلعب والإعدادات');
+    ok(/ابدأ|كمّل/.test(s.btns) && /كيف/.test(s.btns) && (sj || /الإعدادات/.test(s.btns)), tag + ': وفيها ابدأ وكيف نلعب والإعدادات');
     // الإعدادات (بعض الألعاب نافذة فوق الصفحة: زر الرجوع ما ينطبق عليها)
+    if (!sj) { // (1.90) سين جيم خياراتها داخل خطوات البداية، بدون زر ⚙️
     await cl('[data-mjhome] button:has-text("الإعدادات")'); await w(200); s = await S();
     if (g === 'min-akoon' && tick) { await fr.locator('[role=tab]:has-text("الأوضاع"), button:has-text("الأوضاع")').first().click(); await w(150); await fr.evaluate(() => { const o = document.getElementById('opt-timer'); if (!o.checked) o.click(); }); await w(100); }
     if (!s.home) { ok(/رجوع/.test(s.nav) && s.hit && !s.over.length && s.sw <= 0, tag + ': الإعدادات فيها رجوع ظاهر وما يغطيه شي ' + s.over); await back(); s = await S(); ok(s.home && !/رجوع/.test(s.nav), tag + ': رجوع من الإعدادات → صفحة البداية'); }
     else { ok(await fr.evaluate(() => !!document.querySelector('.modal-back, .modal, [role=dialog]')), tag + ': الإعدادات نافذة فوق صفحة البداية'); await fr.locator('button:has-text("تم"):visible').last().click(); await w(200); }
+    }
     // نبدأ
     if (g === 'huruf') { await cl('#h-setup'); for (const n of ['فهد', 'سارة', 'نورة']) await fr.locator('#view-control button:text-is("' + n + '")').first().click(); await cl('#view-control button:has-text("ابدأ")'); }
     else {
@@ -44,7 +46,7 @@ async function one(b, W, H, g, name, tick) {
       if (g !== 'codenames') { let a, z; for (let t = 0; t < 16 && !k; t++) { a = await fr.evaluate(nums); await w(1150); z = await fr.evaluate(nums); k = Object.keys(a).find(x => z[x] > (g === 'hurouf' ? 3 : 5) && (a[x] - z[x] === 1 || a[x] - z[x] === 2)); } ok(!!k, tag + ': فيه وقت يمشي'); }
     }
     const v0 = k ? (await fr.evaluate(nums))[k] : 0; await back(); s = await S();
-    ok(s.home && !/رجوع/.test(s.nav) && /كمّل|نكمل/.test(s.btns) && /كيف/.test(s.btns) && /الإعدادات/.test(s.btns), tag + ': رجوع من نص اللعب → صفحة البداية وفيها «كمّل» (' + s.btns.slice(0, 60) + ')');
+    ok(s.home && !/رجوع/.test(s.nav) && /كمّل|نكمل/.test(s.btns) && /كيف/.test(s.btns) && (sj || /الإعدادات/.test(s.btns)), tag + ': رجوع من نص اللعب → صفحة البداية وفيها «كمّل» (' + s.btns.slice(0, 60) + ')');
     if (k) await w(g === 'hurouf' ? 2500 : 4000); await fr.locator('.mj-resume:visible, [data-a=resume]:visible').first().click(); await w(400); s = await S(); ok(!s.home && /رجوع/.test(s.nav), tag + ': «كمّل» يرجّع لنفس اللعبة');
     if (k) { let v1; for (let t = 0; t < 14 && v1 == null; t++) { v1 = (await fr.evaluate(nums))[k]; if (v1 == null) await w(300); } await w(2200); const v2 = (await fr.evaluate(nums))[k]; ok(v0 - v1 >= 0 && v0 - v1 <= 2 && v2 < v1, tag + ': الوقت وقف وهو بصفحة البداية وكمّل من مكانه (' + v0 + ' ← ' + v1 + ' ← ' + v2 + ')'); }
     // 🎮 مجلس الألعاب ← 🏠 الرئيسية

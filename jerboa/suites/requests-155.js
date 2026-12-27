@@ -6,14 +6,14 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   const b = await chromium.launch({ args: ['--allow-file-access-from-files'] }); const errs = [];
   const mk = async (init) => { const c = await b.newContext({ viewport: { width: 1366, height: 768 }, reducedMotion: 'reduce' }); await c.addInitScript(i => { try { sessionStorage.setItem('majlis_started', '1'); if (i === 'sub') localStorage.setItem('majlis_sub_v1', JSON.stringify({ plan: 'month', at: Date.now(), until: Date.now() + 9e11, name: '' })); if (i === 'dev') localStorage.setItem('majlis_dev', '1'); } catch (e) {} }, init); const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto('file://' + R + '/index.html'); await p.waitForTimeout(700); return [c, p]; };
   const st = p => p.evaluate(() => ['sj', 'cn'].map(g => { const a = document.querySelector('a.game[data-g=' + g + ']'); return a.classList.contains('locked') + ':' + a.classList.contains('sublocked'); }).join(' '));
-  let [c, p] = await mk('none'); ok(await st(p) === 'true:false false:false', '(1.82) بدون اشتراك ولا رمز: مقفلة ولا فيها «للمشتركين» (' + await st(p) + ')');
-  ok(await p.evaluate(() => !document.querySelector('a.game[data-g=sj] .subonly')), 'شارة «للمشتركين» انشالت من سين جيم');
-  ok(await p.evaluate(() => !!document.querySelector('a.game[data-g=kh] .top-pick') && !!document.querySelector('a.game[data-g=hf] .top-pick') && document.querySelectorAll('.top-pick').length === 2), 'شارة «الأكثر اختياراً» على خمّن ولخبطة حروف بس');
+  let [c, p] = await mk('none'); ok(await st(p) === 'true:true false:false', '(1.92) بدون اشتراك: سين جيم للمشتركين (' + await st(p) + ')');
+  ok(await p.evaluate(() => { const e = document.querySelector('a.game[data-g=sj] .subonly'); return !!e && !e.hidden && !document.querySelector('.soonbadge'); }), 'شارة «للمشتركين» على سين جيم وما فيه «قريباً»');
+  ok(await p.evaluate(() => !!document.querySelector('a.game[data-g=kh] .top-pick') && !!document.querySelector('a.game[data-g=hf] .top-pick') && !!document.querySelector('a.game[data-g=jw] .top-pick') && document.querySelectorAll('.top-pick').length === 3), 'شارة «الأكثر اختياراً» على خمّن ولخبطة حروف ولمّة');
   ok(await p.evaluate(() => document.getElementById('honorbtn').hidden && !/لسا ما/.test(document.body.innerText)), 'بدون شيخ: الزر مخفي وما فيه «لسا»');
   await c.close();
-  [c, p] = await mk('sub'); ok(await st(p) === 'true:false false:false', 'المشترك: تبقى مقفلة (' + await st(p) + ')'); await c.close();
-  [c, p] = await mk('dev'); ok(await st(p) === 'false:false false:false', 'بالرمز: مفتوحة (' + await st(p) + ')');
-  ok(await p.evaluate(() => [...document.querySelectorAll('a.game:not(.locked)')].some(a => a.dataset.g === 'sj') && [...document.querySelectorAll('a.game:not(.locked)')].some(a => a.dataset.g === 'cn')), 'تدخل قائمة البطولة بالرمز'); await c.close();
+  [c, p] = await mk('sub'); ok(await st(p) === 'false:false false:false', 'المشترك: مفتوحة (' + await st(p) + ')'); await c.close();
+  [c, p] = await mk('dev'); ok(await st(p) === 'true:true false:false', 'رمز ⚙️ بدون اشتراك: ما يفتحها (' + await st(p) + ')');
+  ok(await p.evaluate(() => [...document.querySelectorAll('a.game:not(.locked)')].some(a => a.dataset.g === 'maf') && [...document.querySelectorAll('a.game:not(.locked)')].some(a => a.dataset.g === 'cn')), 'المافيا وشفرة المجلس مفتوحة للكل'); await c.close();
   // وش الصح؟
   for (const [W, H] of [[1920, 1080], [1366, 768], [1024, 600]]) {
     const c2 = await b.newContext({ viewport: { width: W, height: H }, reducedMotion: 'reduce' }); const q = await c2.newPage(); q.on('pageerror', e => errs.push(e.message));

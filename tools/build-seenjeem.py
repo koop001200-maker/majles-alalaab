@@ -15,7 +15,7 @@ for n, line in enumerate(open(os.path.join(root, "data/seenjeem-source.txt"), en
     i, c, v, q, a = p
     if c not in {x["id"] for x in cats}: sys.exit("سطر %d: فئة مجهولة %s" % (n, c))
     if v not in ("200", "400", "600"): sys.exit("سطر %d: قيمة غير صحيحة" % n)
-    if not re.match(r"%s-%s-\d+$" % (c, v), i): sys.exit("سطر %d: المعرّف ما يطابق الفئة والقيمة" % n)
+    if not re.match(r"%s-\d00-\d+$" % c, i): sys.exit("سطر %d: المعرّف ما يطابق الفئة" % n)  # رقم المعرّف = المستوى وقت الإضافة؛ المستوى الفعلي هو الحقل الثالث (1.92)
     if i in used: sys.exit("سطر %d: معرّف مكرر %s" % (n, i))
     if i in gone: sys.exit("سطر %d: معرّف انشال من قبل، خذ رقم جديد %s" % (n, i))
     if norm(q) in seen: sys.exit("سطر %d: سؤال مكرر مع سطر %d" % (n, seen[norm(q)]))
