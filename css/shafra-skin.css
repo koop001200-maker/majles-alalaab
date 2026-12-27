@@ -19,7 +19,6 @@ html.shf body #app .s-home { margin: var(--u) calc(var(--u) * 1.8) calc(var(--u)
 html.shf .s-bar .logo-s { color: var(--cream); } html.shf .s-bar .pill.code { background: rgba(0, 0, 0, .38) !important; color: var(--cream) !important; border: 0; }
 
 /* ---- غرفة الانتظار ---- */
-html.shf .s-tl { padding-block: 0 clamp(8px, 1.6vh, 18px); margin-top: clamp(4px, 1vh, 12px); }
 html.shf :is(.s-inv, .s-tr, .modal.s-set) { background: var(--card); border: var(--ln); border-radius: var(--rd); box-shadow: var(--sha); }
 html.shf .s-inv .qr { background: #fff; border: var(--ln); border-radius: calc(var(--rd) * .7); } .s-inv .codebig i { border: var(--ln); box-shadow: 0 var(--sh) 0 var(--hs); color: #2a1d14; } .s-inv .codebig i:nth-child(odd) { background: var(--on); }
 html.shf .s-side { background: var(--card); border: var(--ln); border-radius: var(--rd); box-shadow: var(--sha); overflow: hidden; padding: 0 0 calc(var(--u) * 1.2); } html.shf .s-tr .s-side { background: #fffaf0; } html.shf[data-mode="dark"] .s-tr .s-side { background: #2b231b; }
