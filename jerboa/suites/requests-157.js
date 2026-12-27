@@ -29,13 +29,13 @@ const PROBE = sel => [].map.call(document.querySelectorAll(sel), e => {
   }
   // ---- 2) الرئيسية داكن: شارة «الأكثر اختياراً»
   const dk = async () => { const c = await b.newContext({ viewport: { width: 1366, height: 768 } }); await c.addInitScript(() => { try { localStorage.setItem('majlis_dark', '1'); } catch (e) {} }); c.setDefaultTimeout(8000); return c; };
-  { const c = await dk(); const p = await c.newPage(); await p.goto('file://' + R + '/index.html'); await p.waitForTimeout(600); await p.click('#go'); await p.waitForTimeout(400);
+  { const c = await dk(); const p = await c.newPage(); await p.goto('file://' + R + '/index.html'); await p.waitForTimeout(600); await p.click('#go').then(() => p.click('#whoskip')); await p.waitForTimeout(400);
     const r = await p.evaluate(PROBE, '.top-pick'); ok(r.length >= 1, 'داكن: شارة «الأكثر اختياراً» ظاهرة (' + r.length + ')');
     r.forEach(x => { const k = ratio(num(x.color), num(x.bg)); ok(k >= 4.5, 'داكن: «الأكثر اختياراً» مقروءة (تباين ' + k.toFixed(1) + ')'); });
     await c.close(); }
   // ---- 3) شرح لمّة المصوّر داكن: لكل لعبة نطلّع الشرح ونقيس
   { const c = await dk(); const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
-    await p.goto('file://' + R + '/index.html'); await p.waitForTimeout(600); await p.click('#go'); await p.waitForTimeout(300);
+    await p.goto('file://' + R + '/index.html'); await p.waitForTimeout(600); await p.click('#go').then(() => p.click('#whoskip')); await p.waitForTimeout(300);
     await p.locator('a.game[href="jawlat.html"]').click(); await p.waitForTimeout(1400); await require('../jwopen.js')(p); const fr = p.frame({ name: 'majlis-play' });
     for (const n of ['فهد', 'نورة', 'جدي']) { await fr.fill('#jw-tvname', n); await fr.click('[data-a=tvadd]'); await fr.waitForTimeout(100); }
     await p.waitForTimeout(800);

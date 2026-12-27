@@ -12,7 +12,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     await p.goto('file://' + R + '/index.html'); await p.waitForTimeout(600);
     const o = await p.evaluate(() => { const f = document.getElementById('spfs').getBoundingClientRect(), rg = document.createRange(); rg.selectNodeContents(document.querySelector('#splash h1')); const t = rg.getBoundingClientRect(); return Math.min(f.right, t.right) - Math.max(f.left, t.left) > 1 && Math.min(f.bottom, t.bottom) - Math.max(f.top, t.top) > 1; });
     ok(!o, tag + ': زر ⛶ ما يغطي عنوان «مجلس الألعاب!»');
-    for (const id of ['spfam', 'go', 'whobtn']) {
+    for (const id of ['spfam', 'go']) {
       const hit = await p.evaluate(i => { const d = document.getElementById(i); d.scrollIntoView({ block: 'nearest' }); const r = d.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, e = document.elementFromPoint(cx, cy); return !!e && (e === d || d.contains(e)) && cx >= 0 && cx <= innerWidth && cy >= 0 && cy <= innerHeight; }, id);
       ok(hit, tag + ': #' + id + ' يوصله ويتضغط');
     }

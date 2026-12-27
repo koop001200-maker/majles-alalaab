@@ -4,7 +4,7 @@ const { hub, join, until, V, NAMES, tap, } = require('../mafnet.js'); let f = 0;
   const run = async (n, fn) => { try { await fn(); } catch (e) { ok(false, n + ': ' + e.message.split('\n')[0]); } };
   const L = [];
   for (const [w, h] of [[1366, 768], [390, 844]]) L.push(run('الرئيسية ' + w, async () => {
-    const p = await H.dev(w, h, IX, { name: 'ix' + w, dev: false, mobile: w < 800 }); await p.evaluate(() => { const g = document.getElementById('go'); if (g && !document.getElementById('splash').hidden) g.click(); }); await p.waitForTimeout(500);
+    const p = await H.dev(w, h, IX, { name: 'ix' + w, dev: false, mobile: w < 800 }); await p.evaluate(() => { const g = document.getElementById('go'); if (g && !document.getElementById('splash').hidden) { g.click(); document.getElementById('whoskip').click(); } }); await p.waitForTimeout(500);
     const c = await p.evaluate(() => { const a = document.querySelector('a.game[href="mafia.html"]'), r = a.getBoundingClientRect(), s = document.querySelector('a.game[href="seenjeem.html"]'); return { lock: a.classList.contains('locked'), badge: a.querySelector('.need').textContent, blur: getComputedStyle(a.querySelector('.art')).filter, vis: r.width > 60 && r.height > 60, grp: (() => { let x = a; while ((x = x.previousElementSibling)) if (x.className === 'grp-t') return x.textContent; })() }; });
     ok(!c.lock && /5 لاعبين وأكثر/.test(c.badge) && !/blur/.test(c.blur) && c.vis, w + ' البطاقة مفتوحة وعليها العدد'); ok(/بالجوالات/.test(c.grp), w + ' ضمن «📱 بالجوالات»');
     { const q = await p.context().newPage(); await q.goto(H.url); await q.waitForSelector('.mf-doors'); ok(/mafia\.html/.test(q.url()), w + ' والرابط المباشر يفتحها'); await q.close(); }

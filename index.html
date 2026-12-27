@@ -169,8 +169,8 @@ html.majlis-zoomed body { overflow-y: auto; } html.majlis-zoomed main { justify-
 .sp-names-in { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
 .sp-box { gap: clamp(8px, 2.2vh, 30px) !important; }
 .sp-box h1 { font-size: clamp(40px, min(9vw, 14vh), 190px) !important; }
-.sp-who { font: 800 clamp(15px, min(1.8vw, 3vh), 30px)/1.2 var(--body); color: var(--ink); background: #fff; border: var(--line); border-radius: 999px; padding: .4em 1.4em; box-shadow: 4px 4px 0 var(--ink); cursor: pointer; max-width: min(92vw, 760px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sp-who:hover, .sp-who:focus-visible { background: var(--yellow); }
+h1 .beta { display: inline-block; vertical-align: middle; margin-inline-start: .9em; font: 800 clamp(12px, .2em, 26px)/1.2 var(--body); white-space: nowrap; opacity: .85; }
+#gosub { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 main > h1 { margin-top: clamp(12px, 3vh, 36px); }
 @media (min-width: 760px) { .sp-set { grid-template-columns: 1fr 1fr; } .sp-set .sp-r:first-child { grid-column: 1 / -1; } }
 @media (max-height: 520px) { .sp-box > p, .sp-float, .sp-mode .sp-q { display: none !important; } .sp-box h1 { font-size: clamp(30px, 11vh, 60px) !important; } .sp-card { padding: 6px 14px !important; } .sp-card i { font-size: 26px !important; } .sp-card b { font-size: 24px !important; } .sp-card small { font-size: 12px !important; } .sp-set { padding: 6px 10px; gap: 4px; } .sp-r b { min-width: 0; } .sp-r .opts button { padding: .2em .6em !important; } }
@@ -829,6 +829,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   <div class="dv-body" id="dvbody">
   <div class="zoomrow" role="group" aria-label="حجم الشاشة"><b>🔍 حجم الشاشة</b><button type="button" id="zout" aria-label="تصغير">A−</button><span class="zv" id="zval" aria-live="polite">100٪</span><button type="button" id="zin" aria-label="تكبير">A+</button><button type="button" id="zreset" aria-label="الحجم الافتراضي">↺</button></div>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
+    <li><b>نسخة 1.93:</b> «فوق ولا تحت؟»: جولة وحدة بخمس أسئلة، كل سؤال من موضوع مختلف · «وين هذي؟»: جولة وحدة بخمس أسئلة منوّعة، وانشالت التلميحات وأسئلة «نقطة على الخريطة وش هالمدينة؟» (عدد الجولات من الإعدادات) · الموقع يدخل الشاشة الكاملة مع أول ضغطة، وزرها أخضر للدخول وأحمر للخروج · «سجّلوا أسماءكم» صارت داخل «لعب حر» · «نسخة تجريبية» جنب العنوان.</li>
     <li><b>نسخة 1.92:</b> 👥 <b>الألعاب حسب عددكم</b>: سجّلوا أسماءكم، واللعبة اللي ما تناسب عددكم تطلع عليها علامة حمراء مثل «✋ تحتاج 3 لاعبين». اضغطوها وتفتح لكم الأسماء تزيدون الناقص، و«يلا» تدخلكم اللعبة على طول. تقدرون تسجّلون لاعب واحد. وتحت برا السالفة شارة «3 لاعبين وأكثر» وتحت المافيا «5 لاعبين وأكثر». <b>المافيا</b> مفتوحة للكل، و<b>سين جيم</b> للمشتركين، وانشال التغبيش و«قريباً». ترتيب «بالجوالات»: برا السالفة، وش الصح؟، المافيا، لمّة ⭐. ❓ <b>أسئلة سين جيم أصعب</b>: ٢٠٢ سؤال جديد، وشلنا ٣٥٧ (البديهي، وفئة الكلمات الإنجليزية، وكل سؤال أو جواب فيه إنجليزي). 📱 وبطاقات الألعاب ما عاد تركب فوق بعض بالجوالات الصغيرة بالعرض.</li>
     <li><b>نسخة 1.91:</b> 🔧 <b>تحذيرات الجربوع</b>: نقط «طريقة اللعب» صارت تنضغط بالإصبع، وأسماء «لخبطة حروف» بالجوال ما عاد تصغر كل ما زاد اللاعبين، وأزرار حذف اللاعب وتغيير السنة أكبر. بالموسوعة العدد صار تحت الحرف بدل ما يركب عليه، وزر «مجلس الألعاب» ما عاد يغطي العنوان بالجوال. ومكرك صار فيه زر «🎮 مجلس الألعاب».</li>
     <li><b>نسخة 1.90:</b> ❓ <b>سين جيم</b>: ٤٧٣ سؤال جديد كتبناها من معلومات متحقق منها (وفيها ٢٠٢٥ و٢٠٢٦)، وشلنا ٢٨٥ سؤال: أسماء المخرجين والمؤلفين والأسماء الأجنبية والمكرر والسهل زيادة. فئة <b>قناة بسمة</b> صارت على دبلجة بسمة نفسها، وفئة جديدة ⛰️ <b>معالم السعودية وقصصها</b>، والجغرافيا صارت أسئلة تفكير بدل العواصم. انشال زر ⚙️ الإعدادات لأنه نفس «لعبة جديدة»، واللعبة اللي ما خلصت صارت لوحة مصغّرة تبيّن الباقي والنقاط.</li>
@@ -1026,17 +1027,16 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   <span class="sp-float" style="bottom:12%;right:12%;animation-delay:-2s" aria-hidden="true">☕</span><span class="sp-float" style="bottom:16%;left:8%;animation-delay:-3s" aria-hidden="true">🧩</span>
   <button class="fs sp-fs" id="spfs" type="button">⛶ شاشة كاملة</button>
   <div class="sp-box">
-    <h1>مجلس<span>الألعاب!</span></h1>
+    <h1>مجلس<span>الألعاب!</span><small class="beta">نسخة تجريبية</small></h1>
     <p>ألعاب جماعية للعائلة… كيف بتلعبون اليوم؟</p>
     <div class="sp-pick" role="group" aria-label="كيف بتلعبون؟">
       <button class="sp-card sp-fam" id="spfam" type="button"><i aria-hidden="true">🏆</i><b>بطولة المجلس</b><small id="spfamsub">ألعاب ورا بعض · نقاط ودوري وألقاب</small></button>
-      <button class="sp-card sp-free" id="go" type="button"><i aria-hidden="true">🎮</i><b>لعب حر</b><small>اختاروا أي لعبة على طول</small></button>
+      <button class="sp-card sp-free" id="go" type="button"><i aria-hidden="true">🎮</i><b>لعب حر</b><small id="gosub">سجّلوا أسماءكم واختاروا أي لعبة</small></button>
     </div>
-    <button class="sp-who" id="whobtn" type="button">✍️ سجّلوا أسماءكم</button>
   </div>
 </div>
 <main>
-  <h1>مجلس<span>الألعاب!</span></h1>
+  <h1>مجلس<span>الألعاب!</span><small class="beta">نسخة تجريبية</small></h1>
   <nav class="games" aria-label="الألعاب">
     <h3 class="grp-t">📺 على شاشة وحدة</h3>
     <a class="game g1" href="min-akoon.html" data-g="mak" data-nav-first>
@@ -1173,10 +1173,13 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     setI(document.querySelector("main"), splashOn || namesOpen || devOpen); setI(document.getElementById("fs"), splashOn || namesOpen || devOpen); setI(document.getElementById("hm"), splashOn || namesOpen || devOpen); setI(document.getElementById("gear"), splashOn || namesOpen || devOpen); setI(document.getElementById("darkbtn"), splashOn || namesOpen || devOpen);
     setI(splash, namesOpen);
   }
-  document.getElementById("go").addEventListener("click", function () {
-    try { sessionStorage.setItem("majlis_started", "1"); } catch (e) {}
+  /* (1.93، طلب المستخدم) «لعب حر» يفتح «سجّلوا أسماءكم» أول، و«يلا» أو «تخطي» يدخّل على الألعاب (Escape يرجع للبابين) */
+  var goWait = false;
+  document.getElementById("go").addEventListener("click", function () { goWait = true; openWho(); document.getElementById("namesdone").focus(); });
+  function enterHub() {
+    goWait = false; try { sessionStorage.setItem("majlis_started", "1"); } catch (e) {}
     splash.classList.add("out"); setTimeout(function () { splash.hidden = true; syncInert(); var g0 = document.querySelector(".game"); if (g0) g0.focus(); }, 480);
-  });
+  }
   syncInert();
   setTimeout(function () { if (!splash.hidden) document.getElementById("spfam").focus(); }, 100);
   /* إعدادات اللعب الموحّدة (majlis_prefs): تنحفظ فوراً وتطبّقها كل لعبة عند فتحها */
@@ -1227,7 +1230,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     document.getElementById("whorand").hidden = k !== "teams";
     document.getElementById("whochipst").textContent = k === "teams" ? "أو اختاروا اسم جاهز:" : "اضغطوا الأسماء تنضاف (واضغطوها مرة ثانية تنشال):";
     document.getElementById("whochips").innerHTML = list.map(function (x) { var on = n.indexOf(x) >= 0; return '<button type="button" data-pick="' + x + '" aria-pressed="' + on + '">' + (on ? "✓ " : "") + x + "</button>"; }).join("");
-    nmBox.querySelector("h2").textContent = needCard && k === "players" ? "✋ " + needCard.querySelector("h2").textContent.replace("؟", "").trim() + ": تحتاج " + needNum(needOf(needCard)) : "👥 مين بيلعب؟";
+    nmBox.querySelector("h2").textContent = needCard && k === "players" ? "✋ " + needCard.querySelector("h2").textContent.replace("؟", "").trim() + ": تحتاج " + needNum(needOf(needCard)) : goWait ? "✍️ سجّلوا أسماءكم" : "👥 مين بيلعب؟";
     document.getElementById("whoskip").textContent = needCard ? "رجوع" : "تخطي";
     var h = document.getElementById("whohint"); h.textContent = err || (needCard && k === "players" ? "«" + needCard.querySelector("h2").textContent.trim() + "» تحتاج " + needNum(needOf(needCard)) + " وأكثر. زيدوا الأسماء وتنفتح لكم." : k === "teams" ? "من 2 إلى 4 فرق — كل الألعاب الجماعية تاخذها تلقائياً." : "اكتبوا أسماءكم (إلى 10) ."); h.style.color = err ? "#b91c1c" : "";
   }
@@ -1242,7 +1245,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     var empty = n.findIndex(function (v) { return !String(v || "").trim(); });
     if (empty >= 0) n[empty] = x; else if (n.length < WHO_MAX[k]) n.push(x); else n[n.length - 1] = x;
   }
-  function closeNames() { var g = needCard || document.querySelector(".game"); needCard = null; nmBox.hidden = true; syncInert(); paintWhoBtn(); if (g) g.focus(); }
+  function closeNames() { var g = needCard || document.querySelector(".game"); needCard = null; nmBox.hidden = true; syncInert(); paintWhoBtn(); if (goWait) enterHub(); else if (g) g.focus(); }
   /* تلميح على البطاقة لو أسماء «مين بيلعب؟» ما تنطبق عليها، وزر «العب آخر لعبة» */
   function paintFit() {
     var w = whoGet(), n = w ? w.names.length : 0;
@@ -1272,7 +1275,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     var f = [].filter.call(whoList.querySelectorAll("input"), function (x) { return !x.value; })[0]; if (f) f.focus();
   }
   window.__paintFit = paintFit;
-  function paintWhoBtn() { paintFit(); var w = whoRaw(), b = document.getElementById("whobtn"); b.textContent = w ? "✍️ " + w.names.join("، ") : "✍️ سجّلوا أسماءكم"; b.title = "غيّروا الفرق أو اللاعبين"; }
+  function paintWhoBtn() { paintFit(); var w = whoRaw(); document.getElementById("gosub").textContent = w ? "✍️ " + w.names.join("، ") : "سجّلوا أسماءكم واختاروا أي لعبة"; }
   nmBox.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return; whoRead();
     if (b.hasAttribute("data-kind")) { whoDraft.kind = b.getAttribute("data-kind"); whoPaint(); }
@@ -1296,8 +1299,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     whoDraft.kind = whoDraft.kind === "teams" ? "players" : "teams"; whoPaint(); nmBox.querySelector('[data-kind="' + whoDraft.kind + '"]').focus();
   });
   whoList.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); document.getElementById("namesdone").click(); } });
-  document.getElementById("whobtn").addEventListener("click", openWho);
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !nmBox.hidden) { e.preventDefault(); closeNames(); } });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !nmBox.hidden) { e.preventDefault(); var back = goWait; goWait = false; closeNames(); if (back) document.getElementById("go").focus(); } });
   paintWhoBtn();
   if (location.hash === "#who") { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} setTimeout(openWho, 50); }
   document.getElementById("hm").addEventListener("click", function () {
@@ -2528,6 +2530,17 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   fitPills();
   ["fullscreenchange", "webkitfullscreenchange"].forEach(function (ev) { document.addEventListener(ev, paintFs); });
   fsBtn.addEventListener("click", function () { if (isFs()) exitFs(); else enterFs(); });
+  /* (1.93، طلب المستخدم) الشاشة الكاملة هي الافتراضي: المتصفحات ما تسمح فيها بدون لمسة، فندخلها مع أول ضغطة أو زر بالموقع. طلعوا منها («✕ خروج» أو Esc)؟ ما نرجّعها لحالنا بهالزيارة */
+  var FSNO = "majlis_nofs";
+  function autoFs(e) {
+    var no; try { no = sessionStorage.getItem(FSNO); } catch (er) {}
+    if (no || isFs() || !e.isTrusted || (e.type === "keydown" && !/^(Enter| |Arrow\w+)$/.test(e.key)) || (e.target.closest && e.target.closest("#fs, #spfs"))) return;
+    if (FSH && (FSH.standalone() || !FSH.supported() || FSH.iphone())) return;
+    var el = document.documentElement, f = el.requestFullscreen || el.webkitRequestFullscreen; try { var pr = f.call(el); if (pr && pr.catch) pr.catch(function () {}); } catch (er) {}
+  }
+  function autoFsOn(d) { d.addEventListener("click", autoFs, true); d.addEventListener("keydown", autoFs, true); }
+  autoFsOn(document);
+  ["fullscreenchange", "webkitfullscreenchange"].forEach(function (ev) { document.addEventListener(ev, function () { if (!isFs()) try { sessionStorage.setItem(FSNO, "1"); } catch (e) {} }); });
   var spFsB = document.getElementById("spfs"); if (spFsB) { spFsB.addEventListener("click", function () { fsBtn.click(); }); if (FSH && FSH.standalone()) spFsB.style.display = "none"; }
   if (FSH && FSH.standalone()) fsBtn.style.display = "none"; // مفتوح من الشاشة الرئيسية = أكبر شاشة أصلاً
 
@@ -2541,7 +2554,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
       if (frame) frame.remove();
       frame = document.createElement("iframe");
       frame.name = "majlis-play"; frame.title = "اللعبة"; frame.setAttribute("allow", "fullscreen; autoplay"); frame.setAttribute("allowfullscreen", "");
-      frame.setAttribute("src", href); frame.addEventListener("load", tellFrame); frame.addEventListener("load", function () { howtoOpen = false; });
+      frame.setAttribute("src", href); frame.addEventListener("load", tellFrame); frame.addEventListener("load", function () { try { autoFsOn(this.contentDocument); } catch (e) {} }); frame.addEventListener("load", function () { howtoOpen = false; });
       var ld = document.createElement("div"); ld.className = "play-loading"; ld.setAttribute("role", "status");
       ld.innerHTML = "<i aria-hidden=\"true\"></i><span>جارٍ فتح «" + fesc(gameName(href)) + "»…</span>";
       var dropLoading = function () { ld.classList.add("out"); setTimeout(function () { if (ld.parentNode) ld.remove(); }, 260); };

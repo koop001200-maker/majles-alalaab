@@ -11,7 +11,7 @@ const GAMES = [['hu', 'hurouf.html'], ['sw', 'suwar.html']];
     const c = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce' });
     const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message));
     await p.goto('file://' + R + '/index.html'); await p.waitForTimeout(700);
-    await p.click('#go', { force: true }); await p.waitForTimeout(700); // شاشة البداية «يلا نلعب!»
+    await p.click('#go', { force: true }).then(() => p.click('#whoskip')); await p.waitForTimeout(700); // شاشة البداية «يلا نلعب!»
     return [c, p];
   };
   const game = async p => { for (let i = 0; i < 30; i++) { const fr = p.frames().find(x => x.name() === 'majlis-play'); if (fr) { try { await fr.waitForLoadState('load', { timeout: 3000 }); return fr; } catch (e) {} } await p.waitForTimeout(150); } return null; };

@@ -47,7 +47,7 @@ const URL = 'file://' + R + '/jawlat.html';
     const c = await b.newContext({ viewport: { width: 1920, height: 1080 }, reducedMotion: 'reduce' });
     const p = await c.newPage(); p.on('pageerror', e => errs.push('index: ' + e.message));
     await p.goto('file://' + R + '/index.html'); await p.waitForTimeout(700);
-    await p.click('#go'); await p.waitForTimeout(500);
+    await p.click('#go').then(() => p.click('#whoskip')); await p.waitForTimeout(500);
     const card = p.locator('a.game[href="jawlat.html"]');
     ok(await card.count() === 1 && /لمّة/.test(await card.textContent()), 'home: «لمّة» card is there');
     const grp = await p.evaluate(() => { const a = document.querySelector('a.game[href="jawlat.html"]'); let e = a.previousElementSibling; while (e && !e.matches('h3.grp-t')) e = e.previousElementSibling; return e ? e.textContent : ''; });

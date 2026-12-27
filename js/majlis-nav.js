@@ -72,6 +72,9 @@
   var DK = "majlis_dark";
   function isDark() { try { return localStorage.getItem(DK) === "1"; } catch (e) { return false; } }
   function apply() { if (isDark()) root.setAttribute("data-mode", "dark"); else root.removeAttribute("data-mode"); }
+  /* (1.93) لونين لزر الشاشة الكاملة بكل الصفحات: أخضر = ادخل، أحمر = خروج (القاعدة بـcss/majlis-dark.css) */
+  function fsMark() { root.toggleAttribute("data-fs", !!(document.fullscreenElement || document.webkitFullscreenElement)); }
+  document.addEventListener("fullscreenchange", fsMark); document.addEventListener("webkitfullscreenchange", fsMark); fsMark();
   if (!document.querySelector('link[href$="majlis-dark.css"]')) { var d = document.createElement("link"); d.rel = "stylesheet"; d.href = "css/majlis-dark.css"; (document.head || root).appendChild(d); }
   apply();
   window.addEventListener("storage", function (e) { if (e.key === DK) apply(); });

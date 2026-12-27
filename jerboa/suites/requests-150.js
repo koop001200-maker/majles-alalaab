@@ -10,14 +10,14 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   // شاشة البداية
   const r = await p.evaluate(() => { const e = document.getElementById('spfs'), q = e.getBoundingClientRect(), t = document.elementFromPoint(q.x + q.width / 2, q.y + q.height / 2); return { vis: q.width > 0, top: t === e }; });
   ok(r.vis && r.top, 'زر «شاشة كاملة» ظاهر وقابل للضغط بشاشة البداية');
-  await p.click('#go'); await p.waitForTimeout(400);
+  await p.click('#go').then(() => p.click('#whoskip')); await p.waitForTimeout(400);
   const order = await p.$$eval('.grp-t ~ a.game', l => l.map(a => a.getAttribute('data-g')));
   ok(order.slice(-4).join() === 'br,wsh,maf,jw', '(1.92) ترتيب ألعاب الجوالات: برا السالفة ← وش الصح ← المافيا ← لمّة (' + order.slice(-4).join() + ')');
   ok(await p.locator('#fambtn').isVisible() && (await p.evaluate(() => { const q = document.getElementById('fambtn').getBoundingClientRect(), a = document.getElementById('sub').getBoundingClientRect(); return q.width > 60 && Math.abs(q.top - a.top) < 4; })), 'زر «بطولة المجلس» ظاهر جنب «اشترك» (1.56)');
   ok(await p.evaluate(() => document.getElementById('honorbtn').hidden), 'بدون نتائج: زر الشيخ مخفي ('  + (await p.textContent('#honorbtn')).trim() + ')');
   // بعد نتيجة: «شيخكم …»
   await p.evaluate(() => { localStorage.setItem('majlis_honor', JSON.stringify([{ kind: 'game', game: 'sj', gname: 'سين جيم', team: true, winner: 'الصقور', date: new Date().toISOString(), rows: [{ n: 'الصقور', s: 10, r: 1 }, { n: 'النخيل', s: 5, r: 2 }] }])); });
-  await p.reload(); await p.waitForTimeout(700); if (await p.locator('#go').isVisible()) await p.click('#go'); await p.waitForTimeout(400);
+  await p.reload(); await p.waitForTimeout(700); if (await p.locator('#go').isVisible()) await p.click('#go').then(() => p.click('#whoskip')); await p.waitForTimeout(400);
   const hb = (await p.textContent('#honorbtn')).trim(); ok(/شيخكم/.test(hb) && /الصقور/.test(hb), 'بعد فوز: «' + hb + '»');
   // ردهة لمّة
   await p.locator('a.game[href="jawlat.html"]').click(); await p.waitForTimeout(1500); await require('../jwopen.js')(p); const fr = p.frame({ name: 'majlis-play' });

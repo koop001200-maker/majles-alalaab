@@ -7,7 +7,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   const c = await b.newContext({ viewport: { width: 1920, height: 1080 }, reducedMotion: 'reduce', hasTouch: true }); c.setDefaultTimeout(8000);
   await c.addInitScript(() => { try { localStorage.setItem('majlis_fam_snd', '0'); } catch (e) {} });
   const tv = await c.newPage(); tv.on('pageerror', e => errs.push('tv ' + e.message));
-  await tv.goto('file://' + R + '/index.html'); await tv.waitForTimeout(700); await tv.click('#go'); await tv.waitForTimeout(400);
+  await tv.goto('file://' + R + '/index.html'); await tv.waitForTimeout(700); await tv.click('#go').then(() => tv.click('#whoskip')); await tv.waitForTimeout(400);
   // 1) الشارة بالعربي
   const bd = await tv.evaluate(() => { const e = document.querySelector('a.game[data-g=jw] .top-pick'); return e && { t: e.textContent.trim(), vis: getComputedStyle(e).display !== 'none' }; });
   ok(bd && /الأكثر اختياراً/.test(bd.t) && !/[A-Za-z🆕]/.test(bd.t) && bd.vis, 'شارة لمّة: «' + (bd && bd.t) + '» عربي بدون إيموجي NEW');

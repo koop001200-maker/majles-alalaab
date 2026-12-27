@@ -17,7 +17,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   const c = await b.newContext({ viewport: { width: 1920, height: 1080 }, reducedMotion: 'reduce', hasTouch: true }); c.setDefaultTimeout(8000);
   await c.addInitScript(() => { try { localStorage.setItem('majlis_fam_snd', '0'); } catch (e) {} });
   const tv = await c.newPage(); tv.on('pageerror', e => errs.push(e.message));
-  await tv.goto('file://' + R + '/index.html'); await tv.waitForTimeout(700); await tv.click('#go'); await tv.waitForTimeout(400);
+  await tv.goto('file://' + R + '/index.html'); await tv.waitForTimeout(700); await tv.click('#go').then(() => tv.click('#whoskip')); await tv.waitForTimeout(400);
   await tv.locator('a.game[href="jawlat.html"]').click(); await tv.waitForTimeout(1400); await require('../jwopen.js')(tv); const fr = tv.frame({ name: 'majlis-play' });
   const D = await fr.evaluate(() => { const c = JW_HOST.core, d = (a, b, k) => Math.round(c.whCD(a, b, k)); return { par: d(48.85, 2.35, 'FR'), ber: d(52.5, 13.4, 'FR'), lon: d(51.5, -0.12, 'FR'), mid: d(30, -30, 'FR'), ryd: d(24.7, 46.7, 'SA'), dxb: d(25.2, 55.3, 'SA'), tok: d(35.7, 139.7, 'JP'), sg: d(1.3, 103.8, 'SG') }; });
   ok(D.par === 0 && D.ryd === 0 && D.tok === 0, 'داخل الدولة = ٠ كم (باريس · الرياض · طوكيو)');

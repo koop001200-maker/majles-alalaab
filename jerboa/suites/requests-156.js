@@ -8,7 +8,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     const tag = W + '×' + H + ': ';
     const c = await b.newContext({ viewport: { width: W, height: H }, reducedMotion: 'reduce' }); c.setDefaultTimeout(8000);
     const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message));
-    await p.goto('file://' + R + '/index.html'); await p.waitForTimeout(600); await p.click('#go'); await p.waitForTimeout(400);
+    await p.goto('file://' + R + '/index.html'); await p.waitForTimeout(600); await p.click('#go').then(() => p.click('#whoskip')); await p.waitForTimeout(400);
     // ---- الرئيسية
     const h = await p.evaluate(() => {
       const r = id => { const e = document.getElementById(id); if (!e) return { hid: true, l: 0, r: 0, t: 0, b: 0 }; const q = e.getBoundingClientRect(); return { hid: e.hidden || !q.width, l: q.left, r: q.right, t: q.top, b: q.bottom }; };

@@ -62,7 +62,7 @@ const sub = () => { try { localStorage.setItem('majlis_dev','1');localStorage.se
     const c = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce' }); await c.addInitScript(sub);
     const p = await c.newPage(); p.on('pageerror', e => errs.push(w + ': ' + e.message)); const tag = w + 'x' + h + ': ';
     await p.goto('file://' + R + '/index.html'); await p.waitForTimeout(700);
-    await p.click('#go'); await p.waitForTimeout(400);
+    await p.click('#go').then(() => p.click('#whoskip')); await p.waitForTimeout(400);
     await p.locator('a.game[href="khammen.html"]').click(); await p.waitForTimeout(1500);
     const fr = p.frame({ name: 'majlis-play' });
     ok(!!fr && /khammen/.test(fr.url()), tag + 'البطاقة تفتح خمّن');

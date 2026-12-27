@@ -2,7 +2,7 @@
    h = مساعدات jw-tv.js (esc, ring, avatar, chip, field, C, U, AV). */
 (function () {
   "use strict";
-  var K = { hl: 1 }, HL = window.JW_HL, UP = "⬆️", DN = "⬇️";
+  var K = { hl: 1 }, ROUNDS = { 1: "جولة (٥ أسئلة)", 2: "جولتين", 3: "٣ جولات" }, HL = window.JW_HL, UP = "⬆️", DN = "⬇️";
   var calm = function () { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
   /* ---------- عدّاد الرقم وقت الكشف: من وقت الكشف مو من وقت الرسم، فإعادة الرسم ما ترجّعه من الصفر ---------- */
   var DUR = 1000;
@@ -26,8 +26,8 @@
   function card(x, val, cls, e) { return '<div class="hl-card ' + cls + '"><span class="hl-e" aria-hidden="true">' + e(x.e) + "</span><b>" + e(x.n) + "</b>" + val + "</div>"; }
   function tvPlay(k, s, h) {
     var it = s.item, e = h.esc, g = h.GM[k]; if (!it) return '<section class="stage jw-play hl"><p class="kicker">⏳ ما فيه أرقام كافية — نكمل اللعبة الجاية</p></section>';
-    var q = it.st[s.stage], mt = it.mt, fl = s.flash, c = h.C.hlCount(), cmp = q.t === "cmp", body;
-    var head = '<div class="hl-top"><p class="kicker">' + e(it.cn) + " · " + e(mt.n) + ' <span class="hl-n">السؤال ' + (s.stage + 1) + " من " + it.st.length + "</span></p>" + (fl ? "" : h.ring("sm")) + '</div><h2 class="question sm hl-q">' + (cmp ? "" : "🎯 قرّبها: ") + e(q.q) + "</h2>";
+    var q = it.st[s.stage], mt = q.mt, fl = s.flash, c = h.C.hlCount(), cmp = q.t === "cmp", body;
+    var head = '<div class="hl-top"><p class="kicker">' + e(q.cn) + " · " + e(mt.n) + ' <span class="hl-n">السؤال ' + (s.stage + 1) + " من " + it.st.length + "</span></p>" + (fl ? "" : h.ring("sm")) + '</div><h2 class="question sm hl-q">' + (cmp ? "" : "🎯 قرّبها: ") + e(q.q) + "</h2>";
     var bcard = card(q.b, fl ? cnt(q.b.v, mt, fl.at) + "<small>" + when(q.b.d, mt.fx) + (q.b.sn ? " · " + e(q.b.sn) : "") + "</small>" : '<em class="hl-x">؟</em>', fl ? "show" : "hid", e);
     if (cmp) body = '<div class="hl-duo">' + card(q.a, '<em class="hl-v">' + HL.fmt(q.a.v, mt) + "</em>", "known", e) + '<div class="hl-mid' + (fl ? " done" + late(fl.at) : "") + '">' + (fl ? (q.dir > 0 ? UP + "<b>" + e(mt.h) + "</b>" : DN + "<b>" + e(mt.l) + "</b>") : UP + DN) + "</div>" + bcard + "</div>";
     else body = '<div class="hl-duo one">' + bcard + "</div>";
@@ -45,15 +45,15 @@
   }
   function tvReveal(k, s, h) {
     var it = s.item, e = h.esc, R = (s.hlRes || {})[s.gi + "." + s.ri] || { p: {}, st: [] }; if (!it) return '<h2 class="stitle">⏭ نكمل اللعبة الجاية</h2>';
-    var mt = it.mt, P = s.players.filter(function (p) { return R.p[p.id]; }).sort(function (a, b) { return R.p[b.id].add - R.p[a.id].add; });
-    var rows = it.st.map(function (q, i) { var r = R.st[i] || {};
-      return '<li><span class="hl-e" aria-hidden="true">' + e(q.b.e) + "</span><div><b>" + e(q.b.n) + '</b> <em class="hl-v">' + HL.fmt(q.b.v, mt) + "</em><small>" + when(q.b.d, mt.fx) + (q.b.sn ? " · " + e(q.b.sn) : "") + "</small></div><u>" + (q.t === "cmp" ? (q.dir > 0 ? UP + " " + e(mt.h) : DN + " " + e(mt.l)) + "<small>" + (r.n ? "جابها " + r.ok + " من " + r.n : "محد جاوب") + "</small>" : "🎯 قرّبها") + '</u><button class="btn sm" data-a="hlrep" data-id="' + e(q.b.id) + '" aria-label="الرقم غلط؟ ' + e(q.b.n) + '">🚩 غلط؟</button></li>'; }).join("");
-    return '<h2 class="stitle">↕️ ' + e(it.cn) + " · " + e(mt.n) + '</h2><div class="hl-rev"><ol class="hl-sum">' + rows + '</ol><ol class="hl-rk' + (P.length > 8 ? " two" : "") + '">' + (P.map(function (p) { var t = R.p[p.id];
+    var P = s.players.filter(function (p) { return R.p[p.id]; }).sort(function (a, b) { return R.p[b.id].add - R.p[a.id].add; });
+    var rows = it.st.map(function (q, i) { var r = R.st[i] || {}, mt = q.mt;
+      return '<li><span class="hl-e" aria-hidden="true">' + e(q.b.e) + "</span><div><b>" + e(q.b.n) + '</b> <em class="hl-v">' + HL.fmt(q.b.v, mt) + "</em><small>" + e(mt.n) + " · " + when(q.b.d, mt.fx) + (q.b.sn ? " · " + e(q.b.sn) : "") + "</small></div><u>" + (q.t === "cmp" ? (q.dir > 0 ? UP + " " + e(mt.h) : DN + " " + e(mt.l)) + "<small>" + (r.n ? "جابها " + r.ok + " من " + r.n : "محد جاوب") + "</small>" : "🎯 قرّبها") + '</u><button class="btn sm" data-a="hlrep" data-id="' + e(q.b.id) + '" aria-label="الرقم غلط؟ ' + e(q.b.n) + '">🚩 غلط؟</button></li>'; }).join("");
+    return '<h2 class="stitle">↕️ فوق ولا تحت؟</h2><div class="hl-rev"><ol class="hl-sum">' + rows + '</ol><ol class="hl-rk' + (P.length > 8 ? " two" : "") + '">' + (P.map(function (p) { var t = R.p[p.id];
       return '<li style="--c:' + h.C.tInfo(p.team).color + '"><span>' + h.AV(p.av) + " " + e(p.name) + '</span><i dir="ltr">' + t.st.map(function (x) { return x.rk != null ? (x.pts ? "🎯" : "·") : x.ok ? "✓" : "✗"; }).reverse().join("") + "</i>" + (t.run >= 3 ? "<small>🔥" + t.run + "</small>" : "") + "<b>" + (t.add > 0 ? "+" : t.add < 0 ? "−" : "") + Math.abs(t.add) + "</b></li>"; }).join("") || "<li><span>محد لعب</span></li>") + "</ol></div>";
   }
   function settings(st, h) {
     var cs = (window.HL_DATA || {}).cats || [];
-    return cs.length ? h.field("↕️ فوق ولا تحت؟ <small>(بدون اختيار = كل الفئات)</small>", '<div class="chips">' + cs.map(function (c) { return h.chip("hlCat", c[0], st.hlCats.indexOf(c[0]) >= 0, c[2] + " " + h.esc(c[1])); }).join("") + '</div><div class="chips">' + h.chip("hlClose", 1, st.hlClose, "🎯 سؤال «قرّبها»") + h.chip("hlSure", 1, st.hlSure, "💪 «واثق» ٣ مرات") + "</div>", "wide") : "";
+    return cs.length ? h.field("↕️ فوق ولا تحت؟ <small>(بدون اختيار = كل الفئات)</small>", '<div class="chips">' + cs.map(function (c) { return h.chip("hlCat", c[0], st.hlCats.indexOf(c[0]) >= 0, c[2] + " " + h.esc(c[1])); }).join("") + '</div><div class="chips">' + [1, 2, 3].map(function (n) { return h.chip("hlN", n, st.hlN === n, ROUNDS[n]); }).join("") + h.chip("hlClose", 1, st.hlClose, "🎯 سؤال «قرّبها»") + h.chip("hlSure", 1, st.hlSure, "💪 «واثق» ٣ مرات") + "</div>", "wide") : "";
   }
   /* لوحة المحتوى: البلاغات فوق القائمة */
   function reps(h) {

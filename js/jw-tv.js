@@ -234,7 +234,7 @@
     var st = S().settings, P = st.penalty, B = st.bonus;
     return {
       hl: "الصح ١٠ · السلسلة: +٥ من الثالثة و+١٠ من السادسة · 💪 واثق: الصح يتدبّل والغلط −١٠ · 🎯 قرّبها: الأقرب ٣٠ ثم ٢٠ ثم ١٠ · السرعة ما تزيد شي" + (C.solo() ? "" : " · نقاط الفريق = متوسط لاعبيه"),
-      mp: "الصح 15 قبل التلميح و10 بعده · من ثالث صح ورا بعض +5 · آخر سؤال دبل · الغلط صفر" + (C.solo() ? "" : " · نقاط الفريق = متوسط لاعبيه"),
+      mp: "الصح 15 بأول نص الوقت و10 بعده · من ثالث صح ورا بعض +5 · آخر سؤال دبل · الغلط صفر" + (C.solo() ? "" : " · نقاط الفريق = متوسط لاعبيه"),
       quick: "٣ مراحل تصعب · الصح الأسرع لين ٣٣ نقطة بالمرحلة" + (P ? " · الضغطة الغلط −١٠" : "") + " · نقاط الفريق = متوسط لاعبيه",
       price: "قرب التقدير لين ٧٠ · الأقرب +٣٠" + (B ? " · بفرق ٢٪ أو أقل +٢٠" : ""),
       wh: whScoringLine(),
@@ -658,7 +658,8 @@
       case "fdLvl": case "fdSec": case "fdLen": case "whLvl": case "whSec": case "whLen": case "whClip": case "whRad": st[a] = +v; C.save(); render(); break;
       case "hlCat": var hc = st.hlCats.indexOf(v); if (hc >= 0) st.hlCats.splice(hc, 1); else st.hlCats.push(v); if (st.hlCats.length === ((window.HL_DATA || {}).cats || []).length) st.hlCats = []; C.save(); render(); break;
       case "mpCat": var mc = st.mpCats.indexOf(v); if (mc >= 0) st.mpCats.splice(mc, 1); else st.mpCats.push(v); if (st.mpCats.length === JW_MP.TYPES.length) st.mpCats = []; C.save(); render(); break;
-      case "mpHints": case "mpRot": st[a] = !st[a]; C.save(); render(); break;
+      case "hlN": case "mpN": st[a] = +v; C.save(); render(); break;
+      case "mpRot": st[a] = !st[a]; C.save(); render(); break;
       case "mpsrc": modal = "mpsrc"; render(); break;
       case "hlClose": case "hlSure": st[a] = !st[a]; C.save(); render(); break;
       case "hlrep": C.hlReport(id); break;

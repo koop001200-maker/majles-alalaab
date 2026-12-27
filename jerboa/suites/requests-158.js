@@ -17,7 +17,7 @@ const mode = fr => fr.evaluate(() => { try { return (JSON.parse(localStorage.get
       const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
       let fr = p;
       if (via === 'index') {
-        await p.goto('file://' + R + '/index.html'); await p.waitForTimeout(600); await p.click('#go'); await p.waitForTimeout(300);
+        await p.goto('file://' + R + '/index.html'); await p.waitForTimeout(600); await p.click('#go').then(() => p.click('#whoskip')); await p.waitForTimeout(300);
         await p.locator('a.game[href="khammen.html"]').click(); await p.waitForTimeout(1400); fr = p.frame({ name: 'majlis-play' });
       } else { await p.goto('file://' + R + '/khammen.html'); await p.waitForTimeout(800); }
       ok(!!fr, tag + ': اللعبة انفتحت');

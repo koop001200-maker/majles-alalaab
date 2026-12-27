@@ -13,47 +13,48 @@
   function far(mt, a, b) { var L = byGap(mt); return L ? Math.abs(a - b) > L[1] * 3 : Math.max(a, b) / Math.min(a, b) > 8; } // سهل زيادة: نفضّل الأقرب لو فيه
 
   /* ---------- اختيار الجولة ----------
-   * o = {items, m: القياسات, cats: فئات المضيف (فاضي = الكل), lvl, n: عدد المقارنات, close: 1/0, used: {id:1} باللعبة, seen: {id: رقم الترتيب} من ألعاب قبل, pastM/pastC: {قياس/فئة: كم مرة باللعبة}, rnd}
-   * الاتجاه ينختار بالقرعة أول، ثم بند يناسبه ويناسب الصعوبة. ما لقينا؟ سلسلة جديدة ببطاقتين — ما نقلب الاتجاه أبداً. */
+   * (1.93، طلب المستخدم: «ما تحط لي سؤالين تشابهون في نفس السياق») كل سؤال بالجولة من قياس وموضوع وفئة مختلفة.
+   * FAM: قياسات بنفس الموضوع (كلها سكان، كلها مسافات…) ما تجتمع بجولة. الباقي كل قياس موضوعه نفسه.
+   * o = {items, m: القياسات, cats: فئات المضيف (فاضي = الكل), lvls: [صعوبة كل مقارنة], close: 1/0 «قرّبها» بالآخر, used: {id:1} باللعبة, seen: {id: رقم الترتيب} من ألعاب قبل, pastM/pastC: {قياس/فئة: كم سؤال باللعبة}, rnd}
+   * فئة مختارة ما فيها ٥ مواضيع؟ نتساهل بالترتيب: الفئة، ثم الموضوع، ثم القياس نفسه (آخر حل).
+   * الاتجاه ينختار بالقرعة أول، ثم بند يناسبه ويناسب الصعوبة — ما نقلب الاتجاه أبداً.
+   * يرجّع {st: [{t, m, c, lvl, a, b, dir}]} أو null */
+  var FAM = { city: "pop", rpop: "pop", lang: "pop", rarea: "area", kdist: "wdist", kaaba: "wdist", wcg: "goal", wcf: "goal", wca: "goal", ucl: "goal", fyear: "since", gyear: "since", gross: "sale", sugar: "kcal", tower: "sight", mount: "sight", gest: "life", sura: "ayah", named: "ayah", day: "plan" };
+  function famOf(k) { return FAM[k] || k; }
   function build(o) {
-    var R = o.rnd || Math.random, M = o.m, used = o.used || {}, seen = o.seen || {}, pm = o.pastM || {}, pc = o.pastC || {}, by = {};
+    var R = o.rnd || Math.random, M = o.m, seen = o.seen || {}, pm = o.pastM || {}, pc = o.pastC || {}, by = {}, used = {}, names = {}, inM = {}, inF = {}, inC = {}, out = [], less = R() < 0.75, k;
+    for (k in o.used || {}) used[k] = 1;
     var ri = function (n) { return Math.floor(R() * n); };
     o.items.forEach(function (x) { var mt = M[x.mt]; if (!mt || !(x.v > 0) || (o.cats && o.cats.length && o.cats.indexOf(mt.c) < 0)) return; (by[x.mt] = by[x.mt] || []).push(x); });
     var mix = function (a) { for (var i = a.length - 1; i > 0; i--) { var j = ri(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+    var free = function (k) { return by[k].filter(function (x) { return !used[x.id] && !names[x.n]; }); }; // ولا نفس الاسم مرتين بالجولة (السعودية بالسكان ثم بالمساحة)
     /* الجديد أول؛ ولو كلهم انشافوا قبل: من الأقدم */
     var pick = function (a) {
       var f = a.filter(function (x) { return !seen[x.id]; }); if (f.length) return f[ri(f.length)];
       var s = a.slice().sort(function (x, y) { return seen[x.id] - seen[y.id]; }); return s[ri(Math.max(1, Math.ceil(s.length / 3)))];
     };
-    function chain(k, lvl) {
-      var mt = M[k], pool = by[k].filter(function (x) { return !used[x.id]; }), out = [], mine = {}, cur = null;
-      var free = function () { return pool.filter(function (x) { return !mine[x.id]; }); };
-      var fit = function (a, dir) {
-        var c = free().filter(function (b) { return b !== a && (dir > 0 ? b.v > a.v : b.v < a.v) && levelOf(mt, a.v, b.v) === lvl; });
+    function cmp(k, lvl) {
+      var mt = M[k], L = free(k), dir = R() < 0.5 ? 1 : -1, as = mix(L.slice()); as.sort(function (x, y) { return (seen[x.id] ? 1 : 0) - (seen[y.id] ? 1 : 0); });
+      for (var j = 0; j < as.length; j++) {
+        var a = as[j], c = L.filter(function (b) { return b !== a && (dir > 0 ? b.v > a.v : b.v < a.v) && levelOf(mt, a.v, b.v) === lvl; });
         if (lvl === 1) { var nr = c.filter(function (b) { return !far(mt, a.v, b.v); }); if (nr.length) c = nr; }
-        return c;
-      };
-      for (var i = 0; i < o.n; i++) {
-        var dir = R() < 0.5 ? 1 : -1, c = cur ? fit(cur, dir) : [], fresh = 0;
-        if (!c.length) { // سلسلة جديدة
-          fresh = 1; cur = null; var as = mix(free()); as.sort(function (x, y) { return (seen[x.id] ? 1 : 0) - (seen[y.id] ? 1 : 0); });
-          for (var j = 0; j < as.length && !c.length; j++) { c = fit(as[j], dir); if (c.length) cur = as[j]; }
-          if (!c.length) return null;
-          mine[cur.id] = 1;
-        }
-        var b = pick(c); mine[b.id] = 1; out.push({ t: "cmp", a: cur, b: b, dir: dir, fresh: fresh }); cur = b;
+        if (c.length) return { t: "cmp", m: k, c: mt.c, lvl: lvl, a: a, b: pick(c), dir: dir };
       }
-      if (o.close) { var cl = free().filter(function (x) { return byGap(mt) || x.v >= (mt.u === "كيلو" ? 20 : 2); }); if (!cl.length) return null; out.push({ t: "close", b: pick(cl) }); }
-      return { m: k, c: mt.c, lvl: lvl, st: out };
+      return null;
     }
-    var ks = Object.keys(by), tryLv = [o.lvl]; [3, 2, 1].forEach(function (l) { if (l < o.lvl) tryLv.push(l); }); [1, 2, 3].forEach(function (l) { if (tryLv.indexOf(l) < 0) tryLv.push(l); });
-    for (var t = 0; t < tryLv.length; t++) {
-      var lvl = tryLv[t], rank = {}, cr = {}, less = {}; // less: فئة عليها w (الكورة) تنتظر آخر الصف بـ٦ من ١٠ جولات
-      ks.forEach(function (k) { var c = M[k].c, L = by[k]; if (cr[c] == null) { cr[c] = R(); less[c] = M[k].w && R() < 0.6 ? 1000 : 0; } rank[k] = less[c] + (pm[k] || 0) * 40 + (pc[c] || 0) * 10 + cr[c] * 5 + L.filter(function (x) { return seen[x.id]; }).length / L.length * 2 + R(); });
-      var ord = ks.filter(function (k) { return lvl <= (M[k].m || 3); }).sort(function (a, b) { return rank[a] - rank[b]; });
-      for (var q = 0; q < ord.length; q++) for (var z = 0; z < 4; z++) { var r = chain(ord[q], lvl); if (r) return r; }
+    function close(k) { var mt = M[k], L = free(k).filter(function (x) { return byGap(mt) || x.v >= (mt.u === "كيلو" ? 20 : 2); }); return L.length ? { t: "close", m: k, c: mt.c, lvl: 0, b: pick(L) } : null; }
+    function step(lvl) { // lvl = 0: «قرّبها»
+      var ks = Object.keys(by), tier = {}, rank = {}, cr = {}, lv = lvl ? [lvl].concat([3, 2, 1].filter(function (l) { return l < lvl; }), [1, 2, 3].filter(function (l) { return l > lvl; })) : [0], r = null;
+      ks.forEach(function (k) { var c = M[k].c; if (cr[c] == null) cr[c] = R(); tier[k] = (inM[k] || 0) * 100 + (inF[famOf(k)] ? 10 : 0) + (inC[c] ? 1 : 0); // w: فئة تطلع أقل (الكورة): أغلب الجولات بدونها
+        rank[k] = (M[k].w && less ? 1000 : 0) + (pm[k] || 0) * 40 + (pc[c] || 0) * 10 + cr[c] * 5 + by[k].filter(function (x) { return seen[x.id]; }).length / by[k].length * 2 + R(); });
+      ks.map(function (k) { return tier[k]; }).filter(function (t, i, a) { return a.indexOf(t) === i; }).sort(function (a, b) { return a - b; }).some(function (t) {
+        var ord = ks.filter(function (k) { return tier[k] === t; }).sort(function (a, b) { return rank[a] - rank[b]; });
+        return lv.some(function (l) { return ord.some(function (k) { if (!l) return (r = close(k)); if (l > (M[k].m || 3)) return false; for (var z = 0; z < 4 && !r; z++) r = cmp(k, l); return r; }); });
+      });
+      if (!r) return false;
+      [r.a, r.b].forEach(function (x) { if (x) { used[x.id] = 1; names[x.n] = 1; } }); inM[r.m] = (inM[r.m] || 0) + 1; inF[famOf(r.m)] = 1; inC[r.c] = 1; out.push(r); return true;
     }
-    return null;
+    return o.lvls.concat(o.close ? [0] : []).every(step) ? { st: out } : null;
   }
 
   /* ---------- النقاط ---------- */
@@ -165,6 +166,6 @@
     return { ok: ok, bad: bad };
   }
 
-  var HL = { LIM: LIM, P: P, levelOf: levelOf, build: build, bonus: bonus, closeRank: closeRank, tally: tally, titles: titles, big: big, fmt: fmt, parse: parse, read: read, bankOf: bankOf, check: check, csv: csv, fromCsv: fromCsv };
+  var HL = { LIM: LIM, P: P, levelOf: levelOf, famOf: famOf, build: build, bonus: bonus, closeRank: closeRank, tally: tally, titles: titles, big: big, fmt: fmt, parse: parse, read: read, bankOf: bankOf, check: check, csv: csv, fromCsv: fromCsv };
   root.JW_HL = HL; if (typeof module === "object" && module.exports) module.exports = HL;
 })(typeof window !== "undefined" ? window : globalThis);

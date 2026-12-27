@@ -105,7 +105,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     await p.keyboard.press('Escape'); await p.waitForTimeout(200);
     ok(!(await p.locator('#famdlg').isVisible()), 'Escape still closes the tournament screen');
     // «لعب حر» يروح للرئيسية مثل قبل
-    await p.click('#hm'); await p.waitForTimeout(300); await p.click('#go'); await p.waitForTimeout(700);
+    await p.click('#hm'); await p.waitForTimeout(300); await p.click('#go').then(() => p.click('#whoskip')); await p.waitForTimeout(700);
     ok(!(await p.locator('#splash').isVisible()) && !(await p.locator('#famdlg').isVisible()) && await p.evaluate(() => document.activeElement && document.activeElement.classList.contains('game')), '«🎮 لعب حر» goes to the games and focuses the first game');
     await c.close();
   }
@@ -114,8 +114,8 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   for (const [w, h] of [[390, 844], [844, 390], [960, 540], [1366, 768]]) {
     const tag = w + 'x' + h;
     const [c, p] = await fresh(w, h);
-    const sp = await p.evaluate(() => { const r = ['spfam', 'go', 'whobtn'].map(id => document.getElementById(id).getBoundingClientRect()); return { inV: r.every(x => x.top >= 0 && x.bottom <= innerHeight + 1 && x.left >= 0 && x.right <= innerWidth + 1), hs: document.documentElement.scrollWidth > innerWidth + 1 }; });
-    ok(sp.inV && !sp.hs, tag + ' splash: both doors and the names button fit');
+    const sp = await p.evaluate(() => { const r = ['spfam', 'go'].map(id => document.getElementById(id).getBoundingClientRect()); return { inV: r.every(x => x.top >= 0 && x.bottom <= innerHeight + 1 && x.left >= 0 && x.right <= innerWidth + 1), hs: document.documentElement.scrollWidth > innerWidth + 1 }; });
+    ok(sp.inV && !sp.hs, tag + ' splash: both doors fit');
     await p.click('#spfam'); await p.waitForTimeout(400);
     await checkLayout(p, tag + ' setup');
     await p.fill('[data-ft="0"]', 'الصقور'); await p.fill('[data-ft="1"]', 'النخيل');
@@ -148,7 +148,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
   // ===== 4) شيخ المجلس (نفس كلاس .fam) ما تأثر: يبقى نافذة وسط الشاشة =====
   {
     const [c, p] = await fresh(1920, 1080);
-    await p.click('#go', { force: true }); await p.waitForTimeout(700);
+    await p.click('#go', { force: true }).then(() => p.click('#whoskip')); await p.waitForTimeout(700);
     await p.evaluate(() => { document.getElementById('honorbtn').hidden = false; }); await p.click('#honorbtn'); await p.waitForTimeout(300);
     const r = await p.evaluate(() => { const x = document.getElementById('honorbox').getBoundingClientRect(); return x.width < innerWidth - 100; });
     ok(r, '👑 شيخ المجلس stays a centred window (not full screen)');

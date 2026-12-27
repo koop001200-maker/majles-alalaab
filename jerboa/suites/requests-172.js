@@ -16,7 +16,7 @@ async function one(b, W, H, g, name, tick) {
   const p = await c.newPage(); p.on('pageerror', e => errs.push(tag + ' ' + e.message)); const w = ms => p.waitForTimeout(ms);
   try {
     const hub = g !== 'rattebha'; let fr; // «رتّب وفوز» ما لها بطاقة بالرئيسية: من رابطها
-    if (hub) { await p.goto('file://' + R + '/index.html?local=1'); await p.click('#go'); await w(900); await p.locator('a.game[href="' + g + '.html"]').click(); for (let i = 0; i < 60 && !fr; i++) { fr = p.frames().find(x => x.url().includes('/' + g + '.html')); await w(100); } }
+    if (hub) { await p.goto('file://' + R + '/index.html?local=1'); await p.click('#go').then(() => p.click('#whoskip')); await w(900); await p.locator('a.game[href="' + g + '.html"]').click(); for (let i = 0; i < 60 && !fr; i++) { fr = p.frames().find(x => x.url().includes('/' + g + '.html')); await w(100); } }
     else { await p.goto('file://' + R + '/' + g + '.html?local=1'); fr = p.mainFrame(); } await fr.waitForSelector('[data-mjhome]'); await w(500);
     const S = () => fr.evaluate(state), back = async () => { await fr.locator('.mj-back:visible').click(); await w(350); if (await fr.locator('[data-a=leave]').count()) { await fr.locator('[data-a=leave]').click(); await w(400); } }, cl = async s => { await fr.locator(s).first().click(); await w(250); };
     let s = await S(); ok(s.nav === '🎮 مجلس الألعاب' && s.home && s.hit && s.right < 30, tag + ': صفحة البداية فيها «🎮 مجلس الألعاب» فوق يمين وبدون رجوع (' + s.nav + ')');

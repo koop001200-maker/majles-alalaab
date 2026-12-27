@@ -235,3 +235,6 @@ html[data-mode="dark"] #famdlg .f-gd b { color: #86efac !important; }
 html[data-mode="dark"] #fambox .f-tn .f-gen { background-color: var(--dk-card-2) !important; color: #e2d4b8 !important; border-color: #8f7a5c !important; }
 html[data-mode="dark"] #fambox .f-tn .f-gen[aria-pressed="true"] { background-color: #5a2a45 !important; color: #fbe7f1 !important; }
 html[data-mode="dark"] body .game.misfit > .need { color: #fff !important; }
+/* (1.93) زر الشاشة الكاملة: أخضر = ادخل، أحمر = خروج — فاتح وداكن وبكل الألعاب (data-fs من js/majlis-nav.js) */
+html :is(#fs, #spfs, #d-fs, [data-a="fs"], [data-p="fs"], [data-act="fullscreen"], [data-ui="fullscreen"]):not(#_) { background: #1f7a4d !important; color: #fff !important; }
+html[data-fs] :is(#fs, #spfs, #d-fs, [data-a="fs"], [data-p="fs"], [data-act="fullscreen"], [data-ui="fullscreen"]):not(#_) { background: #b3362a !important; color: #fff !important; }

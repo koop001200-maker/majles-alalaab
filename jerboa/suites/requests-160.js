@@ -13,7 +13,7 @@ const inter = (a, b) => Math.min(a.r, b.r) - Math.max(a.l, b.l) > 1 && Math.min(
   const home = async (w, h, z, sub) => {
     const c = await b.newContext({ viewport: { width: w, height: h } }); if (sub) await c.addInitScript(SUBINIT); await c.addInitScript(ZINIT(z)); c.setDefaultTimeout(8000);
     const p = await c.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
-    await p.goto('file://' + R + '/index.html'); await p.waitForTimeout(500); await p.click('#go'); await p.waitForTimeout(700); // الشاشة الافتتاحية ← لعب حر ← الرئيسية
+    await p.goto('file://' + R + '/index.html'); await p.waitForTimeout(500); await p.click('#go').then(() => p.click('#whoskip')); await p.waitForTimeout(700); // الشاشة الافتتاحية ← لعب حر ← الرئيسية
     return { c, p };
   };
   // ── (١) المقاسات الضيقة: ما يتداخلان، وكل واحد له اسم، وداخل الشاشة

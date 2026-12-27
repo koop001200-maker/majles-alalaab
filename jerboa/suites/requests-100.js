@@ -10,7 +10,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     await c.addInitScript(() => { try { if (!localStorage.getItem('majlis_sub_v1')) localStorage.setItem('majlis_dev','1');localStorage.setItem('majlis_sub_v1', JSON.stringify({ plan: 'month', at: Date.now(), until: Date.now() + 9e11, name: '' })); } catch (e) {} });
     const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message));
     await p.goto('file://' + R + '/index.html'); await p.waitForTimeout(700);
-    await p.click('#go', { force: true }); await p.waitForTimeout(700);
+    await p.click('#go', { force: true }).then(() => p.click('#whoskip')); await p.waitForTimeout(700);
     return [c, p];
   };
   const game = async p => { for (let i = 0; i < 30; i++) { const fr = p.frames().find(x => x.name() === 'majlis-play'); if (fr) { try { await fr.waitForLoadState('load', { timeout: 3000 }); return fr; } catch (e) {} } await p.waitForTimeout(150); } return null; };

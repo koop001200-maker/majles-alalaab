@@ -27,7 +27,7 @@
   /* (1.86) أسماء «وين هذي؟» كذلك بجهاز المضيف بس */
   (function () {
     var sc = document.createElement("script"); sc.src = "js/jw-mp-data.js"; sc.async = false;
-    sc.onload = function () { if (window.JW_MP && window.MP_DATA && MP_DATA.ready) { mpEng = JW_MP.engine(MP_DATA); if (cur() === "mp" && S.phase === "play" && S.item) { mgLoad(); var q = S.item.st[S.stage]; if (S.flash) MAPS.wide(q.x.b || q.x.id, render); } render(); } };
+    sc.onload = function () { if (window.JW_MP && window.MP_DATA && MP_DATA.ready) { mpEng = JW_MP.engine(MP_DATA); if (cur() === "mp" && S.phase === "play" && S.item) { mgLoad(); var q = S.item.st[S.stage]; if (S.flash) MAPS.wide(q.x.id, render); } render(); } };
     document.head.appendChild(sc);
   })();
   var CKEY = "jw_custom_v1", TYPES = ["quiz", "num", "price", "snap", "pin", "draw", "hl"];
@@ -71,7 +71,7 @@
 
   /* ================= الحالة ================= */
   var KEY = "jw_host_v1";
-  var DEF = { games: ORDER.slice(), off: { draw: true }, lvl: 0, rounds: 3, pace: 1, penalty: false, bonus: true, teamsN: 2, solo: true, sound: true, joinBase: "", pack: "", yrN: 3, yrTimer: "img", yrSec: 60, yrMin: 8, yrGroup: false, yrFrom: 0, whMode: "world", whLvl: 0, whSec: 60, whLen: 0, whClip: 15, whRad: 20, whCont: "", whTheme: "", tnames: [], mine: false, duel: false, fdLvl: 2, fdSec: 45, fdLen: 0, hlCats: [], hlClose: true, hlSure: true };
+  var DEF = { games: ORDER.slice(), off: { draw: true }, lvl: 0, rounds: 3, pace: 1, penalty: false, bonus: true, teamsN: 2, solo: true, sound: true, joinBase: "", pack: "", yrN: 3, yrTimer: "img", yrSec: 60, yrMin: 8, yrGroup: false, yrFrom: 0, whMode: "world", whLvl: 0, whSec: 60, whLen: 0, whClip: 15, whRad: 20, whCont: "", whTheme: "", tnames: [], mine: false, duel: false, fdLvl: 2, fdSec: 45, fdLen: 0, hlCats: [], hlN: 1, mpN: 1, hlClose: true, hlSure: true };
   /* (1.17) نسخة الكلام بين التلفزيون والجوال — ارفعها هنا وفي jw-phone.js مع أي تغيير بشكل الرسائل (جوال بنسخة قديمة ← يحدّث نفسه) */
   var PROTO = 24;
   var DRAW_MAX = 3; // (1.21) أقصى عدد رسّامين بنفس الجولة (طلب المستخدم) — الباقين يخمّنون
@@ -86,6 +86,9 @@
   if (typeof S.code !== "string" || !/^\d{5}$/.test(S.code)) S.code = newRoomCode();
   if (typeof S.phase !== "string") S.phase = "lobby";
   ["teams", "log", "hist", "kicked"].forEach(function (k) { if (!Array.isArray(S[k])) S[k] = []; });
+  if (S.item && Array.isArray(S.item.st) && S.item.st[0]) { // (1.93) لعبة محفوظة من نسخة قبلها: القياس صار مع كل سؤال، و«وين هذي؟» القديمة بتلميحاتها ومدنها نتخطاها
+    if (S.item.mt) S.item.st.forEach(function (s) { s.mt = s.mt || S.item.mt; s.cn = s.cn || S.item.cn; }); if (S.item.st[0].h && S.item.st[0].ch) S.item = null;
+  }
   if (!S.used || typeof S.used !== "object" || Array.isArray(S.used)) S.used = {};
   S.settings = Object.assign({}, DEF, S.settings && typeof S.settings === "object" ? S.settings : {});
   var st0 = S.settings;
@@ -123,8 +126,8 @@
     var g29 = st0.games.filter(function (k) { return k !== "mp"; }), i29 = g29.indexOf("quiz"); if (GM.mp) g29.splice(i29 < 0 ? g29.length : i29 + 1, 0, "mp"); st0.games = g29; st0.sv = 29;
   }
   if (!st0.off || typeof st0.off !== "object") st0.off = {};
-  st0.mpCats = (Array.isArray(st0.mpCats) ? st0.mpCats : []).filter(function (c) { return /^(country|region|city_sa|city_world)$/.test(c); }); st0.mpHints = st0.mpHints !== false; st0.mpRot = !!st0.mpRot;
-  st0.hlCats = (Array.isArray(st0.hlCats) ? st0.hlCats : []).filter(function (c) { return /^(gen|deen|odd|world|ksa|ball|show|wild)$/.test(c); }); st0.hlClose = st0.hlClose !== false; st0.hlSure = st0.hlSure !== false;
+  st0.mpCats = (Array.isArray(st0.mpCats) ? st0.mpCats : []).filter(function (c) { return /^(country|cap|region)$/.test(c); }); delete st0.mpHints; st0.mpN = [1, 2, 3].indexOf(+st0.mpN) >= 0 ? +st0.mpN : 1; st0.mpRot = !!st0.mpRot;
+  st0.hlCats = (Array.isArray(st0.hlCats) ? st0.hlCats : []).filter(function (c) { return /^(gen|deen|odd|world|ksa|ball|show|wild)$/.test(c); }); st0.hlN = [1, 2, 3].indexOf(+st0.hlN) >= 0 ? +st0.hlN : 1; st0.hlClose = st0.hlClose !== false; st0.hlSure = st0.hlSure !== false;
   st0.teamsN = Math.max(2, Math.min(6, +st0.teamsN || 2)); st0.rounds = Math.max(1, Math.min(4, +st0.rounds || 3)); st0.lvl = Math.max(0, Math.min(3, +st0.lvl || 0)); st0.pace = [0.75, 1, 1.5].indexOf(+st0.pace) >= 0 ? +st0.pace : 1;
   st0.yrN = [3, 5, 10, 15].indexOf(+st0.yrN) >= 0 ? +st0.yrN : 3; st0.yrTimer = ["none", "img", "match"].indexOf(st0.yrTimer) >= 0 ? st0.yrTimer : "img"; st0.yrSec = [30, 60, 90].indexOf(+st0.yrSec) >= 0 ? +st0.yrSec : 60; st0.yrMin = [5, 8, 12].indexOf(+st0.yrMin) >= 0 ? +st0.yrMin : 8; st0.yrGroup = !!st0.yrGroup; st0.yrFrom = [0, 1900, 1950].indexOf(+st0.yrFrom) >= 0 ? +st0.yrFrom : 0;
   if (qs0.get("newroom") === "1") S.code = newRoomCode();
@@ -253,6 +256,7 @@
     if (S.revRound) return 1;
     if (k === "wh") return whKinds().length;
     if (FD_LEN[k]) return FD_LEN[k][S.settings.fdLen];
+    if (k === "hl") return S.settings.hlN || 1; if (k === "mp") return S.settings.mpN || 1; // (1.93، طلب المستخدم) جولة وحدة بخمس أسئلة منوّعة
     var r = S.settings.rounds;
     // (1.27) الرسم مثل باقي الألعاب (٣ جولات)، والرسّامين يتبدلون تلقائي بين الفرق (الأقل رسماً أول)
     return r;
@@ -353,7 +357,6 @@
     if (left <= 0 && S.phase === "play" && cur() === "year" && yrPerTurn()) { // انتهى وقت دور التلفزيون: ننتقل للدور اللي بعده بوقته الكامل
       var ck = yrTurnKey(); if (ck != null) { S.yr.skip[ck] = 1; if (yrTurnKey() != null) { setTimer(S.settings.yrSec); S.yr.val = yrMid(); save(); render(); broadcast(); return; } }
     }
-    if (cur() === "mp" && S.phase === "play" && !S.flash && S.item) mgHint();
     if (left <= 0 && (cur() === "hl" || cur() === "mp" && !S.mgW) && S.phase === "play" && !S.flash && Date.now() < S.timer.endsAt + HL_GRACE) return; // نص ثانية سماح للجواب اللي بالطريق
     if (left <= 0) advance();
   }
@@ -375,7 +378,7 @@
     else if (FD_LEN[k]) S.item = fdSetup(k);
     else if (k === "wh") S.item = whSetup();
     else if (k === "hl") { S.item = hlSetup(); S.hlFrom = {}; if (S.item) S.qa = S.item.st.map(function () { return {}; }); }
-    else if (k === "mp") { S.item = mgSetup(); S.mgW = 0; S.mgH = 0; if (S.item) { S.qa = S.item.st.map(function () { return {}; }); mgLoad(); } }
+    else if (k === "mp") { S.item = mgSetup(); S.mgW = 0; if (S.item) { S.qa = S.item.st.map(function () { return {}; }); mgLoad(); } }
     else if (k === "year") yrSetup();
     else if (k === "order") {
       var oq = pickItem("order", level()) || { id: "x", t: "؟", r: "", top: "", bot: "", it: [["أ", ""], ["ب", ""], ["ج", ""], ["د", ""]], l: 1 };
@@ -664,8 +667,8 @@
     if (add) { L.push(add); L.sort(function (a, b) { return b.pts - a.pts; }); L = L.slice(0, 5); Store.set(FD_BEST_KEY, L); }
     return L;
   }
-  /* ---------- ↕️ فوق ولا تحت؟ (1.73): الجولة = ٤ مقارنات بنفس القياس + «قرّبها»؛ المحرّك js/jw-hl.js والأرقام js/jw-hl-data.js ----------
-   * S.item = {uid, m, c, mt, lvl, st: [{t: cmp/close, a, b, dir, q}]} · S.qa[مرحلة][لاعب] = {v: 1/-1, sure} أو {x} · S.hlFrom[لاعب] = أول مرحلة دخلها
+  /* ---------- ↕️ فوق ولا تحت؟ (1.73): الجولة = ٤ مقارنات + «قرّبها»، وكل سؤال من موضوع مختلف (1.93)؛ المحرّك js/jw-hl.js والأرقام js/jw-hl-data.js ----------
+   * S.item = {uid, st: [{t: cmp/close, m, cn: الفئة, mt: القياس, lvl, a, b, dir, q}]} · S.qa[مرحلة][لاعب] = {v: 1/-1, sure} أو {x} · S.hlFrom[لاعب] = أول مرحلة دخلها
    * الرقم المخفي والاتجاه والصعوبة والسؤال الجاي ما يطلعون من هالجهاز إلا بعد ما ينقفل السؤال (hlEnd) */
   var HL = window.JW_HL, HL_SEEN = "jw_hl_seen_v1", HL_REP = "jw_hl_rep_v1", HL_T = { cmp: 12, close: 25, fcmp: 4, fclose: 6 }, HL_SURE = 3, HL_GRACE = 500;
   function hlKey() { return S.item ? S.item.uid + "." + S.stage : ""; }
@@ -674,12 +677,13 @@
     var D = window.HL_DATA; if (!HL || !D) return null;
     var st = S.settings, L = playable("hl"), u = S.hlU || (S.hlU = { id: {}, m: {}, c: {} }), seen = Store.get(HL_SEEN, null), r = null;
     if (!seen || typeof seen !== "object" || Array.isArray(seen)) seen = {};
-    [[st.hlCats, u.id], [[], u.id], [[], {}]].some(function (t) { return (r = HL.build({ items: L, m: D.m, cats: t[0], used: t[1], seen: seen, lvl: level(), n: st.hlClose ? 4 : 5, close: st.hlClose ? 1 : 0, pastM: u.m, pastC: u.c })); }); // فئات قليلة وخلصت؟ من كل الفئات
+    var lv = [0, 0, 1, 2, 2].slice(0, st.hlClose ? 4 : 5).map(function (z) { return st.lvl || Math.min(3, 1 + S.ri + z); }); // «تدريجي»: الجولة نفسها تصعب
+    [[st.hlCats, u.id], [[], u.id], [[], {}]].some(function (t) { return (r = HL.build({ items: L, m: D.m, cats: t[0], used: t[1], seen: seen, lvls: lv, close: st.hlClose ? 1 : 0, pastM: u.m, pastC: u.c })); }); // فئات قليلة وخلصت؟ من كل الفئات
     if (!r) return null;
-    u.m[r.m] = (u.m[r.m] || 0) + 1; u.c[r.c] = (u.c[r.c] || 0) + 1;
-    var mt = D.m[r.m], ct = D.cats.filter(function (c) { return c[0] === r.c; })[0] || ["", "", ""], slim = function (x) { u.id[x.id] = 1; return { id: x.id, n: x.n, e: x.e || ct[2], v: x.v, d: x.d, s: x.s, sn: x.sn }; };
-    return { uid: rnd(1e9).toString(36), m: r.m, c: r.c, cn: ct[2] + " " + ct[1], mt: { n: mt.n, h: mt.h, l: mt.l, u: mt.u, y: mt.y ? 1 : 0, fx: mt.y || mt.fx ? 1 : 0 }, lvl: r.lvl, st: r.st.map(function (s) {
-      var b = slim(s.b), a = s.a ? slim(s.a) : null, q = (a ? mt.q : mt.p).split("{b}").join(b.n).split("{a}").join(a ? a.n : ""); return { t: s.t, a: a, b: b, dir: s.dir || 0, q: q }; }) };
+    return { uid: rnd(1e9).toString(36), st: r.st.map(function (s) {
+      var mt = D.m[s.m], ct = D.cats.filter(function (c) { return c[0] === s.c; })[0] || ["", "", ""], slim = function (x) { u.id[x.id] = 1; return { id: x.id, n: x.n, e: x.e || ct[2], v: x.v, d: x.d, s: x.s, sn: x.sn }; };
+      u.m[s.m] = (u.m[s.m] || 0) + 1; u.c[s.c] = (u.c[s.c] || 0) + 1;
+      var b = slim(s.b), a = s.a ? slim(s.a) : null, q = (a ? mt.q : mt.p).split("{b}").join(b.n).split("{a}").join(a ? a.n : ""); return { t: s.t, m: s.m, cn: ct[2] + " " + ct[1], mt: { n: mt.n, h: mt.h, l: mt.l, u: mt.u, y: mt.y ? 1 : 0, fx: mt.y || mt.fx ? 1 : 0 }, lvl: s.lvl, a: a, b: b, dir: s.dir || 0, q: q }; }) };
   }
   function hlStart() {
     var s = S.item.st[S.stage], seen = Store.get(HL_SEEN, null), n = 0; S.flash = null; S.t0 = Date.now(); setTimer(Math.round(HL_T[s.t] * pace()));
@@ -715,12 +719,12 @@
   function hlScore(res, T, setT) {
     var it = S.item, R = it && it.st ? hlTally(it.st.length - 1) : {};
     S.players.forEach(function (p) { if (R[p.id] && (p.online || S.qa.some(function (q) { return q[p.id]; }))) res.p[p.id] = R[p.id].add; });
-    (S.hlRes = S.hlRes || {})[S.gi + "." + S.ri] = { m: it && it.m, p: R, st: ((it && it.st) || []).map(function (s, i) { var q = S.qa[i], ks = Object.keys(q); return { t: s.t, q: s.q, n: ks.length, ok: s.t === "cmp" ? ks.filter(function (id) { return q[id].v === s.dir; }).length : 0 }; }) };
+    (S.hlRes = S.hlRes || {})[S.gi + "." + S.ri] = { p: R, st: ((it && it.st) || []).map(function (s, i) { var q = S.qa[i], ks = Object.keys(q); return { t: s.t, q: s.q, n: ks.length, ok: s.t === "cmp" ? ks.filter(function (id) { return q[id].v === s.dir; }).length : 0 }; }) };
     T.forEach(function (i) { setT(i, teamAvg(i, function (p) { return res.p[p.id] != null ? res.p[p.id] : null; })); });
   }
   function hlView(p) {
-    var it = S.item, s = it.st[S.stage], mt = it.mt, fl = S.flash, a = S.qa[S.stage][p.id], r = fl && fl.p[p.id];
-    var v = { k: hlKey(), i: S.stage, n: it.st.length, t: s.t, c: it.cn, mn: mt.n, q: s.q, u: mt.u, y: mt.y, fx: mt.fx, b: { n: s.b.n, e: s.b.e }, wait: hlIn(p.id) ? 0 : 1 };
+    var it = S.item, s = it.st[S.stage], mt = s.mt, fl = S.flash, a = S.qa[S.stage][p.id], r = fl && fl.p[p.id];
+    var v = { k: hlKey(), i: S.stage, n: it.st.length, t: s.t, c: s.cn, mn: mt.n, q: s.q, u: mt.u, y: mt.y, fx: mt.fx, b: { n: s.b.n, e: s.b.e }, wait: hlIn(p.id) ? 0 : 1 };
     if (s.t === "cmp") { v.a = { n: s.a.n, e: s.a.e, x: HL.fmt(s.a.v, mt) }; v.h = mt.h; v.l = mt.l; v.mine = a ? a.v : 0; v.sure = a ? a.sure : 0; v.sl = S.settings.hlSure ? hlSureLeft(p.id) : -1; }
     else v.mine = a ? a.x : null;
     if (fl) v.f = { v: s.b.v, d: s.b.d, dir: s.dir, me: r ? { ok: r.ok, pts: r.pts, add: r.add, run: r.run, rk: r.rk, tot: r.tot } : null };
@@ -738,14 +742,14 @@
     if (!L.some(function (y) { return y.id === id && y.by === by; })) { L.push({ id: id, by: by, v: x.v, at: Date.now() }); Store.set(HL_REP, L.slice(-60)); } toast("🚩 وصل البلاغ عن «" + x.n + "» — تلقونه بلوحة المحتوى"); return true;
   }
   function hlRepDone(id) { Store.set(HL_REP, hlReps().filter(function (x) { return x.id !== id; })); }
-  /* ---------- 🗺️ وين هذي؟ (1.86): الجولة = ٤ خرائط؛ المحرّك js/jw-mp.js والأسماء js/jw-mp-data.js (بهالجهاز بس) ----------
+  /* ---------- 🗺️ وين هذي؟ (1.86): الجولة = ٥ أسئلة منوّعة (1.93)، بدون تلميحات؛ المحرّك js/jw-mp.js والأسماء js/jw-mp-data.js (بهالجهاز بس) ----------
    * S.item = {uid, len, n0, st: [سؤال من المحرّك + o: {لاعب: ترتيب خياراته}]} · S.qa[مرحلة][لاعب] = {k, t} · S.mg = {gi, r: [جولات اللعبة], from: {لاعب: أول سؤال له}} لأن السلسلة تكمل بين الجولات
-   * mgView هي المكان الوحيد اللي يطلع منه شي للجوال: الجواب والاسم والخريطة الواسعة بعد الكشف بس، والتلميح بوقته */
-  var MG = window.JW_MP, MAPS = window.MP_MAP, mpEng = null, MG_N = 4, MG_LEN = 16, MG_REV = 6, MG_LOAD = 10, MG_SEEN = "jw_mp_seen_v1";
+   * mgView هي المكان الوحيد اللي يطلع منه شي للجوال: الجواب والاسم والخريطة الواسعة بعد الكشف بس */
+  var MG = window.JW_MP, MAPS = window.MP_MAP, mpEng = null, MG_N = 5, MG_LEN = 16, MG_REV = 6, MG_LOAD = 10, MG_SEEN = "jw_mp_seen_v1";
   function mgKey() { return S.item ? S.item.uid + "." + S.stage : ""; }
   function mgAt() { return S.item ? S.item.n0 + S.stage : 0; }
   function mgIn(id) { return !!S.mg && S.mg.from[id] <= mgAt(); }
-  function mgMap(q) { return q.kd === "cap" ? [q.x.cap.m, 1] : [q.x.b || q.x.id, 0]; }
+  function mgMap(q) { return q.kd === "cap" ? [q.x.cap.m, 1] : [q.x.id, 0]; }
   function mgTotal() { return roundsOf("mp") * MG_N; }
   function mgSeen() { var s = Store.get(MG_SEEN, null); return s && typeof s === "object" && !Array.isArray(s) ? s : {}; }
   function mgSetup() {
@@ -753,19 +757,18 @@
     for (var i = 0; i < MG_N; i++) lv.push(L > 2 || i >= MG_N - L ? 3 : 2); var n0 = g.r.length ? g.r[g.r.length - 1].n0 + g.r[g.r.length - 1].st.length : 0;
     Object.keys(g.from).forEach(function (p) { if (g.from[p] > n0) delete g.from[p]; });
     [used, {}].some(function (u) { qs = mpEng.build({ n: MG_N, cats: st.mpCats, lvls: lv, seen: mgSeen(), used: u, rot: st.mpRot }); return qs.length === MG_N; }); if (!qs.length) return null; // فئة صغيرة وخلصت؟ تنعاد
-    var slim = function (c) { return { id: c.id, t: c.t, n: c.n, p: c.p, ll: c.ll }; };
-    return { uid: rnd(1e9).toString(36), len: Math.round(MG_LEN * pace()) * 1000, n0: n0, st: qs.map(function (q) { used[q.x.id] = 1; var x = slim(q.x), b = q.x.b && mpEng.by[q.x.b]; x.f = q.x.f; x.nb = q.x.nb; x.b = q.x.b; x.bn = b ? b.n : q.x.n; if (q.kd === "cap") x.cap = { m: q.x.cap.m };
-      return { x: x, kd: q.kd, ch: q.ch.map(slim), c: q.c, lvl: q.lvl, h: { x: q.h.x }, rot: q.rot, o: {} }; }) };
+    var slim = function (c) { return { id: c.id, t: c.t, n: c.n }; };
+    return { uid: rnd(1e9).toString(36), len: Math.round(MG_LEN * pace()) * 1000, n0: n0, st: qs.map(function (q) { used[q.x.id] = 1; var x = slim(q.x); x.f = q.x.f; x.nb = q.x.nb; if (q.kd === "cap") x.cap = { m: q.x.cap.m };
+      return { x: x, kd: q.kd, ch: q.ch.map(slim), c: q.c, lvl: q.lvl, rot: q.rot, o: {} }; }) };
   }
   function mgLoad() { // خريطة السؤال والجاية. التلفزيون لازم يكون جاهز قبل ما يبدأ الوقت
     if (!S.item || !S.item.st) return; [S.item.st[S.stage], S.item.st[S.stage + 1]].forEach(function (q) { if (!q) return; var m = mgMap(q); if (!MAPS.ready(m[0])) MAPS.load(m[0], m[1], function (id, ok) { if (!ok || cur() !== "mp" || !S.item) return; var c = S.item.st[S.stage]; if (c && mgMap(c)[0] === id && S.phase === "play") { if (S.mgW && !S.paused) mgBegin(); else render(); } }); });
   }
   function mgStart() {
-    var q = S.item.st[S.stage]; S.flash = null; S.mgH = 0; S.players.forEach(function (p) { if (S.mg.from[p.id] == null) S.mg.from[p.id] = mgAt(); });
+    var q = S.item.st[S.stage]; S.flash = null; S.players.forEach(function (p) { if (S.mg.from[p.id] == null) S.mg.from[p.id] = mgAt(); });
     S.mgW = 1; setTimer(MG_LOAD); mgLoad(); if (S.mgW && MAPS.ready(mgMap(q)[0])) mgBegin();
   }
   function mgBegin() { var q = S.item.st[S.stage], seen = mgSeen(), n = 0; S.mgW = 0; S.t0 = Date.now(); setTimer(S.item.len / 1000); Object.keys(seen).forEach(function (k) { n = Math.max(n, +seen[k] || 0); }); seen[q.x.id] = n + 1; Store.set(MG_SEEN, seen); save(); render(); broadcast(); }
-  function mgHint() { if (S.mgH || S.mgW || !S.settings.mpHints || timeLeft() > S.item.len / 2) return; S.mgH = 1; sfx.pop(); save(); render(); broadcast(); }
   function mgCount() { if (!S.item) return [0, 0]; var a = S.qa[S.stage], on = S.players.filter(function (p) { return mgIn(p.id) && (p.online || a[p.id]); }); return [on.filter(function (p) { return a[p.id]; }).length, on.length]; }
   /* من الصفر كل مرة: كل أسئلة اللعبة لين المرحلة upto */
   function mgFlat(upto) { var qs = [], log = []; S.mg.r.forEach(function (r) { qs = qs.concat(r.st); log = log.concat(r.qa); }); return [qs.concat(S.item.st.slice(0, upto + 1)), log.concat(S.qa.slice(0, upto + 1))]; }
@@ -773,7 +776,7 @@
   function mgEnd() {
     var q = S.item.st[S.stage], T = mgTally(S.stage), P = {}, n = 0, who = [[], [], [], []], a = S.qa[S.stage];
     Object.keys(T).forEach(function (id) { var r = T[id].st[mgAt()]; if (!r) return; P[id] = { ok: r.ok, pts: r.pts, bn: r.bn, run: r.run, near: a[id] && !r.ok && MG.near(q, a[id].k) ? 1 : 0 }; if (r.ok) n++; if (r.k >= 0) who[r.k].push(id); });
-    S.flash = { mp: 1, at: Date.now(), p: P, who: who }; MAPS.wide(q.x.b || q.x.id, render); setTimer(MG_REV); sfx[n ? "good" : "bad"](); save(); render(); broadcast();
+    S.flash = { mp: 1, at: Date.now(), p: P, who: who }; MAPS.wide(q.x.id, render); setTimer(MG_REV); sfx[n ? "good" : "bad"](); save(); render(); broadcast();
   }
   function mgNext() { // بعد الكشف، أو الخريطة ما تحمّلت أبد: السؤال ما ينحسب
     if (S.mgW && !S.flash) { S.item.st[S.stage].off = 1; toast("الخريطة ما تحمّلت، وهالسؤال ما ينحسب"); } else if (!S.flash) { mgEnd(); return; }
@@ -797,8 +800,8 @@
   function mgView(p) { // p فاضي = التلفزيون
     if (!S.item || !S.item.st) return null; var q = S.item.st[S.stage], m = mgMap(q), fl = S.flash, a = p && S.qa[S.stage][p.id];
     var v = { k: mgKey(), i: mgAt(), n: mgTotal(), map: m[0], mc: m[1], dbl: mgAt() === mgTotal() - 1 ? 1 : 0, wait: S.mgW ? 1 : 0 }; if (p) v.late = mgIn(p.id) ? 0 : 1; if (S.mgW) return v;
-    v.q = MG.ask(q, mgOrd(q, p), S.settings.mpHints && (S.mgH || fl)); if (p) v.mine = a ? a.k : null; else v.cnt = mgCount();
-    if (fl && fl.mp) { v.r = { c: q.c, n: q.x.n, f: q.x.f, m: q.x.b || q.x.id, bn: q.x.bn, me: p ? fl.p[p.id] || null : null }; if (!p) v.r.who = fl.who; }
+    v.q = MG.ask(q, mgOrd(q, p)); if (p) v.mine = a ? a.k : null; else v.cnt = mgCount();
+    if (fl && fl.mp) { v.r = { c: q.c, n: q.x.n, f: q.x.f, m: q.x.id, me: p ? fl.p[p.id] || null : null }; if (!p) v.r.who = fl.who; }
     return v;
   }
   function mgPre() { var q = S.item && S.item.st && S.item.st[S.phase === "ready" ? 0 : S.stage + 1]; return q ? mgMap(q) : null; }

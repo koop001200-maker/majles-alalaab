@@ -14,7 +14,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     if (dark) await c.addInitScript(() => { try { localStorage.setItem('majlis_dark', '1'); } catch (e) {} });
     const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message));
     await p.goto('file://' + R + '/index.html'); await p.waitForTimeout(700);
-    await p.click('#go', { force: true }); await p.waitForTimeout(600);
+    await p.click('#go', { force: true }).then(() => p.click('#whoskip')); await p.waitForTimeout(600);
     return [c, p];
   };
   const T = p => p.textContent('#fambox');

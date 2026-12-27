@@ -6,6 +6,8 @@ let seed = +process.env.SEED || Date.now() % 1e6; const rnd = () => (seed = (see
 /* الحاسبة المستقلة (مكتوبة من نص القوانين، ما تستخدم المحرّك) */
 function cmpPts(o, right, sure) { let d = 0; if (right) { o.run++; d = 10 + (sure ? 10 : 0) + (o.run > 5 ? 10 : o.run > 2 ? 5 : 0); } else { o.run = 0; if (sure) d = -10; } const b = o.tot; o.tot = Math.max(0, b + d); return d; }
 function closePts(L, v) { const s = [...new Set(L.map(x => Math.abs(x.x - v)))]; return L.map(x => { const e = Math.abs(x.x - v), better = L.filter(y => Math.abs(y.x - v) < e).length; return better === 0 ? 30 : L.length === 2 ? 0 : better === 1 ? 20 : better === 2 ? 10 : 0; }); }
+/* رقم كامل مو جزء من غيره («5 آيات» داخل «15 آيات») */
+const shows = (t, h) => new RegExp('(^|[^\\d,.])' + h.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^\\d])').test(t);
 async function play({ n, teams = 0, refresh = false, again = false }) {
   let f = 0, cnt = 0; const ok = (c, m, quiet) => { cnt++; if (!c) f++; if (!c || !quiet) console.log(c ? 'ok  ' : 'FAIL', m); }, errs = [], reqs = [];
   const b = await chromium.launch(), c = await b.newContext({ viewport: { width: 1366, height: 768 }, reducedMotion: 'reduce', hasTouch: true }); c.setDefaultTimeout(9000);
@@ -13,12 +15,12 @@ async function play({ n, teams = 0, refresh = false, again = false }) {
   try {
     console.log('seed', seed, 'لاعبين', n, teams ? teams + ' فرق' : 'كل واحد لحاله');
     const tv = await c.newPage(); tv.on('pageerror', e => errs.push('tv: ' + e.message));
-    await tv.goto('file://' + R + '/index.html?local=1'); await tv.waitForTimeout(500); await tv.click('#go'); await tv.waitForTimeout(300); await tv.locator('a.game[href="jawlat.html"]').click(); await tv.waitForTimeout(1000); await require('./jwopen.js')(tv);
+    await tv.goto('file://' + R + '/index.html?local=1'); await tv.waitForTimeout(500); await tv.click('#go').then(() => tv.click('#whoskip')); await tv.waitForTimeout(300); await tv.locator('a.game[href="jawlat.html"]').click(); await tv.waitForTimeout(1000); await require('./jwopen.js')(tv);
     let fr = tv.frame({ name: 'majlis-play' }); await fr.waitForFunction(() => window.HL_DATA && JW_HOST.core.plan().includes('hl'));
     ok(await fr.evaluate(() => { const p = JW_HOST.core.plan(); return p.indexOf('hl') === p.indexOf('quick') + 1; }), 'اللعبة ضمن لمّة وبعد «سرعة البديهة»');
     // من الإعدادات: نخلي «فوق ولا تحت؟» بس (مثل المستخدم)
     await fr.evaluate(() => { JW_HOST.core.ORDER.forEach(k => { if (k !== 'hl') JW_HOST.state().settings.off[k] = true; }); JW_HOST.core.save(); });
-    await fr.evaluate(() => JW_HOST.act('settings')); ok(await fr.locator('[data-a=gon][data-v=hl][aria-pressed=true]').count() === 1 && await fr.locator('[data-a=hlCat]').count() === 8, 'الإعدادات فيها اللعبة و٨ فئات', true); await fr.evaluate(() => JW_HOST.act('close'));
+    await fr.evaluate(() => JW_HOST.act('settings')); ok(await fr.locator('[data-a=hlN][data-v="1"][aria-pressed=true]').count() === 1, 'الافتراضي: جولة وحدة'); await fr.evaluate(() => JW_HOST.act('hlN', '3')); /* ٣ جولات عشان نفحص السلسلة والرصيد بينها */ ok(await fr.locator('[data-a=gon][data-v=hl][aria-pressed=true]').count() === 1 && await fr.locator('[data-a=hlCat]').count() === 8, 'الإعدادات فيها اللعبة و٨ فئات', true); await fr.evaluate(() => JW_HOST.act('close'));
     await fr.evaluate(t => { const C = JW_HOST.core; C.setSolo(!t); if (t) { C.S().settings.teamsN = t; C.ensureTeams(); C.save(); } JW_HOST.render(); }, teams);
     const code = await fr.evaluate(() => JW_HOST.state().code), ph = [];
     const join = async i => { const p = await c.newPage(); await p.setViewportSize({ width: 360, height: 640 }); p.on('pageerror', e => errs.push('ph' + i + ': ' + e.message)); p.on('request', q => reqs.push(q.url())); await p.goto('file://' + R + '/jawlat.html?room=' + code + '&local=1&p=' + (i + 1)); await p.waitForSelector('#jn'); await p.fill('#jn', NAMES[i]); await p.click('#jf button[type=submit]'); await p.waitForFunction(() => JW_PHONE.state()); return p; };
@@ -26,23 +28,23 @@ async function play({ n, teams = 0, refresh = false, again = false }) {
     const S = () => fr.evaluate(() => { const s = JW_HOST.state(); return JSON.parse(JSON.stringify({ phase: s.phase, stage: s.stage, ri: s.ri, item: s.item, flash: s.flash, qa: s.qa, res: s.res, timer: s.timer, players: s.players, teams: s.teams, hlRes: s.hlRes })); });
     const until = (fn, a, t) => fr.waitForFunction(fn, a, { timeout: t || 15000, polling: 60 });
     ok((await S()).players.length === n, n + ' لاعبين داخل'); await fr.click('[data-a=start]');
-    const ids = Object.fromEntries((await S()).players.map(p => [p.name, p.id])), O = NAMES.slice(0, n).map(nm => ({ nm, id: ids[nm], run: 0, tot: 0, sure: 0, ok: 0, q: 0 })), used = new Set(), mts = new Set(), revealAt = [], items = [], sent = {}; let noleak = 0;
+    const ids = Object.fromEntries((await S()).players.map(p => [p.name, p.id])), O = NAMES.slice(0, n).map(nm => ({ nm, id: ids[nm], run: 0, tot: 0, sure: 0, ok: 0, q: 0 })), used = new Set(), revealAt = [], items = [], sent = {}; let noleak = 0;
     const reload = async (i, tag) => { await ph[i].waitForFunction(() => !HL_UI.state().pend); /* المضيف أكّد الجواب */ const v0 = await ph[i].evaluate(() => { const v = JW_PHONE.state(); return { n: v.me.name, sc: v.me.tscore, m: v.p && v.p.mine, k: v.p && v.p.k, ph: v.phase }; }); await ph[i].reload(); await ph[i].waitForFunction(() => window.JW_PHONE && JW_PHONE.state()); const v = await ph[i].evaluate(() => { const v = JW_PHONE.state(); return { n: v.me.name, sc: v.me.tscore, m: v.p && v.p.mine, k: v.p && v.p.k, ph: v.phase, w: v.p && v.p.wait, form: !!document.querySelector('#jf') }; }); ok(!v.form && v.n === v0.n && v.sc === v0.sc && (v.k !== v0.k || v.m === v0.m) && !v.w, 'تحديث الجوال بـ' + tag + ' يرجّع نفس اللاعب ونقاطه' + (v0.m ? ' وجوابه' : '') + (!v.form && v.n === v0.n && v.sc === v0.sc && (v.k !== v0.k || v.m === v0.m) && !v.w ? '' : ' قبل ' + JSON.stringify(v0) + ' بعد ' + JSON.stringify(v))); };
     for (let r = 0; r < 3; r++) {
       if (r) { await until(r => { const s = JW_HOST.state(); return s.ri === r && s.phase !== 'board'; }, r); }
       if (refresh && r === 1) await reload(0, 'الاستعداد');
-      await until(() => JW_HOST.state().phase === 'play'); let s = await S(); const it = s.item, mt = it.mt; items.push(it);
-      ok(it.st.length === 5 && it.st.filter(x => x.t === 'cmp').length === 4 && it.lvl === r + 1 && !mts.has(it.m), 'الجولة ' + (r + 1) + ': ' + it.cn + ' — ' + mt.n + ' (صعوبة ' + it.lvl + ')'); mts.add(it.m); const gain = Object.fromEntries(O.map(o => [o.nm, o.tot]));
+      await until(() => JW_HOST.state().phase === 'play'); let s = await S(); const it = s.item; items.push(it);
+      ok(it.st.length === 5 && it.st.filter(x => x.t === 'cmp').length === 4 && new Set(it.st.map(x => x.m)).size === 5 && new Set(it.st.map(x => x.cn)).size === 5 && it.st.slice(0, 4).every((x, i) => x.lvl === Math.min(3, 1 + r + [0, 0, 1, 2][i])), 'الجولة ' + (r + 1) + ': ٥ مواضيع مختلفة — ' + it.st.map(x => x.mt.n).join('، ') + ' (صعوبة ' + it.st.map(x => x.lvl) + ')'); const gain = Object.fromEntries(O.map(o => [o.nm, o.tot]));
       for (let q = 0; q < 5; q++) {
-        await until(q => { const s = JW_HOST.state(); return s.phase === 'play' && s.stage === q && !s.flash; }, q); const st = it.st[q], hid = HL.fmt(st.b.v, mt);
-        ok(!used.has(st.b.id) && (!st.a || q === 0 || st.a.id === it.st[q - 1].b.id || !used.has(st.a.id)), 'ما يتكرر بند', true); used.add(st.b.id); if (st.a) used.add(st.a.id);
+        await until(q => { const s = JW_HOST.state(); return s.phase === 'play' && s.stage === q && !s.flash; }, q); const st = it.st[q], mt = st.mt, hid = HL.fmt(st.b.v, mt);
+        ok(!used.has(st.b.id) && (!st.a || !used.has(st.a.id)), 'ما يتكرر بند', true); used.add(st.b.id); if (st.a) used.add(st.a.id);
         await Promise.all(ph.map(p => p.waitForFunction(k => { const v = JW_PHONE.state(); return v.p && v.p.k === k && document.querySelector('.hlp-b,#hlv'); }, it.uid + '.' + q)));
-        ok(!(await fr.evaluate(() => document.getElementById('app').innerText)).includes(hid) || (st.a && HL.fmt(st.a.v, mt) === hid), 'التلفزيون ما يعرض الرقم قبل الكشف', true);
+        ok(!shows(await fr.evaluate(() => document.getElementById('app').innerText), hid) || (st.a && HL.fmt(st.a.v, mt) === hid), 'التلفزيون ما يعرض الرقم قبل الكشف', true);
         const one = ph[(q + r) % n], two = await one.evaluate(() => { const c = document.querySelectorAll('.hlp-c').length, b = [...document.querySelectorAll('.hlp-b,[data-p=hlsend]')].map(e => { const r = e.getBoundingClientRect(); return [r.height, r.bottom, r.width]; }), y = document.querySelector('.pbody'); return { c, b, sc: y.scrollHeight - y.clientHeight, w: document.documentElement.scrollWidth - innerWidth, h: innerHeight, t: document.body.innerText }; });
-        ok(two.c === (st.t === 'cmp' ? 2 : 1) && two.b.every(x => (st.t !== 'cmp' || x[0] >= 64) && x[1] <= two.h) && two.sc <= 0 && two.w <= 0, 'الجوال ٣٦٠×٦٤٠: البطاقات والأزرار بدون تمرير ' + JSON.stringify([two.b, two.sc, two.w]), true); ok(!two.t.includes(hid) || (st.a && HL.fmt(st.a.v, mt) === hid), 'الجوال ما يعرض الرقم قبل الكشف', true);
+        ok(two.c === (st.t === 'cmp' ? 2 : 1) && two.b.every(x => (st.t !== 'cmp' || x[0] >= 64) && x[1] <= two.h) && two.sc <= 0 && two.w <= 0, 'الجوال ٣٦٠×٦٤٠: البطاقات والأزرار بدون تمرير ' + JSON.stringify([two.b, two.sc, two.w]), true); ok(!shows(two.t, hid) || (st.a && HL.fmt(st.a.v, mt) === hid), 'الجوال ما يعرض الرقم قبل الكشف', true);
         /* عدم التأثر: نغيّر كل السر عند المضيف (القيمة والاتجاه والتاريخ والمصدر والأسئلة الجاية والصعوبة) — رسالة كل جوال لازم تبقى نفسها حرف بحرف */
         const same = await fr.evaluate(q => { const C = JW_HOST.core, s = C.S(), it = s.item, keep = JSON.stringify(it), snap = () => { const n = Date.now; const t = n(); Date.now = () => t; try { return s.players.map(p => { const v = C.viewFor(p); delete v.left; return JSON.stringify(v); }); } finally { Date.now = n; } }, a = snap();
-          it.lvl = 9; it.st.forEach((x, i) => { if (i < q) return; x.b.v = 7777777 + i; x.b.d = 'سر'; x.b.s = 'سر'; x.dir = -x.dir; if (i > q) { x.b.n = 'سر'; x.q = 'سر'; if (x.a) { x.a.n = 'سر'; x.a.v = 1; } } }); const b = snap(); s.item = JSON.parse(keep); return a.length > 0 && a.join() === b.join() && !/سر"|7777777/.test(b.join()); }, q);
+          it.st.forEach((x, i) => { if (i < q) return; x.lvl = 9; x.b.v = 7777777 + i; x.b.d = 'سر'; x.b.s = 'سر'; x.dir = -x.dir; if (i > q) { x.b.n = 'سر'; x.m = x.cn = 'سر'; x.mt = { n: 'سر' }; x.q = 'سر'; if (x.a) { x.a.n = 'سر'; x.a.v = 1; } } }); const b = snap(); s.item = JSON.parse(keep); return a.length > 0 && a.join() === b.join() && !/سر"|7777777/.test(b.join()); }, q);
         ok(same, 'رسالة الجوال ما تتأثر بالرقم المخفي ولا الاتجاه ولا الأسئلة الجاية', true); noleak += same ? 1 : 0;
         const skip = n > 2 && q === 2 ? (r + 1) % n : -1, A = [];
         if (refresh && r === 0 && q === 1) await reload(1, 'السؤال قبل الجواب');
@@ -79,7 +81,7 @@ async function play({ n, teams = 0, refresh = false, again = false }) {
         if (v.phase === 'ready') { if (v.p) bad.push('محتوى بالاستعداد'); return; } if (v.phase !== 'play') return; if (!it) return; const p = v.p, s = it.st[p.i];
         Object.keys(p).forEach(k => { if (!keys[p.t].includes(k)) bad.push('حقل زيادة ' + k); }); Object.keys(p.b).forEach(k => { if (!['n', 'e'].includes(k)) bad.push('حقل بالمخفية ' + k); });
         it.st.slice(p.i + 1).forEach(x => { if (p.b.n === x.b.n || (p.a && p.a.n === x.b.n)) bad.push('السؤال الجاي'); });
-        if (!p.f) { pre++; const ax = p.a && p.a.x; it.st.slice(p.i).forEach(x => { const h = HL.fmt(x.b.v, it.mt); if (h !== ax && (has(h) || (x.b.v >= 1000 && has(String(x.b.v))))) bad.push('الرقم ' + h + ' قبل الكشف: ' + j.slice(Math.max(0, j.indexOf(h) - 60), j.indexOf(h) + 40)); }); } });
+        if (!p.f) { pre++; const ax = p.a && p.a.x; it.st.slice(p.i).forEach(x => { const h = HL.fmt(x.b.v, x.mt); if (h !== ax && (has(h) || (x.b.v >= 1000 && has(String(x.b.v))))) bad.push('الرقم ' + h + ' قبل الكشف: ' + j.slice(Math.max(0, j.indexOf(h) - 60), j.indexOf(h) + 40)); }); } });
       ok(seen > n * 20 && !bad.length, 'السرية: ' + seen + ' رسالة (' + pre + ' قبل الكشف) بدون الرقم المخفي ولا الاتجاه ولا الصعوبة ولا السؤال الجاي ' + [...new Set(bad)].slice(0, 4).join(' | ')); }
     ok(noleak === 15, 'السرية: غيّرنا السر عند المضيف بكل سؤال (' + noleak + '/15) ورسائل الجوالات ما تغيّر فيها حرف');
     ok(!reqs.some(u => /jw-hl-data/.test(u)) && await ph[0].evaluate(() => !window.HL_DATA && !document.querySelector('script[src*="hl-data"]')), 'ملف الأرقام ما يتحمّل بالجوال');

@@ -40,7 +40,7 @@ const pts = d => { d = Math.abs(d); for (let i = 1; i < CURVE.length; i++) { con
     const c = await b.newContext({ viewport: { width: 1920, height: 1080 }, reducedMotion: 'reduce' });
     const p = await c.newPage(); p.on('pageerror', e => errs.push('index: ' + e.message));
     await p.goto('file://' + R + '/index.html'); await p.waitForTimeout(700);
-    await p.click('#go'); await p.waitForTimeout(500);
+    await p.click('#go').then(() => p.click('#whoskip')); await p.waitForTimeout(500);
     await p.locator('a.game[href="jawlat.html"]').click(); await p.waitForTimeout(1300); await require('../jwopen.js')(p);
     const fr = p.frame({ name: 'majlis-play' });
     ok(!!fr, 'home → «جولات» opens in the play frame');

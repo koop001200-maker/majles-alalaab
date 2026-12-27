@@ -10,5 +10,5 @@ let vals=await p.$$eval('[data-ft]',a=>a.map(x=>x.value));ok(JSON.stringify(vals
 await p.fill('[data-ft="1"]','مها');
 await W.begin(p);await p.waitForTimeout(300);
 const who=await p.evaluate(()=>JSON.parse(localStorage.getItem('majlis_who')));ok(who.kind==='players'&&who.names.join()==='فهد,مها,سعد','who updated from family '+JSON.stringify(who));
-ok((await p.textContent('#whobtn')).includes('مها'),'who button shows new name');
+ok((await p.textContent('#gosub')).includes('مها'),'who button shows new name');
 ok(e.length===0,'no errs '+e);await b.close();console.log(f?'FAILS':'ALL OK')})();

@@ -30,7 +30,7 @@ const sub = () => { try { localStorage.setItem('majlis_dev','1');localStorage.se
     const c = await b.newContext({ ...dev }); await c.addInitScript(iphone, false); await c.addInitScript(sub);
     const p = await c.newPage(); p.on('pageerror', e => errs.push('ip: ' + e.message));
     await p.goto('file://' + R + '/index.html'); await p.waitForTimeout(700);
-    await p.click('#go'); await p.waitForTimeout(400);
+    await p.click('#go').then(() => p.click('#whoskip')); await p.waitForTimeout(400);
     ok(await p.isVisible('#fs'), 'آيفون سفاري: زر «⛶ شاشة كاملة» ظاهر');
     await p.click('#fs'); await p.waitForTimeout(300);
     let h = await hint(p);
@@ -54,7 +54,7 @@ const sub = () => { try { localStorage.setItem('majlis_dev','1');localStorage.se
     const c = await b.newContext({ ...dev }); await c.addInitScript(iphone, true); await c.addInitScript(sub);
     const p = await c.newPage(); p.on('pageerror', e => errs.push('st: ' + e.message));
     await p.goto('file://' + R + '/index.html'); await p.waitForTimeout(700);
-    await p.click('#go'); await p.waitForTimeout(400);
+    await p.click('#go').then(() => p.click('#whoskip')); await p.waitForTimeout(400);
     ok(!(await p.isVisible('#fs')), 'من الشاشة الرئيسية: زر الشاشة الكاملة مخفي (هي أكبر شاشة أصلاً)');
     await p.locator('a.game[href="khammen.html"]').click(); await p.waitForTimeout(1500);
     const fr = p.frame({ name: 'majlis-play' });
@@ -89,7 +89,7 @@ const sub = () => { try { localStorage.setItem('majlis_dev','1');localStorage.se
     const c = await b.newContext({ viewport: { width: 1366, height: 768 } }); await c.addInitScript(sub);
     const p = await c.newPage(); p.on('pageerror', e => errs.push('cr: ' + e.message));
     await p.goto('file://' + R + '/index.html'); await p.waitForTimeout(600);
-    await p.click('#go'); await p.waitForTimeout(400);
+    await p.click('#go').then(() => p.click('#whoskip')); await p.waitForTimeout(400);
     await p.click('#fs'); await p.waitForTimeout(800);
     ok(await p.evaluate(() => !!document.fullscreenElement) && !(await hint(p)), 'كروم: الزر يدخل شاشة كاملة مثل قبل وبدون الشرح');
     await c.close();

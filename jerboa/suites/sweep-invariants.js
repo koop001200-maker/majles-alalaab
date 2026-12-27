@@ -26,7 +26,7 @@ const run = async (p, tag) => { problems.length = 0; await sweep.invariants(p, t
   { const p = await open(b, [360, 390], { sub: true, init: 'try{localStorage.setItem("majlis_zoom","0.7")}catch(e){}' });
     await p.goto(url('index.html')); await p.waitForTimeout(600);
     await p.click('#hm', { timeout: 2000 }); await p.waitForTimeout(700);              // الشاشة الافتتاحية
-    await p.click('#go', { timeout: 2000, noWaitAfter: true }); await p.waitForTimeout(100); // تطلع بحركة، والرئيسية تحتها
+    await p.click('#go', { timeout: 2000, noWaitAfter: true }).then(() => p.click('#whoskip')); await p.waitForTimeout(100); // تطلع بحركة، والرئيسية تحتها
     const raw = await p.evaluate(() => document.getElementById('splash').hidden === false && getComputedStyle(document.getElementById('splash')).opacity === '0');
     ok(raw, 'الحالة الأصلية: الشاشة الافتتاحية شفافة وما زالت بالصفحة (حركة الخروج)');
     const m = await run(p, 'index');
