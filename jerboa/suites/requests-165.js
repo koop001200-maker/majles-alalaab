@@ -15,7 +15,7 @@ let f = 0; const ok = (c, m) => { if (!c) f++; console.log(c ? 'ok  ' : 'FAIL', 
     const q = s => document.querySelectorAll('#fambox ' + s).length, a = document.activeElement;
     return { step: +document.getElementById('fambox').getAttribute('data-fstep') || 0, names: q('[data-ft]'), games: q('[data-fg]'), rules: q('.f-dbl'), hide: q('[data-f-hide]'), board: q('.f-board'),
       now: (document.querySelector('#fambox .f-steps .now') || {}).textContent, foc: a && (a.getAttribute('data-f') || (a.hasAttribute('data-fg') ? 'game' : a.hasAttribute('data-ft') ? 'name' + a.getAttribute('data-ft') : a.tagName)),
-      words: document.querySelector('#fambox .f-main').innerText.trim().split(/\s+/).length };
+      words: [...document.querySelectorAll('#fambox .f-main > :not(.f-names)')].map(e => e.innerText).join(' ').trim().split(/\s+/).length /* 1.96: الأسماء الجاهزة أزرار مو شرح */ };
   });
   const F = p => p.evaluate(() => JSON.parse(localStorage.getItem('majlis_fam')));
   const key = async (p, ...k) => { for (const x of k) { await p.keyboard.press(x); await p.waitForTimeout(90); } };
