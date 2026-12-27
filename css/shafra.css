@@ -156,3 +156,8 @@ html.shf .s-set h2 { margin: 0; font-size: clamp(24px, min(2vw, 3.6vh), 44px); }
 }
 @media (max-height: 520px) and (orientation: landscape) { html.shf .s-tl { margin: 0; padding: 6px 12px 16px; gap: 8px 12px; } html.shf .s-inv { padding: 6px; } html.shf .s-tl .s-inv h2 { display: none; } html.shf .s-inv .net { display: none; } html.shf .s-tl .s-inv .qr { width: 38vh; } .s-tr .s-side { padding: 6px; } }
 html.shf[data-mode="dark"] :is(.s-inv, .s-tr, .modal.s-set) { background: var(--dk-card, #3a2f25); border-color: var(--dk-line, #8f7a5c); color: #e2d4b8; } html.shf[data-mode="dark"] .s-tr .s-side { background: #2b231b; } html.shf[data-mode="dark"] .s-inv .qr { background: #fff; } html.shf[data-mode="dark"] .s-bar .pill.code { background: #54452f !important; }
+/* ---- (1.94) زر التأكيد بالجوال، والباركود وسط اللعب على الشاشة ---- */
+.s-phone .s-ans { align-items: stretch; } .s-phone .s-ans > .btn { flex: 1 1 0; min-width: 0; min-height: 56px; padding: 4px 8px; line-height: 1.2; overflow-wrap: anywhere; } .s-phone .s-ans > .s-sure { flex: 2.2 1 0; font-size: 18px; } .s-phone .s-sure:disabled { opacity: .7; }
+html.shf .modal.s-qrm { width: auto; max-width: min(94vw, 620px); max-height: 96vh; padding: 0; background: none; border: 0; box-shadow: none; } html.shf .s-qrm .s-inv { padding-inline: clamp(16px, 2.4vw, 44px); } html.shf .s-qrm .s-inv .qr { width: min(80vw, 46vh); }
+@media (max-height: 520px) and (orientation: landscape) { html.shf .s-qrm .s-inv h2 { display: none; } }
+@media (max-height: 520px) and (orientation: landscape) { .s-phone .s-ans { flex-direction: column; } .s-phone .s-ans > .btn { flex: none; width: 100%; min-height: 46px; } }

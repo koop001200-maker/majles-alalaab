@@ -9,7 +9,7 @@
   if (typeof me !== "object" || Array.isArray(me)) me = {}; if (!me.rooms || typeof me.rooms !== "object" || Array.isArray(me.rooms)) me.rooms = {}; if (typeof me.name !== "string") me.name = ""; if (U.AV.indexOf(me.av) < 0) me.av = U.AV[E.rand(U.AV.length)]; if (!me.size) me.size = 2;
   function saveMe() { var k = Object.keys(me.rooms); if (k.length > 6) k.slice(0, k.length - 6).forEach(function (c) { if (c !== code) delete me.rooms[c]; }); try { localStorage.setItem(ME, JSON.stringify(me)); } catch (e) {} }
   var V = null, endsAt = 0, room = null, cl = null, ring = null, tstat = "connecting", mode = "wait", err = "", sheet = "", armed = "", snap = null, to = null, seat = null, busy = false, home = false, wide = false;
-  var cover = false, clueW = "", clueN = 1, warned = "", holdT = null, holdI = -1, dirty = false, late = 0, marks = { r: -1, m: [] };
+  var cover = false, clueW = "", clueN = 1, warned = "", pick = -1, holdT = null, holdI = -1, dirty = false, late = 0, marks = { r: -1, m: [] };
   try { cover = sessionStorage.getItem("shf_cover") === "1"; var mk = JSON.parse(sessionStorage.getItem("shf_marks") || "null"); if (mk && Array.isArray(mk.m)) marks = mk; } catch (e) {}
   var hosting = params.get("host") === "1" && RM.load() && RM.load().code === code && RM.load().mode === "phone";
   function send(o) { if (room) room.local(o); else if (cl) cl.send(o); }
@@ -21,7 +21,7 @@
   function onMsg(m) {
     if (m.t === "state") {
       if (V && m.seq < V.seq && !room) return; var old = V; V = m; mode = "in"; busy = false; err = ""; endsAt = Date.now() + (m.rest || 0);
-      if (!old || old.phase !== m.phase || old.turn !== m.turn) { armed = ""; if (m.phase !== "LOBBY") { if (sheet !== "log") sheet = ""; } if (m.phase === "CLUE") { clueN = 1; clueW = ""; warned = ""; } }
+      if (!old || old.phase !== m.phase || old.turn !== m.turn) { armed = ""; pick = -1; if (m.phase !== "LOBBY") { if (sheet !== "log") sheet = ""; } if (m.phase === "CLUE") { clueN = 1; clueW = ""; warned = ""; } }
       if (old && old.pn !== m.pn) endHold(); if (marks.r !== m.round) { marks = { r: m.round, m: [] }; keepMarks(); }
       if (room) { if (old && old.phase !== "OVER") U.honor(m); U.sounds(old, m); if (old && !m.paused && old.paused) home = false; }
       if (m.phase === "OVER" && old && old.phase !== "OVER" && old.phase !== "LOBBY") { late = Date.now() + (m.win.why === "black" ? 2400 : 1300); setTimeout(render, late - Date.now() + 20); if (navigator.vibrate && m.win.why === "black") try { navigator.vibrate([200, 100, 400]); } catch (e) {} }
@@ -99,6 +99,17 @@
     if (d.st === "host") return m.host ? "<h3>احكم: التلميح مخالف؟</h3>" + c + two("مخالف", "سليم") : "<h3>المضيف يحكم بالاعتراض</h3>";
     return !m.cap ? "<h3>صوّتوا: التلميح مخالف؟</h3>" + c + (d.votes[m.id] == null ? two("مخالف", "سليم") : '<p class="s-dim">وصل صوتك</p>') : "<h3>البقية يصوّتون على الاعتراض</h3>";
   }
+  /* (1.94) زر تأكيد واضح: آخر كلمة رشّحتها أنت. الضغطة المطوّلة تبقى للي تعوّد عليها */
+  function pickOf() {
+    var mineN = function (i) { return !V.open[i] && (V.noms[i] || []).indexOf(V.me.id) >= 0; }; if (pick >= 0 && mineN(pick)) return pick;
+    var k = Object.keys(V.noms).filter(mineN); return k.length ? +k[k.length - 1] : -1;
+  }
+  function sure(cls) {
+    var i = pickOf(); if (V.pend) return '<button type="button" class="btn go s-sure" disabled>نكشف…</button>'; if (i < 0) return '<button type="button" class="btn go s-sure" disabled>👆 اختر كلمة من اللوحة</button>';
+    var have = V.noms[i].length, need = !V.set.major ? 1 : Math.floor(U.team(V, V.me.team, function (p) { return p.on && (duo() || !p.cap); }).length / 2) + 1;
+    return have < need ? '<button type="button" class="btn go s-sure" disabled>«' + esc(V.words[i]) + "» تحتاج موافقة " + need + " (" + have + "/" + need + ")</button>" : '<button type="button" class="btn go s-sure" data-ok-w="' + i + '">✅ أكّد «' + esc(V.words[i]) + "»</button>";
+  }
+  function sureRow() { return '<div class="s-row s-ans">' + sure() + (V.made && V.phase === "GUESS" ? btn("stop", armed === "stop" ? "متأكدين؟" : "خلاص، انتهينا", armed === "stop" ? "bad" : "", !!V.pend) : "") + "</div>"; }
   function foot() {
     var m = V.me, mine = m.team && m.team === V.turn, o = E.other(m.team || "r"), h = "";
     if (V.paused) return m.host ? btn("resume", "كمّل اللعبة", "go big") : '<p class="s-wait">المضيف وقّف اللعبة شوي</p>';
@@ -109,9 +120,9 @@
     if (!m.team) return h + (m.seen && !duo() ? '<p class="s-wait">شفت المفتاح، فتتفرج لين تخلص الجولة</p>' : m.ask ? '<p class="s-wait">ننتظر موافقة المضيف…</p>' : '<div class="s-row"><button type="button" class="btn" data-ask="r">أخمّن مع ' + U.TEAM.r.n + '</button><button type="button" class="btn" data-ask="b">أخمّن مع ' + U.TEAM.b.n + "</button></div>");
     if (duo() && !ring.key()) return h + '<p class="s-wait">المفتاح في الطريق لجوالك…</p>';
     if (duo() && !giver()) {
-      if (V.phase === "LAST") return h + '<p class="s-wait">' + (guesser() ? "خلصت الأدوار. أي غلطة تخسّركم، حتى المحايدة" : "كلمات الطرف الثاني كملت، هم يخمّنون") + '</p><p class="s-dim">رشّحوا واتفقوا، ثم ضغطة مطوّلة تكشف</p>';
+      if (V.phase === "LAST") return h + '<p class="s-wait">' + (guesser() ? "خلصت الأدوار. أي غلطة تخسّركم، حتى المحايدة" : "كلمات الطرف الثاني كملت، هم يخمّنون") + '</p>' + (guesser() ? sureRow() : "");
       if (V.phase !== "GUESS") return h + '<p class="s-wait">ألوانك تخص الطرف الثاني: الخضراء هي اللي بتلمّح لها بدورك</p>';
-      return h + btn("stop", armed === "stop" ? "متأكدين؟ ينتهي الدور" : V.made ? "خلاص، انتهينا" : "خمّن كلمة وحدة على الأقل", armed === "stop" ? "bad" : "", !V.made || !!V.pend) + '<p class="s-dim">العلامات الصغيرة تخص الطرف الثاني، لا تخمّن منها · ضغطة ترشّح ومطوّلة تكشف</p>';
+      return h + sureRow() + '<p class="s-dim">العلامات الصغيرة تخص الطرف الثاني، لا تخمّن منها</p>';
     }
     if (m.cap || duo()) {
       if (!ring.key()) return h + '<p class="s-wait">المفتاح في الطريق لجوالك…</p>';
@@ -120,7 +131,7 @@
       if (!duo() && V.phase === "GUESS" && !mine && !V.made && !V.pend && !V.clue.dis) return h + btn("object", armed === "object" ? "متأكد؟ اضغط مرة ثانية" : "✋ التلميح مخالف", "");
       return h + '<p class="s-wait">' + (V.phase === "GUESS" && mine ? (duo() ? "الطرف الثاني يخمّن" : "فريقك يخمّن") + ". لا كلام ولا إشارات 🤐" : "علّم الكلمات اللي تفكر فيها، ما يشوفها غيرك") + "</p>";
     }
-    if (V.phase === "GUESS" && mine) return h + btn("stop", armed === "stop" ? "متأكدين؟ ينتقل الدور" : V.made ? "خلاص، انتهينا" : "خمّنوا كلمة وحدة على الأقل", armed === "stop" ? "bad" : "", !V.made || !!V.pend) + '<p class="s-dim">ضغطة ترشّح · ضغطة مطوّلة على المرشّحة تكشفها' + (V.set.major ? " (بموافقة الأغلبية)" : "") + "</p>";
+    if (V.phase === "GUESS" && mine) return h + sureRow() + '<p class="s-dim">اضغط الكلمة يشوفها فريقك، ثم أكّدها تنكشف</p>';
     return h + '<p class="s-wait">' + (V.phase === "CLUE" && mine ? "انتظروا تلميح كابتنكم" : "دور " + U.TEAM[V.turn].n + "، فكّروا بدوركم الجاي") + "</p>";
   }
   function vGame() {
@@ -130,7 +141,7 @@
   }
   function vOver() {
     var w = U.winText(V), h = V.me.host;
-    return '<section class="s-over">' + (h ? '<div class="mf-nav"></div>' : "") + '<div class="s-win ' + V.win.team + '"><h2>' + U.winIcon(V) + " " + w.h + "</h2><p>" + w.p + "</p>" + (w.best ? "<p>" + w.best + "</p>" : "") + U.score(V) + '</div><div class="s-bw">' + U.board(V, { size: me.size }) + "</div><h3>السجل</h3>" + U.log(V) + "</section>" + '<footer class="s-foot">' + (h ? btn("again", "جولة ثانية", "go big") : '<p class="s-wait">المضيف يبدأ الجولة الثانية</p>') + "</footer>";
+    return '<section class="s-over">' + (h ? '<div class="mf-nav"></div>' : "") + '<div class="s-win ' + V.win.team + '"><h2>' + U.winIcon(V) + " " + w.h + "</h2><p>" + w.p + "</p>" + (w.best ? "<p>" + w.best + "</p>" : "") + U.score(V) + '</div><div class="s-bw">' + U.board(V, { size: me.size }) + "</div><h3>السجل</h3>" + U.log(V) + "</section>" + '<footer class="s-foot">' + (h ? btn("again", "جولة ثانية", "go big") + btn("qr", "🔳 باركود الغرفة") : '<p class="s-wait">المضيف يبدأ الجولة الثانية</p>') + "</footer>";
   }
   function vSheet() {
     if (sheet === "log") return '<div class="s-pop" role="dialog" aria-label="السجل"><div><h2>السجل</h2>' + U.log(V) + btn("close", "تم", "go") + "</div></div>";
@@ -162,7 +173,7 @@
     var m = V.me; if (V.open[i]) return;
     if (duo() && !m.team) return; if (duo() && guesser() && V.dn[V.phase === "LAST" ? E.other(m.team) : V.turn].indexOf(i) >= 0) { U.toast("جربتوها وطلعت محايدة"); return; }
     if (duo() ? giver() : m.cap) { if (V.phase === "PEN" && m.team === V.turn) { if (ring.key().charAt(i) !== m.team) { U.toast("هذي مو من كلمات فريقك"); return; } if (armed !== "p" + i) { armed = "p" + i; U.toast("اضغط «" + V.words[i] + "» مرة ثانية تنكشف"); return; } act({ a: "pen", i: i }); return; } if (cover) return; var k = marks.m.indexOf(i); if (k >= 0) marks.m.splice(k, 1); else marks.m.push(i); keepMarks(); render(); return; }
-    if (guesser()) act({ a: "nom", i: i }); else if (m.team) U.toast("مو دوركم الحين");
+    if (guesser()) { pick = i; act({ a: "nom", i: i }); } else if (m.team) U.toast("مو دوركم الحين");
   }
   document.addEventListener("pointerdown", function (e) { var b = e.target.closest && e.target.closest(".s-w"); if (b) { endHold(); press(b); } });
   ["pointerup", "pointercancel", "pointerleave", "blur"].forEach(function (n) { window.addEventListener(n, endHold); });
@@ -176,6 +187,7 @@
   document.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("button"); if (!b) { if (e.target.classList && e.target.classList.contains("s-pop")) { sheet = ""; render(); } return; } var d = b.dataset;
     if (d.w != null) { var i = +d.w; if (holdI === i) { holdI = -1; return; } holdI = -1; word(i); return; }
+    if (d.okW != null) { if (navigator.vibrate) try { navigator.vibrate(30); } catch (x) {} act({ a: "guess", i: +d.okW }); return; }
     if (d.seat) { act({ a: "seat", team: d.seat.charAt(0), cap: d.seat.charAt(1) === "1" }); return; } if (d.kick) { act({ a: "kick", id: d.kick }); return; }
     if (d.set) { act(U.setMsg(b)); return; } if (d.sub) { act({ a: "sub", id: d.sub }); return; } if (d.let) { act({ a: "let", id: d.let, ok: d.ok === "1" }); return; } if (d.ask) { act({ a: "askin", team: d.ask }); return; }
     if (d.bad) { act({ a: "verdict", bad: d.bad === "1" }); return; } if (d.size) { me.size = +d.size; saveMe(); render(); return; } if (d.n) { clueN = +d.n; render(); return; }

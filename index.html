@@ -668,6 +668,15 @@ html.majlis-zoomed .sp-names .box:has(.who-tabs) { overflow-y: auto; } /* (1.59)
 .who-row button[hidden] { display: none; }
 .who-list input { max-width: none !important; text-align: center; font-size: 17px !important; }
 .sp-names .who-row .done { background: var(--green); color: #fff; font-size: 20px; padding: .35em 1.8em; }
+/* (1.94) نافذة الأسماء صغيرة ومرتبة: عرض محدود، خانتين بالصف، وكم اسم جاهز بس */
+#spnames .box { --wf: clamp(15px, min(1.05vw, 2.1vh), 22px); font-size: var(--wf); width: min(30em, calc(94vw / var(--mz, 1))); max-height: calc(88dvh / var(--mz, 1)); padding: 1em 1.1em; gap: .7em; border-radius: 22px; }
+#spnames h2 { font-size: 1.55em; } #spnames .who-tabs { border-radius: 14px; margin: 0; } #spnames .who-tabs button { min-height: max(40px, 2.5em); padding: .3em .5em; align-content: center; } #spnames .who-tabs button[aria-selected="true"] { box-shadow: none; } #spnames .who-tabs b { font-size: 1em; }
+#spnames .who-list { grid-template-columns: 1fr 1fr; gap: .5em; border: 0; padding: 0; background: none !important; } #spnames .who-list input { width: 100%; box-sizing: border-box; border-width: 2px; border-radius: 12px; font-size: max(16px, 1em) !important; padding: .4em .6em !important; }
+#spnames .who-sm button { font-size: .86em; border-width: 2px; padding: .25em .9em; min-height: 34px; } #spnames .who-chips { flex: 0 1 auto; min-height: 0; max-height: none; gap: .35em; overflow: visible; padding: .55em 0 0; border-top: 2px dashed rgba(42, 29, 20, .22); } #spnames .who-chips button { font-size: .84em !important; border-width: 2px; padding: .2em .75em; min-height: 32px; } #spnames .who-chips button[hidden] { display: none; }
+#spnames .more .who-chips { flex: 0 1 auto; max-height: 34vh; min-height: 84px; overflow-y: auto; } #spnames #whomore { background: transparent !important; border-style: dashed; } #spnames .hint { font-size: .85em; } #spnames .hint[hidden] { display: none; } #spnames .who-end .done { flex: 1; font-size: 1.15em; min-height: 46px; } #spnames .who-end button { min-height: 46px; }
+html[data-mode="dark"] #spnames .who-end .done { background: #1f7a4d !important; color: #fff !important; }
+html[data-mode="dark"] #spnames .who-chips { border-top-color: rgba(226, 212, 184, .25); }
+@media (max-height: 520px) { #spnames { align-items: center; } #spnames .who-list { grid-template-columns: repeat(auto-fit, minmax(7.5em, 1fr)); } #spnames .box { width: min(560px, 94vw); max-height: calc((100dvh - 12px) / var(--mz, 1)); padding: 8px 14px; gap: 6px; overflow-y: auto; } #spnames h2 { font-size: 18px; } #spnames .who-tabs button { min-height: 34px; } #spnames .who-end :is(.done, button) { min-height: 38px; } }
 .sp-mode button[aria-pressed="true"] { background: var(--yellow); transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
 
 /* آيباد/تابلت بالطول: بطاقتين في الصف بدل أربع نحيفة وطويلة، وخطوط أكبر شوي */
@@ -729,8 +738,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
 @media (orientation: portrait) and (min-width: 641px) and (min-height: 900px) { .games { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; grid-template-rows: auto repeat(4, minmax(0, 1fr)) auto repeat(2, minmax(0, 1fr)) !important; } .game, .g5 { grid-column: auto; } }
 @media (min-width: 641px) and (max-width: 1150px) { .game[data-g="cn"] h2 { white-space: nowrap; font-size: clamp(15px, 1.75vw, 20px); } } /* 1.81: «شفرة المجلس» سطر واحد على الآيباد */
 @media (max-height: 520px) { .grp-t small { display: none; } }
-/* «مين بيلعب؟» على اللابتوب/التلفزيون: النافذة أعرض عشان الأسماء الجاهزة تبان كلها بدون نزول */
-@media (min-width: 901px) { .sp-names .box { width: min(1000px, calc(94vw / var(--mz, 1))); } .sp-names .who-chips button { font-size: 14px; padding: .22em .8em; } }
+
 /* 👑 1.07 نافذة «شيخ المجلس»: الشيخ بس بنافذة ملكية (نفس شكلها بالفاتح والليلي)، وزر «📊 إحصائيات» صغير تحت فيه الباقي */
 #honordlg #honorbox.h-main { --hg-c: clamp(26px, min(7.5vh, 11vw), 74px); --hg-b: clamp(10px, 1.8vh, 16px); --hg-x: clamp(18px, 3vw, 44px); position: relative; isolation: isolate; overflow: hidden auto; width: min(600px, calc(94vw / var(--mz, 1))); max-height: calc((100dvh - 24px) / var(--mz, 1)); gap: clamp(4px, 1.2vh, 13px); align-items: center; padding: calc(clamp(12px, 2.4vh, 22px) + clamp(8px, 2.2vh, 26px)) var(--hg-x) 0; background: radial-gradient(46% 34% at 50% 40%, rgba(255, 184, 92, .26), rgba(255, 184, 92, 0) 72%), radial-gradient(26% 20% at 7% 14%, rgba(255, 196, 104, .2), rgba(255, 196, 104, 0) 70%), radial-gradient(26% 20% at 93% 14%, rgba(255, 196, 104, .2), rgba(255, 196, 104, 0) 70%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' stitchTiles='stitch'/%3E %3CfeColorMatrix values='0 0 0 0 .16  0 0 0 0 .09  0 0 0 0 .03  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"), linear-gradient(180deg, #5c381b 0%, #4f2f16 55%, #3a2111 100%) !important; color: #f3e6c8 !important; border: 3px solid #c9952f !important; border-radius: 28px; box-shadow: 0 0 0 6px rgba(201, 149, 47, .2), 0 26px 70px rgba(0, 0, 0, .6) !important; }
 /* 🏠 1.08 جو مجلس نجدي أرضي: جدار طين ونقشة المثلثات فوق، فانوسين، فتحات مثلثة، مساند سدو ومطارح، زولية، دلة وفناجيل ومبخرة — كلها رسم بالكود */
@@ -807,12 +815,12 @@ main { gap: clamp(8px, 1.8vh, 24px); }
 </head>
 <body data-hub data-phone-scroll>
 <div class="sp-names" id="spnames" hidden role="dialog" aria-label="مين بيلعب؟"><div class="box"><h2>👥 مين بيلعب؟</h2>
-  <div class="who-tabs" role="tablist" aria-label="طريقة اللعب"><button type="button" role="tab" data-kind="teams"><b>👥 فرق</b><small>فريقين أو أكثر يتنافسون</small></button><button type="button" role="tab" data-kind="players"><b>🙋 كل واحد لحاله</b><small>كل لاعب باسمه</small></button></div>
+  <div class="who-tabs" role="tablist" aria-label="طريقة اللعب"><button type="button" role="tab" data-kind="teams"><b>👥 فرق</b></button><button type="button" role="tab" data-kind="players"><b>🙋 كل واحد لحاله</b></button></div>
   <div class="who-list" id="wholist"></div>
-  <div class="who-row"><button type="button" id="whoadd">＋ إضافة</button><button type="button" id="whodel">− حذف</button><button type="button" id="whorand">🎲 أسماء عشوائية</button></div>
-  <p class="hint" id="whochipst"></p><div class="chips who-chips" id="whochips"></div>
+  <div class="who-row who-sm"><button type="button" id="whoadd">＋ إضافة</button><button type="button" id="whodel">− حذف</button><button type="button" id="whorand">🎲 غيّرها</button></div>
+  <div class="chips who-chips" id="whochips"></div>
   <p class="hint" id="whohint"></p>
-  <div class="who-row"><button type="button" class="done" id="namesdone">يلا ✔</button><button type="button" id="whoskip">تخطي</button></div></div></div>
+  <div class="who-row who-end"><button type="button" class="done" id="namesdone">يلا ✔</button><button type="button" id="whoskip">تخطي</button></div></div></div>
 <button class="fs" id="fs" type="button">⛶ شاشة كاملة</button>
 <button class="fs hm" id="hm" type="button">🏠 الرئيسية</button>
 <button class="fs gear" id="gear" type="button" aria-label="إعدادات المطورين" title="إعدادات المطورين">⚙</button>
@@ -829,6 +837,8 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   <div class="dv-body" id="dvbody">
   <div class="zoomrow" role="group" aria-label="حجم الشاشة"><b>🔍 حجم الشاشة</b><button type="button" id="zout" aria-label="تصغير">A−</button><span class="zv" id="zval" aria-live="polite">100٪</span><button type="button" id="zin" aria-label="تكبير">A+</button><button type="button" id="zreset" aria-label="الحجم الافتراضي">↺</button></div>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
+    <li><b>نسخة 1.95:</b> شفرة المجلس صارت بأسلوب «سين جيم»: خلفية ملوّنة، بطاقات بحدود سميكة، وشريط الفريقين فوق اللوحة بعدد الكلمات الباقية، والتلميح ببطاقة كبيرة — على الشاشة والجوال.</li>
+    <li><b>نسخة 1.94:</b> شفرة المجلس: زر «🔳 الباركود» على شاشة العرض وسط اللعب، وزر «✅ أكّد» بالجوال يكشف الكلمة اللي اخترتها · نافذة «سجّلوا أسماءكم» أصغر وأرتب (الأسماء الجاهزة قليلة والباقي بزر «أكثر»).</li>
     <li><b>نسخة 1.93:</b> «فوق ولا تحت؟»: جولة وحدة بخمس أسئلة، كل سؤال من موضوع مختلف · «وين هذي؟»: جولة وحدة بخمس أسئلة منوّعة، وانشالت التلميحات وأسئلة «نقطة على الخريطة وش هالمدينة؟» (عدد الجولات من الإعدادات) · الموقع يدخل الشاشة الكاملة مع أول ضغطة، وزرها أخضر للدخول وأحمر للخروج · «سجّلوا أسماءكم» صارت داخل «لعب حر» · «نسخة تجريبية» جنب العنوان.</li>
     <li><b>نسخة 1.92:</b> 👥 <b>الألعاب حسب عددكم</b>: سجّلوا أسماءكم، واللعبة اللي ما تناسب عددكم تطلع عليها علامة حمراء مثل «✋ تحتاج 3 لاعبين». اضغطوها وتفتح لكم الأسماء تزيدون الناقص، و«يلا» تدخلكم اللعبة على طول. تقدرون تسجّلون لاعب واحد. وتحت برا السالفة شارة «3 لاعبين وأكثر» وتحت المافيا «5 لاعبين وأكثر». <b>المافيا</b> مفتوحة للكل، و<b>سين جيم</b> للمشتركين، وانشال التغبيش و«قريباً». ترتيب «بالجوالات»: برا السالفة، وش الصح؟، المافيا، لمّة ⭐. ❓ <b>أسئلة سين جيم أصعب</b>: ٢٠٢ سؤال جديد، وشلنا ٣٥٧ (البديهي، وفئة الكلمات الإنجليزية، وكل سؤال أو جواب فيه إنجليزي). 📱 وبطاقات الألعاب ما عاد تركب فوق بعض بالجوالات الصغيرة بالعرض.</li>
     <li><b>نسخة 1.91:</b> 🔧 <b>تحذيرات الجربوع</b>: نقط «طريقة اللعب» صارت تنضغط بالإصبع، وأسماء «لخبطة حروف» بالجوال ما عاد تصغر كل ما زاد اللاعبين، وأزرار حذف اللاعب وتغيير السنة أكبر. بالموسوعة العدد صار تحت الحرف بدل ما يركب عليه، وزر «مجلس الألعاب» ما عاد يغطي العنوان بالجوال. ومكرك صار فيه زر «🎮 مجلس الألعاب».</li>
@@ -1212,7 +1222,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   var TEAM_FUN = ["فريق الكبسة", "فريق الدلّة", "فريق الصقور", "فريق الهيل", "فريق السنافر", "فريق البشت", "فريق المطازيز", "فريق الشاهي", "فريق الذيب", "فريق العقال", "فريق النخيل", "فريق البرق", "فريق الجمّال", "فريق القهوة", "فريق المندي", "فريق الفرسان",
     "فريق الهياط", "فريق الطقطقة", "فريق الشاورما", "فريق النوّامين", "فريق الكشتة", "فريق أبو ريالين", "فريق اللقافة", "فريق الدبابيس", "فريق فلتة الشوط", "فريق ما نخسر", "فريق الله يستر"];
   var PEOPLE = ["أبوي", "أمي", "جدي", "جدتي", "عمي", "خالي", "عمتي", "خالتي", "محمد", "أحمد", "عبدالله", "عبدالرحمن", "فهد", "خالد", "سلطان", "سعود", "تركي", "فيصل", "ناصر", "يوسف", "عمر", "عبدالعزيز", "إبراهيم", "بدر", "نواف", "ماجد", "راشد", "نورة", "سارة", "ريم", "لمى", "هيا", "منى", "مها", "العنود", "دانة", "جود"];
-  var WHO_MAX = { teams: 4, players: 10 }, whoDraft = null;
+  var WHO_MAX = { teams: 4, players: 10 }, whoDraft = null, whoMore = false;
   function shuf(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function funTeams(n, avoid) { return shuf(TEAM_FUN).filter(function (x) { return (avoid || []).indexOf(x) < 0; }).slice(0, n); }
   function whoGet() { try { var w = JSON.parse(localStorage.getItem("majlis_who") || "null"); if (w && Array.isArray(w.names) && w.names.length >= 2) return { kind: w.kind === "players" ? "players" : "teams", names: w.names.slice(0, 10) }; } catch (e) {} return null; }
@@ -1228,13 +1238,15 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     [].forEach.call(whoList.querySelectorAll("input"), function (inp, i) { inp.value = n[i] || ""; });
     document.getElementById("whoadd").disabled = n.length >= WHO_MAX[k]; document.getElementById("whodel").disabled = n.length <= whoMin();
     document.getElementById("whorand").hidden = k !== "teams";
-    document.getElementById("whochipst").textContent = k === "teams" ? "أو اختاروا اسم جاهز:" : "اضغطوا الأسماء تنضاف (واضغطوها مرة ثانية تنشال):";
-    document.getElementById("whochips").innerHTML = list.map(function (x) { var on = n.indexOf(x) >= 0; return '<button type="button" data-pick="' + x + '" aria-pressed="' + on + '">' + (on ? "✓ " : "") + x + "</button>"; }).join("");
+    /* (1.94) كم اسم جاهز بس، والباقي بزر «أكثر» — القائمة كاملة كانت مالية الشاشة */
+    document.getElementById("whochips").innerHTML = list.map(function (x, i) { var on = n.indexOf(x) >= 0; return '<button type="button" data-pick="' + x + '" aria-pressed="' + on + '"' + (whoMore || i < (k === "teams" ? 5 : 10) ? "" : " hidden") + ">" + (on ? "✓ " : "") + x + "</button>"; }).join("") + '<button type="button" id="whomore" aria-expanded="' + whoMore + '">' + (whoMore ? "أقل ▴" : "أكثر ▾") + "</button>";
+    nmBox.querySelector(".box").classList.toggle("more", whoMore);
     nmBox.querySelector("h2").textContent = needCard && k === "players" ? "✋ " + needCard.querySelector("h2").textContent.replace("؟", "").trim() + ": تحتاج " + needNum(needOf(needCard)) : goWait ? "✍️ سجّلوا أسماءكم" : "👥 مين بيلعب؟";
     document.getElementById("whoskip").textContent = needCard ? "رجوع" : "تخطي";
-    var h = document.getElementById("whohint"); h.textContent = err || (needCard && k === "players" ? "«" + needCard.querySelector("h2").textContent.trim() + "» تحتاج " + needNum(needOf(needCard)) + " وأكثر. زيدوا الأسماء وتنفتح لكم." : k === "teams" ? "من 2 إلى 4 فرق — كل الألعاب الجماعية تاخذها تلقائياً." : "اكتبوا أسماءكم (إلى 10) ."); h.style.color = err ? "#b91c1c" : "";
+    var h = document.getElementById("whohint"); h.textContent = err || (needCard && k === "players" ? "«" + needCard.querySelector("h2").textContent.trim() + "» تحتاج " + needNum(needOf(needCard)) + " وأكثر. زيدوا الأسماء وتنفتح لكم." : ""); h.hidden = !h.textContent; h.style.color = err ? "#b91c1c" : "";
   }
   function openWho() {
+    whoMore = false;
     var w = whoRaw();
     whoDraft = { kind: w ? w.kind : "teams", teams: w && w.kind === "teams" ? w.names.slice(0, 4) : funTeams(2), players: w && w.kind === "players" ? w.names.slice(0, 10) : ["", ""] };
     nmBox.hidden = false; syncInert(); whoPaint(); var f = whoList.querySelector("input"); if (f) f.focus();
@@ -1280,6 +1292,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     var b = e.target.closest("button"); if (!b) return; whoRead();
     if (b.hasAttribute("data-kind")) { whoDraft.kind = b.getAttribute("data-kind"); whoPaint(); }
     else if (b.hasAttribute("data-pick")) { whoPick(b.getAttribute("data-pick")); whoPaint(); var fb = nmBox.querySelector('[data-pick="' + b.getAttribute("data-pick") + '"]'); if (fb) fb.focus(); }
+    else if (b.id === "whomore") { whoMore = !whoMore; whoPaint(); document.getElementById("whomore").focus(); }
     else if (b.id === "whorand") { whoDraft.teams = funTeams(whoDraft.teams.length); whoPaint(); }
     else if (b.id === "whoadd" && cur().length < WHO_MAX[whoDraft.kind]) { cur().push(whoDraft.kind === "teams" ? funTeams(1, cur())[0] : ""); whoPaint(); var l = whoList.querySelectorAll("input"); l[l.length - 1].focus(); }
     else if (b.id === "whodel" && cur().length > whoMin()) { cur().pop(); whoPaint(); }
