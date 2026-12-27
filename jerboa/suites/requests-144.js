@@ -51,7 +51,7 @@ const sub = () => { try { localStorage.setItem('majlis_dev','1');localStorage.se
     ok(d.n === 27 && d.dup === 0, 'سين جيم: ٢٧ فئة بدون أسئلة مكررة (' + d.n + ')');
     ok(d.per.every(x => x.split('/').every(n => +n >= 12)), 'كل فئة جديدة ١٢+ سؤال لكل قيمة (' + d.per.join(' · ') + ')');
     const board = await p.evaluate(() => { const D = window.SJ_DATA; return D.cats.filter(c => ['body', 'arabic', 'math', 'flags', 'jobs'].indexOf(c.id) >= 0).map(c => c.name); });
-    ok(board.length === 6, 'الفئات الجديدة بالقائمة: ' + board.join('، '));
+    ok(board.length === 5, 'الفئات الجديدة بالقائمة: ' + board.join('، '));
     await c.close();
   }
   // ===== ٣) من أنا؟ =====

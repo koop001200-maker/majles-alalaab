@@ -1,4 +1,4 @@
-// 1.57 (نتائج الجربوع الكامل): (1) زائر بدون رمز يفتح سين جيم/كود نيمز مباشرة ← يتحوّل للرئيسية بدون أي خطأ بالكونسول
+// 1.57 (نتائج الجربوع الكامل): (1) (1.92) ضيف من الرابط مباشرة: سين جيم بقفل المشتركين والمافيا مفتوحة، بدون أي خطأ بالكونسول
 // (2) الوضع الداكن مقروء: شارة «⭐ الأكثر اختياراً» بالرئيسية + سطر «طريقة اللعب» وشارات شرح لمّة المصوّر (كانت تباين ~1.4)
 const R = process.env.JROOT || '/home/user/-.';
 const { chromium } = require('playwright');
@@ -22,10 +22,10 @@ const PROBE = sel => [].map.call(document.querySelectorAll(sel), e => {
       await c.addInitScript(() => { try { sessionStorage.setItem('majlis_started', '1'); } catch (e) {} });
       const p = await c.newPage(); p.on('pageerror', e => { n++; last = e.message; });
       await p.goto('file://' + R + '/' + pg); await p.waitForTimeout(600);
-      if (!/index\.html$/.test(p.url())) landed = false; await c.close();
+      if (!p.url().endsWith(pg) || await p.locator('[aria-label="للمشتركين فقط"]').count() !== (pg === 'seenjeem.html' ? 1 : 0)) landed = false; await c.close();
     }
-    ok(landed, pg + ': بدون رمز ← الرئيسية (٤ مرات)');
-    ok(n === 0, pg + ': التحويل بدون أخطاء بالكونسول' + (n ? ' — ' + last.slice(0, 80) : ''));
+    ok(landed, pg + ': ' + (pg === 'seenjeem.html' ? 'قفل المشتركين' : 'مفتوحة') + ' (٤ مرات)');
+    ok(n === 0, pg + ': بدون أخطاء بالكونسول' + (n ? ' — ' + last.slice(0, 80) : ''));
   }
   // ---- 2) الرئيسية داكن: شارة «الأكثر اختياراً»
   const dk = async () => { const c = await b.newContext({ viewport: { width: 1366, height: 768 } }); await c.addInitScript(() => { try { localStorage.setItem('majlis_dark', '1'); } catch (e) {} }); c.setDefaultTimeout(8000); return c; };

@@ -60,7 +60,7 @@ html[data-theme="sadu"] .pc .pboard .ch small { color: inherit !important; } /* 
   html[data-theme="sadu"] .clue .text { font-size: 13px; }
 }
 /* الرئيسية على جوال أفقي صغير: ٤ أعمدة، اسم اللعبة بس */
-@media (max-height: 480px) and (max-width: 1000px) {
+@media (max-height: 480px) and (min-width: 641px) and (max-width: 1000px) {
   html[data-theme="sadu"] .games { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; grid-template-rows: repeat(2, minmax(0, 1fr)) !important; height: clamp(110px, 44vh, 200px) !important; flex: 0 0 auto !important; gap: 8px !important; }
   html[data-theme="sadu"] .grp-t, .free-line { display: none !important; }
   html[data-theme="sadu"] .game, .g5, .g7 { grid-column: auto !important; flex-direction: column !important; justify-content: center; padding: 6px !important; }
