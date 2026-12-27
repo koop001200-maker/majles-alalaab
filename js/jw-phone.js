@@ -30,7 +30,7 @@
   var draft = { v: "", d: "", stars: {} }, strokesL = [], drawDirty = false, mv = null, myPin = null;
 
   /* (1.17) نفس الرقم بـjw-host.js — لو التلفزيون أحدث نحدّث الجوال مرة وحدة، ولو أقدم ننبّه يحدّثون التلفزيون */
-  var PROTO = 24, verBad = 0;
+  var PROTO = 25, verBad = 0;
   var canFs = !tvp && !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen) && !(window.navigator.standalone); // آيفون سفاري ما يدعمها — الزر ما يطلع
   function hello() { if (me.name && joined) net.send({ t: "hello", name: me.name, av: me.av || AVATARS[0], ver: PROTO }); }
   function verCheck(v) {
@@ -45,19 +45,22 @@
     if (m.t === "kicked") { kicked = true; joined = false; me.joined = false; saveMe(); paint(true); return; }
     if (m.t === "who") { hello(); return; }
     if (m.t !== "state") return;
-    verCheck(m.ver);
+    verCheck(m.ver); if (m.now) { recvAt = Date.now(); offs.push(recvAt - m.now); if (offs.length > 12) offs.shift(); }
     var newKey = m.key || m.phase;
     if (newKey !== lastKey) {
       var gameRound = String(m.gi) + "." + m.ri;
       if (!lastKey || lastKey.split(".").slice(0, 2).join(".") !== gameRound) { draft = { v: "", d: "", stars: {} }; strokesL = []; myPin = null; mv = null; }
       if (m.phase !== "play") { mv = null; }
       lastKey = newKey; t0 = performance.now(); buzz();
-      if (m.g === "mp" && m.phase === "play" && m.p && m.p.r) beep(m.p.r.me && m.p.r.me.ok ? "win" : "tick"); else if (m.g === "hl" && m.phase === "play" && m.p && m.p.f) beep(m.p.f.me && m.p.f.me.pts > 0 ? "win" : m.p.f.me && m.p.f.me.pts < 0 ? "lose" : "tick"); else if (m.phase === "play") beep("start"); else if (m.phase === "reveal") beep(m.p && m.p.pts > 0 ? "win" : m.p && m.p.pts < 0 ? "lose" : "tick"); else if (m.phase === "board") beep("board"); else if (m.phase === "final") beep("win");
+      if (m.g === "mp" && m.phase === "play" && m.p && m.p.r) beep(m.p.r.me && m.p.r.me.ok ? "win" : "tick"); else if (m.g === "hl" && m.phase === "play" && m.p && m.p.f) beep(m.p.f.me && m.p.f.me.pts > 0 ? "win" : m.p.f.me && m.p.f.me.pts < 0 ? "lose" : "tick"); else if (m.phase === "play" || m.phase === "trap" && m.kh && m.kh.st !== "reveal") beep("start"); else if (m.phase === "reveal") beep(m.p && m.p.pts > 0 ? "win" : m.p && m.p.pts < 0 ? "lose" : "tick"); else if (m.phase === "board") beep("board"); else if (m.phase === "final") beep("win");
     }
     V = m; endsAt = m.paused ? 0 : Date.now() + (m.left || 0); status = "online";
     if (window.MP_UI) MP_UI.load(V, function () { lastSig = ""; paint(true); });
     paint();
   }
+  var offs = [], recvAt = 0; // فرق ساعة الجوال عن التلفزيون (أقل فرق = أسرع رسالة) — عشان الخطفة تبدأ عند الكل بنفس اللحظة
+  function hostNow() { return Date.now() - (offs.length ? Math.min.apply(null, offs) : 0); }
+  function mountKh() { if (window.JW_KH_UI) JW_KH_UI.mount({ V: V, now: hostNow, send: send, buzz: buzz, beep: beep }); }
   var tstat = "connecting", startedAt = Date.now();
   function connect() {
     if (!code) return;
@@ -67,7 +70,7 @@
       window.addEventListener("message", function (e) { var d = e.data; if (e.source === parent && d && d.jwtv === 2 && d.to === pid && d.m) { lastH = Date.now(); onMsg(d.m); } });
     } else net = window.WshNet.ns("jw").join(code, pid, { onMsg: onMsg, onOpen: hello, onStatus: function (s) { tstat = s; refreshStatus(); } });
     hello();
-    setInterval(function () { if (joined) net.send(V ? { t: "ping" } : { t: "hello", name: me.name, av: me.av || AVATARS[0] }); refreshStatus(); }, 3000);
+    setInterval(function () { if (joined) net.send(V ? (V.now ? { t: "ping", e: V.now, d: Date.now() - recvAt } : { t: "ping" }) : { t: "hello", name: me.name, av: me.av || AVATARS[0] }); refreshStatus(); }, 3000);
   }
   function computeStatus() {
     if (tstat === "offline") return "offline";
@@ -95,10 +98,10 @@
   function header() {
     var m = V.me;
     return '<header class="me" style="--c:' + m.tcolor + '"><span class="pav">' + AV(m.av) + "</span><b>" + esc(m.name) + "</b>" +
-      '<span class="team" style="--c:' + m.tcolor + '">' + (V.solo ? "🙋 لحالك" : m.ticon + " " + esc(m.tname) + (m.lead ? " · 👑" : "")) + "</span>" +
+      '<span class="team" style="--c:' + m.tcolor + '">' + (V.solo ? m.rk ? "🏅" : "🙋 لحالك" : m.ticon + " " + esc(m.tname) + (m.lead ? " · 👑" : "")) + "</span>" +
       '<button class="pfs psnd" data-p="snd" aria-pressed="' + sndOn + '" aria-label="' + (sndOn ? "كتم الصوت" : "تشغيل الصوت") + '">' + (sndOn ? "🔊" : "🔇") + "</button>" +
       (canFs ? '<button class="pfs" data-p="fs" aria-label="شاشة كاملة">' + (document.fullscreenElement || document.webkitFullscreenElement ? "✕" : "⛶") + "</button>" : "") +
-      '<span class="pts"><small>' + (V.solo ? "نقاطك" : "فريقك") + "</small>" + m.tscore + "</span></header>";
+      '<span class="pts"><small>' + (V.solo ? "نقاطك" : "فريقك") + "</small>" + m.tscore + "</span>" + (m.rk && V.phase !== "trap" && V.phase !== "lobby" && V.phase !== "final" && !(V.kb && V.kb.step) ? '<span class="pts kh-raw"><small>الجولة</small>' + (m.late ? "—" : m.raw) + "</span>" : "") + "</header>";
   }
   function timer() {
     if (V && V.g === "mp" && V.phase === "play" && V.p && (V.p.r || V.p.wait)) return ""; // الكشف ما له عدّاد
@@ -140,7 +143,9 @@
     if (ph === "intro") return '<div class="msg"><span class="pbig">' + V.gicon + "</span><br>" + esc(V.gname) + '<br><small>اللعبة ' + (V.gi + 1) + " من " + V.gN + "</small></div>" +
       '<ol class="phow">' + (V.how || []).map(function (h) { return "<li>" + esc(h) + "</li>"; }).join("") + "</ol>" +
       (V.gmode === "lead" ? '<p class="pnote">' + (lead ? "👑 أنت القائد: تشاوروا وأنت ترسل جواب الفريق" : "👑 " + esc(leadName()) + " يرسل جواب فريقكم — وأنت ترسل له اقتراحات") + "</p>" : V.gmode === "all" ? '<p class="pnote">👥 كل واحد يجاوب من جواله</p>' : "") + pickDrawer();
-    if (ph === "ready") return '<div class="msg big">استعدوا… 🥁<br><small>' + V.gicon + " " + esc(V.gname) + " · الجولة " + (V.ri + 1) + "</small></div>" + pickDrawer();
+    if (ph === "ready") return '<div class="msg big">استعدوا… 🥁<br><small>' + V.gicon + " " + esc(V.gname) + (V.now ? "" : " · الجولة " + (V.ri + 1)) + "</small></div>" + (V.me.late ? '<p class="pnote">🆕 العب معنا، ونقاطك تنحسب من الجولة الجاية</p>' : "") + pickDrawer();
+    if (ph === "trap") return '<div id="khp" class="kh-p"></div>';
+    if (ph === "board" && V.kb && window.JW_KH_UI) return JW_KH_UI.phBoard(V);
     if (ph === "play") return play(p, lead);
     if (ph === "rate") {
       if (p.mine) return '<div class="msg ok">✅ وصل تقييمك<br><small>شوفوا التلفزيون</small></div>';
@@ -244,7 +249,7 @@
     if (lead) return top + input + '<button class="btn go big" data-p="send"' + (dis ? " disabled" : "") + ">" + (V.solo ? "✅ أرسل جوابك" : "👑 أرسل جواب الفريق") + "</button>" + (V.solo ? "" : sugList(p));
     return top + input + '<button class="btn big" data-p="sug"' + (dis ? " disabled" : "") + ">💡 اقترح على " + esc(leadName()) + "</button>" + (p.my != null ? '<p class="hint2">اقتراحك وصل: <b>' + esc(fmtVal(p.my)) + "</b></p>" : '<p class="hint2">👑 ' + esc(leadName()) + " هو اللي يرسل جواب الفريق</p>");
   }
-  function sigOf() { return JSON.stringify([V && V.phase, V && V.paused, V && V.key, V && V.p, V && V.me, V && V.mates, V && V.board, V && V.drawer, V && V.canPick, V && V.rest, V && V.win, V && V.tied, status, kicked, joined, verBad]); }
+  function sigOf() { return JSON.stringify([V && V.phase, V && V.paused, V && V.key, V && V.p, V && V.me, V && V.mates, V && V.board, V && V.kh, V && V.kb, V && V.drawer, V && V.canPick, V && V.rest, V && V.win, V && V.tied, status, kicked, joined, verBad]); }
   function paint(force) {
     var app = $("#app"); if (!app) return;
     if (!code) { app.innerHTML = '<div class="msg big">ما فيه رمز غرفة 🤔<br><small>امسح الرمز من التلفزيون</small></div>'; return; }
@@ -262,6 +267,7 @@
     if ($("#pcv")) setupCanvas();
     if ($("#pmap")) setupMap();
     if ($("#fdmap") && window.FD_UI) FD_UI.mapSetup(V.p, esc, U);
+    mountKh();
     if (window.HL_UI) HL_UI.count(); if (window.MP_UI) MP_UI.anim();
   }
   var tickSec = 0;

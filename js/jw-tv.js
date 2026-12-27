@@ -19,14 +19,16 @@
   function topbar() {
     var s = S(), k = C.cur(), g = GM[k], hm = homeNow(), play = s.phase !== "lobby" && s.phase !== "final" && g && !hm;
     return '<header class="bar"><div class="bar-r"><span class="logo-s">لمّة</span>' +
-      (play ? '<span class="pill jw-gp" style="--g:' + g.color + '">' + g.icon + " " + g.name + " <small>" + (s.tbRound ? "⚔️ حسم" : (s.gi + 1) + "/" + s.plan.length) + "</small></span>" : "") +
-      (play && s.phase !== "intro" && !s.tbRound ? '<span class="pill">الجولة <b>' + (s.ri + 1) + "</b> من " + C.roundsOf(k) + "</span>" : "") +
+      (play ? '<span class="pill jw-gp" style="--g:' + g.color + '">' + (s.phase === "trap" ? "⚡ الخطفة" : g.icon + " " + g.name) + " <small>" + (s.tbRound ? "⚔️ حسم" : (C.kh.on ? "الجولة " : "") + (s.gi + 1) + "/" + s.plan.length) + "</small></span>" : "") +
+      (play && s.phase !== "intro" && s.phase !== "trap" && !s.tbRound && !(C.kh.on && C.roundsOf(k) < 2) ? '<span class="pill">' + unit(k) + ' <b>' + (s.ri + 1) + "</b> من " + C.roundsOf(k) + "</span>" : "") +
       '</div><div class="bar-l"><span class="pill code" title="رمز الغرفة">🔑 ' + s.code + "</span>" +
       (s.phase !== "lobby" && s.phase !== "final" && !hm ? '<button class="btn sm jw-gear" data-a="gmenu" aria-label="إعدادات اللعبة">⚙️ إعدادات</button>' : "") + (s.phase === "lobby" && C.solo() && !hm ? '<button class="btn sm jw-gear" data-a="settings" aria-label="الإعدادات">⚙️</button>' : "") +
       '<button class="btn sm" data-a="sound" aria-label="الصوت" aria-pressed="' + (s.settings.sound ? "true" : "false") + '">' + (s.settings.sound ? "🔊" : "🔇") + '</button>' + fsBtn("btn sm jw-fs") + '</div></header>';
   }
+  function unit(k) { return !C.kh.on ? "الجولة" : k === "quick" || k === "desc" || k === "hl" || k === "mp" ? "المجموعة" : "السؤال"; }
   function hostbar() {
     var s = S(); if (s.phase === "lobby" || s.phase === "final" || homeNow()) return "";
+    if (s.phase === "trap") return '<footer class="hostbar"><button class="btn sm" data-a="skip">⏭ ' + (s.trap && s.trap.st === "reveal" ? "التالي" : "تخطّي الخطفة") + "</button></footer>";
     /* (1.53) تحت: الإيقاف والتالي بس — باقي أدوات المقدّم (النقاط، إعادة الجولة، إنهاء، الباركود، الفرق) بزر ⚙️ فوق يسار */
     return '<footer class="hostbar">' + vpDock() + '<button class="btn sm" data-a="pause">' + (s.paused ? "▶ استئناف" : "⏸ إيقاف") + '</button><button class="btn sm" data-a="skip">⏭ التالي</button></footer>';
   }
@@ -267,7 +269,7 @@
   function vReady() {
     var s = S(), k = C.cur(), g = GM[k];
     if (k === "year") { var yr = C.yrItem(); return '<section class="stage jw-ready" style="--g:' + g.color + '"><p class="rno">' + (s.tbRound ? "⚔️ صورة الحسم — الأقرب ياخذها" : "الصورة " + (s.ri + 1) + " من " + C.roundsOf(k)) + '</p><h2 class="catbig">📸 استعدوا للصورة القادمة</h2>' + ring() + (yr ? '<div class="jw-ypre" aria-hidden="true">' + yrImg(yr) + "</div>" : "") + "</section>"; }
-    return '<section class="stage jw-ready" style="--g:' + g.color + '"><p class="rno">' + (s.tbRound ? "⚔️ جولة الحسم" : "الجولة " + (s.ri + 1) + " من " + C.roundsOf(k)) + '</p><h2 class="catbig">' + g.icon + " " + esc(g.name) + "</h2>" + (k === "draw" ? drawersLine() : "") + ring() + "</section>";
+    return '<section class="stage jw-ready" style="--g:' + g.color + '"><p class="rno">' + (s.tbRound ? "⚔️ جولة الحسم" : C.kh.on ? "الجولة " + (s.gi + 1) + " من " + s.plan.length + (C.roundsOf(k) > 1 ? " · " + unit(k) + " " + (s.ri + 1) + " من " + C.roundsOf(k) : "") : "الجولة " + (s.ri + 1) + " من " + C.roundsOf(k)) + '</p><h2 class="catbig">' + g.icon + " " + esc(g.name) + "</h2>" + (k === "draw" ? drawersLine() : "") + ring() + "</section>";
   }
   function vPlay() {
     var s = S(), k = C.cur(), it = s.item || {};
@@ -386,11 +388,12 @@
   function vBoard() {
     var s = S(), r = s.grp ? [ent("g")] : C.ranked(), top = Math.max(1, r[0] ? r[0].score : 1), lastOfGame = s.ri + 1 >= C.roundsOf(C.cur()) || (C.cur() === "year" && s.yr && s.yr.over), g = GM[C.cur()];
     if (s.grp) top = Math.max(1, (s.ri + 1) * 1000 * C.yrF());
-    var nextTxt = s.tbRound || s.revRound ? "⚔️ النتيجة النهائية" : !lastOfGame ? "التالي: الجولة " + (s.ri + 2) + " من " + g.name : s.gi + 1 < s.plan.length ? "التالي: " + GM[s.plan[s.gi + 1]].icon + " " + GM[s.plan[s.gi + 1]].name : "التالي: 🏆 النتيجة النهائية";
+    var nextTxt = s.tbRound || s.revRound ? "⚔️ النتيجة النهائية" : !lastOfGame ? "التالي: " + unit(C.cur()) + " " + (s.ri + 2) + " من " + g.name : C.kh.due() ? "التالي: ⚡ الخطفة!" : s.gi + 1 < s.plan.length ? "التالي: " + GM[s.plan[s.gi + 1]].icon + " " + GM[s.plan[s.gi + 1]].name : "التالي: 🏆 النتيجة النهائية";
+    if (C.kh.rank()) return JW_KH_UI.board(C, { game: g.name, next: nextTxt, ring: ring("sm") });
     var prevTop = Math.max(1, Math.max.apply(null, r.map(function (t) { return s.snap && s.snap[t.i] != null ? s.snap[t.i] : t.score; })));
     return '<section class="stage scores"><h2 class="stitle">' + (s.revRound ? "⚔️ خلصت جولة الثأر" : lastOfGame && !s.tbRound ? "🏁 خلصت «" + g.name + "»" : "📊 الترتيب") + '</h2>' + (C.duel() && !s.grp ? '<p class="jw-duel">⚔️ المواجهة: ' + r.map(function (t) { return TI(t) + " " + esc(t.name) + " <b>" + t.gw + "</b>"; }).join(" · ") + "</p>" : "") + '<div class="board' + (r.length > 6 ? " two" : "") + '" style="--n:' + r.length + ";--rows:" + (r.length > 6 ? Math.ceil(r.length / 2) : r.length) + '">' + r.map(function (t, i) {
       var sn = s.grp ? (s.snapG != null ? { g: s.snapG } : null) : s.snap, w0 = sn && sn[t.i] != null ? Math.max(0, sn[t.i]) / (s.grp ? top : prevTop) * 100 : 0;
-      return '<div class="srow jw-srow" style="--c:' + t.color + ";--w:" + (Math.max(0, t.score) / top * 100).toFixed(1) + "%;--w0:" + w0.toFixed(1) + "%;--d:" + i * 0.12 + 's"><span class="rk">' + (["🥇", "🥈", "🥉"][i] || i + 1) + '</span><span class="nm">' + TI(t) + " " + esc(t.name) + '</span><span class="track"><span class="fill"></span></span>' + gainHtml(t.i, lastOfGame) + '<span class="sc jw-cnt" data-from="' + (sn && sn[t.i] != null ? sn[t.i] : t.score) + '" data-to="' + t.score + '">' + t.score + "</span></div>";
+      return '<div class="srow jw-srow" style="--c:' + t.color + ";--w:" + (Math.max(0, t.score) / top * 100).toFixed(1) + "%;--w0:" + w0.toFixed(1) + "%;--d:" + i * 0.12 + 's"><span class="rk">' + (["🥇", "🥈", "🥉"][i] || i + 1) + '</span><span class="nm">' + TI(t) + " " + esc(t.name) + (C.kh.on && !s.grp ? JW_KH_UI.src(C, t.i) : "") + '</span><span class="track"><span class="fill"></span></span>' + gainHtml(t.i, lastOfGame) + '<span class="sc jw-cnt" data-from="' + (sn && sn[t.i] != null ? sn[t.i] : t.score) + '" data-to="' + t.score + '">' + t.score + "</span></div>";
     }).join("") + '</div>' + (s.yr && s.yr.over && C.cur() === "year" ? '<p class="note">⏱ خلص وقت المباراة</p>' : "") + '<div class="jw-next">' + ring("sm") + '<p class="note">' + esc(nextTxt) + "<small>تبدأ تلقائياً بعد لحظات</small></p></div></section>";
   }
   var finDet = false;
@@ -404,10 +407,10 @@
     var champ = win != null ? C.tInfo(win) : !tied && r[0] ? r[0] : null;
     var title = pending ? "⚔️ تعادل!" : tied && win == null ? "🤝 فوز مشترك" : champ ? "🏆 " + champ.name + " " + G(champ.name, "فاز", "فازت", "فازوا", "فازن") + "!" : "🏁 النتيجة";
     var tieHtml = !tied ? "" : !tie ? MAJLIS_TIE.panel({ names: L.map(function (t) { return t.icon + " " + t.name; }), attr: "data-a", round: (s.tbN || 0) < 2, roundLabel: tieYear() ? "صورة حسم (الأقرب للسنة)" : "سؤال حسم (قرّب من الرقم)", stat: "أكثر جولات فوز", cls: { go: "btn go big", ghost: "btn" } }) : MAJLIS_TIE.note(tie.note);
-    var plan = s.plan || [], per = plan.map(function (k, gi) { var o = {}; s.hist.forEach(function (h) { if (h.gi === gi) Object.keys(h.pts).forEach(function (i) { o[i] = (o[i] || 0) + h.pts[i]; }); }); return { k: k, o: o, gi: gi }; }).filter(function (x) { return Object.keys(x.o).length; });
+    var plan = s.plan || [], per = plan.map(function (k, gi) { var o = {}; s.hist.forEach(function (h) { if (h.gi === gi) Object.keys(h.pts).forEach(function (i) { o[i] = (o[i] || 0) + h.pts[i]; }); }); return { k: k, o: o, gi: gi }; }).filter(function (x) { return Object.keys(x.o).length; }); if (C.kh.on) per = C.kh.table();
     var adj = {}; (s.log || []).forEach(function (l) { if (l.t >= 0) adj[l.t] = (adj[l.t] || 0) + l.d; });
     var table = per.length || Object.keys(adj).length ? '<table class="jw-bt" style="--n:' + Math.max(10, per.length) + '"><thead><tr><th>اللعبة</th>' + r.map(function (t) { return '<th style="--c:' + t.color + '"><span class="jw-th">' + TI(t) + "<b>" + esc(t.name) + "</b></span></th>"; }).join("") + "</tr></thead><tbody>" +
-      per.map(function (x) { var best = Math.max.apply(null, r.map(function (t) { return x.o[t.i] || 0; })); return "<tr><td>" + GM[x.k].icon + " " + esc(s.rev && x.gi === s.rev.gi ? "⚔️ ثأر: " + GM[x.k].name : s.planN && x.gi >= s.planN ? "⚔️ حسم" : GM[x.k].name) + "</td>" + r.map(function (t) { var v = x.o[t.i] || 0; return "<td" + (v === best && v > 0 ? ' class="b"' : "") + ">" + v + "</td>"; }).join("") + "</tr>"; }).join("") +
+      per.map(function (x) { var best = Math.max.apply(null, r.map(function (t) { return x.o[t.i] || 0; })); return "<tr><td>" + (x.k === "trap" ? "⚡ الخطفات" : GM[x.k].icon + " " + esc(s.rev && x.gi === s.rev.gi ? "⚔️ ثأر: " + GM[x.k].name : s.planN && x.gi >= s.planN ? "⚔️ حسم" : GM[x.k].name)) + "</td>" + r.map(function (t) { var v = x.o[t.i] || 0; return "<td" + (v === best && v > 0 ? ' class="b"' : "") + ">" + v + "</td>"; }).join("") + "</tr>"; }).join("") +
       (du ? '<tr class="jw-gw"><td>🏆 ألعاب فازها</td>'+ r.map(function (t) { return "<td>" + t.gw + "</td>"; }).join("") + "</tr>" : "") + (Object.keys(adj).length ? "<tr><td>✏️ تعديل المقدّم</td>" + r.map(function (t) { return "<td>" + (adj[t.i] || 0) + "</td>"; }).join("") + "</tr>" : "") + '<tr class="jw-tot"><td>المجموع</td>' + r.map(function (t) { return "<td>" + t.score + "</td>"; }).join("") + "</tr>" + "</tbody></table>" : "";
     var aw = [];
     if (s.aw && s.aw.fast) aw.push(["⚡", "أسرع يد", s.aw.fast.n, (s.aw.fast.ms / 1000).toFixed(1) + " ث"]);
@@ -424,7 +427,7 @@
     var topSc = Math.max(1, r[0] ? Math.max.apply(null, r.map(function (t) { return t.score; })) : 1);
     var rank = '<ol class="jw-rk' + (r.length > 6 ? " two" : "") + '" style="--n:' + r.length + ";--rows:" + (r.length > 6 ? Math.ceil(r.length / 2) : r.length) + '" aria-label="الترتيب النهائي">' + r.map(function (t, i) {
       var k = place(t, i);
-      return '<li class="jw-rkr' + (k === 1 ? " first" : "") + '" style="--c:' + t.color + ";--w:" + (Math.max(0, t.score) / topSc * 100).toFixed(1) + '%"><span class="rk">' + (["🥇", "🥈", "🥉"][k - 1] || k) + '</span><span class="nm">' + TI(t) + " " + esc(t.name) + '</span><span class="track"><span class="fill"></span></span><b class="sc">' + (du ? t.gw + " 🏆" : t.score) + "</b>" + (du ? "<small>" + t.score + "</small>" : "") + "</li>";
+      return '<li class="jw-rkr' + (k === 1 ? " first" : "") + '" style="--c:' + t.color + ";--w:" + (Math.max(0, t.score) / topSc * 100).toFixed(1) + '%"><span class="rk">' + (["🥇", "🥈", "🥉"][k - 1] || k) + '</span><span class="nm">' + TI(t) + " " + esc(t.name) + (C.kh.on && !s.grp && !du ? JW_KH_UI.src(C, t.i) : "") + '</span><span class="track"><span class="fill"></span></span><b class="sc">' + (du ? t.gw + " 🏆" : t.score) + "</b>" + (du ? "<small>" + t.score + "</small>" : "") + "</li>";
     }).join("") + "</ol>";
     var xtra = table + yrStats() + fdA.tbl + whA.tbl + awH(aw.slice(4)), hasX = !!xtra, det = finDet && hasX;
     return '<section class="stage final jw-final"><h2 class="stitle">' + esc(title) + "</h2>" + (pending ? "" : tieHtml) + '<div class="podium">' + order.join("") + "</div>" + (pending ? tieHtml : "") +
@@ -442,14 +445,14 @@
     var s = S(), st = s.settings, TB = MAJLIS_TABS, pk = C.packs();
     var games = '<div class="jw-gset">' + st.games.map(function (k, i) { var g = GM[k], nos = k === "draw" && C.solo(), on = !st.off[k] && !nos; return '<div class="jw-gs' + (on ? "" : " off") + '">' + chip("gon", k, on, g.icon + " " + esc(g.name), nos ? " disabled" : "") + '<small>' + (nos ? "للفرق بس" : MODE[g.mode].replace(/^\S+ /, "")) + "</small>" +
       '<button class="jw-ib" data-a="gup" data-v="' + k + '" aria-label="قدّم ' + esc(g.name) + '"' + (i ? "" : " disabled") + '>▲</button><button class="jw-ib" data-a="gdn" data-v="' + k + '" aria-label="أخّر ' + esc(g.name) + '"' + (i < st.games.length - 1 ? "" : " disabled") + ">▼</button></div>"; }).join("") + "</div>";
-    return '<h2>⚙️ إعدادات لمّة</h2>' + TB.bar("jw", [["games", "<i>🎮</i> الألعاب<span class=\"mj-long\"> والترتيب</span>"], ["play", "<i>⏱</i> اللعب<span class=\"mj-long\"> والنقاط</span>"], ["room", "<i>🔗</i> الفرق<span class=\"mj-long\"> والغرفة</span>"], ["wh", "<i>🎥</i> وين حنا؟"]]) + '<div class="wsh-panes">' +
+    return '<h2>⚙️ إعدادات لمّة</h2>' + TB.bar("jw", [["games", "<i>🎮</i> الألعاب<span class=\"mj-long\"> والترتيب</span>"], ["play", "<i>⏱</i> اللعب<span class=\"mj-long\"> والنقاط</span>"]].concat(C.kh.on ? [["kh", "<i>🏅</i> النقاط والجولات"]] : [], [["room", "<i>🔗</i> الفرق<span class=\"mj-long\"> والغرفة</span>"], ["wh", "<i>🎥</i> وين حنا؟"]])) + '<div class="wsh-panes">' + (C.kh.on ? '<div ' + TB.pane("jw", "kh", "sgrid") + ">" + JW_KH_UI.settings(C, chip, field) + "</div>" : "") +
       '<div ' + TB.pane("jw", "games", "sgrid") + ">" + field("اختاروا الألعاب ورتّبوها <small>(▲▼ للترتيب)</small>", games + '<div class="chips"><button class="chip ghost" data-a="gall">الكل</button></div>', "wide") + field("🗂 المحتوى <small>(أسئلة وأسعار وصور — برمز الإعدادات)</small>", '<div class="chips"><button class="chip ghost" data-a="content">🗂 افتح لوحة المحتوى</button></div>', "wide") + "</div>" +
       '<div ' + TB.pane("jw", "play", "sgrid") + ">" +
         field("الصعوبة", '<div class="chips">' + C.LV.map(function (l, i) { return chip("lvl", i, st.lvl === i, l); }).join("") + "</div>") +
-        field("الجولات لكل لعبة", '<div class="chips">' + [1, 2, 3, 4].map(function (n) { return chip("rounds", n, st.rounds === n, n); }).join("") + "</div>") +
+        (C.kh.on ? "" : field("الجولات لكل لعبة", '<div class="chips">' + [1, 2, 3, 4].map(function (n) { return chip("rounds", n, st.rounds === n, n); }).join("") + "</div>")) +
         field("مدة الجولة", '<div class="chips">' + [[0.75, "سريعة"], [1, "عادية"], [1.5, "مريحة"]].map(function (x) { return chip("pace", x[0], st.pace === x[0], x[1]); }).join("") + "</div>") +
         field("النقاط", '<div class="chips">' + chip("penalty", 1, st.penalty, "➖ خصم للغلط") + chip("bonus", 1, st.bonus, "⭐ مكافآت (إصابة/أفضل)") + "</div>") + field("الفوز", '<div class="chips">' + chip("duel", 0, !st.duel, "➕ مجموع النقاط") + chip("duel", 1, !!st.duel, "⚔️ مواجهة: كل لعبة نقطة") + "</div>") +
-        field("🗓️ وش سنة الصورة؟", '<div class="chips">' + [3, 5].map(function (n) { return chip("yrN", n, st.yrN === n, n + " صور"); }).join("") + "</div>" +
+        field("🗓️ وش سنة الصورة؟", (C.kh.on ? "" : '<div class="chips">' + [3, 5].map(function (n) { return chip("yrN", n, st.yrN === n, n + " صور"); }).join("") + "</div>") +
           '<div class="chips">' + [["none", "بدون وقت"], ["img", "وقت لكل صورة"], ["match", "وقت للمباراة"]].map(function (x) { return chip("yrTimer", x[0], st.yrTimer === x[0], x[1]); }).join("") +
           (st.yrTimer === "img" ? [30, 60, 90].map(function (n) { return chip("yrSec", n, st.yrSec === n, n + "ث"); }).join("") : st.yrTimer === "match" ? [5, 8, 12].map(function (n) { return chip("yrMin", n, st.yrMin === n, n + " د"); }).join("") : "") + "</div>" +
           '<div class="chips">' + chip("yrGroup", 1, st.yrGroup, "👪 الكل فريق واحد") + "</div>", "wide") +
@@ -554,14 +557,14 @@
     var opts = ""; if (!so) for (var j = 0; j < N; j++) opts += '<option value="' + j + '">' + esc(C.tInfo(j).name) + "</option>";
     return '<h2>⚙️ إعدادات اللعبة</h2><div class="jw-gm">' +
       '<div class="jw-gm-q"><div class="qr">' + qrSvg(url) + '</div><div class="codebig">' + s.code.split("").map(function (c) { return "<i>" + c + "</i>"; }).join("") + '</div><p class="howjoin">📱 لاعب جديد يمسح الباركود ويدخل</p></div>' +
-      '<div class="jw-gm-m"><div class="jw-gm-a"><button class="btn" data-a="scores">✏️ تعديل النقاط</button>' + (s.phase !== "intro" ? '<button class="btn" data-a="redo">🔁 إعادة الجولة</button>' : "") + '<button class="btn" data-a="end">✕ إنهاء اللعبة</button></div>' +
+      '<div class="jw-gm-m"><div class="jw-gm-a"><button class="btn" data-a="scores">✏️ تعديل النقاط</button>' + (C.kh.on ? '<button class="btn" data-a="khset">🏅 النقاط والجولات</button>' : "") + (s.phase !== "intro" && s.phase !== "trap" ? '<button class="btn" data-a="redo">🔁 إعادة الجولة</button>' : "") + '<button class="btn" data-a="end">✕ إنهاء اللعبة</button></div>' +
       '<h3 class="jw-gm-h">👥 ' + (so ? "اللاعبين" : "الفرق") + '</h3><div class="jw-teams c' + (so ? 1 : Math.min(N, 3)) + '">' + teams + "</div>" +
       '<div class="jw-tvadd"><label for="jw-tvname">➕ لاعب جديد بدون جوال (يلعب من التلفزيون)</label><div class="row"><input id="jw-tvname" maxlength="16" autocomplete="off" placeholder="الاسم">' + (so ? "" : '<select id="jw-tvteam" aria-label="الفريق">' + opts + "</select>") + '<button class="btn sm" data-a="tvadd">➕ أضف</button></div></div></div></div>' +
       '<div class="row"><button class="btn go" data-a="close">تم ✓</button></div>';
   }
   function vModal() {
     if (!modal) return "";
-    var inner = modal === "settings" ? vSettings() : modal === "tnames" ? vTNames() : modal === "content" ? vContent() : modal === "scores" ? vScores() : modal === "game" ? vGame() : modal === "mpsrc" ? MP_UI.sources(esc) :
+    var inner = modal === "settings" ? vSettings() : modal === "tnames" ? vTNames() : modal === "content" ? vContent() : modal === "scores" ? vScores() : modal === "game" ? vGame() : modal === "mpsrc" ? MP_UI.sources(esc) : modal === "kh" ? '<h2>🏅 النقاط والجولات</h2><div class="kh-md sgrid">' + JW_KH_UI.settings(C, chip, field) + '</div><div class="row"><button class="btn go" data-a="close">تم ✓</button></div>' :
       modal === "end" ? '<h2>إنهاء الجلسة؟</h2><p>تنعرض النتيجة النهائية الحين.</p><div class="row"><button class="btn go" data-a="end-yes">إنهاء وعرض النتائج</button><button class="btn" data-a="close">إلغاء</button></div>' :
       modal === "redo" ? '<h2>إعادة الجولة؟</h2><p>تنشال نقاط هذي الجولة ويطلع محتوى جديد.</p><div class="row"><button class="btn go" data-a="redo-yes">إعادة</button><button class="btn" data-a="close">إلغاء</button></div>' : "";
     var tabbed = modal === "settings" || (modal === "content" && unlocked() && !cmEdit);
@@ -600,7 +603,7 @@
   C.setTvSink(function (id, m) { var f = document.getElementById("jw-vpf"); if (f && id === vpId && f.contentWindow) f.contentWindow.postMessage({ jwtv: 2, to: id, m: m }, "*"); });
   function render() {
     if (!S().paused) held = false;
-    var s = S(), hm = homeNow(), v = hm ? vHome : { lobby: vLobby, intro: vIntro, ready: vReady, play: vPlay, reveal: vReveal, board: vBoard, final: vFinal }[s.phase] || vLobby, html;
+    var s = S(), hm = homeNow(), v = hm ? vHome : { lobby: vLobby, intro: vIntro, ready: vReady, play: vPlay, reveal: vReveal, board: vBoard, trap: function () { return JW_KH_UI.tv(C); }, final: vFinal }[s.phase] || vLobby, html;
     try { html = (C.newer() ? '<div class="jw-upd" role="alert">🔄 الجوالات على نسخة أحدث من التلفزيون — حدّثوا هالصفحة (اللعب محفوظ) <button class="btn sm go" data-a="reload">🔄 حدّث</button></div>' : "") + topbar() + '<main class="screen">' + v() + "</main>" + hostbar() + vModal() + (s.paused && !hm ? '<div class="paused">⏸ متوقف مؤقتاً<button class="btn go big" data-a="pause">▶ استئناف</button></div>' : ""); }
     catch (e) { console.error(e); s.phase = "lobby"; html = topbar() + '<main class="screen">' + vLobby() + "</main>"; }
     var focusId = document.activeElement && document.activeElement.id, tvn0 = $("#jw-tvname"), tvv = tvn0 ? tvn0.value : "";
@@ -626,7 +629,9 @@
   /* ================= الأوامر ================= */
   function act(a, v, id, el) {
     var s = S(), st = s.settings;
+    if (a.slice(0, 3) === "kh-") { JW_KH_UI.act(C, a, v); return; }
     switch (a) {
+      case "khset": modal = "kh"; render(); break;
       case "start": C.startSession(); break;
       case "vp": vpOpen(v); break;
       case "open":
@@ -697,7 +702,7 @@
       case "fs": try { if (isFs()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else { var fe = document.documentElement, rq = fe.requestFullscreen || fe.webkitRequestFullscreen, pr = rq && rq.call(fe); if (pr && pr.catch) pr.catch(function () { toast("المتصفح ما سمح بالشاشة الكاملة — جرّبوا F11"); }); } } catch (err) {} break;
       case "replay": snapSound(); break;
       case "ovr": if (s.phase === "reveal" && s.res && s.res.k === "snap") { var r0 = s.res.t[v]; if (r0 && r0.v) { var nr = JSON.parse(JSON.stringify(s.res)); nr.t[v].ok = !r0.ok; nr.t[v].pts = nr.t[v].ok ? [100, 70, 40][r0.stage || 0] : 0; s.log.push({ at: Date.now(), t: +v, d: nr.t[v].pts - r0.pts, why: "تصحيح اللقطة" }); C.applyRes(nr); C.save(); render(); C.broadcast(); } } break;
-      case "tie-round": if ((s.tbN || 0) < 2) { var ty = tieYear(); s.tbN = (s.tbN || 0) + 1; s.tie = null; s.planN = s.planN || s.plan.length; s.plan = s.plan.concat([ty ? "year" : "num"]); s.gi = s.plan.length - 1; s.ri = 0; s.tbRound = true; if (ty && s.yr) s.yr.tbId = null; C.go("ready"); toast(ty ? "⚔️ صورة الحسم! الأقرب للسنة ياخذها" : "⚔️ سؤال الحسم! القادة يرسلون الرقم"); } break;
+      case "tie-round": if ((s.tbN || 0) < 2) { var ty = tieYear(); s.tbN = (s.tbN || 0) + 1; s.tbW = C.leaders().map(function (x) { return x.i; }); s.tie = null; s.planN = s.planN || s.plan.length; s.plan = s.plan.concat([ty ? "year" : "num"]); s.gi = s.plan.length - 1; s.ri = 0; s.tbRound = true; if (ty && s.yr) s.yr.tbId = null; C.go("ready"); toast(ty ? "⚔️ صورة الحسم! الأقرب للسنة ياخذها" : "⚔️ سؤال الحسم! القادة يرسلون الرقم"); } break;
       case "tie-stat": case "tie-share": (function () {
         var L = C.leaders();
         if (a === "tie-share") s.tie = { note: "🤝 تعادل — الفوز مشترك بين " + L.map(function (x) { return x.name; }).join(" و ") };
