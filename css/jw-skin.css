@@ -1,0 +1,35 @@
+/* (2.04) «لمّة» بثيم «سين جيم»: خلفية طوبي بنقشة متعرجة، المحتوى داخل بطاقة كريمية بحدود قهوة سميكة وظل صلب، وأزرار تنزل مع الضغط.
+   طبقة شكل بس فوق wsh.css/jw.css (تنشال بحذف سطرها من jawlat.html). الألوان والقياسات نفس sj-ui.css. شاشات الخطفة البنفسجية ما تتغير. */
+html.jws { --bgc: #9c4632; --cta: #7a2e1d; --card: #fdf3df; --cr: #fdf3df; --bd: #2a1d14; --hs: #2a1d14; --bw: clamp(2px, min(.24vw, .42vh), 5px); --u: clamp(5px, min(.75vw, 1.33vh), 16px); --rd: clamp(12px, min(1.4vw, 2.5vh), 28px); --sh: clamp(3px, min(.34vw, .6vh), 8px); --ln: var(--bw) solid var(--bd); --sha: 0 var(--sh) 0 var(--hs); }
+html.jws[data-mode="dark"] { --bgc: #3f1d14; --cta: #a8472f; --card: #2b231b; --bd: #a08a66; --hs: #0a0705; }
+html.jws[data-theme] body:not(.khon) { background-color: var(--bgc) !important; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cg fill='none' stroke='%23000' stroke-opacity='.085' stroke-width='6'%3E%3Cpath d='M0 15 L30 0 L60 15 L90 0 L120 15 M0 45 L30 30 L60 45 L90 30 L120 45'/%3E%3C/g%3E%3C/svg%3E") !important; background-size: clamp(90px, 9vw, 180px) auto !important; }
+html.jws[data-theme] body::after { display: none; }
+html.jws .mj-home-bg { display: none !important; }
+html.jws[data-mode="dark"][data-pat] body::before, html.jws[data-mode="dark"][data-pat] body::after { display: none !important; }
+
+/* ---- الأزرار ---- */
+html.jws body #app :is(.btn, .chip):not(.mj-cta) { border: var(--ln); border-radius: 99px; box-shadow: 0 calc(var(--sh) * .8) 0 var(--hs); transition: transform .08s, box-shadow .08s; }
+html.jws body #app :is(.btn, .chip):active:not(:disabled) { transform: translateY(calc(var(--sh) * .8)); box-shadow: 0 0 0 var(--hs); }
+html.jws body #app .btn:disabled { box-shadow: none; }
+html.jws body #app :is(.mj-cta, .btn.go.big) { background-color: var(--cta) !important; color: #fff8ec !important; border: var(--ln); border-radius: var(--rd); box-shadow: var(--sha); }
+
+/* ---- الشريط ---- */
+html.jws body #app header.bar .bar-r { color: var(--cr); }
+html.jws body #app header.bar .bar-r > [class*="pill"], html.jws body #app header.bar .bar-r > [class*="jw-"] { color: #2a1d14; }
+html.jws[data-mode="dark"] body #app header.bar .bar-r > [class*="pill"], html.jws[data-mode="dark"] body #app header.bar .bar-r > [class*="jw-"] { color: #fdf3df; }
+
+/* ---- شاشة العرض: بطاقة وحدة كبيرة ---- */
+html.jws body:not(.phone) #app > .screen:not(:has(> .lobby)):not(:has(> .khx)) { margin: var(--u) calc(var(--u) * 1.8) calc(var(--u) + var(--sh)); background: var(--card); border: var(--ln); border-radius: calc(var(--rd) * 1.15); box-shadow: var(--sha); padding-block: var(--u); }
+html.jws body:not(.phone) #app > .hostbar .btn { background-color: var(--card); }
+/* الانتظار: بطاقتين */
+html.jws body:not(.phone) #app .jw-lobby > :is(.join, .plist) { background-color: var(--card); border: var(--ln); border-radius: var(--rd); box-shadow: var(--sha); }
+
+/* ---- الجوال ---- */
+/* الإطار بالظل بس: ما يأخذ أي مساحة من الشاشة (مقاسات اللعب مضبوطة على البكسل) */
+html.jws body.phone:not(.khon) #app > :is(.pbody, .pjoin) { background: var(--card); border-radius: 10px; box-shadow: 0 0 0 4px var(--card), 0 0 0 calc(4px + var(--bw)) var(--bd); }
+html.jws body.phone:not(.khon) #app > header.me { background-color: var(--card); }
+html.jws body.phone:not(.khon) #app > .msg { color: var(--cr); }
+/* عيبين تباين بالداكن كانوا من قبل */
+html.jws[data-mode="dark"] body #app .jw-next .note { background: var(--card); color: #fdf3df; border: var(--ln); }
+html.jws[data-mode="dark"] body #app .pgt thead th { color: #2a1d14; }
+html.jws[data-mode="dark"] body #app .pgt tr:last-child > * { color: #2a1d14; }
