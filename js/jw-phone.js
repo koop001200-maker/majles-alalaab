@@ -101,7 +101,7 @@
       '<span class="team" style="--c:' + m.tcolor + '">' + (V.solo ? m.rk ? "🏅" : "🙋 لحالك" : m.ticon + " " + esc(m.tname) + (m.lead ? " · 👑" : "")) + "</span>" +
       '<button class="pfs psnd" data-p="snd" aria-pressed="' + sndOn + '" aria-label="' + (sndOn ? "كتم الصوت" : "تشغيل الصوت") + '">' + (sndOn ? "🔊" : "🔇") + "</button>" +
       (canFs ? '<button class="pfs" data-p="fs" aria-label="شاشة كاملة">' + (document.fullscreenElement || document.webkitFullscreenElement ? "✕" : "⛶") + "</button>" : "") +
-      '<span class="pts"><small>' + (V.solo ? "نقاطك" : "فريقك") + "</small>" + m.tscore + "</span>" + (m.rk && V.phase !== "trap" && V.phase !== "lobby" && V.phase !== "final" && !(V.kb && V.kb.step) ? '<span class="pts kh-raw"><small>الجولة</small>' + (m.late ? "—" : m.raw) + "</span>" : "") + "</header>";
+      '<span class="pts"><small>' + (V.solo ? "نقاطك" : "فريقك") + "</small>" + m.tscore + "</span>" + (m.rk && V.phase !== "trap" && V.phase !== "lobby" && V.phase !== "final" && !(V.kb && V.kb.step) ? '<span class="pts kh-raw"><small>اللعبة</small>' + (m.late ? "—" : m.raw) + "</span>" : "") + "</header>";
   }
   function timer() {
     if (V && V.g === "mp" && V.phase === "play" && V.p && (V.p.r || V.p.wait)) return ""; // الكشف ما له عدّاد

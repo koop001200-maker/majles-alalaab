@@ -53,7 +53,7 @@
   }
   function settings(st, h) {
     var cs = (window.HL_DATA || {}).cats || [];
-    return cs.length ? h.field("↕️ فوق ولا تحت؟ <small>(بدون اختيار = كل الفئات)</small>", '<div class="chips">' + cs.map(function (c) { return h.chip("hlCat", c[0], st.hlCats.indexOf(c[0]) >= 0, c[2] + " " + h.esc(c[1])); }).join("") + '</div><div class="chips">' + [1, 2, 3].map(function (n) { return h.chip("hlN", n, st.hlN === n, ROUNDS[n]); }).join("") + h.chip("hlClose", 1, st.hlClose, "🎯 سؤال «قرّبها»") + h.chip("hlSure", 1, st.hlSure, "💪 «واثق» ٣ مرات") + "</div>", "wide") : "";
+    return cs.length ? h.field("↕️ فوق ولا تحت؟ <small>(بدون اختيار = كل الفئات)</small>", '<div class="chips">' + cs.map(function (c) { return h.chip("hlCat", c[0], st.hlCats.indexOf(c[0]) >= 0, c[2] + " " + h.esc(c[1])); }).join("") + '</div><div class="chips">' + (window.JW_KH_ON ? "" : [1, 2, 3].map(function (n) { return h.chip("hlN", n, st.hlN === n, ROUNDS[n]); }).join("")) + h.chip("hlClose", 1, st.hlClose, "🎯 سؤال «قرّبها»") + h.chip("hlSure", 1, st.hlSure, "💪 «واثق» ٣ مرات") + "</div>", "wide") : "";
   }
   /* لوحة المحتوى: البلاغات فوق القائمة */
   function reps(h) {

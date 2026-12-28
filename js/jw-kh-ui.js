@@ -67,37 +67,38 @@
   }
   function medal(p) { return ["🥇", "🥈", "🥉"][p - 1] || p; }
   /* نهاية الجولة بـ«بالمراكز»: نقاط الجولة ← نقاط المركز ← ترتيب الجلسة (ونفس الشاشة بين الأسئلة بدون التحويل) */
-  var STEPS = ["", "نقاط الجولة", "نقاط المركز", "ترتيب الجلسة"];
-  function src(C, i) { var x = C.kh.src(i); return x.t || x.a ? "<small class=\"kh-src\" title=\"🎮 من الجولات · ⚡ من الخطفات\">🎮 " + x.g + (x.t ? " · ⚡ " + x.t : "") + (x.a ? " · ✏️ " + x.a : "") + "</small>" : ""; }
+  var STEPS = ["", "نقاط اللعبة", "نقاط المركز", "ترتيب الجلسة"];
+  function src(C, i) { var x = C.kh.src(i); return x.t || x.a ? "<small class=\"kh-src\" title=\"🎮 من الألعاب · ⚡ من الخطفات\">🎮 " + x.g + (x.t ? " · ⚡ " + x.t : "") + (x.a ? " · ✏️ " + x.a : "") + "</small>" : ""; }
   function board(C, o) {
     var b = C.kh.board(), s = C.S(), st = b.step, rows = b.rows, top = Math.max.apply(null, [1].concat(rows.map(function (r) { return st === 3 ? r.tot : r.raw; }))), num = 0, last = null;
-    var h = st ? "🏁 " + STEPS[st] + (st < 3 ? " — " + esc(o.game) : "") : "نقاط الجولة — " + esc(o.game);
+    var h = st ? "🏁 " + STEPS[st] + (st < 3 ? " — " + esc(o.game) : "") : "نقاط اللعبة — " + esc(o.game);
     return '<section class="stage scores kh-bd st' + st + '"><h2 class="stitle">' + h + "</h2>" + (st ? '<ol class="kh-steps">' + [1, 2, 3].map(function (n) { return "<li" + (n === st ? ' class="on"' : n < st ? ' class="done"' : "") + ">" + STEPS[n] + "</li>"; }).join("") + "</ol>" : "") +
       '<div class="board' + (rows.length > 6 ? " two" : "") + '" style="--n:' + rows.length + ";--rows:" + (rows.length > 6 ? Math.ceil(rows.length / 2) : rows.length) + '">' + rows.map(function (r, i) {
         var t = C.tInfo(r.i), val = st === 3 ? r.tot : r.raw; num = val === last ? num : i + 1; last = val;
         var right = st === 2 ? '<span class="kh-mv"><s>' + r.raw + '</s><i>←</i><b>' + r.pts + "</b></span>" : st === 3 ? '<span class="gain' + (r.pts > 0 ? " up" : "") + '">+' + r.pts + '</span><span class="sc">' + r.tot + "</span>" : '<span class="sc">' + r.raw + "</span>";
-        return '<div class="srow jw-srow kh-r' + (r.late ? " late" : "") + '" style="--c:' + t.color + ";--w:" + (Math.max(0, val) / top * 100).toFixed(1) + "%;--w0:" + (st === 2 ? (Math.max(0, val) / top * 100).toFixed(1) : 0) + "%;--d:" + (i * 0.06).toFixed(2) + 's"><span class="rk">' + (r.late ? "👋" : medal(st === 2 || st === 1 ? r.place || i + 1 : num)) + '</span><span class="nm">' + av(t) + " " + esc(t.name) + (st === 3 ? src(C, r.i) : "") + '</span><span class="track"><span class="fill"></span></span>' + (r.late && st < 3 ? "<small>يبدأ من الجولة الجاية</small>" : right) + "</div>";
-      }).join("") + "</div>" + (st === 3 || !st ? '<div class="jw-next">' + o.ring + '<p class="note">' + esc(o.next) + "<small>تبدأ تلقائياً بعد لحظات</small></p></div>" : '<p class="kh-note">' + (st === 1 ? "هذي نقاط الجولة… الحين تتحول حسب المركز" : "نقاط الجولة انمسحت، واللي ينحسب نقاط المركز") + "</p>") + "</section>";
+        return '<div class="srow jw-srow kh-r' + (r.late ? " late" : "") + '" style="--c:' + t.color + ";--w:" + (Math.max(0, val) / top * 100).toFixed(1) + "%;--w0:" + (st === 2 ? (Math.max(0, val) / top * 100).toFixed(1) : 0) + "%;--d:" + (i * 0.06).toFixed(2) + 's"><span class="rk">' + (r.late ? "👋" : medal(st === 2 || st === 1 ? r.place || i + 1 : num)) + '</span><span class="nm">' + av(t) + " " + esc(t.name) + (st === 3 ? src(C, r.i) : "") + '</span><span class="track"><span class="fill"></span></span>' + (r.late && st < 3 ? "<small>يبدأ من اللعبة الجاية</small>" : right) + "</div>";
+      }).join("") + "</div>" + (st === 3 || !st ? '<div class="jw-next">' + o.ring + '<p class="note">' + esc(o.next) + "<small>تبدأ تلقائياً بعد لحظات</small></p></div>" : '<p class="kh-note">' + (st === 1 ? "هذي نقاط اللعبة… الحين تتحول حسب المركز" : "نقاط اللعبة انمسحت، واللي ينحسب نقاط المركز") + "</p>") + "</section>";
   }
 
   /* ================= الإعدادات ================= */
-  var WHENS = { 0: "مطفأة", 1: "بعد كل لعبة", 2: "كل لعبتين", 3: "كل ٣ ألعاب" };
+  var WHENS = { 0: "مطفأة", 1: "بعد كل لعبة", 2: "بعد كل لعبتين", 3: "بعد كل ٣ ألعاب", 4: "بعد كل ٤ ألعاب" };
+  var RN = { 1: "جولة (٣ أسئلة)", 2: "جولتين (٦)", 3: "٣ جولات (٩)", 4: "٤ جولات (١٢)" };
   function nPlay(C) { var n = C.liveTeams().length; return n >= 2 ? n : 4; }
   var ORD = ["الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع", "الثامن", "التاسع", "العاشر"];
   function nth(i) { return ORD[i] || "الـ" + (i + 1); }
   function ptsLine(tb, full) { return tb.map(function (p, i) { return nth(i) + " " + SC.round(p * full / 100); }).join("، "); }
   function settings(C, chip, field) {
     var c = C.kh.cfg(), s = C.S(), lock = s.phase !== "lobby" && s.phase !== "final", mode = lock ? s.sm || "cum" : c.mode, n = nPlay(C), tb = SC.tableFor(n, c), h = function (t, cls) { return '<p class="kh-h' + (cls ? " " + cls : "") + '">' + t + "</p>"; }, dis = " disabled";
-    var need = null, lim = 0, chips = ""; for (var i = 1; i <= 10; i++) { var bad = C.kh.need(i); if (bad && !need) { need = bad; lim = i; } chips += chip("kh-rq", i, c.rq === i, i, bad ? dis : ""); }
+    var need = null, lim = 0, chips = ""; for (var i = 1; i <= 4; i++) { var bad = C.kh.need(i * 3); if (bad && !need) { need = bad; lim = i; } chips += chip("kh-rq", i * 3, c.rq === i * 3, RN[i], bad ? dis : ""); }
     var trap = c.every > 0, full = mode === "rank" ? c.first : c.rq * 100, tr = SC.tableFor(n, c).t.map(function (p) { return SC.round(p * full * c.pct / 10000); });
-    return (lock ? '<p class="kh-h kh-lock">🔒 طريقة الحساب مقفلة لين تخلص الجلسة، وباقي التغييرات تسري من الجولة الجاية</p>' : "") +
+    return (lock ? '<p class="kh-h kh-lock">🔒 طريقة الحساب مقفلة لين تخلص الجلسة، وباقي التغييرات تسري من اللعبة الجاية</p>' : "") +
       field("طريقة الحساب", '<div class="chips">' + chip("kh-mode", "cum", mode === "cum", "➕ تراكمي", lock ? dis : "") + chip("kh-mode", "rank", mode === "rank", "🏅 بالمراكز", lock ? dis : "") + "</div>" +
-        h("<b>تراكمي:</b> كل سؤال تنضاف نقاطه على طول. مثال: ٨٠ ثم ٦٠ = ١٤٠") + h("<b>بالمراكز:</b> آخر الجولة تتحول نقاطها لنقاط مركز. مثال: " + ptsLine(SC.auto(4), c.first)) + (s.settings.duel ? h("⚔️ «المواجهة» مفعّلة: " + (mode === "rank" ? "ما تشتغل مع «بالمراكز»" : "الخطفة ما تطلع معها"), "warn") : ""), "wide") +
-      field("أسئلة الجولة", '<div class="chips">' + chips + "</div>" + h("مثال: " + c.rq + " من «وش الأكلة؟» ثم تبدأ لعبة ثانية. «فوق ولا تحت؟» و«وين هذي؟» تبقى ٥") + (need ? h("⛔ " + lim + " وأكثر: «" + esc(C.GM[need.k].name) + "» فيها " + need.have + " بس", "warn") : ""), "wide") +
+        h("<b>تراكمي:</b> كل سؤال تنضاف نقاطه على طول. مثال: ٨٠ ثم ٦٠ = ١٤٠") + h("<b>بالمراكز:</b> آخر اللعبة تتحول نقاطها لنقاط مركز. مثال: " + ptsLine(SC.auto(4), c.first)) + (s.settings.duel ? h("⚔️ «المواجهة» مفعّلة: " + (mode === "rank" ? "ما تشتغل مع «بالمراكز»" : "الخطفة ما تطلع معها"), "warn") : ""), "wide") +
+      field("الجولات بكل لعبة", '<div class="chips">' + chips + "</div>" + h("الجولة ٣ أسئلة بكل الألعاب. جولتين = ٦ أسئلة ورا بعض ثم اللعبة اللي بعدها") + (need ? h("⛔ " + RN[lim] + " وأكثر: «" + esc(C.GM[need.k].name) + "» فيها " + need.have + " بس", "warn") : ""), "wide") +
       field("قيمة المركز الأول", '<div class="chips kh-step">' + '<button class="chip" data-a="kh-first" data-v="-50" aria-label="نقّص"' + (c.first <= 50 ? dis : "") + ">−</button><b>" + c.first + '</b><button class="chip" data-a="kh-first" data-v="50" aria-label="زوّد"' + (c.first >= 1000 ? dis : "") + ">+</button></div>" + h("مع «بالمراكز» بس. مثال بـ" + n + " لاعبين: " + ptsLine(tb.t, c.first))) +
       field("جدول المراكز", '<div class="chips">' + chip("kh-tbl", "auto", c.tbl === "auto", "تلقائي") + chip("kh-tbl", "custom", c.tbl === "custom", "مخصص") + "</div>" + (c.tbl === "auto" ? h("تلقائي: " + tb.t.map(function (x) { return Math.round(x) + "٪"; }).join("، ") + " (لعدد " + n + ")") :
         '<div class="kh-tb">' + tb.t.map(function (x, k) { return '<span><small>' + nth(k) + '</small><button class="chip" data-a="kh-cell" data-v="' + k + ':-5" aria-label="نقّص ' + nth(k) + '">−</button><b>' + Math.round(x) + '٪</b><button class="chip" data-a="kh-cell" data-v="' + k + ':5" aria-label="زوّد ' + nth(k) + '">+</button></span>'; }).join("") + "</div>" + h("لعدد " + n + (tb.miss ? " — ما عدّلتوه للحين فينحسب بالتلقائي" : "") + ". ما يزيد مركز عن اللي قبله")), "wide") +
-      field("⚡ الخطفة", '<div class="chips">' + [1, 2, 3, 0].map(function (x) { return chip("kh-every", x, c.every === x, WHENS[x]); }).join("") + "</div>" + h(trap ? "سؤال خاطف للكل بنفس اللحظة. مثال: " + (c.every === 1 ? "بعد الأولى والثانية والثالثة" : c.every === 2 ? "بعد الثانية والرابعة" : "بعد الثالثة والسادسة") + "، ومو بعد الأخيرة. للي معه جوال" : "ما تطلع خطفة")) +
+      field("⚡ الخطفة", '<div class="chips">' + [1, 2, 3, 4, 0].map(function (x) { return chip("kh-every", x, c.every === x, WHENS[x]); }).join("") + "</div>" + h(trap ? "سؤال خاطف للكل بنفس اللحظة. مثال: " + ["", "بعد الأولى والثانية والثالثة", "بعد الثانية والرابعة", "بعد الثالثة والسادسة", "بعد الرابعة والثامنة"][c.every] + "، ومو بعد الأخيرة. للي معه جوال" : "ما تطلع خطفة")) +
       field("قيمة الخطفة", '<div class="chips">' + [25, 50, 75, 100].map(function (x) { return chip("kh-pct", x, c.pct === x, x + "٪", trap ? "" : dis); }).join("") + "</div>" + h("من قيمة اللعبة. مثال (لعبة بـ" + full + "): " + tr.map(function (x, k) { return nth(k) + " " + x; }).join("، "))) +
       field("أفكار الخطفة", '<div class="kh-ids">' + KH.IDEAS.map(function (d) { return "<div>" + chip("kh-idea", d.id, !c.off[d.id], (d.star ? "⭐ " : "") + d.n, trap ? "" : dis) + "<small>" + esc(d.ex) + "</small></div>"; }).join("") + "</div>", "wide") +
       '<div class="row kh-rst"><button class="btn sm" data-a="kh-reset">↩️ رجّع الافتراضي</button></div>';
@@ -135,7 +136,7 @@
   function draw() {
     var el = box(), V = H && H.V, t = V && V.kh; if (!el || !t) return; var q = t.q, m = P.pend || t.mine;
     if (t.st === "reveal") { put(el, reveal(t, V)); return; }
-    if (!t.inn) { put(el, face("⚡ خطفة!", "تدخلون معنا بالجولة الجاية")); return; }
+    if (!t.inn) { put(el, face("⚡ خطفة!", "تدخلون معنا باللعبة الجاية")); return; }
     if (m) { put(el, m.early ? face(esc(q.warn || "استعجلت!"), "ضغطت بدري", "bad") : face("وصلت! ⚡", q.kind === "zero" || m.v === "x" ? "نشوف…" : sec(m.ms) + " — نشوف…")); return; }
     if (!P.shown) { put(el, face("الخطفة!", "", "in")); return; }
     if (P.over) { put(el, face("⏰ خلص الوقت")); return; }
@@ -192,10 +193,10 @@
   /* نهاية الجولة بالجوال */
   function phBoard(V) {
     var b = V.kb, me = b.rows.filter(function (r) { return r.i === V.me.team; })[0], st = b.step, top = "";
-    if (me && me.late && st < 3) top = face("👋 أهلاً!", "نقاطك تبدأ من الجولة الجاية");
-    else if (me && st === 1) top = face(String(me.raw), (V.solo ? "نقاطك" : "نقاط فريقك") + " بهالجولة", "ok");
-    else if (me && st === 2) top = face('<s>' + me.raw + "</s> ← " + me.pts, me.pts || me.raw > 0 ? "المركز " + me.place : "بدون نقاط بهالجولة", "ok");
-    return '<h2 class="pq sm">' + (st ? STEPS[st] : "نقاط الجولة للحين") + "</h2>" + top + '<div class="kh-pb">' + b.rows.map(function (r, i) { return '<div class="' + (r.i === V.me.team ? "me2" : "") + '" style="--c:' + r.color + '"><span>' + (st && st < 3 ? r.place || "–" : i + 1) + "</span><b>" + av(r) + " " + esc(r.name) + "</b><i>" + (st === 3 ? r.tot : st === 2 ? r.pts : r.raw) + "</i></div>"; }).join("") + "</div>";
+    if (me && me.late && st < 3) top = face("👋 أهلاً!", "نقاطك تبدأ من اللعبة الجاية");
+    else if (me && st === 1) top = face(String(me.raw), (V.solo ? "نقاطك" : "نقاط فريقك") + " بهاللعبة", "ok");
+    else if (me && st === 2) top = face('<s>' + me.raw + "</s> ← " + me.pts, me.pts || me.raw > 0 ? "المركز " + me.place : "بدون نقاط بهاللعبة", "ok");
+    return '<h2 class="pq sm">' + (st ? STEPS[st] : "نقاط اللعبة للحين") + "</h2>" + top + '<div class="kh-pb">' + b.rows.map(function (r, i) { return '<div class="' + (r.i === V.me.team ? "me2" : "") + '" style="--c:' + r.color + '"><span>' + (st && st < 3 ? r.place || "–" : i + 1) + "</span><b>" + av(r) + " " + esc(r.name) + "</b><i>" + (st === 3 ? r.tot : st === 2 ? r.pts : r.raw) + "</i></div>"; }).join("") + "</div>";
   }
   window.JW_KH_UI = { tv: tv, board: board, settings: settings, act: act, src: src, mount: mount, phBoard: phBoard, state: function () { return P; } };
 })();

@@ -42,8 +42,8 @@
   var DEF = { mode: "cum", rq: 3, first: 100, tbl: "auto", custom: {}, every: 2, pct: 50, off: {} };
   function cfg(o) {
     o = o && typeof o === "object" ? o : {}; var c = {}, cu = {}, inn = function (v, L, d) { return L.indexOf(+v) >= 0 ? +v : d; };
-    c.mode = o.mode === "rank" ? "rank" : "cum"; c.rq = inn(o.rq, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], DEF.rq); c.first = +o.first >= 50 && +o.first <= 1000 ? Math.round(+o.first / 50) * 50 : DEF.first;
-    c.tbl = o.tbl === "custom" ? "custom" : "auto"; c.every = o.every == null ? DEF.every : inn(o.every, [0, 1, 2, 3], DEF.every); c.pct = inn(o.pct, [25, 50, 75, 100], DEF.pct);
+    c.mode = o.mode === "rank" ? "rank" : "cum"; c.rq = inn(o.rq, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12], DEF.rq); c.first = +o.first >= 50 && +o.first <= 1000 ? Math.round(+o.first / 50) * 50 : DEF.first;
+    c.tbl = o.tbl === "custom" ? "custom" : "auto"; c.every = o.every == null ? DEF.every : inn(o.every, [0, 1, 2, 3, 4], DEF.every); c.pct = inn(o.pct, [25, 50, 75, 100], DEF.pct);
     if (o.custom && typeof o.custom === "object") Object.keys(o.custom).forEach(function (n) { if (okTable(o.custom[n], +n)) cu[n] = o.custom[n].slice(); });
     c.custom = cu; c.off = {}; if (o.off && typeof o.off === "object") Object.keys(o.off).forEach(function (k) { if (o.off[k]) c.off[k] = 1; });
     return c;

@@ -19,13 +19,13 @@
   function topbar() {
     var s = S(), k = C.cur(), g = GM[k], hm = homeNow(), play = s.phase !== "lobby" && s.phase !== "final" && g && !hm;
     return '<header class="bar"><div class="bar-r"><span class="logo-s">لمّة</span>' +
-      (play ? '<span class="pill jw-gp" style="--g:' + g.color + '">' + (s.phase === "trap" ? "⚡ الخطفة" : g.icon + " " + g.name) + " <small>" + (s.tbRound ? "⚔️ حسم" : (C.kh.on ? "الجولة " : "") + (s.gi + 1) + "/" + s.plan.length) + "</small></span>" : "") +
-      (play && s.phase !== "intro" && s.phase !== "trap" && !s.tbRound && !(C.kh.on && C.roundsOf(k) < 2) ? '<span class="pill">' + unit(k) + ' <b>' + (s.ri + 1) + "</b> من " + C.roundsOf(k) + "</span>" : "") +
+      (play ? '<span class="pill jw-gp" style="--g:' + g.color + '">' + (s.phase === "trap" ? "⚡ الخطفة" : g.icon + " " + g.name) + " <small>" + (s.tbRound ? "⚔️ حسم" : (C.kh.on ? "اللعبة " : "") + (s.gi + 1) + "/" + s.plan.length) + "</small></span>" : "") +
+      (play && s.phase !== "intro" && s.phase !== "trap" && !s.tbRound ? (C.kh.on ? (posText() ? '<span class="pill">' + posText() + "</span>" : "") : '<span class="pill">الجولة <b>' + (s.ri + 1) + "</b> من " + C.roundsOf(k) + "</span>") : "") +
       '</div><div class="bar-l"><span class="pill code" title="رمز الغرفة">🔑 ' + s.code + "</span>" +
       (s.phase !== "lobby" && s.phase !== "final" && !hm ? '<button class="btn sm jw-gear" data-a="gmenu" aria-label="إعدادات اللعبة">⚙️ إعدادات</button>' : "") + (s.phase === "lobby" && C.solo() && !hm ? '<button class="btn sm jw-gear" data-a="settings" aria-label="الإعدادات">⚙️</button>' : "") +
       '<button class="btn sm" data-a="sound" aria-label="الصوت" aria-pressed="' + (s.settings.sound ? "true" : "false") + '">' + (s.settings.sound ? "🔊" : "🔇") + '</button>' + fsBtn("btn sm jw-fs") + '</div></header>';
   }
-  function unit(k) { return !C.kh.on ? "الجولة" : k === "quick" || k === "desc" || k === "hl" || k === "mp" ? "المجموعة" : "السؤال"; }
+  function posText(at) { var p = C.kh.pos(at), t = []; if (p.R > 1) t.push("الجولة <b>" + p.r + "</b> من " + p.R); if (!p.grp && p.Q > 1) t.push("السؤال <b>" + p.q + "</b> من " + p.Q); return t.join(" · "); }
   function hostbar() {
     var s = S(); if (s.phase === "lobby" || s.phase === "final" || homeNow()) return "";
     if (s.phase === "trap") return '<footer class="hostbar"><button class="btn sm" data-a="skip">⏭ ' + (s.trap && s.trap.st === "reveal" ? "التالي" : "تخطّي الخطفة") + "</button></footer>";
@@ -207,8 +207,14 @@
         '<div class="jw-tvadd"><div class="row"><input id="jw-tvname" maxlength="16" autocomplete="off" aria-label="لاعب بدون جوال: اكتب اسمه" placeholder="📺 لاعب بدون جوال — اكتب اسمه"><button class="btn sm" data-a="tvadd">➕ أضف</button></div></div>' +
         (n ? "" : '<p class="empty">امسحوا الرمز بالجوال وادخلوا بأسمائكم 📱</p>') + "</div>" +
       '<div class="jw-plan"><div class="lfoot">' + (so ? "" : '<div class="row mj-lrow"><button class="btn mj-sec" data-a="settings">⚙️ الإعدادات</button>' + MAJLIS_HOWTO.button("jw", "sm") + "</div>") +
-          '<button class="btn go big mj-cta" data-a="start"' + (!C.canStart() ? " disabled" : " data-nav-first") + ">ابدأ اللمّة 🎮</button></div></div>" +
+          khLine() + '<button class="btn go big mj-cta" data-a="start"' + (!C.canStart() ? " disabled" : " data-nav-first") + ">ابدأ اللمّة 🎮</button></div></div>" +
       "</section>";
+  }
+  /* (2.00) يبان قبل البدء متى بتطلع الخطفة، أو ليه ما راح تطلع. الضغط يفتح إعداداتها */
+  function khLine() {
+    if (!C.kh.on) return "";
+    var c = C.kh.cfg(), w = C.kh.why(), r = Math.round(c.rq / 3 * 10) / 10, WHY = { off: "⚡ الخطفة مطفية", ideas: "⚡ الخطفة: كل أفكارها مطفية", duel: "⚡ الخطفة ما تطلع مع «المواجهة»", few: "⚡ الخطفة ما تطلع: ألعابكم قليلة على «بعد كل " + c.every + "»", phone: "⚡ الخطفة يلزمها جوال متصل" };
+    return '<button class="btn sm jw-khline' + (w ? " warn" : "") + '" data-a="khset">' + (w ? WHY[w] : "⚡ خطفة " + ["", "بعد كل لعبة", "بعد كل لعبتين", "بعد كل ٣ ألعاب", "بعد كل ٤ ألعاب"][c.every]) + " · " + (c.rq % 3 ? c.rq + " أسئلة" : r === 1 ? "جولة" : r === 2 ? "جولتين" : r + " جولات") + " بكل لعبة ✏️</button>";
   }
   /* (1.62) «بيت اللعبة» مثل من أنا؟: ابدأ اللعب + ⚙️ الإعدادات، وبعد «ابدأ اللعب» يطلع الباركود والأسماء */
   var atHome = null;
@@ -269,7 +275,7 @@
   function vReady() {
     var s = S(), k = C.cur(), g = GM[k];
     if (k === "year") { var yr = C.yrItem(); return '<section class="stage jw-ready" style="--g:' + g.color + '"><p class="rno">' + (s.tbRound ? "⚔️ صورة الحسم — الأقرب ياخذها" : "الصورة " + (s.ri + 1) + " من " + C.roundsOf(k)) + '</p><h2 class="catbig">📸 استعدوا للصورة القادمة</h2>' + ring() + (yr ? '<div class="jw-ypre" aria-hidden="true">' + yrImg(yr) + "</div>" : "") + "</section>"; }
-    return '<section class="stage jw-ready" style="--g:' + g.color + '"><p class="rno">' + (s.tbRound ? "⚔️ جولة الحسم" : C.kh.on ? "الجولة " + (s.gi + 1) + " من " + s.plan.length + (C.roundsOf(k) > 1 ? " · " + unit(k) + " " + (s.ri + 1) + " من " + C.roundsOf(k) : "") : "الجولة " + (s.ri + 1) + " من " + C.roundsOf(k)) + '</p><h2 class="catbig">' + g.icon + " " + esc(g.name) + "</h2>" + (k === "draw" ? drawersLine() : "") + ring() + "</section>";
+    return '<section class="stage jw-ready" style="--g:' + g.color + '"><p class="rno">' + (s.tbRound ? "⚔️ جولة الحسم" : C.kh.on ? "اللعبة " + (s.gi + 1) + " من " + s.plan.length + (posText() ? " · " + posText() : "") : "الجولة " + (s.ri + 1) + " من " + C.roundsOf(k)) + '</p><h2 class="catbig">' + g.icon + " " + esc(g.name) + "</h2>" + (k === "draw" ? drawersLine() : "") + ring() + "</section>";
   }
   function vPlay() {
     var s = S(), k = C.cur(), it = s.item || {};
@@ -388,7 +394,7 @@
   function vBoard() {
     var s = S(), r = s.grp ? [ent("g")] : C.ranked(), top = Math.max(1, r[0] ? r[0].score : 1), lastOfGame = s.ri + 1 >= C.roundsOf(C.cur()) || (C.cur() === "year" && s.yr && s.yr.over), g = GM[C.cur()];
     if (s.grp) top = Math.max(1, (s.ri + 1) * 1000 * C.yrF());
-    var nextTxt = s.tbRound || s.revRound ? "⚔️ النتيجة النهائية" : !lastOfGame ? "التالي: " + unit(C.cur()) + " " + (s.ri + 2) + " من " + g.name : C.kh.due() ? "التالي: ⚡ الخطفة!" : s.gi + 1 < s.plan.length ? "التالي: " + GM[s.plan[s.gi + 1]].icon + " " + GM[s.plan[s.gi + 1]].name : "التالي: 🏆 النتيجة النهائية";
+    var nextTxt = s.tbRound || s.revRound ? "⚔️ النتيجة النهائية" : !lastOfGame ? "التالي: " + (C.kh.on ? posText(s.ri + 1).replace(/<\/?b>/g, "") || "سؤال" : "الجولة " + (s.ri + 2)) + " من " + g.name : C.kh.due() ? "التالي: ⚡ الخطفة!" : s.gi + 1 < s.plan.length ? "التالي: " + GM[s.plan[s.gi + 1]].icon + " " + GM[s.plan[s.gi + 1]].name : "التالي: 🏆 النتيجة النهائية";
     if (C.kh.rank()) return JW_KH_UI.board(C, { game: g.name, next: nextTxt, ring: ring("sm") });
     var prevTop = Math.max(1, Math.max.apply(null, r.map(function (t) { return s.snap && s.snap[t.i] != null ? s.snap[t.i] : t.score; })));
     return '<section class="stage scores"><h2 class="stitle">' + (s.revRound ? "⚔️ خلصت جولة الثأر" : lastOfGame && !s.tbRound ? "🏁 خلصت «" + g.name + "»" : "📊 الترتيب") + '</h2>' + (C.duel() && !s.grp ? '<p class="jw-duel">⚔️ المواجهة: ' + r.map(function (t) { return TI(t) + " " + esc(t.name) + " <b>" + t.gw + "</b>"; }).join(" · ") + "</p>" : "") + '<div class="board' + (r.length > 6 ? " two" : "") + '" style="--n:' + r.length + ";--rows:" + (r.length > 6 ? Math.ceil(r.length / 2) : r.length) + '">' + r.map(function (t, i) {

@@ -22,7 +22,7 @@
       (P.map(function (p) { var t = R.p[p.id]; return '<li style="--c:' + h.C.tInfo(p.team).color + '"><span>' + h.AV(p.av) + " " + e(p.name) + '</span><i dir="ltr">' + t.m.slice().reverse().join("") + "</i>" + (t.run >= 3 ? "<small>🔥" + t.run + "</small>" : "") + "<b>" + (t.add ? "+" + t.add : 0) + "</b></li>"; }).join("") || "<li><span>محد لعب</span></li>") + "</ol></div>";
   }
   function settings(st, h) {
-    return h.field("🗺️ وين هذي؟ <small>(بدون اختيار = منوّع)</small>", '<div class="chips">' + M.TYPES.map(function (t) { return h.chip("mpCat", t, st.mpCats.indexOf(t) >= 0, CATS[t]); }).join("") + '</div><div class="chips">' + [1, 2, 3].map(function (n) { return h.chip("mpN", n, st.mpN === n, ROUNDS[n]); }).join("") + h.chip("mpRot", 1, st.mpRot, "🌀 تحدي المحترفين: الخريطة ملفوفة") + '<button class="chip ghost" data-a="mpsrc">📚 مصادر الخرائط</button></div>', "wide");
+    return h.field("🗺️ وين هذي؟ <small>(بدون اختيار = منوّع)</small>", '<div class="chips">' + M.TYPES.map(function (t) { return h.chip("mpCat", t, st.mpCats.indexOf(t) >= 0, CATS[t]); }).join("") + '</div><div class="chips">' + (window.JW_KH_ON ? "" : [1, 2, 3].map(function (n) { return h.chip("mpN", n, st.mpN === n, ROUNDS[n]); }).join("")) + h.chip("mpRot", 1, st.mpRot, "🌀 تحدي المحترفين: الخريطة ملفوفة") + '<button class="chip ghost" data-a="mpsrc">📚 مصادر الخرائط</button></div>', "wide");
   }
   function sources(e) { return '<div class="mp-src"><h2>📚 مصادر الخرائط</h2><ul>' + window.MP_CFG.src.map(function (x) { return "<li><b>" + e(x[0]) + "</b><small>" + e(x[2]) + ' · <span dir="ltr">' + e(x[1].replace(/^https:\/\/(www\.)?/, "").split("/")[0]) + "</span></small></li>"; }).join("") + '</ul><button class="btn go" data-a="settings">تم ✓</button></div>'; }
 

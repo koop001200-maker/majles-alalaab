@@ -257,12 +257,18 @@
     if (k === "year") return (S.yr && S.yr.n) || (KH ? Math.min(khRq(), khCap(k)) : S.settings.yrN);
     if (S.revRound) return 1;
     if (k === "wh") return whKinds().length;
-    if (KH && k !== "hl" && k !== "mp") return Math.max(1, Math.min(khRq(), khCap(k)));
+    if (KH && KHG[k]) return Math.ceil(khRq() / 3); // (2.00) «الجولة» ٣ أسئلة بكل الألعاب: هذي الأربع كل جولة منها مجموعة
+    if (KH) return Math.max(1, Math.min(khRq(), khCap(k)));
     if (FD_LEN[k]) return FD_LEN[k][S.settings.fdLen];
     if (k === "hl") return S.settings.hlN || 1; if (k === "mp") return S.settings.mpN || 1; // (1.93، طلب المستخدم) جولة وحدة بخمس أسئلة منوّعة
     var r = S.settings.rounds;
     // (1.27) الرسم مثل باقي الألعاب (٣ جولات)، والرسّامين يتبدلون تلقائي بين الفرق (الأقل رسماً أول)
     return r;
+  }
+  var KHG = { quick: 1, desc: 1, hl: 1, mp: 1 };
+  function khPos(at) { // الجولة r من R · السؤال q من Q (at = رقم السؤال، الافتراضي الحالي)
+    var k = cur(), n = roundsOf(k), i = at == null ? S.ri : at; if (KHG[k]) return { r: i + 1, R: n, grp: 1 };
+    var r = Math.floor(i / 3); return { r: r + 1, R: Math.ceil(n / 3), q: i % 3 + 1, Q: Math.min(3, n - r * 3) };
   }
   function baseN() { return KH ? khRq() : S.settings.rounds || 1; } // عدد أسئلة باقي الألعاب (لموازنة الألعاب الألفية)
   function cur() { return S.plan && S.plan[S.gi]; }
@@ -685,7 +691,7 @@
     var D = window.HL_DATA; if (!HL || !D) return null;
     var st = S.settings, L = playable("hl"), u = S.hlU || (S.hlU = { id: {}, m: {}, c: {} }), seen = Store.get(HL_SEEN, null), r = null;
     if (!seen || typeof seen !== "object" || Array.isArray(seen)) seen = {};
-    var lv = [0, 0, 1, 2, 2].slice(0, st.hlClose ? 4 : 5).map(function (z) { return st.lvl || Math.min(3, 1 + S.ri + z); }); // «تدريجي»: الجولة نفسها تصعب
+    var lv = (KH ? [0, 1, 2].slice(0, st.hlClose ? 2 : 3) : [0, 0, 1, 2, 2].slice(0, st.hlClose ? 4 : 5)).map(function (z) { return st.lvl || Math.min(3, 1 + S.ri + z); }); // «تدريجي»: الجولة نفسها تصعب
     [[st.hlCats, u.id], [[], u.id], [[], {}]].some(function (t) { return (r = HL.build({ items: L, m: D.m, cats: t[0], used: t[1], seen: seen, lvls: lv, close: st.hlClose ? 1 : 0, pastM: u.m, pastC: u.c })); }); // فئات قليلة وخلصت؟ من كل الفئات
     if (!r) return null;
     return { uid: rnd(1e9).toString(36), st: r.st.map(function (s) {
@@ -758,13 +764,14 @@
   function mgAt() { return S.item ? S.item.n0 + S.stage : 0; }
   function mgIn(id) { return !!S.mg && S.mg.from[id] <= mgAt(); }
   function mgMap(q) { return q.kd === "cap" ? [q.x.cap.m, 1] : [q.x.id, 0]; }
-  function mgTotal() { return roundsOf("mp") * MG_N; }
+  function mgN() { return KH ? 3 : MG_N; }
+  function mgTotal() { return roundsOf("mp") * mgN(); }
   function mgSeen() { var s = Store.get(MG_SEEN, null); return s && typeof s === "object" && !Array.isArray(s) ? s : {}; }
   function mgSetup() {
     if (!mpEng) return null; var st = S.settings, g = S.mg && S.mg.gi === S.gi ? S.mg : (S.mg = { gi: S.gi, r: [], from: {} }), L = level(), lv = [], used = S.mgU || (S.mgU = {}), qs; g.r.length = Math.min(g.r.length, S.ri);
-    for (var i = 0; i < MG_N; i++) lv.push(L > 2 || i >= MG_N - L ? 3 : 2); var n0 = g.r.length ? g.r[g.r.length - 1].n0 + g.r[g.r.length - 1].st.length : 0;
+    var N = mgN(); for (var i = 0; i < N; i++) lv.push(L > 2 || i >= N - L ? 3 : 2); var n0 = g.r.length ? g.r[g.r.length - 1].n0 + g.r[g.r.length - 1].st.length : 0;
     Object.keys(g.from).forEach(function (p) { if (g.from[p] > n0) delete g.from[p]; });
-    [used, {}].some(function (u) { qs = mpEng.build({ n: MG_N, cats: st.mpCats, lvls: lv, seen: mgSeen(), used: u, rot: st.mpRot }); return qs.length === MG_N; }); if (!qs.length) return null; // فئة صغيرة وخلصت؟ تنعاد
+    [used, {}].some(function (u) { qs = mpEng.build({ n: N, cats: st.mpCats, lvls: lv, seen: mgSeen(), used: u, rot: st.mpRot }); return qs.length === N; }); if (!qs.length) return null; // فئة صغيرة وخلصت؟ تنعاد
     var slim = function (c) { return { id: c.id, t: c.t, n: c.n }; };
     return { uid: rnd(1e9).toString(36), len: Math.round(MG_LEN * pace()) * 1000, n0: n0, st: qs.map(function (q) { used[q.x.id] = 1; var x = slim(q.x); x.f = q.x.f; x.nb = q.x.nb; if (q.kd === "cap") x.cap = { m: q.x.cap.m };
       return { x: x, kd: q.kd, ch: q.ch.map(slim), c: q.c, lvl: q.lvl, rot: q.rot, o: {} }; }) };
@@ -1288,7 +1295,10 @@
   function khNames() { var c = khCfg(); return (window.JW_KH ? JW_KH.IDEAS : []).filter(function (x) { return !c.off[x.id]; }); }
   function khDue() { // بعد الجولة الحالية؟ (مو بعد الأخيرة، ولا بالحسم/الثأر/المواجهة/«الكل فريق واحد»)
     if (!KH || S.grp || S.tbRound || S.revRound || duel() || S.gi + 1 >= (S.plan || []).length) return false;
-    var e = khCfg().every; return e > 0 && (S.gi + 1) % e === 0 && !S.traps.some(function (x) { return x.after === S.gi; }) && khNames().length > 0 && S.players.filter(phoneOn).length >= 2;
+    var e = khCfg().every; return e > 0 && (S.gi + 1) % e === 0 && !S.traps.some(function (x) { return x.after === S.gi; }) && khNames().length > 0 && S.players.filter(phoneOn).length >= 1;
+  }
+  function khWhy() { // ليه ما راح تطلع الخطفة (لشاشة الانتظار)
+    if (!khCfg().every) return "off"; if (!khNames().length) return "ideas"; if (duel()) return "duel"; if (plan().length <= khCfg().every) return "few"; if (!S.players.some(phoneOn)) return "phone"; return "";
   }
   function khArm(f, ms) { var u = S.trap.uid; khTimers.push(setTimeout(function () { if (S.phase === "trap" && S.trap && S.trap.uid === u && !S.paused) f(); }, Math.max(0, ms))); }
   function khOff(c, ros) { // «تقليل الحركة» بالتلفزيون أو أي جوال: بدون الزر الهارب والهادي
@@ -1298,7 +1308,7 @@
   function khGo(again) {
     try {
       var c = khCfg(), ros = S.players.filter(phoneOn), pk = again ? { id: S.trap.q.id, v: S.trap.q.v } : JW_KH.pick(S.khU || (S.khU = {}), khOff(c, ros));
-      if (!pk || ros.length < 2) return false;
+      if (!pk || !ros.length) return false;
       var q = JW_KH.make(pk.id, pk.v), f = [], g; for (g = Math.max(0, S.gi - (c.every || 1) + 1); g <= S.gi; g++) if ((S.full || {})[g]) f.push(S.full[g]);
       var rc = S.rc || c, full = rankOn() ? rc.first : JW_SCORE.avg(f) || 100;
       S.trap = { uid: "k" + Date.now().toString(36) + rnd(1000), after: S.gi, q: q, st: "intro", at: Date.now() + KT.intro, n: ros.length, ros: ros.map(function (p) { return p.id; }), a: {}, full: full, pct: c.pct, tbl: JW_SCORE.tableFor(ros.length, rc).t, res: null };
@@ -1465,7 +1475,7 @@
     snapHint: snapHint, inv: inv, ordBest: ordBest, UNK_SEC: UNK_SEC, broadcast: broadcast, solo: solo, eyeQs: eyeQs, canGuess: canGuess, boardFor: boardFor, drawerOf: drawerOf, drawDur: drawDur, lookDur: lookDur, artAward: artAward, topTeam: topTeam, emo: emo, sendTo: sendTo, startNet: startNet, newRoomCode: newRoomCode, netStatus: function () { return netStatus; },
     whPts: whPts, whCD: whCD, whPool: whPool, whKinds: whKinds, whStats: whStats, whBest: whBest, WH_MODES: WH_MODES, WH_ANCH: WH_ANCH, fdBest: fdBest, fdStats: fdStats, fdLvlName: FD_LV, fdBuckets: FD_BUCKETS, fdHint: fdHint, fdSetup: fdSetup,
     mgView: mgView, mgTitles: mgTitles, mgCount: mgCount, mgStart: mgStart,
-    kh: { on: KH, rank: rankOn, cfg: khCfg, cap: khCap, need: khNeed, due: khDue, board: khBoard, roundEnd: roundEnd, table: khTable, src: khSrc, names: khNames, count: khCount, skip: khSkip, rq: khRq, lateOf: khIsLate, max: khFull },
+    kh: { on: KH, pos: khPos, why: khWhy, rank: rankOn, cfg: khCfg, cap: khCap, need: khNeed, due: khDue, board: khBoard, roundEnd: roundEnd, table: khTable, src: khSrc, names: khNames, count: khCount, skip: khSkip, rq: khRq, lateOf: khIsLate, max: khFull },
     hlTitles: hlTitles, viewFor: viewFor, hlReport: hlReport, hlReps: hlReps, hlRepDone: hlRepDone, hlCount: hlCount, hlSureLeft: hlSureLeft, hlIn: hlIn, HL_T: HL_T,
     yrF: yrF, yrPts: yrPts, yrOk: yrOk, yrFail: yrFail, yrItem: yrItem, yrRec: yrRec, yrEnts: yrEnts, yrTurnKey: yrTurnKey, yrTvEnt: yrTvEnt, playOn: playOn, setTvSink: function (f) { tvSink = f; }, yrLib: yrLib, addTv: addTv, canStart: canStart, roundsOf: roundsOf, phoneOn: phoneOn, YR_CURVE: YR_CURVE,
     names: function () { return NAMES_IN; }, setSolo: setSolo, setTName: setTName, locked: function () { return !!(OUT && OUT.fam); }, newer: function () { return newer; }, PROTO: PROTO, outside: function () { return OUT; }, nT: nT, LV: LV, GM: GM, ORDER: ORDER, net: function () { return net; }

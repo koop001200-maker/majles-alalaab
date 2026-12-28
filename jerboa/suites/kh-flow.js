@@ -28,7 +28,7 @@ kit(async ({ ok, eq, room, run }) => {
   await run('rank', async () => { const T = await mk({ kh: { mode: 'rank', rq: 1, every: 0 } });
     await T.q({ سعد: 270, نورة: 240, فهد: 90, ريم: 40 }); eq(await T.tot(), { سعد: 100, نورة: 70, فهد: 25, ريم: 0 }, '270/240/90/40 ← 100/70/25/0');
     await T.until(() => JW_HOST.state().bstep === 3); ok(/ترتيب الجلسة/.test(await T.tv.textContent('.stitle')), 'شاشة الترتيب'); await T.next(); await T.phase('ready');
-    eq(await T.ph[0].locator('.kh-raw').textContent().then(x => x.replace('الجولة', '')), '0', 'الجولة الجاية من صفر');
+    eq(await T.ph[0].locator('.kh-raw').textContent().then(x => x.replace('اللعبة', '')), '0', 'الجولة الجاية من صفر');
     await T.q({ سعد: 40, نورة: 40, فهد: 40, ريم: 0 }); eq(await T.tot(), { سعد: 200, نورة: 170, فهد: 125, ريم: 0 }, 'تعادل بالأول + صفر');
     eq((await T.s()).hist.length, 2, 'السجل الخام محفوظ'); eq(Object.values((await T.s()).hist[0].pts).sort((a, b) => b - a), [270, 240, 90, 40], 'نقاط الجولة الخام بالسجل'); await T.c.close();
   });
