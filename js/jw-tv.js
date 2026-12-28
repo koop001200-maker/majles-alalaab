@@ -212,9 +212,10 @@
   }
   /* (2.00) يبان قبل البدء متى بتطلع الخطفة، أو ليه ما راح تطلع. الضغط يفتح إعداداتها */
   function khLine() {
-    if (!C.kh.on) return "";
+    var ver = ' <small class="jw-khver">نسخة 2.01</small>';
+    if (!C.kh.on) return '<div class="jw-khrow"><button class="btn sm jw-khline warn" data-a="khon">' + (window.JW_KH && window.JW_SCORE ? "⚡ الخطفة مطفية بهالجهاز — اضغط لتشغيلها" : "⚠️ الخطفة ما تحمّلت — اضغط لتحديث الصفحة") + ver + "</button></div>";
     var c = C.kh.cfg(), w = C.kh.why(), r = Math.round(c.rq / 3 * 10) / 10, WHY = { off: "⚡ الخطفة مطفية", ideas: "⚡ الخطفة: كل أفكارها مطفية", duel: "⚡ الخطفة ما تطلع مع «المواجهة»", few: "⚡ الخطفة ما تطلع: ألعابكم قليلة على «بعد كل " + c.every + "»", phone: "⚡ الخطفة يلزمها جوال متصل" };
-    return '<button class="btn sm jw-khline' + (w ? " warn" : "") + '" data-a="khset">' + (w ? WHY[w] : "⚡ خطفة " + ["", "بعد كل لعبة", "بعد كل لعبتين", "بعد كل ٣ ألعاب", "بعد كل ٤ ألعاب"][c.every]) + " · " + (c.rq % 3 ? c.rq + " أسئلة" : r === 1 ? "جولة" : r === 2 ? "جولتين" : r + " جولات") + " بكل لعبة ✏️</button>";
+    return '<div class="jw-khrow"><button class="btn sm jw-khline' + (w ? " warn" : "") + '" data-a="khset">' + (w ? WHY[w] : "⚡ خطفة " + ["", "بعد كل لعبة", "بعد كل لعبتين", "بعد كل ٣ ألعاب", "بعد كل ٤ ألعاب"][c.every]) + " · " + (c.rq % 3 ? c.rq + " أسئلة" : r === 1 ? "جولة" : r === 2 ? "جولتين" : r + " جولات") + " بكل لعبة ✏️" + ver + '</button><button class="btn sm jw-khtry" data-a="khtry">⚡ جرّب خطفة الحين</button></div>';
   }
   /* (1.62) «بيت اللعبة» مثل من أنا؟: ابدأ اللعب + ⚙️ الإعدادات، وبعد «ابدأ اللعب» يطلع الباركود والأسماء */
   var atHome = null;
@@ -638,6 +639,8 @@
     if (a.slice(0, 3) === "kh-") { JW_KH_UI.act(C, a, v); return; }
     switch (a) {
       case "khset": modal = "kh"; render(); break;
+      case "khtry": C.kh.test(); break;
+      case "khon": try { localStorage.setItem("majlis_kh", "1"); } catch (e2) {} location.href = location.href.replace(/([?&])kh=old&?/, "$1"); location.reload(); break;
       case "start": C.startSession(); break;
       case "vp": vpOpen(v); break;
       case "open":

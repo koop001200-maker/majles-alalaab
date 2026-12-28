@@ -117,8 +117,11 @@ html[data-mode="dark"] #app .kh-list li :is(.nm, .tm, .pt, .rk) { color: #111827
 .kh-p > .kh-say, .kh-p > .kh-pic, .kh-p > .kh-pos { font-size: clamp(56px, min(22vw, 14vh), 100px); }
 @media (max-height: 620px) and (max-width: 500px) { .kh-o.stack button.big { min-height: 110px; } .kh-o.stack button { min-height: 72px; } .kh-p > .kh-pic, .kh-p > .kh-pos { font-size: 62px; } }
 .kh-sol .kh-say b { font-size: .6em; } .kh-sol .kh-pos b { font-size: .5em; } .kh-p .kh-sol .kh-pos { width: 5em; }
-/* (2.00) سطر الخطفة بشاشة الانتظار */
+/* (2.00) سطر الخطفة وزر التجربة بشاشة الانتظار */
 html:root body .jw-lobby .lfoot { flex-wrap: wrap; align-content: center; }
-html:root body .jw-lobby .lfoot > .jw-khline { flex: 1 0 100%; box-sizing: border-box; min-width: 0; justify-content: center; white-space: normal; line-height: 1.6; padding: .15em .8em; font-size: clamp(13px, min(1.2vw, 2.2vh), 24px); }
-html:root body .jw-lobby .lfoot > .jw-khline.warn { border-style: dashed; }
-@media (max-width: 900px) { html:root body .jw-lobby .lfoot { flex-wrap: nowrap; } html:root body .jw-lobby .lfoot > .jw-khline { flex: none; width: 100%; } }
+html:root body .jw-lobby .lfoot > .jw-khrow { flex: 1 0 100%; display: flex; gap: 10px; align-items: stretch; min-width: 0; }
+html:root body .jw-khrow > .btn { box-sizing: border-box; min-width: 0; margin: 0; justify-content: center; white-space: normal; line-height: 1.6; padding: .15em .8em; font-size: clamp(13px, min(1.2vw, 2.2vh), 24px); }
+html:root body .jw-khrow > .jw-khline { flex: 1; }
+html:root body .jw-khrow > .jw-khline.warn { border-style: dashed; }
+.jw-khver { opacity: .7; font-size: .75em; margin-inline-start: .5em; }
+@media (max-width: 900px) { html:root body .jw-lobby .lfoot { flex-wrap: nowrap; } html:root body .jw-lobby .lfoot > .jw-khrow { flex: none; width: 100%; flex-direction: column; } }

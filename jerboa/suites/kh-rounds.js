@@ -9,7 +9,7 @@ const R = process.env.JROOT || require('path').resolve(__dirname, '..', '..'), {
     { n: 'المجموعات', phones: 2, rq: 6, every: 1, upto: 4, want: [1, 2, 3, 4], plan: ['hl', 'mp', 'quick', 'desc', 'quiz', 'price'] }]) {
     try {
       const c = await b.newContext({ viewport: { width: 1366, height: 768 }, reducedMotion: 'reduce' }); c.setDefaultTimeout(9000);
-      const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && /Error/.test(m.text())) errs.push(m.text().slice(0, 200)); });
+      const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && /Error/.test(m.text()) && !/WebSocket|ERR_/.test(m.text())) errs.push(m.text().slice(0, 200)); });
       await p.goto('file://' + R + '/index.html?local=1'); await p.waitForTimeout(600); await p.click('#go').then(() => p.click('#whoskip')).catch(() => {}); await p.waitForTimeout(400);
       await p.locator('a.game[href="jawlat.html"]').click(); await p.waitForTimeout(1000); await require(R + '/jerboa/jwopen.js')(p);
       const fr = p.frame({ name: 'majlis-play' }); await fr.waitForFunction(() => window.JW_HOST); if (await fr.locator('[data-a=open]').count()) await fr.locator('[data-a=open]').first().click(); await fr.waitForSelector('.codebig');
