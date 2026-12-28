@@ -19,7 +19,9 @@ html.jws body #app header.bar .bar-r > [class*="pill"], html.jws body #app heade
 html.jws[data-mode="dark"] body #app header.bar .bar-r > [class*="pill"], html.jws[data-mode="dark"] body #app header.bar .bar-r > [class*="jw-"] { color: #fdf3df; }
 
 /* ---- شاشة العرض: بطاقة وحدة كبيرة ---- */
-html.jws body:not(.phone) #app > .screen:not(:has(> .lobby)):not(:has(> .khx)) { margin: var(--u) calc(var(--u) * 1.8) calc(var(--u) + var(--sh)); background: var(--card); border: var(--ln); border-radius: calc(var(--rd) * 1.15); box-shadow: var(--sha); padding-block: var(--u); }
+/* (2.05) بالظل بس: الهوامش والحدود كانت تاكل من الارتفاع فيطلع العداد والأسماء برا البطاقة */
+html.jws body:not(.phone) #app > .screen:not(:has(> .lobby)):not(:has(> .khx)) { margin-inline: calc(var(--u) * 1.8); background: var(--card); border-radius: var(--rd); box-shadow: 0 0 0 var(--bw) var(--bd), 0 var(--sh) 0 var(--bw) var(--hs); }
+html.jws body:not(.phone) #app > .hostbar { position: relative; z-index: 2; }
 html.jws body:not(.phone) #app > .hostbar .btn { background-color: var(--card); }
 /* الانتظار: بطاقتين */
 html.jws body:not(.phone) #app .jw-lobby > :is(.join, .plist) { background-color: var(--card); border: var(--ln); border-radius: var(--rd); box-shadow: var(--sha); }
@@ -33,3 +35,5 @@ html.jws body.phone:not(.khon) #app > .msg { color: var(--cr); }
 html.jws[data-mode="dark"] body #app .jw-next .note { background: var(--card); color: #fdf3df; border: var(--ln); }
 html.jws[data-mode="dark"] body #app .pgt thead th { color: #2a1d14; }
 html.jws[data-mode="dark"] body #app .pgt tr:last-child > * { color: #2a1d14; }
+/* (2.05) خطفة «كم مرة تكرر الرقم»: الأرقام كانت تنقص من الطرفين بالجوال */
+.kh-p > .kh-card.kh-row { font-size: clamp(30px, 11vw, 64px); gap: .3em; max-width: 100%; box-sizing: border-box; flex-wrap: wrap; }
