@@ -32,7 +32,7 @@ const state = () => {
     for (const [page, key] of GAMES) {
       await p.goto('file://' + R + '/' + page); await p.waitForTimeout(700);
       const s = await p.evaluate(state);
-      ok(s.key === key && s.at && (s.bg || key === 'sj'), key + ': home marked [data-mjhome] with the heritage background on (sj: خلفيته الطوبية الخاصة 1.75)');
+      ok(s.key === key && s.at && (s.bg || key === 'sj' || key === 'cn'), key + ': home marked [data-mjhome] with the heritage background on (sj خلفيته الطوبية 1.75، وcn بأسلوبه 1.95)');
       ok(s.cta.length === 1 && s.cta[0].bgc === rgb(s.color) && (s.cta[0].first || s.cta[0].dis), key + ': one main button in the game color ' + s.color + ' (' + (s.cta[0] || {}).bgc + ') with data-nav-first (wsh: disabled until 2 players)');
       ok(/ابدأ اللعب 🎮/.test((s.cta[0] || {}).txt), key + ': main button says «ابدأ اللعب 🎮» (' + (s.cta[0] || {}).txt + ')');
       const how = s.sec.filter(x => x.how), set = s.sec.filter(x => /^⚙️ الإعدادات$/.test(x.txt));
