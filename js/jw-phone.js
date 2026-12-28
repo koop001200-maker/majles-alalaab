@@ -70,7 +70,7 @@
       window.addEventListener("message", function (e) { var d = e.data; if (e.source === parent && d && d.jwtv === 2 && d.to === pid && d.m) { lastH = Date.now(); onMsg(d.m); } });
     } else net = window.WshNet.ns("jw").join(code, pid, { onMsg: onMsg, onOpen: hello, onStatus: function (s) { tstat = s; refreshStatus(); } });
     hello();
-    setInterval(function () { if (joined) net.send(V ? (V.now ? { t: "ping", e: V.now, d: Date.now() - recvAt } : { t: "ping" }) : { t: "hello", name: me.name, av: me.av || AVATARS[0] }); refreshStatus(); }, 3000);
+    setInterval(function () { if (joined) net.send(V ? (V.now ? { t: "ping", e: V.now, d: Date.now() - recvAt, rm: window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 0 } : { t: "ping" }) : { t: "hello", name: me.name, av: me.av || AVATARS[0] }); refreshStatus(); }, 3000);
   }
   function computeStatus() {
     if (tstat === "offline") return "offline";
@@ -143,7 +143,7 @@
     if (ph === "intro") return '<div class="msg"><span class="pbig">' + V.gicon + "</span><br>" + esc(V.gname) + '<br><small>اللعبة ' + (V.gi + 1) + " من " + V.gN + "</small></div>" +
       '<ol class="phow">' + (V.how || []).map(function (h) { return "<li>" + esc(h) + "</li>"; }).join("") + "</ol>" +
       (V.gmode === "lead" ? '<p class="pnote">' + (lead ? "👑 أنت القائد: تشاوروا وأنت ترسل جواب الفريق" : "👑 " + esc(leadName()) + " يرسل جواب فريقكم — وأنت ترسل له اقتراحات") + "</p>" : V.gmode === "all" ? '<p class="pnote">👥 كل واحد يجاوب من جواله</p>' : "") + pickDrawer();
-    if (ph === "ready") return '<div class="msg big">استعدوا… 🥁<br><small>' + V.gicon + " " + esc(V.gname) + (V.now ? "" : " · الجولة " + (V.ri + 1)) + "</small></div>" + (V.me.late ? '<p class="pnote">🆕 العب معنا، ونقاطك تنحسب من الجولة الجاية</p>' : "") + pickDrawer();
+    if (ph === "ready") return '<div class="msg big">استعدوا… 🥁<br><small>' + V.gicon + " " + esc(V.gname) + (V.now ? "" : " · الجولة " + (V.ri + 1)) + "</small></div>" + (V.me.late ? '<p class="pnote">👋 العب معنا، ونقاطك تنحسب من الجولة الجاية</p>' : "") + pickDrawer();
     if (ph === "trap") return '<div id="khp" class="kh-p"></div>';
     if (ph === "board" && V.kb && window.JW_KH_UI) return JW_KH_UI.phBoard(V);
     if (ph === "play") return play(p, lead);

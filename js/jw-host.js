@@ -1283,17 +1283,21 @@
     return out;
   }
   /* ---------- الخطفة: intro ← play ← reveal ← الجولة الجاية. أي خطأ فيها = تخطّي ---------- */
-  var KT = (window.JW_KH || {}).T || {}, lagOf = {}, khTimers = [];
-  function khLag(pid, m) { if (!KH || !(+m.e > 0)) return; var x = Date.now() - m.e - (+m.d || 0); if (x >= 0 && x < 5000) lagOf[pid] = lagOf[pid] == null ? x : Math.round(lagOf[pid] * 0.6 + x * 0.4); }
+  var KT = (window.JW_KH || {}).T || {}, lagOf = {}, rmOf = {}, khTimers = [];
+  function khLag(pid, m) { if (!KH) return; rmOf[pid] = !!m.rm; if (!(+m.e > 0)) return; var x = Date.now() - m.e - (+m.d || 0); if (x >= 0 && x < 5000) lagOf[pid] = lagOf[pid] == null ? x : Math.round(lagOf[pid] * 0.6 + x * 0.4); }
   function khNames() { var c = khCfg(); return (window.JW_KH ? JW_KH.IDEAS : []).filter(function (x) { return !c.off[x.id]; }); }
   function khDue() { // بعد الجولة الحالية؟ (مو بعد الأخيرة، ولا بالحسم/الثأر/المواجهة/«الكل فريق واحد»)
     if (!KH || S.grp || S.tbRound || S.revRound || duel() || S.gi + 1 >= (S.plan || []).length) return false;
     var e = khCfg().every; return e > 0 && (S.gi + 1) % e === 0 && !S.traps.some(function (x) { return x.after === S.gi; }) && khNames().length > 0 && S.players.filter(phoneOn).length >= 2;
   }
   function khArm(f, ms) { var u = S.trap.uid; khTimers.push(setTimeout(function () { if (S.phase === "trap" && S.trap && S.trap.uid === u && !S.paused) f(); }, Math.max(0, ms))); }
+  function khOff(c, ros) { // «تقليل الحركة» بالتلفزيون أو أي جوال: بدون الزر الهارب والهادي
+    var off = {}, still = ros.some(function (p) { return rmOf[p.id]; }) || !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+    Object.keys(c.off).forEach(function (k) { off[k] = 1; }); if (still) JW_KH.IDEAS.forEach(function (d) { if (d.moving) off[d.id] = 1; }); return off;
+  }
   function khGo(again) {
     try {
-      var c = khCfg(), pk = again ? { id: S.trap.q.id, v: S.trap.q.v } : JW_KH.pick(S.khU || (S.khU = {}), c.off), ros = S.players.filter(phoneOn);
+      var c = khCfg(), ros = S.players.filter(phoneOn), pk = again ? { id: S.trap.q.id, v: S.trap.q.v } : JW_KH.pick(S.khU || (S.khU = {}), khOff(c, ros));
       if (!pk || ros.length < 2) return false;
       var q = JW_KH.make(pk.id, pk.v), f = [], g; for (g = Math.max(0, S.gi - (c.every || 1) + 1); g <= S.gi; g++) if ((S.full || {})[g]) f.push(S.full[g]);
       var rc = S.rc || c, full = rankOn() ? rc.first : JW_SCORE.avg(f) || 100;
@@ -1313,7 +1317,7 @@
   function khAll() { var t = S.trap; if (t.st === "play" && t.ros.every(function (id) { var p = player(id); return t.a[id] || !p || !p.online; })) khReveal(); }
   function khTick() {
     var t = S.trap; if (!t) { khNext(); return; } var n = Date.now();
-    if (t.st === "intro" && n >= t.at) khPlay(); else if (t.st === "play" && n >= t.at + t.q.play + KT.grace) khReveal(); else if (t.st === "reveal" && timeLeft() <= 0) khNext();
+    if (t.st === "intro" && n >= t.at) khPlay(); else if (t.st === "play" && n >= t.at + t.q.play + KT.grace + (t.q.kind === "twice" ? KT.gap : 0)) khReveal(); else if (t.st === "reveal" && timeLeft() <= 0) khNext();
   }
   function khReveal() {
     var t = S.trap; if (!t || t.st === "reveal") return;
@@ -1337,9 +1341,9 @@
     v.now = Date.now(); var rk = rankOn(), t = S.trap;
     if (rk) { v.me.rk = 1; v.me.raw = khRaw(S.gi)[p.team] || 0; if (khIsLate(p.team)) v.me.late = 1; if (S.phase === "board") { v.kb = khBoard(); v.key += "." + v.kb.step; v.kb.rows.forEach(function (r) { var x = tInfo(r.i); r.name = x.name; r.icon = x.icon; r.av = x.av; r.color = x.color; }); } }
     if (S.phase !== "trap" || !t) return; var a = t.a[p.id], q = t.q; v.key = "trap." + t.uid + (t.st === "reveal" ? ".R" : "");
-    v.kh = { k: t.uid, st: t.st, at: t.at, q: { id: q.id, q: q.q, s: q.s, o: q.o, lay: q.lay, sig: q.sig || 0, play: q.play }, inn: t.ros.indexOf(p.id) >= 0 ? 1 : 0, mine: a ? { v: a.v, ms: a.ms, early: a.early } : null };
+    v.kh = { k: t.uid, st: t.st, at: t.at, q: { id: q.id, q: q.q, s: q.s, o: q.o, lay: q.lay, sig: q.sig || 0, play: q.play, ph: q.ph, kind: q.kind, times: q.times, up: q.up, path: q.path, lock: q.lock, warn: q.warn }, inn: t.ros.indexOf(p.id) >= 0 ? 1 : 0, mine: a ? { v: a.v, ms: a.ms, early: a.early } : null };
     if (t.st === "reveal" && t.res) { var r = t.res[p.id], first = t.ros.filter(function (id) { return t.res[id] && t.res[id].place === 1; }).map(function (id) { return (player(id) || {}).name || ""; });
-      v.kh.r = { ok: q.ok, me: r ? { right: a && a.ok ? 1 : 0, place: r.place, pts: r.pts } : null, first: first, tp: t.pts[p.team] || 0, bad: t.ros.filter(function (id) { return !(t.a[id] && t.a[id].ok); }).length, n: t.n }; }
+      v.kh.r = { sol: q.sol, me: r ? { right: a && a.ok ? 1 : 0, place: r.place, pts: r.pts } : null, first: first, tp: t.pts[p.team] || 0, bad: t.ros.filter(function (id) { return !(t.a[id] && t.a[id].ok); }).length, n: t.n }; }
   }
   function khLoad() { // تحديث صفحة التلفزيون: الخطفة المبدوءة تنكمل بوقتها، والمفتاح المطفي يتخطاها
     if (!KH) { if (S.phase === "trap") { S.trap = null; S.phase = "board"; S.timer = null; setTimer(3); } return; }

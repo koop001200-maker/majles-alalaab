@@ -18,7 +18,7 @@ kit(async ({ ok, eq, room, run }) => {
       const ids = [], steps = [];
       for (let guard = 0; guard < 8; guard++) { await T.phase('ready'); await T.next(); await T.phase('play'); const s = await T.s(), it = s.item; ids.push(it.id);
         for (let i = 0; i < 4; i++) await T.ph[i].evaluate(v => JW_PHONE._send({ t: 'ans', v }), Math.round((it.a != null ? it.a : it.p) * [1, 1.1, 1.4, 2][i]));
-        await T.phase('reveal'); await T.next(); await T.phase('board'); steps.push((await T.scores()).join()); await seed(guard + 1); await T.next();
+        await T.phase('reveal'); await T.next(); await T.phase('board'); steps.push((await T.scores()).join()); await T.tv.evaluate(n => { let a = 12345 + n * 777; Math.random = () => { a = (a * 1103515245 + 12345) % 2147483648; return a / 2147483648; }; JW_HOST.core.advance(); }, guard + 1);
         if ((await T.s()).phase === 'final') break; }
       const out = { ids, steps, final: (await T.s()).result, kinds: await T.tv.evaluate(() => [...document.querySelectorAll('.jw-rkr')].length) }; await T.c.close(); return out; };
     const a = await play('old'), b = await play('new');
@@ -79,6 +79,12 @@ kit(async ({ ok, eq, room, run }) => {
     await only(T, 24); await T.q({ سعد: 100, نورة: 40, فهد: 100, ريم: 40 }); const s = await T.s(), tm = n => s.players.find(p => p.name === n).team; eq([s.teams[tm('سعد')].score, s.teams[tm('نورة')].score], [100, 0], 'المراكز بين الفرق');
     await toTrap(T); await trapBy(T, null, [true, true, true, true]); await T.until(() => JW_HOST.state().trap && JW_HOST.state().trap.st === 'reveal'); const x = (await T.s()).traps[0];
     const exp = {}; ['سعد', 'نورة', 'فهد', 'ريم'].forEach((n, i) => { (exp[tm(n)] = exp[tm(n)] || []).push([50, 35, 13, 0][i]); }); Object.keys(exp).forEach(k => eq(x.pts[k], Math.floor(exp[k].reduce((a, b) => a + b) / exp[k].length + .5), 'فريق ' + k + ' = متوسط')); await T.c.close();
+  });
+
+  await run('calm', async () => { /* «تقليل الحركة»: بدون الزر الهارب والهادي */
+    for (const motion of ['reduce', 'no-preference']) { const T = await mk({ motion, kh: { mode: 'rank', rq: 1, every: 1 }, plan: ['quiz', 'price'] });
+      await T.tv.evaluate(() => { const s = JW_HOST.core.S(); JW_KH.IDEAS.forEach(d => { if (d.id !== 20 && d.id !== 21 && d.id !== 24) s.settings.kh.off[d.id] = 1; }); s.khU = { done: [24], cnt: {} }; JW_HOST.core.save(); });
+      await T.q({ سعد: 1 }); await toTrap(T); const id = (await T.s()).trap.q.id; ok(motion === 'reduce' ? id === 24 : id === 20 || id === 21, motion + ': ' + id); await T.c.close(); }
   });
 
   await run('edge', async () => { const T = await mk({ kh: { mode: 'rank', rq: 2, every: 0 }, plan: ['quiz', 'price'] });

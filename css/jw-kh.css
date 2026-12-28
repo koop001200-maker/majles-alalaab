@@ -14,7 +14,7 @@
 .kh-wait { display: grid; place-items: center; background: #b91c1c; color: #fff; border: 6px solid #fff; border-radius: 40px; font-family: var(--display); font-size: clamp(56px, min(12vw, 24vh), 260px); padding: .3em .7em; line-height: 1.2; }
 .kh-wait b { font-weight: 400; } .kh-wait.on { background: var(--khy); color: #111827; border-color: #111827; outline: 6px solid #fff; }
 .kh-tvo { display: flex; flex-wrap: wrap; gap: clamp(8px, 1.2vw, 24px); justify-content: center; }
-.kh-tvo span { display: inline-flex; align-items: center; gap: .3em; background: #fff; color: #111827; border: var(--line); border-radius: 16px; padding: .1em .8em; font-weight: 800; font-size: clamp(18px, min(2.4vw, 4.4vh), 54px); }
+.kh-tvo > span { display: inline-flex; align-items: center; gap: .3em; background: #fff; color: #111827; border: var(--line); border-radius: 16px; padding: .1em .8em; font-weight: 800; font-size: clamp(18px, min(2.4vw, 4.4vh), 54px); }
 .kh-bar { width: min(80%, 1100px); height: clamp(10px, 1.8vh, 22px); border-radius: 99px; background: #1e0a3c; overflow: hidden; direction: rtl; } .kh-bar i { display: block; height: 100%; background: var(--khy); transform-origin: right; animation: khbar linear forwards; } @keyframes khbar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 /* الكشف */
 .kh-sol { display: flex; align-items: center; justify-content: center; gap: clamp(10px, 2vw, 34px); flex-wrap: wrap; }
@@ -69,3 +69,51 @@ html[data-mode="dark"] #app .kh-list li :is(.nm, .tm, .pt, .rk) { color: #111827
 .stage.scores.kh-bd .board.two .srow.jw-srow { grid-template-columns: 1.6em minmax(0, 6em) minmax(0, 1fr) auto; } .stage.scores.kh-bd.st3 .board.two .srow.jw-srow { grid-template-columns: 1.6em minmax(0, 7.5em) minmax(0, 1fr) auto 2.6em; }
 .stage.scores.kh-bd .board.two { gap: clamp(3px, .8vh, 14px); column-gap: clamp(10px, 1.6vw, 28px); }
 @media (min-height: 500px) { .stage.scores.kh-bd .board.two .srow.jw-srow { font-size: clamp(12px, min(1.5vw, 2.9vh, calc(17vh / var(--rows))), 34px); padding-block: .15em; } .stage.scores.kh-bd:has(.board.two) .stitle { font-size: clamp(22px, min(2.6vw, 4.6vh), 60px); } }
+/* ---------- أشكال المرحلة ٤ ---------- */
+.kh-card.onbg { padding-inline: .8em; }
+.kh-aw, .kh-sw { position: relative; display: inline-grid; place-items: center; line-height: 1; }
+.kh-aw > *, .kh-sw > * { grid-area: 1 / 1; }
+.kh-arr.big { width: 1.4em; height: 1.4em; }
+.kh-aw i { font-style: normal; font-weight: 900; font-size: .26em; color: #111827; background: #fff; border-radius: .3em; padding: 0 .3em; z-index: 1; line-height: 1.5; }
+.kh-an { font-size: .24em; font-weight: 800; }
+.kh-five { gap: .12em; } .kh-five svg { width: .8em; height: .8em; }
+.kh-row { gap: .5em; } .kh-row b { font-weight: 800; }
+.kh-say b { font-weight: 800; font-size: .34em; line-height: 1.4; text-align: center; padding: .2em 0; }
+.kh-card.kh-say.on { background: var(--khy, #fde047); }
+.kh-blk { width: min(70vw, 5em); height: 1.5em; border: 5px solid #fff; }
+.kh-cnt b { font-weight: 900; }
+.kh-pos { position: relative; width: min(80vw, 5em); height: 2.2em; }
+.kh-pos b { position: absolute; font-size: .34em; font-weight: 900; line-height: 1.2; }
+.kh-pos .at-up { top: .2em; left: 50%; transform: translateX(-50%); } .kh-pos .at-down { bottom: .2em; left: 50%; transform: translateX(-50%); }
+.kh-pos .at-left { left: .3em; top: 50%; transform: translateY(-50%); } .kh-pos .at-right { right: .3em; top: 50%; transform: translateY(-50%); }
+.kh-pics { gap: .4em; align-items: center; } .kh-pics span { font-size: .28em; line-height: 1.2; } .kh-pics span.big { font-size: 1.1em; }
+.kh-pic { flex-direction: column; gap: 0; } .kh-pic span { font-size: .8em; line-height: 1.15; } .kh-pic b { font-size: .34em; font-weight: 900; line-height: 1.4; }
+.kh-shp { width: 1.4em; height: 1.4em; fill: #c4b5fd; stroke: #4c1d95; stroke-width: 3; }
+.kh-sw i { font-style: normal; font-weight: 900; font-size: .26em; z-index: 1; margin-top: .5em; }
+.kh-phone { margin: 0; font-size: clamp(60px, 18vh, 180px); line-height: 1.2; }
+.kh-wait.low { font-size: clamp(34px, 11vw, 64px); }
+.kh-p > button.kh-wait.low:not(.held):not(.on) { background: #fff; color: #111827; border-color: #1e0a3c; outline: 5px solid #c4b5fd; }
+.kh-wait.held { transform: scale(.96); background: #6d28d9; color: #fff; }
+.kh-p > button.kh-wait.low { min-height: clamp(110px, 24vh, 200px); font-size: clamp(34px, 11vw, 64px); }
+.kh-p > button.kh-wait:disabled, .kh-o button:disabled { opacity: .5; }
+.kh-o.g3 { grid-template-columns: repeat(3, 1fr); } .kh-o.stack { grid-template-columns: 1fr; }
+.kh-o button em { font-style: normal; font-size: 1.5em; line-height: 1.2; }
+.kh-o button .ink { -webkit-text-stroke: .5px #111827; font-size: 1.15em; font-weight: 900; }
+.kh-o button.col, .kh-tvo > span.col { color: #fff; border-color: #fff; } .kh-o button.col.lt, .kh-tvo > span.col.lt { color: #111827; border-color: #111827; }
+.kh-o button.big { min-height: 150px; font-size: 44px; }
+.kh-o button.small { min-height: 72px; width: 45%; justify-self: center; font-size: 19px; }
+.kh-o button.on { background: var(--khy, #fde047); }
+.kh-o button.done { opacity: .35; }
+.kh-o.g3 button { font-size: 21px; } .kh-o.g3 button .kh-ar2 { width: 1.2em; }
+.kh-o button.shake { animation: khshake .16s linear infinite alternate; } .kh-o button.shake.s2 { animation-duration: .2s; } .kh-o button.shake.s3 { animation-duration: .13s; }
+@keyframes khshake { from { transform: translate(-4px, 1px) rotate(-2deg); } to { transform: translate(4px, -1px) rotate(2deg); } }
+.kh-field { position: relative; height: clamp(230px, 50vh, 440px); border: 3px dashed #c4b5fd; border-radius: 20px; }
+.kh-run { position: absolute; inset: 0 124px 80px 0; }
+.kh-run button.kh-runner { position: absolute; left: 50%; top: 50%; width: 124px; height: 80px; background: #fde047; color: #111827; border: 3px solid #1e0a3c; border-radius: 18px; font: inherit; font-weight: 900; font-size: 22px; cursor: pointer; }
+.kh-tvo.stack { flex-direction: column; align-items: center; } .kh-tvo span em { font-style: normal; }
+.kh-tvo span .ink { -webkit-text-stroke: .5px #111827; }
+.kh-sol .kh-card.kh-blk { width: 3em; height: 1.2em; }
+.kh-p > .kh-blk, .kh-p > .kh-pos { width: 100%; box-sizing: border-box; }
+.kh-p > .kh-say, .kh-p > .kh-pic, .kh-p > .kh-pos { font-size: clamp(56px, min(22vw, 14vh), 100px); }
+@media (max-height: 620px) and (max-width: 500px) { .kh-o.stack button.big { min-height: 110px; } .kh-o.stack button { min-height: 72px; } .kh-p > .kh-pic, .kh-p > .kh-pos { font-size: 62px; } }
+.kh-sol .kh-say b { font-size: .6em; } .kh-sol .kh-pos b { font-size: .5em; } .kh-p .kh-sol .kh-pos { width: 5em; }

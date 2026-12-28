@@ -6,28 +6,50 @@
   function av(x) { return x.av && String(x.av).charAt(0) === "@" ? U.AV(x.av) : x.icon || ""; }
   function g(name, m, f) { try { return window.MAJLIS_G ? MAJLIS_G.t(name, false, m, f, m, f) : m; } catch (e) { return m; } }
   function arrow(a, cls) { return '<svg viewBox="0 0 100 100" class="' + (cls || "kh-arr") + '" aria-hidden="true"><path d="M50 6 88 48H66v46H34V48H12z" transform="rotate(' + a + ' 50 50)"/></svg>'; }
-  /* اللي ينعرض: كلمة ملونة / سهم / زر الانتظار / أرقام */
-  function stim(s, on) {
-    if (s.t === "word") return '<div class="kh-card"><b class="kh-word" style="color:' + s.h + '">' + esc(s.w) + "</b></div>";
-    if (s.t === "arrow") return '<div class="kh-card" dir="ltr">' + arrow(s.a) + "</div>";
-    if (s.t === "nums") return '<div class="kh-card kh-nums">' + s.l.map(function (x) { return "<b" + (x.big ? ' class="big"' : "") + ">" + x.n + "</b>"; }).join("") + "</div>";
-    if (s.t === "wait") return '<div class="kh-wait' + (on ? " on" : "") + '"><b>' + esc(on ? s.a : s.b) + "</b></div>";
+  var SHP = { circle: '<circle cx="50" cy="50" r="46"/>', square: '<rect x="6" y="6" width="88" height="88" rx="6"/>', tri: '<path d="M50 4 98 94H2z"/>', star: '<path d="M50 3 62 36h35L69 58l11 37-30-22-30 22 11-37L3 36h35z"/>' };
+  function shape(k, cls) { return '<svg viewBox="0 0 100 100" class="' + (cls || "kh-shp") + '" aria-hidden="true">' + SHP[k] + "</svg>"; }
+  /* الأشياء اللي تتغير مع الوقت (ph) */
+  function cur(q, step) { var s = q.s, o = q.o; (q.ph || []).slice(0, step).forEach(function (p) { if (p.s) s = p.s; if (p.o) o = p.o; }); return { s: s, o: o }; }
+  function lastS(q) { return cur(q, (q.ph || []).length).s; }
+  function card(inner, cls, style) { return '<div class="kh-card' + (cls ? " " + cls : "") + '"' + (style ? ' style="' + style + '"' : "") + ">" + inner + "</div>"; }
+  /* اللي ينعرض فوق الأزرار */
+  function stim(s) {
+    if (!s) return "";
+    if (s.t === "word") return card('<b class="kh-word" style="color:' + s.h + '">' + esc(s.w) + "</b>", s.bg ? "onbg" : "", s.bg ? "background:" + s.bg : "");
+    if (s.t === "arrow") return '<div class="kh-card" dir="ltr">' + '<span class="kh-aw">' + arrow(s.a, "kh-arr" + (s.w ? " big" : "")) + (s.w ? "<i>" + esc(s.w) + "</i>" : "") + "</span>" + (s.n ? '<small class="kh-an">' + esc(s.n) + "</small>" : "") + "</div>";
+    if (s.t === "arrows") return '<div class="kh-card kh-five" dir="ltr">' + s.l.map(function (a) { return arrow(a); }).join("") + "</div>";
+    if (s.t === "nums") return card(s.l.map(function (x) { return "<b" + (x.big ? ' class="big"' : "") + ">" + x.n + "</b>"; }).join(""), "kh-nums");
+    if (s.t === "row") return card(s.l.map(function (x) { return "<b>" + x + "</b>"; }).join(""), "kh-row");
+    if (s.t === "say") return card("<b>" + esc(s.t2) + "</b>", "kh-say" + (s.on ? " on" : ""));
+    if (s.t === "block") return '<div class="kh-card kh-blk" style="background:' + s.h + '"></div>';
+    if (s.t === "count") return card("<b>" + esc(s.n) + "</b>", "kh-cnt");
+    if (s.t === "pos") return '<div class="kh-card kh-pos" dir="ltr"><b class="at-' + s.at + '">' + esc(s.w) + "</b></div>";
+    if (s.t === "pics") return card(s.l.map(function (x) { return "<span" + (x.big ? ' class="big"' : "") + ">" + x.e + "</span>"; }).join(""), "kh-pics");
+    if (s.t === "pic") return card("<span>" + s.e + "</span>" + (s.w ? "<b>" + esc(s.w) + "</b>" : ""), "kh-pic");
+    if (s.t === "shape") return card('<span class="kh-sw">' + shape(s.k) + "<i>" + esc(s.w) + "</i></span>");
     return "";
   }
-  function optText(q, v) { var o = q.o.filter(function (x) { return x.v === v; })[0]; return o ? (o.a != null ? "السهم " : "") + o.n : ""; }
-  function solution(q) { return q.sig ? "تضغط بعد «" + q.s.a + "»" : optText(q, q.ok); }
+  /* محتوى الزر (جوال وتلفزيون) */
+  function face_o(o) { return (o.a != null ? arrow(o.a, "kh-ar2") : "") + (o.sh ? shape(o.sh, "kh-ar2") : "") + (o.e ? '<em aria-hidden="true">' + o.e + "</em>" : "") + "<span" + (o.fg ? ' class="ink" style="color:' + o.fg + '"' : "") + ">" + esc(o.n) + "</span>"; }
+  function cls_o(o) { return "k-" + esc(o.v) + (o.h ? " col" + (o.lt ? " lt" : "") : "") + (o.big ? " big" : "") + (o.small ? " small" : "") + (o.shake ? " shake s" + o.shake : "") + (o.on ? " on" : ""); }
+  function sty_o(o) { return o.h ? ' style="background:' + o.h + '"' : ""; }
+  function optText(q, v) {
+    if (v === "x") return q.kind === "twice" ? "عدد الضغطات غلط" : "ترتيب غلط";
+    var o = q.o.filter(function (x) { return x.v === v; })[0]; return o ? o.t || (o.a != null ? "السهم " : "") + o.n : "";
+  }
 
   /* ================= التلفزيون ================= */
   var tvT = 0;
   function tv(C) {
     var s = C.S(), t = s.trap, now = Date.now(); clearTimeout(tvT); if (!t) return "";
     if (t.st === "intro") return '<section class="stage khx kh-in"><h2 class="kh-big">الخطفة!</h2><p class="kh-sub">الأسرع ياخذ أكثر · عيونكم على الجوال 📱</p></section>';
-    var q = t.q, on = !!q.sig && now >= t.at + q.sig;
+    var q = t.q, step = (q.ph || []).filter(function (p) { return now >= t.at + p.at; }).length, c2 = cur(q, step);
     if (t.st === "play") {
-      if (q.sig && !on && !s.paused) tvT = setTimeout(function () { if (window.JW_VIEW) JW_VIEW.render(); }, t.at + q.sig - now + 5);
-      var c = C.kh.count(), left = Math.max(0, t.at + q.play - now);
-      return '<section class="stage khx"><h2 class="kh-q">' + esc(q.q) + "</h2>" + stim(q.s, on) + (q.sig ? "" : '<div class="kh-tvo ' + q.lay + '">' + q.o.map(function (o) { return "<span>" + (o.a != null ? arrow(o.a, "kh-ar2") + " " : "") + esc(o.n) + "</span>"; }).join("") + "</div>") +
-        (q.sig ? "" : '<div class="kh-bar"><i style="animation-duration:' + q.play + "ms;animation-delay:-" + (q.play - left) + 'ms"></i></div>') + '<p class="kh-sub" id="khgot">جاوب ' + c[0] + " من " + c[1] + "</p></section>";
+      var nx = (q.ph || [])[step]; if (nx && !s.paused) tvT = setTimeout(function () { if (window.JW_VIEW) JW_VIEW.render(); }, t.at + nx.at - now + 5);
+      var c = C.kh.count(), left = Math.max(0, t.at + q.play - now), bar = !q.sig && !q.kind, opts = !q.sig && q.kind !== "twice" && q.lay !== "one" && q.lay !== "move" && q.id !== 20;
+      var mid = stim(c2.s) || (q.lay === "one" ? '<div class="kh-wait' + (c2.o[0].on ? " on" : "") + '"><b>' + esc(c2.o[0].n) + "</b></div>" : q.lay === "move" || q.id === 20 ? '<p class="kh-phone">📱</p>' : "");
+      return '<section class="stage khx"><h2 class="kh-q">' + esc(q.q) + "</h2>" + mid + (opts ? '<div class="kh-tvo ' + q.lay + '">' + c2.o.map(function (o) { return '<span class="' + cls_o(o) + '"' + sty_o(o) + ">" + face_o(o) + "</span>"; }).join("") + "</div>" : "") +
+        (bar ? '<div class="kh-bar"><i style="animation-duration:' + q.play + "ms;animation-delay:-" + (q.play - left) + 'ms"></i></div>' : "") + '<p class="kh-sub" id="khgot">جاوب ' + c[0] + " من " + c[1] + "</p></section>";
     }
     return tvReveal(C, t);
   }
@@ -37,9 +59,9 @@
     var win = rows.filter(function (x) { return x.r.place === 1; }).map(function (x) { return x.p.name; }), bad = rows.filter(function (x) { return !x.r.place; }).length, n = rows.length, tricked = rows.filter(function (x) { return x.a && !x.a.ok; }).length;
     var title = !win.length ? "محد خطفها!" : win.length > 1 ? "خطفوها " + win.map(esc).join(" و") : g(win[0], "خطفها ", "خطفتها ") + esc(win[0]);
     var line = !bad ? "ما انخدع أحد! 👏" : !tricked ? bad + " من " + n + " ما لحقوا" : tricked === n ? "كلكم انخدعتوا! 😂" : tricked + " من " + n + (tricked === 1 ? " انخدع 😂" : " انخدعوا 😂");
-    return '<section class="stage khx kh-rv"><h2 class="kh-big sm">' + title + '</h2><div class="kh-sol">' + stim(q.s, true) + '<p class="kh-ans"><small>' + esc(q.q) + "</small><b>✓ " + esc(solution(q)) + "</b></p></div>" +
+    return '<section class="stage khx kh-rv"><h2 class="kh-big sm">' + title + '</h2><div class="kh-sol">' + (q.kind === "zero" ? "" : stim(lastS(q))) + '<p class="kh-ans"><small>' + esc(q.q) + "</small><b>✓ " + esc(q.sol) + "</b></p></div>" +
       '<ol class="kh-list' + (n > 5 ? " two" : "") + '" style="--rows:' + (n > 5 ? Math.ceil(n / 2) : n) + '">' + rows.map(function (x) {
-        var a = x.a, st = x.r.place ? sec(a.ms) : !a ? "ما جاوب" : a.early ? "ضغط بدري ✗" : "✗ " + esc(optText(q, a.v));
+        var a = x.a, st = x.r.place ? (q.kind === "zero" ? "±" : "") + sec(a.ms) : !a ? "ما جاوب" : a.early ? "ضغط بدري ✗" : "✗ " + esc(optText(q, a.v));
         return '<li class="' + (x.r.place ? "ok" : "no") + '" style="--c:' + x.p.color + '"><span class="rk">' + (x.r.place ? ["🥇", "🥈", "🥉"][x.r.place - 1] || x.r.place : "✗") + '</span><b class="nm">' + av(x.p) + " " + esc(x.p.name) + '</b><span class="tm">' + st + '</span><b class="pt">' + (x.r.pts ? "+" + x.r.pts : "0") + "</b></li>";
       }).join("") + '</ol><p class="kh-sub kh-laugh">' + line + (solo ? "" : ' <small>· نقاط الفريق = متوسط لاعبيه: ' + Object.keys(t.pts).map(function (i) { return esc(C.tInfo(+i).name) + " +" + t.pts[i]; }).join(" · ") + "</small>") + "</p></section>";
   }
@@ -54,7 +76,7 @@
       '<div class="board' + (rows.length > 6 ? " two" : "") + '" style="--n:' + rows.length + ";--rows:" + (rows.length > 6 ? Math.ceil(rows.length / 2) : rows.length) + '">' + rows.map(function (r, i) {
         var t = C.tInfo(r.i), val = st === 3 ? r.tot : r.raw; num = val === last ? num : i + 1; last = val;
         var right = st === 2 ? '<span class="kh-mv"><s>' + r.raw + '</s><i>←</i><b>' + r.pts + "</b></span>" : st === 3 ? '<span class="gain' + (r.pts > 0 ? " up" : "") + '">+' + r.pts + '</span><span class="sc">' + r.tot + "</span>" : '<span class="sc">' + r.raw + "</span>";
-        return '<div class="srow jw-srow kh-r' + (r.late ? " late" : "") + '" style="--c:' + t.color + ";--w:" + (Math.max(0, val) / top * 100).toFixed(1) + "%;--w0:" + (st === 2 ? (Math.max(0, val) / top * 100).toFixed(1) : 0) + "%;--d:" + (i * 0.06).toFixed(2) + 's"><span class="rk">' + (r.late ? "🆕" : medal(st === 2 || st === 1 ? r.place || i + 1 : num)) + '</span><span class="nm">' + av(t) + " " + esc(t.name) + (st === 3 ? src(C, r.i) : "") + '</span><span class="track"><span class="fill"></span></span>' + (r.late && st < 3 ? "<small>يبدأ من الجولة الجاية</small>" : right) + "</div>";
+        return '<div class="srow jw-srow kh-r' + (r.late ? " late" : "") + '" style="--c:' + t.color + ";--w:" + (Math.max(0, val) / top * 100).toFixed(1) + "%;--w0:" + (st === 2 ? (Math.max(0, val) / top * 100).toFixed(1) : 0) + "%;--d:" + (i * 0.06).toFixed(2) + 's"><span class="rk">' + (r.late ? "👋" : medal(st === 2 || st === 1 ? r.place || i + 1 : num)) + '</span><span class="nm">' + av(t) + " " + esc(t.name) + (st === 3 ? src(C, r.i) : "") + '</span><span class="track"><span class="fill"></span></span>' + (r.late && st < 3 ? "<small>يبدأ من الجولة الجاية</small>" : right) + "</div>";
       }).join("") + "</div>" + (st === 3 || !st ? '<div class="jw-next">' + o.ring + '<p class="note">' + esc(o.next) + "<small>تبدأ تلقائياً بعد لحظات</small></p></div>" : '<p class="kh-note">' + (st === 1 ? "هذي نقاط الجولة… الحين تتحول حسب المركز" : "نقاط الجولة انمسحت، واللي ينحسب نقاط المركز") + "</p>") + "</section>";
   }
 
@@ -90,56 +112,87 @@
   }
 
   /* ================= الجوال ================= */
-  var P = { k: "", shown: 0, sig: 0, pend: null, out: 0, over: 0 }, tm = [], H = null, sent = 0, open = false;
+  var P = { k: "" }, tm = [], H = null, sent = 0, open = false;
+  function fresh(k) { return { k: k, shown: 0, sig: 0, pend: null, over: 0, step: 0, n: 0, held: 0, at: 0, gap: 0 }; }
   function clr() { tm.forEach(clearTimeout); tm = []; }
-  function later(f, ms) { var k = P.k; tm.push(setTimeout(function () { if (P.k === k && open) f(); }, Math.max(0, ms))); }
+  function later(f, ms) { var k = P.k, id = setTimeout(function () { if (P.k === k && open) f(); }, Math.max(0, ms)); tm.push(id); return id; }
   function box() { return document.getElementById("khp"); }
   function face(big, small, cls) { return '<div class="kh-face ' + (cls || "") + '"><b>' + big + "</b>" + (small ? "<small>" + small + "</small>" : "") + "</div>"; }
+  function put(el, html) { if (el._h !== html) { el._h = html; el.innerHTML = html; return true; } return false; }
+  function orderNeed(q) { return q.o.map(function (o) { return +o.v; }).sort(function (a, b) { return q.up ? a - b : b - a; }).map(String); }
+  function play(q) {
+    var c = cur(q, P.step), head = '<p class="kh-pq">' + esc(q.q) + "</p>", st = stim(c.s);
+    var btn = function (o, extra) { return '<button data-kh="' + esc(o.v) + '" class="' + cls_o(o) + (extra || "") + '"' + sty_o(o) + (q.lock && !P.sig ? " disabled" : "") + ">" + face_o(o) + "</button>"; };
+    if (q.lay === "one") { var o = c.o[0]; return head + st + '<button data-kh="' + esc(o.v) + '" class="kh-wait' + (o.on ? " on" : "") + (st ? " low" : "") + (P.held ? " held" : "") + '"><b>' + esc(P.held ? "خلّك ضاغط…" : o.n) + "</b></button>"; }
+    if (q.lay === "move") return head + '<div class="kh-field" dir="ltr"><div class="kh-run">' + btn(c.o[0], " kh-runner") + "</div></div>";
+    return head + st + '<div class="kh-o ' + q.lay + '"' + (q.lay === "pad" ? ' dir="ltr"' : "") + ">" + c.o.map(function (o) { return btn(o, q.kind === "order" && P.n && orderNeed(q).indexOf(o.v) < P.n ? " done" : ""); }).join("") + "</div>";
+  }
+  /* الزر الهارب: نفس المسار والتوقيت لكل الجوالات (بساعة المضيف) */
+  function run(el, t) {
+    var b = el.querySelector(".kh-runner"), q = t.q; if (!b || !b.animate) return;
+    var a = b.animate(q.path.map(function (p) { return { left: p[0] + "%", top: p[1] + "%" }; }), { duration: q.play, fill: "forwards" }); a.currentTime = Math.max(0, H.now() - t.at);
+  }
   function draw() {
     var el = box(), V = H && H.V, t = V && V.kh; if (!el || !t) return; var q = t.q, m = P.pend || t.mine;
-    if (t.st === "reveal") { el.innerHTML = reveal(t, V); return; }
-    if (!t.inn) { el.innerHTML = face("⚡ خطفة!", "تدخلون معنا بالجولة الجاية"); return; }
-    if (m) { el.innerHTML = m.early ? face(q.sig ? "قلنا " + (q.s.b === "اصبر!" ? "اصبر!" : "لا تضغط!") : "استعجلت!", "ضغطت قبل «" + esc(q.s.a || "") + "»", "bad") : face("وصلت! ⚡", sec(m.ms) + " — نشوف…"); return; }
-    if (!P.shown) { el.innerHTML = face("الخطفة!", "", "in"); return; }
-    if (P.over) { el.innerHTML = face("⏰ خلص الوقت"); return; }
-    el.innerHTML = '<p class="kh-pq">' + esc(q.q) + "</p>" + (q.lay === "one" ? '<button class="kh-wait' + (P.sig ? " on" : "") + '" data-kh="go"><b>' + esc(P.sig ? q.s.a : q.s.b) + "</b></button>" :
-      stim(q.s) + '<div class="kh-o ' + q.lay + '"' + (q.lay === "pad" ? ' dir="ltr"' : "") + ">" + q.o.map(function (o) { return '<button data-kh="' + esc(o.v) + '" class="k-' + esc(o.v) + '">' + (o.a != null ? arrow(o.a, "kh-ar2") : "") + "<span>" + esc(o.n) + "</span></button>"; }).join("") + "</div>");
+    if (t.st === "reveal") { put(el, reveal(t, V)); return; }
+    if (!t.inn) { put(el, face("⚡ خطفة!", "تدخلون معنا بالجولة الجاية")); return; }
+    if (m) { put(el, m.early ? face(esc(q.warn || "استعجلت!"), "ضغطت بدري", "bad") : face("وصلت! ⚡", q.kind === "zero" || m.v === "x" ? "نشوف…" : sec(m.ms) + " — نشوف…")); return; }
+    if (!P.shown) { put(el, face("الخطفة!", "", "in")); return; }
+    if (P.over) { put(el, face("⏰ خلص الوقت")); return; }
+    if (put(el, play(q)) && q.lay === "move") run(el, t);
   }
   function reveal(t, V) {
-    var r = t.r, q = t.q, me = r.me, m = t.mine, nm = r.first.map(esc).join(" و"); q.ok = r.ok;
-    var top = !me ? face("⚡", nm ? "خطفها " + nm : "محد خطفها") : me.right ? face(me.place === 1 ? "خطفتها! 🥇" : "المركز " + me.place, (me.pts ? "+" + me.pts : "0") + " · " + sec(m.ms), "ok") : face(!m ? "ما لحقت!" : m.early ? g(V.me.name, "استعجلت!", "استعجلتي!") : g(V.me.name, "لخمتك!", "لخمتك!"), "صفر نقاط، بدون خصم", "bad");
-    return top + '<div class="kh-sol">' + (q.lay === "one" ? "" : stim(q.s, true)) + '<p class="kh-ans"><small>' + esc(q.q) + "</small><b>✓ " + esc(solution(q)) + "</b></p></div>" + (nm && !(me && me.place === 1) ? '<p class="kh-l">⚡ ' + (r.first.length > 1 ? "خطفوها " : g(r.first[0], "خطفها ", "خطفتها ")) + nm + "</p>" : "") + '<p class="kh-l">' + (r.bad ? r.bad + " من " + r.n + " ما ضبطت معهم 😂" : "ما انخدع أحد! 👏") + "</p>" + (V.solo ? "" : '<p class="kh-l">نقاط فريقك من الخطفة: +' + r.tp + "</p>");
+    var r = t.r, q = t.q, me = r.me, m = t.mine, nm = r.first.map(esc).join(" و"), dist = q.kind === "zero" ? "±" : ""; q.sol = r.sol;
+    var top = !me ? face("⚡", nm ? "خطفها " + nm : "محد خطفها") : me.right ? face(me.place === 1 ? "خطفتها! 🥇" : "المركز " + me.place, (me.pts ? "+" + me.pts : "0") + " · " + dist + sec(m.ms), "ok") : face(!m ? "ما لحقت!" : m.early ? g(V.me.name, "استعجلت!", "استعجلتي!") : "لخمتك!", "صفر نقاط، بدون خصم", "bad");
+    return top + '<div class="kh-sol">' + (q.kind === "zero" ? "" : stim(lastS(q))) + '<p class="kh-ans"><small>' + esc(q.q) + "</small><b>✓ " + esc(q.sol) + "</b></p></div>" + (nm && !(me && me.place === 1) ? '<p class="kh-l">⚡ ' + (r.first.length > 1 ? "خطفوها " : g(r.first[0], "خطفها ", "خطفتها ")) + nm + "</p>" : "") + '<p class="kh-l">' + (r.bad ? r.bad + " من " + r.n + " ما ضبطت معهم 😂" : "ما انخدع أحد! 👏") + "</p>" + (V.solo ? "" : '<p class="kh-l">نقاط فريقك من الخطفة: +' + r.tp + "</p>");
   }
   /* بعد كل رسم لصفحة الجوال: الخطفة لها عدّادها ووقتها الخاص (الوقت ينقاس من لحظة ظهور السؤال أو الإشارة على هالجوال) */
   function mount(h) {
     H = h; var V = h.V, t = V && V.phase === "trap" && !V.paused ? V.kh : null, was = open; open = !!t; document.body.classList.toggle("khon", open);
-    if (!t) { if (was) { clr(); P.k = ""; } return; }
-    if (P.k !== t.k) { clr(); P = { k: t.k, shown: 0, sig: 0, pend: null, out: 0, over: 0 }; if (t.st !== "reveal" && t.inn && !t.mine) later(show, t.at - h.now()); }
+    if (!t) { if (was) { clr(); P = { k: "" }; } return; }
+    if (P.k !== t.k) { clr(); P = fresh(t.k); if (t.st !== "reveal" && t.inn && !t.mine) later(show, t.at - h.now()); }
     if (t.mine) P.pend = null; draw();
   }
   function show() {
     var t = H.V.kh, q = t.q; P.shown = -1; draw(); if (H.buzz) H.buzz();
     requestAnimationFrame(function () { P.shown = performance.now(); });
-    if (q.sig) later(function () { P.sig = -1; draw(); requestAnimationFrame(function () { P.sig = performance.now(); }); }, Math.max(500, t.at + q.sig - H.now()));
-    later(function () { if (!P.pend && !H.V.kh.mine) { P.over = 1; draw(); } }, t.at + q.play - H.now());
+    (q.ph || []).forEach(function (p, i) {
+      later(function () { var isSig = !!q.sig && p.at === q.sig; P.step = i + 1; if (isSig) P.sig = -1; draw(); if (isSig) requestAnimationFrame(function () { P.sig = performance.now(); }); }, Math.max(q.kind === "zero" ? 0 : 400 * (i + 1), t.at + p.at - H.now()));
+    });
+    later(function () { if (!P.pend && !P.gap && !H.V.kh.mine) { P.over = 1; P.held = 0; draw(); } }, t.at + q.play - H.now());
   }
-  function push() { if (!P.pend || !open || !H) return; sent = Date.now(); H.send({ t: "tr", k: P.k, v: P.pend.v, ms: P.pend.ms, early: P.pend.early }); }
+  function push() { if (!P.pend || !open || !H) return; sent = Date.now(); H.send({ t: "tr", k: P.k, v: P.pend.v, ms: P.pend.ms, early: P.pend.early, w: P.pend.w }); }
+  function done(a) { P.gap = 0; P.held = 0; P.pend = { v: a.v, ms: Math.max(0, Math.round(a.ms) || 0), early: a.early || 0, w: a.w || 0 }; if (H.buzz) H.buzz(); if (H.beep) H.beep(a.early ? "lose" : "ok"); push(); draw(); }
+  function ready() { var t = H && H.V && H.V.kh; return open && t && t.st !== "reveal" && t.inn && !t.mine && !P.pend && P.shown && !P.over ? t : null; }
+  function since(from) { return from > 0 ? performance.now() - from : 0; }
   function press(v) {
-    var V = H && H.V, t = V && V.kh; if (!open || !t || t.st === "reveal" || !t.inn || t.mine || P.pend || !P.shown || P.over) return;
-    var q = t.q, n = performance.now();
-    if (q.sig) P.pend = P.sig ? { v: v, ms: Math.max(0, Math.round(n - Math.max(P.sig, 0) || 0)), early: 0 } : { v: v, ms: 0, early: 1 };
-    else { var ms = P.shown > 0 ? n - P.shown : 0; if (ms < KH.T.min) return; P.pend = { v: v, ms: Math.round(ms), early: 0 }; }
-    if (P.sig === -1) P.pend.ms = 0; if (H.buzz) H.buzz(); if (H.beep) H.beep(P.pend.early ? "lose" : "ok"); push(); draw();
+    var t = ready(); if (!t) return; var q = t.q;
+    if (q.kind === "hold") { if (!P.sig && !P.held) { P.held = 1; draw(); } return; } // لازم يبدأ الضغط قبل «ارفع»
+    if (q.kind === "twice") {
+      var el = since(P.shown); P.n++; clearTimeout(P.gap);
+      if (P.n > q.times) done({ v: "x", ms: el });
+      else if (P.n === q.times) { P.at = el; P.gap = later(function () { done({ v: "n" + q.times, ms: P.at, w: KH.T.gap }); }, KH.T.gap); }
+      return;
+    }
+    if (q.kind === "order") { if (v !== orderNeed(q)[P.n]) return orderNeed(q).indexOf(v) < P.n ? undefined : done({ v: "x", ms: since(P.shown) }); P.n++; if (P.n === q.o.length) done({ v: "done", ms: since(P.shown) }); else draw(); return; }
+    if (q.kind === "zero") return done({ v: v, ms: H.now() - t.at });
+    if (q.sig) { if (q.lock && !P.sig) return; return done(P.sig ? { v: v, ms: since(Math.max(P.sig, 0)) } : { v: v, ms: 0, early: 1 }); }
+    var ms = since(P.shown); if (ms < KH.T.min) return; done({ v: v, ms: ms });
+  }
+  function release() {
+    var t = ready(); if (!t || t.q.kind !== "hold" || !P.held) return;
+    done(P.sig ? { v: "up", ms: since(Math.max(P.sig, 0)) } : { v: "up", ms: 0, early: 1 });
   }
   setInterval(function () { if (P.pend && open && Date.now() - sent > 450) push(); }, 200);
   function hit(e) { return e.target && e.target.closest ? e.target.closest("[data-kh]") : null; }
   document.addEventListener(window.PointerEvent ? "pointerdown" : "touchstart", function (e) { var b = hit(e); if (!b) return; if (e.cancelable) e.preventDefault(); press(b.getAttribute("data-kh")); }, { passive: false });
-  document.addEventListener("click", function (e) { var b = hit(e); if (b && e.detail === 0) press(b.getAttribute("data-kh")); }); // لوحة المفاتيح وقارئ الشاشة
+  ["pointerup", "pointercancel", "touchend", "touchcancel"].forEach(function (n) { document.addEventListener(n, release); });
+  document.addEventListener("click", function (e) { var b = hit(e); if (b && e.detail === 0) { press(b.getAttribute("data-kh")); release(); } }); // لوحة المفاتيح وقارئ الشاشة
   ["contextmenu", "dblclick", "gesturestart", "selectstart"].forEach(function (n) { document.addEventListener(n, function (e) { if (open && e.cancelable) e.preventDefault(); }, { passive: false }); });
   /* نهاية الجولة بالجوال */
   function phBoard(V) {
     var b = V.kb, me = b.rows.filter(function (r) { return r.i === V.me.team; })[0], st = b.step, top = "";
-    if (me && me.late && st < 3) top = face("🆕 أهلاً!", "نقاطك تبدأ من الجولة الجاية");
+    if (me && me.late && st < 3) top = face("👋 أهلاً!", "نقاطك تبدأ من الجولة الجاية");
     else if (me && st === 1) top = face(String(me.raw), (V.solo ? "نقاطك" : "نقاط فريقك") + " بهالجولة", "ok");
     else if (me && st === 2) top = face('<s>' + me.raw + "</s> ← " + me.pts, me.pts || me.raw > 0 ? "المركز " + me.place : "بدون نقاط بهالجولة", "ok");
     return '<h2 class="pq sm">' + (st ? STEPS[st] : "نقاط الجولة للحين") + "</h2>" + top + '<div class="kh-pb">' + b.rows.map(function (r, i) { return '<div class="' + (r.i === V.me.team ? "me2" : "") + '" style="--c:' + r.color + '"><span>' + (st && st < 3 ? r.place || "–" : i + 1) + "</span><b>" + av(r) + " " + esc(r.name) + "</b><i>" + (st === 3 ? r.tot : st === 2 ? r.pts : r.raw) + "</i></div>"; }).join("") + "</div>";
