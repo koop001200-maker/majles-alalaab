@@ -1294,9 +1294,12 @@
   var KT = (window.JW_KH || {}).T || {}, lagOf = {}, rmOf = {}, khTimers = [];
   function khLag(pid, m) { if (!KH) return; rmOf[pid] = !!m.rm; if (!(+m.e > 0)) return; var x = Date.now() - m.e - (+m.d || 0); if (x >= 0 && x < 5000) lagOf[pid] = lagOf[pid] == null ? x : Math.round(lagOf[pid] * 0.6 + x * 0.4); }
   function khNames() { var c = khCfg(); return (window.JW_KH ? JW_KH.IDEAS : []).filter(function (x) { return !c.off[x.id]; }); }
-  function khDue() { // بعد الجولة الحالية؟ (مو بعد الأخيرة، ولا بالحسم/الثأر/المواجهة/«الكل فريق واحد»)
-    if (!KH || S.grp || S.tbRound || S.revRound || duel() || S.gi + 1 >= (S.plan || []).length) return false;
-    var e = khCfg().every; return e > 0 && (S.gi + 1) % e === 0 && !S.traps.some(function (x) { return x.after === S.gi; }) && khNames().length > 0 && S.players.filter(phoneOn).length >= 1;
+  function khDue() { // بعد اللعبة الحالية؟ (مو بعد الأخيرة، ولا بالحسم/الثأر/«الكل فريق واحد»). (2.03) ما تنلغي بصمت بسبب المواجهة أو الجوالات
+    if (!KH || S.grp || S.tbRound || S.revRound || S.gi + 1 >= (S.plan || []).length) return false;
+    var e = khCfg().every; return e > 0 && (S.gi + 1) % e === 0 && !S.traps.some(function (x) { return x.after === S.gi; }) && khNames().length > 0 && S.players.length >= 1;
+  }
+  function khRos() { // المتصلين؛ ولو كلهم مقطوعين لحظتها (شاشة طفت) ننتظرهم؛ ولو ما فيه جوالات تنعرض على الشاشة
+    var on = S.players.filter(phoneOn); if (on.length) return on; var ph = S.players.filter(function (p) { return !p.tv; }); return ph.length ? ph : S.players.slice();
   }
   function khArm(f, ms) { var u = S.trap.uid; khTimers.push(setTimeout(function () { if (S.phase === "trap" && S.trap && S.trap.uid === u && !S.paused) f(); }, Math.max(0, ms))); }
   function khOff(c, ros) { // «تقليل الحركة» بالتلفزيون أو أي جوال: بدون الزر الهارب والهادي
@@ -1305,11 +1308,11 @@
   }
   function khGo(again) {
     try {
-      var c = khCfg(), ros = S.players.filter(phoneOn), pk = again ? { id: S.trap.q.id, v: S.trap.q.v } : JW_KH.pick(S.khU || (S.khU = {}), khOff(c, ros));
+      var c = khCfg(), ros = khRos(), pk = again ? { id: S.trap.q.id, v: S.trap.q.v } : JW_KH.pick(S.khU || (S.khU = {}), khOff(c, ros));
       if (!pk || !ros.length) return false;
       var q = JW_KH.make(pk.id, pk.v), f = [], g; for (g = Math.max(0, S.gi - (c.every || 1) + 1); g <= S.gi; g++) if ((S.full || {})[g]) f.push(S.full[g]);
-      var rc = S.rc || c, full = rankOn() ? rc.first : JW_SCORE.avg(f) || 100;
-      S.trap = { uid: "k" + Date.now().toString(36) + rnd(1000), after: S.gi, q: q, st: "intro", at: Date.now() + KT.intro, n: ros.length, ros: ros.map(function (p) { return p.id; }), a: {}, full: full, pct: c.pct, tbl: JW_SCORE.tableFor(ros.length, rc).t, res: null };
+      var rc = S.rc || c, full = duel() ? 0 : rankOn() ? rc.first : JW_SCORE.avg(f) || 100; // بالمواجهة: للتحدي بس، النقطة للألعاب
+      S.trap = { duel: duel() ? 1 : 0, uid: "k" + Date.now().toString(36) + rnd(1000), after: S.gi, q: q, st: "intro", at: Date.now() + KT.intro, n: ros.length, ros: ros.map(function (p) { return p.id; }), a: {}, full: full, pct: c.pct, tbl: JW_SCORE.tableFor(ros.length, rc).t, res: null };
       S.phase = "trap"; S.paused = false; S.flash = null; setTimer(KT.intro / 1000); khTimers.forEach(clearTimeout); khTimers = [];
       khArm(function () { khPlay(); }, KT.intro); if (q.sig) khArm(function () { sfx.good(); render(); }, KT.intro + q.sig);
       sfx.whoosh(); save(); render(); broadcast(); return true;

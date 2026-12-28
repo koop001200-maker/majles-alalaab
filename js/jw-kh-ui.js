@@ -49,7 +49,7 @@
       var c = C.kh.count(), left = Math.max(0, t.at + q.play - now), bar = !q.sig && !q.kind, opts = !q.sig && q.kind !== "twice" && q.lay !== "one" && q.lay !== "move" && q.id !== 20;
       var mid = stim(c2.s) || (q.lay === "one" ? '<div class="kh-wait' + (c2.o[0].on ? " on" : "") + '"><b>' + esc(c2.o[0].n) + "</b></div>" : q.lay === "move" || q.id === 20 ? '<p class="kh-phone">📱</p>' : "");
       return '<section class="stage khx"><h2 class="kh-q">' + esc(q.q) + "</h2>" + mid + (opts ? '<div class="kh-tvo ' + q.lay + '">' + c2.o.map(function (o) { return '<span class="' + cls_o(o) + '"' + sty_o(o) + ">" + face_o(o) + "</span>"; }).join("") + "</div>" : "") +
-        (bar ? '<div class="kh-bar"><i style="animation-duration:' + q.play + "ms;animation-delay:-" + (q.play - left) + 'ms"></i></div>' : "") + '<p class="kh-sub" id="khgot">جاوب ' + c[0] + " من " + c[1] + "</p></section>";
+        (bar ? '<div class="kh-bar"><i style="animation-duration:' + q.play + "ms;animation-delay:-" + (q.play - left) + 'ms"></i></div>' : "") + '<p class="kh-sub" id="khgot">جاوب ' + c[0] + " من " + c[1] + "</p>" + (s.players.some(function (p) { return p.online && !p.tv; }) ? "" : '<p class="kh-sub">📱 ما فيه جوال متصل — افتحوا الجوال عشان تجاوبون</p>') + (t.duel ? '<p class="kh-sub">⚔️ بالمواجهة: للتحدي بس، بدون نقاط</p>' : "") + "</section>";
     }
     return tvReveal(C, t);
   }
@@ -93,7 +93,7 @@
     var trap = c.every > 0, full = mode === "rank" ? c.first : c.rq * 100, tr = SC.tableFor(n, c).t.map(function (p) { return SC.round(p * full * c.pct / 10000); });
     return (lock ? '<p class="kh-h kh-lock">🔒 طريقة الحساب مقفلة لين تخلص الجلسة، وباقي التغييرات تسري من اللعبة الجاية</p>' : "") +
       field("طريقة الحساب", '<div class="chips">' + chip("kh-mode", "cum", mode === "cum", "➕ تراكمي", lock ? dis : "") + chip("kh-mode", "rank", mode === "rank", "🏅 بالمراكز", lock ? dis : "") + "</div>" +
-        h("<b>تراكمي:</b> كل سؤال تنضاف نقاطه على طول. مثال: ٨٠ ثم ٦٠ = ١٤٠") + h("<b>بالمراكز:</b> آخر اللعبة تتحول نقاطها لنقاط مركز. مثال: " + ptsLine(SC.auto(4), c.first)) + (s.settings.duel ? h("⚔️ «المواجهة» مفعّلة: " + (mode === "rank" ? "ما تشتغل مع «بالمراكز»" : "الخطفة ما تطلع معها"), "warn") : ""), "wide") +
+        h("<b>تراكمي:</b> كل سؤال تنضاف نقاطه على طول. مثال: ٨٠ ثم ٦٠ = ١٤٠") + h("<b>بالمراكز:</b> آخر اللعبة تتحول نقاطها لنقاط مركز. مثال: " + ptsLine(SC.auto(4), c.first)) + (s.settings.duel ? h("⚔️ «المواجهة» مفعّلة: " + (mode === "rank" ? "ما تشتغل مع «بالمراكز»" : "الخطفة تطلع معها للتحدي بس، بدون نقاط"), "warn") : ""), "wide") +
       field("الجولات بكل لعبة", '<div class="chips">' + chips + "</div>" + h("الجولة ٣ أسئلة بكل الألعاب. جولتين = ٦ أسئلة ورا بعض ثم اللعبة اللي بعدها") + (need ? h("⛔ " + RN[lim] + " وأكثر: «" + esc(C.GM[need.k].name) + "» فيها " + need.have + " بس", "warn") : ""), "wide") +
       field("قيمة المركز الأول", '<div class="chips kh-step">' + '<button class="chip" data-a="kh-first" data-v="-50" aria-label="نقّص"' + (c.first <= 50 ? dis : "") + ">−</button><b>" + c.first + '</b><button class="chip" data-a="kh-first" data-v="50" aria-label="زوّد"' + (c.first >= 1000 ? dis : "") + ">+</button></div>" + h("مع «بالمراكز» بس. مثال بـ" + n + " لاعبين: " + ptsLine(tb.t, c.first))) +
       field("جدول المراكز", '<div class="chips">' + chip("kh-tbl", "auto", c.tbl === "auto", "تلقائي") + chip("kh-tbl", "custom", c.tbl === "custom", "مخصص") + "</div>" + (c.tbl === "auto" ? h("تلقائي: " + tb.t.map(function (x) { return Math.round(x) + "٪"; }).join("، ") + " (لعدد " + n + ")") :
