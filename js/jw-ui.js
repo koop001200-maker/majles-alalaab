@@ -146,3 +146,13 @@
   function pts(n) { return cnt(n, "نقطة وحدة", "نقطتين", "نقاط", "نقطة"); }
   window.JW_UI = { cnt: cnt, times: times, pts: pts, esc: esc, AV: AV, AVS: AVS, TEAMS: TEAMS, px: px, py: py, box: box, unproj: unproj, km: km, mapSvg: mapSvg, pinsMarkup: pinsMarkup, COLS: COLS, SHAPES: SHAPES, cellSvg: cellSvg, strokesSvg: strokesSvg, normSp: normSp, stripAl: stripAl, lev: lev, same: same, fmtNum: fmtNum, parseNum: parseNum };
 })();
+/* (2.02) شاشة الجوال والمقدّم ما تنطفي وأنتم داخل لمّة (انطفاؤها يعلّق اللعبة). المتصفح اللي ما يدعمها يتجاهلها */
+(function () {
+  "use strict";
+  var lock = null, asking = 0;
+  function ask() {
+    if (asking || document.hidden || !navigator.wakeLock || (lock && !lock.released)) return; asking = 1;
+    try { navigator.wakeLock.request("screen").then(function (l) { lock = l; asking = 0; }, function () { asking = 0; }); } catch (e) { asking = 0; }
+  }
+  document.addEventListener("visibilitychange", ask); document.addEventListener("pointerdown", ask); ask();
+})();

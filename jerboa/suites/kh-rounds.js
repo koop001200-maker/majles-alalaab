@@ -17,7 +17,8 @@ const R = process.env.JROOT || require('path').resolve(__dirname, '..', '..'), {
       for (let i = 0; i < C.phones; i++) { const q = await c.newPage(); q.on('pageerror', e => errs.push('ph ' + e.message)); await q.setViewportSize({ width: 360, height: 640 }); await q.goto('file://' + R + '/jawlat.html?room=' + code + '&local=1&p=' + i); await q.fill('#jn', ['سعد', 'نورة'][i]); await q.click('#jf button[type=submit]'); await q.waitForFunction(() => JW_PHONE.state()); ph.push(q); }
       if (C.phones < 2) { await fr.fill('#jw-tvname', 'فهد'); await fr.click('[data-a=tvadd]'); }
       await fr.evaluate(C => { const K = JW_HOST.core, s = K.S().settings; s.kh.rq = C.rq; s.kh.every = C.every; if (C.plan) { K.ORDER.forEach(x => { if (!C.plan.includes(x)) s.off[x] = true; else delete s.off[x]; }); s.games = C.plan.concat(K.ORDER.filter(x => !C.plan.includes(x))); } K.save(); JW_HOST.render(); }, C);
-      ok(/خطفة بعد/.test(await fr.locator('.jw-khline').textContent()), C.n + ': سطر الخطفة قبل البدء');
+      await fr.click('[data-a=settings]'); await fr.locator('[data-mjtab="jw:games"]').click().catch(() => {}); await p.waitForTimeout(300);
+      const marks = await fr.locator('.jw-gs-kh').count(), games = await fr.locator('.jw-gs:not(.off):not(.jw-gs-kh)').count(); ok(marks === Math.floor((games - 1) / C.every), C.n + ': الخطفة بمكانها بين الألعاب بالقائمة (' + marks + ' بين ' + games + ')'); await fr.click('[data-a=close]');
       await fr.locator('[data-a=start]').first().click(); await fr.waitForFunction(() => JW_HOST.state().phase !== 'lobby');
       const traps = [], per = {}, got = {};
       for (let k = 0; k < 500; k++) {

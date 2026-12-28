@@ -39,7 +39,7 @@
     return out;
   }
   function avg(a) { return a.length ? a.reduce(function (s, x) { return s + x; }, 0) / a.length : 0; }
-  var DEF = { mode: "cum", rq: 3, first: 100, tbl: "auto", custom: {}, every: 2, pct: 50, off: {} };
+  var DEF = { mode: "cum", rq: 3, first: 100, tbl: "auto", custom: {}, every: 1, pct: 50, off: {} };
   function cfg(o) {
     o = o && typeof o === "object" ? o : {}; var c = {}, cu = {}, inn = function (v, L, d) { return L.indexOf(+v) >= 0 ? +v : d; };
     c.mode = o.mode === "rank" ? "rank" : "cum"; c.rq = inn(o.rq, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12], DEF.rq); c.first = +o.first >= 50 && +o.first <= 1000 ? Math.round(+o.first / 50) * 50 : DEF.first;

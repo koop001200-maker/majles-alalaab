@@ -138,7 +138,7 @@
   function pidSelf() { return pid; }
   function body() {
     var ph = V.phase, p = V.p || {}, lead = V.me.lead;
-    if (V.paused) return '<div class="msg big">⏸<br>اللعبة واقفة شوي</div>';
+    if (V.paused) return '<div class="msg big">⏸<br>اللعبة واقفة شوي<br><small>على شاشة المقدّم اضغطوا «▶ استئناف» أو «كمّل اللمّة»</small></div>';
     if (ph === "lobby") return '<div class="msg big">أنت داخل! 🎉<br><small>' + (V.solo ? "🙋 كل واحد يلعب لحاله" : "فريقك: " + V.me.ticon + " " + esc(V.me.tname) + (lead ? " — وأنت القائد 👑" : "")) + "</small></div>" + (V.solo ? "" : mates()) + '<p class="hint2">انتظروا المقدّم يبدأ الجولات</p>';
     if (ph === "intro") return '<div class="msg"><span class="pbig">' + V.gicon + "</span><br>" + esc(V.gname) + '<br><small>اللعبة ' + (V.gi + 1) + " من " + V.gN + "</small></div>" +
       '<ol class="phow">' + (V.how || []).map(function (h) { return "<li>" + esc(h) + "</li>"; }).join("") + "</ol>" +

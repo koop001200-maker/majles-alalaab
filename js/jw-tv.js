@@ -207,15 +207,8 @@
         '<div class="jw-tvadd"><div class="row"><input id="jw-tvname" maxlength="16" autocomplete="off" aria-label="لاعب بدون جوال: اكتب اسمه" placeholder="📺 لاعب بدون جوال — اكتب اسمه"><button class="btn sm" data-a="tvadd">➕ أضف</button></div></div>' +
         (n ? "" : '<p class="empty">امسحوا الرمز بالجوال وادخلوا بأسمائكم 📱</p>') + "</div>" +
       '<div class="jw-plan"><div class="lfoot">' + (so ? "" : '<div class="row mj-lrow"><button class="btn mj-sec" data-a="settings">⚙️ الإعدادات</button>' + MAJLIS_HOWTO.button("jw", "sm") + "</div>") +
-          khLine() + '<button class="btn go big mj-cta" data-a="start"' + (!C.canStart() ? " disabled" : " data-nav-first") + ">ابدأ اللمّة 🎮</button></div></div>" +
+          '<button class="btn go big mj-cta" data-a="start"' + (!C.canStart() ? " disabled" : " data-nav-first") + ">ابدأ اللمّة 🎮</button></div></div>" +
       "</section>";
-  }
-  /* (2.00) يبان قبل البدء متى بتطلع الخطفة، أو ليه ما راح تطلع. الضغط يفتح إعداداتها */
-  function khLine() {
-    var ver = ' <small class="jw-khver">نسخة 2.01</small>';
-    if (!C.kh.on) return '<div class="jw-khrow"><button class="btn sm jw-khline warn" data-a="khon">' + (window.JW_KH && window.JW_SCORE ? "⚡ الخطفة مطفية بهالجهاز — اضغط لتشغيلها" : "⚠️ الخطفة ما تحمّلت — اضغط لتحديث الصفحة") + ver + "</button></div>";
-    var c = C.kh.cfg(), w = C.kh.why(), r = Math.round(c.rq / 3 * 10) / 10, WHY = { off: "⚡ الخطفة مطفية", ideas: "⚡ الخطفة: كل أفكارها مطفية", duel: "⚡ الخطفة ما تطلع مع «المواجهة»", few: "⚡ الخطفة ما تطلع: ألعابكم قليلة على «بعد كل " + c.every + "»", phone: "⚡ الخطفة يلزمها جوال متصل" };
-    return '<div class="jw-khrow"><button class="btn sm jw-khline' + (w ? " warn" : "") + '" data-a="khset">' + (w ? WHY[w] : "⚡ خطفة " + ["", "بعد كل لعبة", "بعد كل لعبتين", "بعد كل ٣ ألعاب", "بعد كل ٤ ألعاب"][c.every]) + " · " + (c.rq % 3 ? c.rq + " أسئلة" : r === 1 ? "جولة" : r === 2 ? "جولتين" : r + " جولات") + " بكل لعبة ✏️" + ver + '</button><button class="btn sm jw-khtry" data-a="khtry">⚡ جرّب خطفة الحين</button></div>';
   }
   /* (1.62) «بيت اللعبة» مثل من أنا؟: ابدأ اللعب + ⚙️ الإعدادات، وبعد «ابدأ اللعب» يطلع الباركود والأسماء */
   var atHome = null;
@@ -450,10 +443,12 @@
   function field(label, body, cls) { return '<div class="field' + (cls ? " " + cls : "") + '"><span class="label">' + label + "</span>" + body + "</div>"; }
   function vSettings() {
     var s = S(), st = s.settings, TB = MAJLIS_TABS, pk = C.packs();
-    var games = '<div class="jw-gset">' + st.games.map(function (k, i) { var g = GM[k], nos = k === "draw" && C.solo(), on = !st.off[k] && !nos; return '<div class="jw-gs' + (on ? "" : " off") + '">' + chip("gon", k, on, g.icon + " " + esc(g.name), nos ? " disabled" : "") + '<small>' + (nos ? "للفرق بس" : MODE[g.mode].replace(/^\S+ /, "")) + "</small>" +
-      '<button class="jw-ib" data-a="gup" data-v="' + k + '" aria-label="قدّم ' + esc(g.name) + '"' + (i ? "" : " disabled") + '>▲</button><button class="jw-ib" data-a="gdn" data-v="' + k + '" aria-label="أخّر ' + esc(g.name) + '"' + (i < st.games.length - 1 ? "" : " disabled") + ">▼</button></div>"; }).join("") + "</div>";
+    var ev = C.kh.on ? C.kh.cfg().every : 0, tot = st.games.filter(function (k) { return !st.off[k] && !(k === "draw" && C.solo()); }).length, cnt = 0;
+    var games = '<div class="jw-gset' + (ev ? " kh" : "") + '">' + st.games.map(function (k, i) { var g = GM[k], nos = k === "draw" && C.solo(), on = !st.off[k] && !nos; var trap = ""; if (on) { cnt++; if (ev && cnt % ev === 0 && cnt < tot) trap = '<div class="jw-gs jw-gs-kh"><b>⚡ الخطفة</b><small>بين الألعاب</small></div>'; }
+      return '<div class="jw-gs' + (on ? "" : " off") + '">' + chip("gon", k, on, g.icon + " " + esc(g.name), nos ? " disabled" : "") + '<small>' + (nos ? "للفرق بس" : MODE[g.mode].replace(/^\S+ /, "")) + "</small>" +
+      '<button class="jw-ib" data-a="gup" data-v="' + k + '" aria-label="قدّم ' + esc(g.name) + '"' + (i ? "" : " disabled") + '>▲</button><button class="jw-ib" data-a="gdn" data-v="' + k + '" aria-label="أخّر ' + esc(g.name) + '"' + (i < st.games.length - 1 ? "" : " disabled") + ">▼</button></div>" + trap; }).join("") + "</div>";
     return '<h2>⚙️ إعدادات لمّة</h2>' + TB.bar("jw", [["games", "<i>🎮</i> الألعاب<span class=\"mj-long\"> والترتيب</span>"], ["play", "<i>⏱</i> اللعب<span class=\"mj-long\"> والنقاط</span>"]].concat(C.kh.on ? [["kh", "<i>🏅</i> النقاط والجولات"]] : [], [["room", "<i>🔗</i> الفرق<span class=\"mj-long\"> والغرفة</span>"], ["wh", "<i>🎥</i> وين حنا؟"]])) + '<div class="wsh-panes">' + (C.kh.on ? '<div ' + TB.pane("jw", "kh", "sgrid") + ">" + JW_KH_UI.settings(C, chip, field) + "</div>" : "") +
-      '<div ' + TB.pane("jw", "games", "sgrid") + ">" + field("اختاروا الألعاب ورتّبوها <small>(▲▼ للترتيب)</small>", games + '<div class="chips"><button class="chip ghost" data-a="gall">الكل</button></div>', "wide") + field("🗂 المحتوى <small>(أسئلة وأسعار وصور — برمز الإعدادات)</small>", '<div class="chips"><button class="chip ghost" data-a="content">🗂 افتح لوحة المحتوى</button></div>', "wide") + "</div>" +
+      '<div ' + TB.pane("jw", "games", "sgrid") + ">" + (C.kh.on ? field("⚡ الخطفة <small>(سؤال خاطف يجي بين الألعاب)</small>", '<div class="chips">' + [1, 2, 3, 4, 0].map(function (n) { return chip("kh-every", n, ev === n, n ? ["", "بعد كل لعبة", "بعد كل لعبتين", "بعد كل ٣ ألعاب", "بعد كل ٤ ألعاب"][n] : "بدون خطفة"); }).join("") + "</div>", "wide") : "") + field("اختاروا الألعاب ورتّبوها <small>(▲▼ للترتيب)</small>", games + '<div class="chips"><button class="chip ghost" data-a="gall">الكل</button></div>', "wide") + field("🗂 المحتوى <small>(أسئلة وأسعار وصور — برمز الإعدادات)</small>", '<div class="chips"><button class="chip ghost" data-a="content">🗂 افتح لوحة المحتوى</button></div>', "wide") + "</div>" +
       '<div ' + TB.pane("jw", "play", "sgrid") + ">" +
         field("الصعوبة", '<div class="chips">' + C.LV.map(function (l, i) { return chip("lvl", i, st.lvl === i, l); }).join("") + "</div>") +
         (C.kh.on ? "" : field("الجولات لكل لعبة", '<div class="chips">' + [1, 2, 3, 4].map(function (n) { return chip("rounds", n, st.rounds === n, n); }).join("") + "</div>")) +
@@ -639,8 +634,6 @@
     if (a.slice(0, 3) === "kh-") { JW_KH_UI.act(C, a, v); return; }
     switch (a) {
       case "khset": modal = "kh"; render(); break;
-      case "khtry": C.kh.test(); break;
-      case "khon": try { localStorage.setItem("majlis_kh", "1"); } catch (e2) {} location.href = location.href.replace(/([?&])kh=old&?/, "$1"); location.reload(); break;
       case "start": C.startSession(); break;
       case "vp": vpOpen(v); break;
       case "open":
