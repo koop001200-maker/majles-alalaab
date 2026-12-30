@@ -23,7 +23,8 @@
   }
   function goOn() {
     if (room) { atHome = false; sheet = ""; if (room.state().paused) room.act({ a: "resume" }); render(); return; }
-    var o = RM.load(); if (o.mode === "phone") { location.href = location.pathname + "?room=" + o.code + "&host=1" + U.keep(); return; }
+    var o = RM.load(); if (!o) { U.toast("الغرفة السابقة ما عاد موجودة — ابدؤوا غرفة جديدة"); render(); return; } // (2.07) انمسحت بعد ما انرسم زر «كمّل»
+    if (o.mode === "phone") { location.href = location.pathname + "?room=" + o.code + "&host=1" + U.keep(); return; }
     open(RM.resume(o)); if (o.S.paused) room.act({ a: "resume" });
   }
   function toHome() { if (watch) { location.href = location.pathname + (U.keep() ? "?" + U.keep().slice(1) : ""); return; } atHome = true; sheet = ""; if (room && live(room.pub())) room.act({ a: "pause" }); render(); }
