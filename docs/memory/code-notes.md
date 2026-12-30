@@ -139,3 +139,4 @@
 - 2.07: `goOn` بـshafra-tv.js كان يقرا `RM.load()` الفاضي (لقاه sweep). sweep كامل ١٦ صفحة على 2.06: هذا الخطأ الوحيد؛ تحذيرات «أزرار صغيرة» بس بمحاكاة zoom70.
 - 2.08 خمّن: التلميح اختيار واحد (`data-act=hint data-v=1|2`، `c.hintN`=النوع) بدل الدرجتين. سويت `kh-hint-one`.
 - 2.09: `css/sj-frame.css` + `class=sjf` على mafia/wsh/bara (إطار بـ`::after` وهوامش `#app`؛ ينشال بحذفها). صور البطاقات SVG داخل index (`.gart`) بنقاط اللعبة الفعلية 20/40/60.
+- 2.10: br/wsh/kh/jw صورها SVG (`.gart`) داخل index — ما بقي `.emo` بالبطاقات.
