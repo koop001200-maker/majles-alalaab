@@ -745,6 +745,8 @@ main { gap: clamp(8px, 1.8vh, 24px); }
 .games { height: clamp(324px, 57.6vh, 756px); width: 90%; margin-inline: auto; } /* بطاقات الألعاب أصغر ١٠٪ */
 .game p { display: none; }
 .game .art { flex: 1 1 auto; min-height: 56%; }
+.game .art { position: relative; }
+.game .art .gart { display: block; position: absolute; inset: 0; width: 100%; height: 100%; direction: rtl; font-family: inherit; }
 @media (min-width: 641px) { .hexes { font-size: clamp(20px, min(2.1vw, 5vh), 60px); } .tiles { font-size: clamp(18px, min(1.9vw, 4.6vh), 54px); } .emo { font-size: clamp(20px, min(2.1vw, 5vh), 62px); } .qmark { font-size: clamp(50px, min(5.4vw, 11vh), 150px); } .game { flex-direction: row; align-items: center; gap: .5em; } .game .art { flex: 0 0 50%; height: 100%; min-height: 0; } .game h2 { flex: 1; white-space: normal; text-align: center; font-size: clamp(20px, min(1.9vw, 4.2vh), 46px); } }
 @media (max-width: 640px) { .games { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; grid-template-rows: auto repeat(3, minmax(0, 1fr)) auto minmax(0, 1fr) !important; } .grp-t small { display: none; } .game, .g5 { grid-column: auto; } .game h2 { font-size: clamp(22px, 5.4vw, 30px); } }
 @media (orientation: portrait) and (min-width: 641px) and (min-height: 900px) { .games { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; grid-template-rows: auto repeat(4, minmax(0, 1fr)) auto repeat(2, minmax(0, 1fr)) !important; } .game, .g5 { grid-column: auto; } }
@@ -849,6 +851,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   <div class="dv-body" id="dvbody">
   <div class="zoomrow" role="group" aria-label="حجم الشاشة"><b>🔍 حجم الشاشة</b><button type="button" id="zout" aria-label="تصغير">A−</button><span class="zv" id="zval" aria-live="polite">100٪</span><button type="button" id="zin" aria-label="تكبير">A+</button><button type="button" id="zreset" aria-label="الحجم الافتراضي">↺</button></div>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
+    <li><b>نسخة 2.09:</b> المافيا و«وش الصح» و«برا السالفة» بإطار «سين جيم» بلون كل لعبة، والأزرار بعيدة عن الأطراف. وصور الألعاب بالرئيسية صارت من اللعبة نفسها: سين جيم (فئة ونقاطها)، شفرة المجلس (لوحة كلمات)، تحدي الصور، المافيا (ليل الديرة).</li>
     <li><b>نسخة 2.08:</b> خمّن وش هو — تلميح واحد بس لكل شيء: يا «كلمة من العائلة» (يروح ثلث الوقت) يا «٦ خيارات» (١٠ ثواني وقلب واحد).</li>
     <li><b>نسخة 2.07:</b> شفرة المجلس — إصلاح تعليق زر «كمّل» لو الغرفة السابقة انمسحت.</li>
     <li><b>نسخة 2.06:</b> لمّة — الإعدادات أسهل: اضغط اللعبة تدخل أو تطلع بس، والترتيب عشوائي كل مرة، والخطفة تدخل بينهم تلقائياً. وإصلاح لون عنوان «طريقة اللعب» بشفرة المجلس.</li>
@@ -1103,20 +1106,20 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     </a>
     <a class="game g9" href="suwar.html" data-g="sw">
       <span class="subonly" hidden>⭐ للمشتركين</span>
-      <div class="art"><span class="emo" aria-hidden="true">🌻➕☀️</span><span class="dev-tag">📺 شاشة + جوال اختياري</span></div>
+      <div class="art"><svg class="gart" viewBox="0 0 180 108" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect width="180" height="108" fill="#1f7a5a"/><g transform="rotate(4 142 54)"><rect x="119" y="26" width="46" height="54" rx="5" fill="#fff" stroke="#2a1d14" stroke-width="2.5"/><rect x="124" y="31" width="36" height="36" rx="3" fill="#bfe3f2" stroke="#2a1d14" stroke-width="1.8"/><g transform="translate(142 49)"><circle r="8" fill="#f4b21d" stroke="#2a1d14" stroke-width="2"/><path d="M0-14v-3M0 14v3M-14 0h-3M14 0h3M-10-10l-2-2M10 10l2 2M10-10l2-2M-10 10l-2 2" stroke="#2a1d14" stroke-width="2.2" stroke-linecap="round"/></g></g><g transform="rotate(-3 84 54)"><rect x="61" y="26" width="46" height="54" rx="5" fill="#fff" stroke="#2a1d14" stroke-width="2.5"/><rect x="66" y="31" width="36" height="36" rx="3" fill="#bfe3f2" stroke="#2a1d14" stroke-width="1.8"/><g transform="translate(84 48)"><path d="M0 6v12M0 14q-8-1-9-7q8 0 9 7" stroke="#1f7a3a" stroke-width="2.4" fill="#2f9e57"/><g fill="#fff" stroke="#2a1d14" stroke-width="1.6"><circle cy="-8" r="5"/><circle cx="7.6" cy="-2.5" r="5"/><circle cx="-7.6" cy="-2.5" r="5"/><circle cx="4.7" cy="6" r="5"/><circle cx="-4.7" cy="6" r="5"/></g><circle r="4.5" fill="#f4b21d" stroke="#2a1d14" stroke-width="1.6"/></g></g><text x="114" y="61" font-size="20" font-weight="800" text-anchor="middle" fill="#fff">+</text><text x="56" y="61" font-size="20" font-weight="800" text-anchor="middle" fill="#fff">=</text><rect x="10" y="33" width="36" height="42" rx="7" fill="#f4c04a" stroke="#2a1d14" stroke-width="2.5"/><text x="28" y="64" font-size="28" font-weight="800" text-anchor="middle" fill="#2a1d14">؟</text></svg><span class="dev-tag">📺 شاشة + جوال اختياري</span></div>
       <span class="chip sets"></span>
       <h2>تحدي الصور</h2>
       <p>اربطوا بين الصور واحجزوا الإجابة</p>
     </a>
     <a class="game g8" href="seenjeem.html" data-g="sj">
       <span class="subonly" hidden>⭐ للمشتركين</span>
-      <div class="art"><span class="emo" aria-hidden="true">❓🏆⏱️</span><span class="dev-tag">📺 شاشة + جوال اختياري</span></div>
+      <div class="art"><svg class="gart" viewBox="0 0 180 108" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect width="180" height="108" fill="#9c4632"/><rect x="14" y="10" width="152" height="88" rx="10" fill="#fdf3df" stroke="#2a1d14" stroke-width="3"/><rect x="62" y="17" width="56" height="58" rx="7" fill="#1f7a6d" stroke="#2a1d14" stroke-width="2.5"/><path d="M72 63 q6 -20 16 -12 q4 -18 16 -6 q8 4 8 18 z" fill="#f4c04a" stroke="#2a1d14" stroke-width="2.5" stroke-linejoin="round"/><circle cx="103" cy="30" r="6" fill="#f4c04a"/><rect x="58" y="78" width="64" height="16" rx="8" fill="#f4c04a" stroke="#2a1d14" stroke-width="2.5"/><text x="90" y="90" font-size="11" font-weight="800" text-anchor="middle" fill="#2a1d14">السعودية</text><rect x="21" y="17" width="34" height="22" rx="11" fill="#d8cbb0" stroke="#2a1d14" stroke-width="2.5"/><text x="38" y="33" font-size="14" font-weight="800" text-anchor="middle" fill="#2a1d14">20</text><rect x="125" y="17" width="34" height="22" rx="11" fill="#f4c04a" stroke="#2a1d14" stroke-width="2.5"/><text x="142" y="33" font-size="14" font-weight="800" text-anchor="middle" fill="#2a1d14">20</text><rect x="21" y="43" width="34" height="22" rx="11" fill="#f4c04a" stroke="#2a1d14" stroke-width="2.5"/><text x="38" y="59" font-size="14" font-weight="800" text-anchor="middle" fill="#2a1d14">40</text><rect x="125" y="43" width="34" height="22" rx="11" fill="#f4c04a" stroke="#2a1d14" stroke-width="2.5"/><text x="142" y="59" font-size="14" font-weight="800" text-anchor="middle" fill="#2a1d14">40</text><rect x="21" y="69" width="34" height="22" rx="11" fill="#f4c04a" stroke="#2a1d14" stroke-width="2.5"/><text x="38" y="85" font-size="14" font-weight="800" text-anchor="middle" fill="#2a1d14">60</text><rect x="125" y="69" width="34" height="22" rx="11" fill="#f4c04a" stroke="#2a1d14" stroke-width="2.5"/><text x="142" y="85" font-size="14" font-weight="800" text-anchor="middle" fill="#2a1d14">60</text></svg><span class="dev-tag">📺 شاشة + جوال اختياري</span></div>
       <span class="chip sets"></span>
       <h2>سين جيم</h2>
       <p>مسابقة عائلية بفئات وأسئلة وأجراس</p>
     </a>
     <a class="game g10" href="codenames.html" data-g="cn">
-      <div class="art"><span class="emo" aria-hidden="true">🧭🗝️✖️</span><span class="dev-tag">📺+📱 جوالات، أو شاشة وحدة</span></div>
+      <div class="art"><svg class="gart" viewBox="0 0 180 108" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect width="180" height="108" fill="#d9c29a"/><rect x="118" y="11" width="49" height="26" rx="5" fill="#a8281f" stroke="#2a1d14" stroke-width="2.5"/><text x="142.5" y="29" font-size="14" font-weight="800" text-anchor="middle" fill="#fff">صقر</text><rect x="65" y="11" width="49" height="26" rx="5" fill="#fdf3df" stroke="#2a1d14" stroke-width="2.5"/><text x="89.5" y="29" font-size="14" font-weight="800" text-anchor="middle" fill="#2a1d14">دلّة</text><rect x="12" y="11" width="49" height="26" rx="5" fill="#1f5fa8" stroke="#2a1d14" stroke-width="2.5"/><text x="36.5" y="29" font-size="14" font-weight="800" text-anchor="middle" fill="#fff">نخلة</text><rect x="118" y="41" width="49" height="26" rx="5" fill="#1f5fa8" stroke="#2a1d14" stroke-width="2.5"/><text x="142.5" y="59" font-size="14" font-weight="800" text-anchor="middle" fill="#fff">خيمة</text><rect x="65" y="41" width="49" height="26" rx="5" fill="#a8281f" stroke="#2a1d14" stroke-width="2.5"/><text x="89.5" y="59" font-size="14" font-weight="800" text-anchor="middle" fill="#fff">ناقة</text><rect x="12" y="41" width="49" height="26" rx="5" fill="#fdf3df" stroke="#2a1d14" stroke-width="2.5"/><text x="36.5" y="59" font-size="14" font-weight="800" text-anchor="middle" fill="#2a1d14">قمر</text><rect x="118" y="71" width="49" height="26" rx="5" fill="#fdf3df" stroke="#2a1d14" stroke-width="2.5"/><text x="142.5" y="89" font-size="14" font-weight="800" text-anchor="middle" fill="#2a1d14">بحر</text><rect x="65" y="71" width="49" height="26" rx="5" fill="#2a1d14" stroke="#2a1d14" stroke-width="2.5"/><text x="89.5" y="89" font-size="14" font-weight="800" text-anchor="middle" fill="#fff">سيف</text><rect x="12" y="71" width="49" height="26" rx="5" fill="#a8281f" stroke="#2a1d14" stroke-width="2.5"/><text x="36.5" y="89" font-size="14" font-weight="800" text-anchor="middle" fill="#fff">سوق</text></svg><span class="dev-tag">📺+📱 جوالات، أو شاشة وحدة</span></div>
       <span class="chip sets"></span>
       <h2>شفرة المجلس</h2>
       <p>لمّحوا بكلمة وخمّنوا الكلمات السرية</p>
@@ -1124,20 +1127,20 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     <h3 class="grp-t">📱 بالجوالات</h3>
     <a class="game g6" href="bara.html" data-g="br">
       <span class="need">👥 3 لاعبين وأكثر</span>
-      <div class="art"><span class="emo" aria-hidden="true">🤫🕵️🎭</span><span class="dev-tag">📱 جوال واحد</span></div>
+      <div class="art"><span class="emo" aria-hidden="true">🤫🕵️</span><span class="dev-tag">📱 جوال واحد</span></div>
       <span class="chip sets"></span>
       <h2>برا السالفة</h2>
       <p>واحد منكم ما يعرف الموضوع… اكشفوه!</p>
     </a>
     <a class="game g5" href="wsh.html" data-g="wsh">
-      <div class="art"><span class="emo" aria-hidden="true">📱🤥📺</span><span class="dev-tag">📺+📱 شاشة وجوالات</span></div>
+      <div class="art"><span class="emo" aria-hidden="true">🤥✅</span><span class="dev-tag">📺+📱 شاشة وجوالات</span></div>
       <span class="chip sets"></span><span class="new" id="new-e">جديدة</span><span class="live" id="resume-e" hidden>جارية</span>
       <h2>وش الصح؟</h2>
       <p>اكتب كذبة مقنعة واكشف الحقيقة</p>
     </a>
     <a class="game g12" href="mafia.html" data-g="maf" data-nofam>
       <span class="need">👥 5 لاعبين وأكثر</span>
-      <div class="art"><span class="emo" aria-hidden="true">🎩🌙🏮</span><span class="dev-tag">📱 جوالات + شاشة اختيارية</span></div>
+      <div class="art"><svg class="gart" viewBox="0 0 180 108" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect width="180" height="108" fill="#1d1b3a"/><circle cx="146" cy="28" r="13" fill="#f6e7b0"/><circle cx="140" cy="24" r="12" fill="#1d1b3a"/><g fill="#f6e7b0"><circle cx="30" cy="18" r="1.4"/><circle cx="66" cy="28" r="1"/><circle cx="112" cy="16" r="1.4"/><circle cx="164" cy="52" r="1"/><circle cx="18" cy="40" r="1"/></g><path d="M0 108V66h22v-8h6v8h16v18h14V58h6v-6h7v6h6v50z M122 108V70h18V54h7v-6h6v6h6v16h21v38z" fill="#6b4a35"/><g fill="#f4c04a"><rect x="9" y="76" width="7" height="9"/><rect x="66" y="68" width="6" height="8"/><rect x="134" y="80" width="7" height="9"/><rect x="163" y="80" width="7" height="9"/></g><path d="M58 108c2-22 12-34 32-34s30 12 32 34z" fill="#0b0a14"/><circle cx="90" cy="58" r="18" fill="#0b0a14"/><path d="M66 47q24-9 48 0l-3 5q-21-7-42 0z" fill="#0b0a14" stroke="#a8281f" stroke-width="2"/><path d="M75 46l5-22q10 6 20 0l5 22z" fill="#0b0a14"/><path d="M76 41q14-4 28 0" stroke="#a8281f" stroke-width="4" fill="none"/><g fill="#ff5a4a"><ellipse cx="83" cy="59" rx="4" ry="2.3"/><ellipse cx="97" cy="59" rx="4" ry="2.3"/></g></svg><span class="dev-tag">📱 جوالات + شاشة اختيارية</span></div>
       <span class="chip sets"></span>
       <h2>المافيا</h2>
       <p>واحد بينكم يتخفّى… اكشفوه بالنقاش والتصويت</p>

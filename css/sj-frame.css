@@ -1,0 +1,31 @@
+/* (2.09) إطار «سين جيم» على حواف الشاشة بلون كل لعبة (--gc) — المافيا و«وش الصح» و«برا السالفة» (بطلب المستخدم). الخلفية والألوان الداخلية مثل ما هي.
+   مرسوم بطبقة ثابتة وظل: ما يأخذ أي مساحة فما يأثر على مقاسات اللعب. ينشال بحذف سطره وclass="sjf" من الصفحة. */
+html.sjf { --fr: clamp(6px, 1vh, 11px); --frb: clamp(2px, min(.3vw, .45vh), 4px); }
+html.sjf::after { content: ""; position: fixed; top: 13px; right: var(--fr); bottom: var(--fr); left: var(--fr); border: var(--frb) solid #2a1d14; border-radius: clamp(12px, 2.6vh, 30px); box-shadow: 0 0 0 100vmax var(--gc, #7a2e1d); pointer-events: none; z-index: 25; }
+html.sjf[data-mode="dark"]::after { border-color: #a08a66; }
+@media (max-width: 600px) { html.sjf { --fr: 6px; --frb: 2px; } }
+@media (max-height: 520px) { html.sjf { --fr: 5px; } html.sjf::after { top: 8px; } }
+
+/* الأزرار تنزل مع الضغط مثل سين جيم */
+html.sjf body .btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 #2a1d14; }
+
+/* نموذج الدخول بالجوال: آخره ما يندفن تحت الإطار */
+html.sjf #jf { padding-bottom: 10px; }
+
+/* الأزرار ما تقرب من الإطار (بطلب المستخدم): المحتوى كله داخل الإطار بمسافة */
+html.sjf { --in: calc(var(--fr) + var(--frb) + 6px); }
+html.sjf body:not(.phone):not(.g-br) #app { padding-inline: var(--fr); padding-bottom: var(--in); }
+html.sjf body.phone #app { padding-inline: max(var(--in), 16px, env(safe-area-inset-left)); padding-bottom: max(var(--in), 16px, env(safe-area-inset-bottom)); padding-top: max(20px, env(safe-area-inset-top)); }
+html.sjf body.g-br #app { padding-inline: max(var(--in), 16px); padding-bottom: max(var(--in), 2vh); }
+html.sjf body.mf-phone.has-sec #app { padding-bottom: calc(82px + env(safe-area-inset-bottom)); }
+html.sjf body.phone .mf-foot > .btn.big { bottom: calc(var(--in) + env(safe-area-inset-bottom)); }
+html.sjf body #mfsec { padding-inline: max(var(--in), 16px); padding-bottom: calc(var(--in) + env(safe-area-inset-bottom)); }
+/* زر «🎮 مجلس الألعاب» العائم بالزاوية يبعد عن الإطار */
+html.sjf body .mj-topnav.fixed, html.sjf body > .home-pill, html.sjf body .home-pill.fixed { right: calc(var(--in) + 4px) !important; top: max(22px, calc(13px + var(--frb) + 6px)) !important; }
+/* الجوالات القصيرة/الضيقة: رموز اللاعبين والأزرار تصغر شوي عشان تبقى داخل الإطار */
+@media (max-height: 700px) { html.sjf body.phone .avs { gap: 6px; } html.sjf body.phone .avs .avb { aspect-ratio: auto; height: 44px; min-height: 44px; font-size: 22px; } }
+@media (max-width: 340px) { html.sjf body.phone .avs { gap: 4px; } html.sjf body.phone .avs .avb { min-width: 0; padding: 0; } }
+@media (max-height: 600px) { html.sjf body.g-br .screen { gap: 6px; } html.sjf body.g-br .btn.huge { padding-block: .25em; } html.sjf body.g-br #app { padding-bottom: calc(var(--in) + 4px); } }
+/* الجوال القصير جداً: الصفحة تنسحب بدل ما ينقص أولها أو آخرها */
+@media (max-width: 600px) and (max-height: 600px) { html.sjf:has(> body.phone), html.sjf body.phone { height: auto; min-height: 100%; overflow-x: hidden; overflow-y: auto; } html.sjf body.phone #app { height: auto; min-height: 100dvh; } }
+@media (max-width: 340px) and (max-height: 600px) { html.sjf body.g-br .screen:not(.ts) { overflow-y: auto; justify-content: safe center; } }
