@@ -68,7 +68,7 @@ const sub = () => { try { localStorage.setItem('majlis_dev','1');localStorage.se
     ok(!!fr && /khammen/.test(fr.url()), tag + 'البطاقة تفتح خمّن');
     await fr.click('[data-ui=setup]'); await fr.waitForTimeout(250); await fr.click('.setup-foot [data-ui=start]'); await fr.waitForTimeout(300);
     for (const a of ['peek', 'memdone', 'start']) { await fr.click('[data-act=' + a + ']'); await fr.waitForTimeout(200); }
-    await fr.click('[data-act=hint]'); await fr.waitForTimeout(200); await fr.click('[data-act=hint]'); await fr.waitForTimeout(300);
+    await fr.click('[data-act=hint][data-v="2"]'); await fr.waitForTimeout(300);
     const r = await fr.evaluate(() => {
       const g = JSON.parse(localStorage.getItem('kh_game_v1')), it = KH_TEST.bank().find(x => x.id === g.cur.itemId);
       const opts = [...document.querySelectorAll('[data-act=pickopt]')].map(x => x.getAttribute('data-v'));
