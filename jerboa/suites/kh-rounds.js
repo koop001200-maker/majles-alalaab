@@ -18,7 +18,7 @@ const R = process.env.JROOT || require('path').resolve(__dirname, '..', '..'), {
       if (C.phones < 2) { await fr.fill('#jw-tvname', 'فهد'); await fr.click('[data-a=tvadd]'); }
       await fr.evaluate(C => { const K = JW_HOST.core, s = K.S().settings; s.kh.rq = C.rq; s.kh.every = C.every; if (C.plan) { K.ORDER.forEach(x => { if (!C.plan.includes(x)) s.off[x] = true; else delete s.off[x]; }); s.games = C.plan.concat(K.ORDER.filter(x => !C.plan.includes(x))); } K.save(); JW_HOST.render(); }, C);
       await fr.click('[data-a=settings]'); await fr.locator('[data-mjtab="jw:games"]').click().catch(() => {}); await p.waitForTimeout(300);
-      const marks = await fr.locator('.jw-gs-kh').count(), games = await fr.locator('.jw-gs:not(.off):not(.jw-gs-kh)').count(); ok(marks === Math.floor((games - 1) / C.every), C.n + ': الخطفة بمكانها بين الألعاب بالقائمة (' + marks + ' بين ' + games + ')'); await fr.click('[data-a=close]');
+      ok(await fr.locator('.jw-gs-kh, [data-a=gup], [data-a=gdn]').count() === 0, C.n + ': القائمة بدون أسهم ترتيب ولا صفوف خطفة'); await fr.click('[data-a=close]');
       await fr.locator('[data-a=start]').first().click(); await fr.waitForFunction(() => JW_HOST.state().phase !== 'lobby');
       const traps = [], per = {}, got = {};
       for (let k = 0; k < 500; k++) {

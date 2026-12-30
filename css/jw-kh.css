@@ -117,6 +117,3 @@ html[data-mode="dark"] #app .kh-list li :is(.nm, .tm, .pt, .rk) { color: #111827
 .kh-p > .kh-say, .kh-p > .kh-pic, .kh-p > .kh-pos { font-size: clamp(56px, min(22vw, 14vh), 100px); }
 @media (max-height: 620px) and (max-width: 500px) { .kh-o.stack button.big { min-height: 110px; } .kh-o.stack button { min-height: 72px; } .kh-p > .kh-pic, .kh-p > .kh-pos { font-size: 62px; } }
 .kh-sol .kh-say b { font-size: .6em; } .kh-sol .kh-pos b { font-size: .5em; } .kh-p .kh-sol .kh-pos { width: 5em; }
-/* (2.02) الخطفة بين الألعاب بقائمة الإعدادات: عمود واحد بالترتيب */
-html:root body .jw-gset.kh { grid-template-columns: minmax(0, 1fr); }
-html:root body .jw-gs.jw-gs-kh { display: flex; gap: 10px; justify-content: center; align-items: center; min-height: 0; padding: 2px 8px; margin-inline: 12%; border: 2px dashed #7c3aed; background: rgba(124,58,237,.12); box-shadow: none; }

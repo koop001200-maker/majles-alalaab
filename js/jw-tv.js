@@ -443,12 +443,11 @@
   function field(label, body, cls) { return '<div class="field' + (cls ? " " + cls : "") + '"><span class="label">' + label + "</span>" + body + "</div>"; }
   function vSettings() {
     var s = S(), st = s.settings, TB = MAJLIS_TABS, pk = C.packs();
-    var ev = C.kh.on ? C.kh.cfg().every : 0, tot = st.games.filter(function (k) { return !st.off[k] && !(k === "draw" && C.solo()); }).length, cnt = 0;
-    var games = '<div class="jw-gset' + (ev ? " kh" : "") + '">' + st.games.map(function (k, i) { var g = GM[k], nos = k === "draw" && C.solo(), on = !st.off[k] && !nos; var trap = ""; if (on) { cnt++; if (ev && cnt % ev === 0 && cnt < tot) trap = '<div class="jw-gs jw-gs-kh"><b>⚡ الخطفة</b><small>بين الألعاب</small></div>'; }
-      return '<div class="jw-gs' + (on ? "" : " off") + '">' + chip("gon", k, on, g.icon + " " + esc(g.name), nos ? " disabled" : "") + '<small>' + (nos ? "للفرق بس" : MODE[g.mode].replace(/^\S+ /, "")) + "</small>" +
-      '<button class="jw-ib" data-a="gup" data-v="' + k + '" aria-label="قدّم ' + esc(g.name) + '"' + (i ? "" : " disabled") + '>▲</button><button class="jw-ib" data-a="gdn" data-v="' + k + '" aria-label="أخّر ' + esc(g.name) + '"' + (i < st.games.length - 1 ? "" : " disabled") + ">▼</button></div>" + trap; }).join("") + "</div>";
-    return '<h2>⚙️ إعدادات لمّة</h2>' + TB.bar("jw", [["games", "<i>🎮</i> الألعاب<span class=\"mj-long\"> والترتيب</span>"], ["play", "<i>⏱</i> اللعب<span class=\"mj-long\"> والنقاط</span>"]].concat(C.kh.on ? [["kh", "<i>🏅</i> النقاط والجولات"]] : [], [["room", "<i>🔗</i> الفرق<span class=\"mj-long\"> والغرفة</span>"], ["wh", "<i>🎥</i> وين حنا؟"]])) + '<div class="wsh-panes">' + (C.kh.on ? '<div ' + TB.pane("jw", "kh", "sgrid") + ">" + JW_KH_UI.settings(C, chip, field) + "</div>" : "") +
-      '<div ' + TB.pane("jw", "games", "sgrid") + ">" + (C.kh.on ? field("⚡ الخطفة <small>(سؤال خاطف يجي بين الألعاب)</small>", '<div class="chips">' + [1, 2, 3, 4, 0].map(function (n) { return chip("kh-every", n, ev === n, n ? ["", "بعد كل لعبة", "بعد كل لعبتين", "بعد كل ٣ ألعاب", "بعد كل ٤ ألعاب"][n] : "بدون خطفة"); }).join("") + "</div>", "wide") : "") + field("اختاروا الألعاب ورتّبوها <small>(▲▼ للترتيب)</small>", games + '<div class="chips"><button class="chip ghost" data-a="gall">الكل</button></div>', "wide") + field("🗂 المحتوى <small>(أسئلة وأسعار وصور — برمز الإعدادات)</small>", '<div class="chips"><button class="chip ghost" data-a="content">🗂 افتح لوحة المحتوى</button></div>', "wide") + "</div>" +
+    var ev = C.kh.on ? C.kh.cfg().every : 0;
+    var games = '<div class="jw-gset">' + st.games.map(function (k) { var g = GM[k], nos = k === "draw" && C.solo(), on = !st.off[k] && !nos;
+      return '<div class="jw-gs' + (on ? "" : " off") + '">' + chip("gon", k, on, g.icon + " " + esc(g.name), nos ? " disabled" : "") + '<small>' + (nos ? "للفرق بس" : MODE[g.mode].replace(/^\S+ /, "")) + "</small></div>"; }).join("") + "</div>";
+    return '<h2>⚙️ إعدادات لمّة</h2>' + TB.bar("jw", [["games", "<i>🎮</i> الألعاب"], ["play", "<i>⏱</i> اللعب<span class=\"mj-long\"> والنقاط</span>"]].concat(C.kh.on ? [["kh", "<i>🏅</i> النقاط والجولات"]] : [], [["room", "<i>🔗</i> الفرق<span class=\"mj-long\"> والغرفة</span>"], ["wh", "<i>🎥</i> وين حنا؟"]])) + '<div class="wsh-panes">' + (C.kh.on ? '<div ' + TB.pane("jw", "kh", "sgrid") + ">" + JW_KH_UI.settings(C, chip, field) + "</div>" : "") +
+      '<div ' + TB.pane("jw", "games", "sgrid") + ">" + (C.kh.on ? field("⚡ الخطفة <small>(تدخل بين الألعاب تلقائياً)</small>", '<div class="chips">' + [1, 2, 3, 4, 0].map(function (n) { return chip("kh-every", n, ev === n, n ? ["", "بعد كل لعبة", "بعد كل لعبتين", "بعد كل ٣ ألعاب", "بعد كل ٤ ألعاب"][n] : "بدون خطفة"); }).join("") + "</div>", "wide") : "") + field("الألعاب: اضغطوا اللعبة تدخل أو تطلع <small>(🔀 الترتيب عشوائي كل مرة)</small>", games + '<div class="chips"><button class="chip ghost" data-a="gall">الكل</button></div>', "wide") + field("🗂 المحتوى <small>(أسئلة وأسعار وصور — برمز الإعدادات)</small>", '<div class="chips"><button class="chip ghost" data-a="content">🗂 افتح لوحة المحتوى</button></div>', "wide") + "</div>" +
       '<div ' + TB.pane("jw", "play", "sgrid") + ">" +
         field("الصعوبة", '<div class="chips">' + C.LV.map(function (l, i) { return chip("lvl", i, st.lvl === i, l); }).join("") + "</div>") +
         (C.kh.on ? "" : field("الجولات لكل لعبة", '<div class="chips">' + [1, 2, 3, 4].map(function (n) { return chip("rounds", n, st.rounds === n, n); }).join("") + "</div>")) +
@@ -656,7 +655,6 @@
         modal = null; cmEdit = null; render(); break;
       case "gon": if (st.off[v]) delete st.off[v]; else st.off[v] = true; errMsg = ""; C.save(); render(); break;
       case "gall": st.off = {}; C.save(); render(); break;
-      case "gup": case "gdn": var gi = st.games.indexOf(v), gj = gi + (a === "gup" ? -1 : 1); if (gi >= 0 && gj >= 0 && gj < st.games.length) { st.games[gi] = st.games[gj]; st.games[gj] = v; C.save(); render(); setTimeout(function () { var b = document.querySelector('[data-a="' + a + '"][data-v="' + v + '"]:not([disabled])'); if (b) b.focus(); }, 20); } break;
       case "lvl": st.lvl = +v; C.save(); render(); break;
       case "rounds": st.rounds = +v; C.save(); render(); break;
       case "pace": st.pace = +v; C.save(); render(); break;
@@ -848,7 +846,7 @@
           art: h.r(h.tv(h.e("🔳", "", 0) + "<b>48213</b>") + h.ph(h.e("🙋‍♀️", "sm") + "<b>نورة</b>", "", 0.8) + h.ph(h.e("🧔", "sm") + "<b>فهد</b>", "", 1.2), "nw") },
         { t: "فريقين وقائد 👑", p: "اللعبة توزّعكم على فريقين (أو أكثر) وتختار <b>قائد</b> لكل فريق، والمقدّم يقدر يغيّره أو ينقل أي لاعب.",
           art: h.r(h.c("🦅 الصقور<small>👑 فهد · سارة · عبدالله</small>", "rd pop", 0) + h.c("🌴 النخيل<small>👑 نورة · ريم</small>", "g pop", 0.5), "nw") },
-        { t: "١٥ لعبة 🎪", p: "تختارون كلها أو بعضها وترتّبونها من الإعدادات، وقبل كل لعبة شرح قصير على الشاشة.",
+        { t: "١٥ لعبة 🎪", p: "تختارون كلها أو بعضها من الإعدادات، وترتيبها عشوائي كل مرة، وقبل كل لعبة شرح قصير على الشاشة.",
           art: h.g(4, window.JW_GAMES.map(function (g, i) { return [g.icon + "<small>" + g.name + "</small>", "", i * 0.15]; })) },
         { t: "مين يجاوب؟ 🤔", p: "بعض الألعاب <b>الكل يجاوب</b> من جواله (ونقاط الفريق = متوسط لاعبيه عشان الفريق الصغير ما يظلم)، وبعضها <b>الفريق يتشاور والقائد يرسل</b> — والباقين يرسلون له اقتراحات.",
           art: h.r(h.c("👥 الكل يجاوب<small>⚡ ❓ 👁️</small>", "bl", 0) + h.c("👑 القائد يرسل<small>🏷️ 🔍 🎯 📍</small>", "y", 0.4) + h.c("🎨 رسّام<small>من كل فريق</small>", "a", 0.8)) },

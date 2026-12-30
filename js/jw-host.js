@@ -290,6 +290,8 @@
   }
   var TV_AV = ["🦅", "🐪", "🌴", "🐎", "🌙", "🔥", "🦁", "🐬", "🌵", "⭐", "🍉", "🎯"]; // صور مميزة عشان تنفرق على خط السنين
   function canStart() { var pl = plan(); return liveTeams().length >= 2 || pl.indexOf("year") >= 0; }
+  function mixOn() { try { return localStorage.getItem("majlis_jw_mix") !== "0"; } catch (e) { return true; } } // "0" للاختبارات اللي تحتاج ترتيب ثابت
+  function mix(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function startSession() {
     ensureTeams();
     var pl = plan(); if (!pl.length) { toast("اختاروا لعبة وحدة على الأقل من الإعدادات"); return; }
@@ -299,6 +301,7 @@
     if (grp) pl = ["year"];
     if (!grp && liveTeams().length < 2) { toast(solo() ? "يلزم لاعبين على الأقل — امسحوا الرمز بالجوال" : "يلزم فريقين فيهم لاعبين على الأقل — امسحوا الرمز بالجوال"); return; }
     if (!pl.length) { toast("ما فيه جوالات متصلة — شغّلوا «وش سنة الصورة؟» أو امسحوا الرمز بالجوال"); return; }
+    if (mixOn()) pl = mix(pl); // (2.06) الترتيب عشوائي كل جلسة؛ «تدخل ولا تطلع» بس من الإعدادات
     S.grp = grp ? { score: 0 } : null; S.yr = null; S.whSess = [];
     S.plan = pl; S.gi = 0; S.ri = 0; S.hist = []; S.log = []; S.tie = null; S.result = null; S.gameUid = Date.now(); S.aw = {}; S.lastDrawer = {}; S.recorded = 0; S.planN = 0; S.tbN = 0; S.rwin = {}; S.tbRound = false; S.revRound = false; S.rev = null; S.drawCnt = {}; S.fdRes = {}; S.fdCnt = { c: {}, k: {} }; S.hlRes = {}; S.hlU = null; S.mg = null; S.mgRes = {}; S.mgU = null; khStart();
     S.teams.forEach(function (t) { t.score = 0; });

@@ -2,6 +2,7 @@
 html.shf { --tr: #b3362a; --tb: #1f5f8f; --n: #cdb68c; --x: #17120e; --g: #2f7a4d; --card: #fffaf0; --si: #2a1d14; --sm: #6b4a2f; --s-red-l: #f6d6cf; --s-blu-l: #d3e4f1; }
 html.shf #app { padding: clamp(8px, 1.6vh, 24px) clamp(12px, 1.8vw, 40px); }
 html.shf h1, html.shf h2, html.shf h3 { font-family: var(--display); font-weight: 400; line-height: 1.2; color: var(--si); }
+html.shf .mjh h2 { color: inherit; } /* (2.06) كانت قاعدة العناوين تغلب لون نافذة «طريقة اللعب» (تباين ٢٫٣) */
 html.shf .s-tag { display: inline-flex; align-items: center; gap: .3em; font-weight: 800; } html.shf .s-tag i, html.shf .s-side h3 i { font-style: normal; }
 html.shf .s-tag.r, html.shf .s-log .o-r { color: var(--tr); } html.shf .s-tag.b, html.shf .s-log .o-b { color: var(--tb); }
 .s-dim { margin: 0; color: var(--sm); font-weight: 600; font-size: .86em; text-align: center; }

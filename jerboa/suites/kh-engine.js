@@ -24,7 +24,7 @@ eq(sn([500, 500, 900, 1200]), [50, 50, 13, 0], 'تعادل بالمللي ثان
 for (let k = 2; k <= 16; k++) { const r = sn(Array.from({ length: k }, (_, i) => 300 + i)); eq(r, S.auto(k).map(x => Math.floor(x / 2 + .5)), 'خطفة ' + k); }
 
 sec('الإعدادات والجدول المخصص');
-eq(S.cfg({}), { mode: 'cum', rq: 3, first: 100, tbl: 'auto', every: 2, pct: 50, custom: {}, off: {} }, 'الافتراضي'); eq(S.cfg(null), S.cfg({}), 'فاضي'); eq(S.cfg({ rq: 99, first: 7, pct: 33, every: 9, mode: 'x', custom: { 4: [1, 2, 3, 4], 3: [100, 60, 10] } }), { mode: 'cum', rq: 3, first: 100, tbl: 'auto', every: 2, pct: 50, custom: { 3: [100, 60, 10] }, off: {} }, 'قيم خربانة'); ok(S.cfg({ every: 0 }).every === 0, 'مطفأة');
+eq(S.cfg({}), { mode: 'cum', rq: 3, first: 100, tbl: 'auto', every: 1, pct: 50, custom: {}, off: {} }, 'الافتراضي'); eq(S.cfg(null), S.cfg({}), 'فاضي'); eq(S.cfg({ rq: 99, first: 7, pct: 33, every: 9, mode: 'x', custom: { 4: [1, 2, 3, 4], 3: [100, 60, 10] } }), { mode: 'cum', rq: 3, first: 100, tbl: 'auto', every: 1, pct: 50, custom: { 3: [100, 60, 10] }, off: {} }, 'قيم خربانة'); ok(S.cfg({ every: 0 }).every === 0, 'مطفأة');
 eq(S.tableFor(3, { tbl: 'custom', custom: { 3: [100, 60, 10] } }), { t: [100, 60, 10], miss: false }, 'مخصص'); eq(S.tableFor(4, { tbl: 'custom', custom: { 3: [100, 60, 10] } }), { t: [100, 70, 25, 0], miss: true }, 'ما فيه مخصص لهالعدد');
 for (let z = 0; z < 3000; z++) { const k = 2 + Math.floor(rnd() * 15); let t = S.auto(k); for (let j = 0; j < 12; j++) t = S.nudge(t, Math.floor(rnd() * k), rnd() < .5 ? 5 : -5); ok(S.okTable(t, k), 'تعديل ' + t); }
 
