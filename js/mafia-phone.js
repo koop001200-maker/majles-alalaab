@@ -135,7 +135,7 @@
     if (V.paused) return head("⏸", "اللعبة واقفة شوي", m.host ? "إذا جهزتوا كمّلوا من نفس المكان" : "ننتظر المضيف يكمّل") + (m.host ? '<button class="btn go big" data-a="goon">▶ كمّل اللعبة</button>' : "");
     if (m.wait) return head("🪑", "اللعبة بدأت", "محجوز لك مكان بالجولة الجاية") + timer();
     if (p === "ROLE_REVEAL") return head("🎴", "جاك دورك", "غطّ الشاشة بيدك، واضغط مطوّل على الزر اللي تحت") + timer() + '<button class="btn go big" data-a="knew"' + (m.knew ? " disabled" : "") + ">" + (m.knew ? "تمام، ننتظر الباقين" : "عرفت دوري") + "</button>";
-    if (p === "NIGHT") return '<div class="mf-nh"><h2>🌙 نامت الديرة</h2>' + timer() + '</div><p class="mf-q" id="mfq">' + esc(m.note || U.ASK[m.task]) + "</p>" + grid(null, m.pick, "pick") + '<button type="button" class="mf-pick mf-none" data-pick="none" aria-pressed="' + (m.pick === "none") + '"><b>بدون اختيار</b></button>';
+    if (p === "NIGHT") return '<div class="mf-nh"><h2>🌙 نامت الديرة</h2>' + timer() + '</div><p class="mf-q" id="mfq">' + esc(m.task === "ghost" ? m.note || U.ASK.ghost : m.note ? "ما انحسب، اضغط مطوّل وشوف ليش" : "اختر اسم حسب دورك") + "</p>" + grid(null, m.pick, "pick") + '<button type="button" class="mf-pick mf-none" data-pick="none" aria-pressed="' + (m.pick === "none") + '"><b>بدون اختيار</b></button>';
     if (p === "DAWN") { t = U.dawnText(V); return head(t.i, t.h, t.p) + '<p class="hint2">سرّك تحت، يمكن فيه جديد. اضغط مطوّل</p>'; }
     if (p === "DISCUSSION") return head("☕", "تكلموا، مين المافيا؟", "") + timer() + alive() + (V.set.extras.indexOf("mayor") >= 0 && m.alive ? '<button class="btn mf-mayor" data-a="mayor"' + (V.players.some(function (x) { return x.mayor; }) ? " disabled" : "") + ">" + (V.players.some(function (x) { return x.mayor; }) ? "📜 العمدة انكشف، صوته بصوتين" : m.note ? esc(m.note) : armed === "mayor" ? "متأكد؟ الكل بيعرف" : "📜 أنا العمدة") + "</button>" : "");
     if (p === "VOTING" || p === "RUNOFF") {
@@ -181,8 +181,8 @@
   }
   function paintSecret() {
     if (!held || !V || !V.me.role) return;
-    var r = E.ROLES[V.me.role];
-    $("#mfcard").innerHTML = '<span class="mf-ri">' + r.icon + "</span><b>" + r.name + "</b><p>" + r.desc + '</p><p class="mf-news">' + news() + "</p>";
+    var m = V.me, r = E.ROLES[m.role];
+    $("#mfcard").innerHTML = '<span class="mf-ri">' + r.icon + "</span><b>" + r.name + "</b><p>" + (V.phase === "NIGHT" && m.task !== "ghost" ? esc(m.note || U.ASK[m.task]) : r.desc) + '</p><p class="mf-news">' + news() + "</p>";
   }
   function showSecret() { held = true; secEl.classList.add("on"); paintSecret(); }
   function hideSecret() { clearTimeout(ht); ht = null; held = false; secEl.classList.remove("on"); $("#mfcard").innerHTML = ""; }
