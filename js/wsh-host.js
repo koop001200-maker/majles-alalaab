@@ -159,6 +159,7 @@
     if (teamMode()) balanceTeams();
     S.round = 0; S.history = []; S.paused = false; S.gameUid = Date.now(); S.tie = null; S.tbRounds = 0;
     nextRound();
+    if (selfBox) selfShow(true); // اللي يلعب من جوال العرض يرجع لجوابه على طول
   }
   function balanceTeams() {
     var n = S.settings.teamsN, counts = []; for (var i = 0; i < n; i++) counts[i] = 0;
@@ -410,7 +411,7 @@
   /* أزرار المقدّم تحت مثل باقي الألعاب، والشريط اللي فوق للمعلومات بس */
   function hostbar() {
     if (S.phase === "lobby" || S.phase === "final") return "";
-    return '<footer class="hostbar"><button class="btn sm" data-a="pause">' + (S.paused ? "▶ استئناف" : "⏸ إيقاف") + '</button><button class="btn sm" data-a="skip">⏭ التالي</button><button class="btn sm" data-a="redo">🔁 إعادة الجولة</button><button class="btn sm" data-a="end">✕ إنهاء</button></footer>';
+    return '<footer class="hostbar">' + (smallHost() ? '<button class="btn sm go" data-a="selfshow">🙋 جوابي</button>' : "") + '<button class="btn sm" data-a="pause">' + (S.paused ? "▶ استئناف" : "⏸ إيقاف") + '</button><button class="btn sm" data-a="skip">⏭ التالي</button><button class="btn sm" data-a="redo">🔁 إعادة الجولة</button><button class="btn sm" data-a="end">✕ إنهاء</button></footer>';
   }
   function statusText() {
     return { online: "🟢 الغرفة جاهزة", connecting: "🟡 جاري تجهيز الغرفة… (تأكد أن التلفزيون متصل بالإنترنت)", reconnecting: "🟡 إعادة الاتصال…", offline: "🔴 لا يوجد إنترنت — جاري المحاولة", taken: "🟡 الرمز مستخدم، جاري المحاولة…", local: "🟢 وضع النوافذ المحلية", unsupported: "🔴 المتصفح لا يدعم الاتصال", error: "🔴 تعذّر تجهيز الغرفة", closed: "" }[netStatus] || "";
@@ -426,6 +427,20 @@
     held = true; if (S.timer && !S.paused) { togglePause(); return; } S.paused = true; save(); render(); broadcast();
   }
   function goOn() { if (!held) return; held = false; if (S.timer) { togglePause(); return; } S.paused = false; save(); render(); broadcast(); }
+
+  /* (2.14) جوالين بس: صاحب جوال العرض يلعب من نفس الجوال — صفحة اللاعب في إطار فوق الشاشة، والمضيف شغّال تحتها */
+  var selfBox = null;
+  function smallHost() { return Math.min(window.innerWidth, window.innerHeight) <= 600; }
+  function selfShow(on) {
+    if (!selfBox) {
+      if (!on) return;
+      selfBox = document.createElement("div"); selfBox.className = "wsh-self";
+      selfBox.innerHTML = '<button type="button" class="btn" data-a="selfhide">📺 شاشة العرض</button><iframe title="جوابي" src="' + esc(joinUrl().replace(/^[^?]*/, location.pathname) + "&p=host") + '"></iframe>';
+      document.body.appendChild(selfBox);
+    }
+    selfBox.hidden = !on;
+  }
+  function selfDrop() { if (!selfBox) return; selfBox.remove(); selfBox = null; }
 
   function vLobby() {
     var st = S.settings, n = S.players.length, url = joinUrl();
@@ -447,6 +462,7 @@
       '<div class="side">' +
         '<div class="plist"><h2>اللاعبون <span>' + n + "</span></h2><div class=\"pgrid\">" + playersHtml + "</div>" + tip + "</div>" +
         '<div class="lfoot"><span class="summary">' + esc(MODES[st.mode].name) + " · " + st.rounds + " جولات · " + (st.level ? LEVELS[st.level - 1].name : "صعوبة منوّعة") + " · " + cats + " · كتابة " + st.writeSec + "ث · تصويت " + st.voteSec + "ث" + (st.mode === "teams" ? " · " + st.teamsN + " فرق" : "") + "</span>" +
+        (smallHost() ? '<button class="btn wsh-selfgo" data-a="selfshow">🙋 ' + (selfBox ? "جوابي" : "ألعب من هذا الجوال") + '</button>' : "") +
         '<div class="row mj-lrow"><button class="btn mj-sec" data-a="settings">⚙️ الإعدادات</button>' + MAJLIS_HOWTO.button("wsh", "sm") + '' + (held ? '<button class="btn mj-sec" data-a="start"' + (n < 2 ? " disabled" : "") + '>لعبة جديدة</button><button class="btn go big mj-cta" data-a="resume" data-nav-first>▶ كمّل اللعبة</button>' : '<button class="btn go big mj-cta" data-a="start"' + (n < 2 ? " disabled" : " data-nav-first") + ">ابدأ اللعب 🎮</button>") + "</div></div>" +
       "</div></section>";
   }
@@ -641,7 +657,9 @@
         if (held && S.players.length >= 2 && Date.now() - sureNew > 4000) { sureNew = Date.now(); toast("اضغطوا مرة ثانية: اللعبة الموقّفة تنتهي وتبدأ جديدة"); break; }
         sureNew = 0; startGame(); break;
       case "tohome": toHome(); break;
-      case "resume": goOn(); break;
+      case "resume": goOn(); if (selfBox) selfShow(true); break;
+      case "selfshow": selfShow(true); break;
+      case "selfhide": selfShow(false); break;
       case "reset-used":
         if (Date.now() - resetArm < 4000) { S.used = []; resetArm = 0; save(); toast("تم التصفير — كل الأسئلة صارت جديدة"); }
         else { resetArm = Date.now(); setTimeout(function () { if (S.phase === "lobby") render(); }, 4100); }
@@ -659,7 +677,7 @@
       case "level": st.level = +v; save(); render(); break;
       case "rounds": case "writeSec": case "voteSec": st[a] = +v; save(); render(); break;
       case "teamsN": st.teamsN = +v; S.players.forEach(function (p, idx) { p.team = idx % st.teamsN; }); save(); render(); break;
-      case "newcode": S.code = newRoomCode(); S.players = []; save(); startNet(); modal = null; render(); toast("غرفة جديدة — امسحوا الرمز من جديد"); break;
+      case "newcode": selfDrop(); S.code = newRoomCode(); S.players = []; save(); startNet(); modal = null; render(); toast("غرفة جديدة — امسحوا الرمز من جديد"); break;
       case "kick": var id = b.dataset.id, p = player(id); if (p) { S.players = S.players.filter(function (x) { return x.id !== id; }); S.kicked = (S.kicked || []).concat(id); if (S.lies) delete S.lies[id]; if (S.votes) delete S.votes[id]; net.send(id, { t: "kicked" }); save(); render(); } break;
       case "team": var tp = player(b.dataset.id); if (tp) { tp.team = (tp.team + 1) % st.teamsN; save(); render(); sendTo(tp); } break;
       case "pause": togglePause(); break;

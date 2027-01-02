@@ -345,3 +345,8 @@ body:not(.phone) .stage.vote .question.sm, body:not(.phone) .stage.reveal .quest
 .wsh-2r .codebig { font-size: clamp(26px, min(2.6vw, 5vh), 60px); }
 .wsh-newroom { margin-top: 2px; }
 @media (max-width: 900px) { .lobby.wsh-2r { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr) auto; } .wsh-2r .lfoot .row { flex-wrap: wrap; justify-content: center; } }
+/* (2.14) اللعب من جوال العرض */
+.wsh-self { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; background: #2a1d14; }
+.wsh-self[hidden] { display: none; }
+.wsh-self .btn { margin: 6px auto; min-height: 40px; flex: none; }
+.wsh-self iframe { flex: 1; width: 100%; border: 0; }
