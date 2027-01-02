@@ -754,7 +754,7 @@ html[data-mode="dark"] .jw-rkr.first { background-color: #4a3410 !important; }
 html:root body .jw-2r .lfoot .btn.mj-cta { flex: 0 0 clamp(260px, 32%, 560px); width: auto; }
 .jw-2r .jw-newroom { margin-top: 6px; }
 .jw-2r .jw-tvadd { margin-top: auto; }
-@media (max-width: 900px) { .jw-lobby.jw-2r { grid-template-columns: 1fr; grid-template-rows: auto auto auto; } .jw-2r .lfoot { flex-direction: column; } .jw-2r .lfoot .row { grid-template-columns: repeat(2, minmax(0, 1fr)); } html:root body .jw-2r .lfoot .btn.mj-cta { flex: none; width: 100%; } }
+@media (max-width: 900px) { .jw-lobby.jw-2r { grid-template-columns: 1fr; grid-template-rows: repeat(3, max-content); overflow-y: auto; } .jw-2r .lfoot { flex-direction: column; } .jw-2r .lfoot .row { grid-template-columns: repeat(2, minmax(0, 1fr)); } html:root body .jw-2r .lfoot .btn.mj-cta { flex: none; width: 100%; } }
 .jw-2r .qr { width: min(100%, 33vh); }
 .jw-2r .jw-join { gap: clamp(4px, .8vh, 10px); }
 .jw-2r .codebig { font-size: clamp(26px, min(2.6vw, 5vh), 60px); }
